@@ -14,11 +14,12 @@ rights holders. In particular, the browser guest incorporates independently
 licensed v86, Linux, BusyBox, Zsh, musl, SeaBIOS, SeaVGABIOS, libcap, ncurses,
 Oh My Zsh, Powerlevel10k, fast-syntax-highlighting, autosuggestions and history substring search , The Fuck and Python runtime/dependencies, and the OFL Commit Mono Nerd Font components; their licenses and notices remain in
 site/assets/zsh/ and scripts/zsh/, and their corresponding-source access and
-redistribution rights are not restricted by this notice. Logos, marks and
-other third-party materials retain their respective legal status. This notice
+redistribution rights are not restricted by this notice. Selected Simple Icons 16.42.0 graphics retain their CC0 notice in
+site/assets/brands/SIMPLE-ICONS-LICENSE.txt; trademarks remain their respective
+owners' rights. Logos, marks and other third-party materials retain their respective legal status. This notice
 does not alter any rights or obligations under those third-party licenses.
 
 Complete corresponding source for the distributed guest runtime:
-https://ckcameron.net/downloads/portfolio-zsh-corresponding-source-690dfea745aff1fc.tar
+https://ckcameron.net/downloads/portfolio-zsh-corresponding-source-69767bd72b2a0332.tar
 See docs/browser-zsh.md, site/assets/zsh/SOURCES.html, and
 site/assets/zsh/source-archive.json for attribution and verification.

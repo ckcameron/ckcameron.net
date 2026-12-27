@@ -51,17 +51,19 @@ document.addEventListener('keydown', event => {
     if (active) active.focus();
   }
 });
-const filter = document.querySelector('#feed-filter');
-filter?.addEventListener('change', () => {
+document.addEventListener('change', event => {
+  const filter = event.target.closest('[data-feed-filter]');
+  const panel = filter?.closest('.activity-stream');
+  if (!panel) return;
   let count = 0;
-  document.querySelectorAll('.feed-row[data-source]').forEach(row => {
+  panel.querySelectorAll('.feed-row[data-source]').forEach(row => {
     const show = filter.value === 'all' || row.dataset.source === filter.value;
     row.hidden = !show;
     row.classList.toggle('hidden', !show);
     if (show) count++;
   });
-  document.querySelector('#feed-empty').classList.toggle('hidden', count !== 0);
-  document.querySelector('#feed-count').textContent = count + ' updates shown';
+  panel.querySelector('[data-feed-empty]').classList.toggle('hidden', count !== 0);
+  panel.querySelector('[data-feed-count]').textContent = count + ' updates shown';
 });
 document.addEventListener('click',event=>{
  const link=event.target.closest('.interest-link');

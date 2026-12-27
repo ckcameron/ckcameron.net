@@ -3,7 +3,7 @@ const {chromium}=require('playwright-core');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../site'),out=process.env.HUD_SCREENSHOTS;
 if(out)fs.mkdirSync(out,{recursive:true});
-const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.json':'application/json','.wasm':'application/wasm'};
+const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.json':'application/json','.wasm':'application/wasm','.pdf':'application/pdf'};
 const server=http.createServer((req,res)=>{
  const file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);
  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.statusCode=404;return res.end();}
@@ -29,8 +29,11 @@ const server=http.createServer((req,res)=>{
    assert.doesNotMatch(await page.locator('#portfolio-terminal').innerText(),/inspect|diagnostics|simulated shell/i);
    assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'profile');
    assert.equal(await page.locator('.pt-badge').textContent(),'ZSH / DISCONNECTED');
-   assert.match(await page.locator('#cube-face-profile').innerText(),/Latest public development activity/);
+   assert.match(await page.locator('#cube-face-profile').innerText(),/Latest public activity/);
    assert.match(await page.locator('#cube-face-profile').innerText(),/personal public calendar/i);
+   assert.equal(await page.locator('#profile-activity .feed-row[data-source="GitHub"]').count(),0);
+   assert.equal(await page.locator('#development-activity .feed-row:not([data-source="GitHub"])').count(),0);
+   assert.ok(await page.locator('#development-activity .feed-row[data-source="GitHub"]').count()>0);
    assert.equal(await page.locator('#cube-face-profile a[href="https://github.com/ckcameron"]').count(),1);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),viewport.width,'horizontal overflow');
    if(viewport.width===1440)await page.waitForTimeout(750);
@@ -56,6 +59,12 @@ const server=http.createServer((req,res)=>{
    await page.waitForURL('**/services.html');await page.locator('.cube-detail[data-page="services.html"] h1').waitFor();assert.match(await page.locator('.cube-detail[data-page="services.html"]').innerText(),/Engineering leadership consulting/);
    await select('software');assert.match(await page.locator('#cube-face-software').innerText(),/Infrastructure templates & scripting/);assert.match(await page.locator('#cube-face-software').innerText(),/Languages I write in/);
    await select('career');
+   const resumes=page.locator('#resume-downloads a[download][type="application/pdf"]');
+   assert.equal(await resumes.count(),4);
+   if(viewport.width===1440){
+    const manifest=JSON.parse(fs.readFileSync(path.resolve(root,'../data/resumes.json'),'utf8'));
+    for(const r of manifest){const response=await page.request.get(base+'/'+r.path);assert.equal(response.status(),200);assert.equal(response.headers()['content-type'],'application/pdf');assert.equal(require('node:crypto').createHash('sha256').update(await response.body()).digest('hex'),r.sha256);}
+   }
    await page.locator('#cube-face-career').getByRole('link',{name:'View role & accomplishments →',exact:true}).first().click();
    await page.waitForURL('**/career-graymatter.html');await page.locator('.cube-detail[data-page="career-graymatter.html"] h1').waitFor();
    assert.equal(await page.locator('#portfolio-terminal').count(),1);

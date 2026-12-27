@@ -2,3 +2,6 @@
 
 scripts/zsh/bios-source/COPYING.LESSER whitespace=-blank-at-eol
 site/assets/zsh/LGPL-3.txt whitespace=-blank-at-eol
+
+# Public, checksum-pinned PDFs must not undergo Git text normalization.
+site/assets/resumes/*.pdf binary

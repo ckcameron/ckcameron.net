@@ -23,7 +23,7 @@ with ZipFile(output,"w",ZIP_DEFLATED) as z:
             if path.is_symlink() or not path.is_file() or any((part.startswith(".") and part not in {".github",".dockerignore"}) or part in {"__pycache__","downloads","node_modules","dist","build"} for part in rel.parts):
                 continue
             if rel.as_posix()=="site/assets/zsh/v86.js" or rel.parts[:3] in {("site","assets","media"),("site","assets","cats")}:continue
-            if path.suffix.lower() in allow or path.name in {"Dockerfile"} or rel.parts[:2]==("scripts","zsh"):
+            if path.suffix.lower() in allow or (path.suffix.lower()==".pdf" and rel.parts[:3]==("site","assets","resumes")) or path.name in {"Dockerfile"} or rel.parts[:2]==("scripts","zsh"):
                 add(z,path)
 with ZipFile(output) as z:
     assert z.testzip() is None

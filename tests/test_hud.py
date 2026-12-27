@@ -7,10 +7,13 @@ SITE=ROOT/"site"
 class Elements(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.faces={};self.controls={};self.ids=[]
+        self.faces={};self.controls={};self.ids=[];self.streams={};self.stream=None
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if a.get("id"):self.ids.append(a["id"])
+        if a.get("data-activity-stream"):
+            self.stream=a["data-activity-stream"];self.streams[self.stream]=[]
+        if tag=="article" and "feed-row" in a.get("class","").split() and self.stream:self.streams[self.stream].append(a.get("data-source"))
         if "cube-face" in a.get("class","").split():self.faces[a["data-face"]]=a
         if "cube-select" in a.get("class","").split():self.controls[a["data-face-target"]]=a
 class TestHUD(unittest.TestCase):
@@ -31,8 +34,13 @@ class TestHUD(unittest.TestCase):
         self.assertNotIn('Collective calendar ↗',home)
         self.assertIn('personal public calendar',home.lower())
         self.assertIn('class="company-logo"',home)
-        self.assertIn('Latest public development activity',home)
+        self.assertIn('Latest public activity',home)
         self.assertIn('Infrastructure templates &amp; scripting',home)
+        self.assertIn('Latest GitHub activity',home)
+        self.assertEqual(set(p.streams),{'github-activity','profile-activity'})
+        self.assertTrue(p.streams['github-activity'])
+        self.assertEqual(set(p.streams['github-activity']),{'GitHub'})
+        self.assertTrue(set(p.streams['profile-activity']).issubset({'CommonWealth','Substack','LinkedIn'}))
         self.assertIn('Professional strengths',home)
         self.assertNotIn('id="motion-toggle"',home)
         self.assertTrue((SITE/'assets/brands/ck-cameron-media-horizontal-outline.png').is_file())

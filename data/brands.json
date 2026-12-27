@@ -73,5 +73,140 @@
     "file": "amazon.svg",
     "source": "https://upload.wikimedia.org/wikipedia/commons/0/06/Amazon_2024.svg",
     "bytes": 7973
+  },
+  {
+    "file": "org-lanl.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/3/30/Los_Alamos_National_Laboratory_logo.svg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Los_Alamos_National_Laboratory_logo.svg",
+    "bytes": 5838,
+    "sha256": "d76c214711e116337e80b4223ca1673dbc9fba98c97dfd240c7cf795c65efcd8",
+    "background": "light",
+    "note": "Original organization brand, used for identification only; not endorsement or an ownership claim."
+  },
+  {
+    "file": "org-seagate.svg",
+    "source": "https://github.com/simple-icons/simple-icons/blob/16.42.0/icons/seagate.svg",
+    "source_page": "https://branding.seagate.com/productpage/3fc51aba-c35a-4eff-a833-a258b0440bd2",
+    "bytes": 2392,
+    "sha256": "6fa1ce05134491cd92c31a977eb6af2c7efc28b804aa3dc5b002e587a7f19a25",
+    "background": "light",
+    "note": "Simple Icons 16.42.0, exact original monochrome SVG; package artwork CC0, trademark belongs to respective organization. Identification only."
+  },
+  {
+    "file": "org-ge-aerospace.svg",
+    "source": "https://www.geaerospace.com/themes/custom/aero_sub_theme/logo.svg",
+    "source_page": "https://www.geaerospace.com/",
+    "bytes": 9486,
+    "sha256": "f3f2b7bcf509aed17eb4cd2968ce767a6406318d177aebefaf5413801fd70f9a",
+    "background": "dark",
+    "note": "Original organization brand, used for identification only; not endorsement or an ownership claim."
+  },
+  {
+    "file": "org-ge-medical-imaging.png",
+    "source": "https://s7d9.scene7.com/is/image/gehealthcare/logo-Light-GEHC?fmt=webp",
+    "source_page": "https://www.gehealthcare.com/en-us",
+    "bytes": 44015,
+    "sha256": "464550b76df4178a22f508fc71eb59d14f38c74c362eda8f01ec6ca94b1e536a",
+    "background": "light",
+    "note": "Current official GE HealthCare corporate mark, used solely to identify the historical GE medical-imaging engagement. No endorsement or ownership claim."
+  },
+  {
+    "file": "org-american-family-insurance.svg",
+    "source": "https://edge.sitecorecloud.io/americanfamilymutualinsurance-j9xa8vzv/media/project/amfam/public/navigations/main/american-family-logo.svg",
+    "source_page": "https://www.amfam.com/",
+    "bytes": 3891,
+    "sha256": "309379f5394201f3c63e0f766ece0e36cfe834cb0f9a0ff74508061e0580412a",
+    "background": "light",
+    "note": "Original organization brand, used for identification only; not endorsement or an ownership claim."
+  },
+  {
+    "file": "org-salesforce.png",
+    "source": "https://www.salesforce.com/news/wp-content/uploads/sites/3/2021/05/Salesforce-logo.jpg?w=1024",
+    "source_page": "https://www.salesforce.com/news/salesforce-logo/",
+    "bytes": 31766,
+    "sha256": "866d4f73e4c79a85a5df9b3e08d2b2d049dfda3aefc9411e8c9c86bd2d7af28c",
+    "background": "light",
+    "note": "Original organization brand, used for identification only; not endorsement or an ownership claim."
+  },
+  {
+    "file": "org-autodesk.svg",
+    "source": "https://github.com/simple-icons/simple-icons/blob/16.42.0/icons/autodesk.svg",
+    "source_page": "https://brand.autodesk.com/brand-system/logo",
+    "bytes": 303,
+    "sha256": "d82da80769055846c38f1b470c2a34636bf60157fd3bec76f2faeed8abbcb2b8",
+    "background": "light",
+    "note": "Simple Icons 16.42.0, exact original monochrome SVG; package artwork CC0, trademark belongs to respective organization. Identification only."
+  },
+  {
+    "file": "org-puppet.svg",
+    "source": "https://github.com/simple-icons/simple-icons/blob/16.42.0/icons/puppet.svg",
+    "source_page": "https://puppet.com/company/press-room/",
+    "bytes": 322,
+    "sha256": "ca720ac1b1286841308bf9f445b8f379aa54c7be1507d65210fa28cfd491686c",
+    "background": "light",
+    "note": "Simple Icons 16.42.0, exact original monochrome SVG; package artwork CC0, trademark belongs to respective organization. Identification only."
+  },
+  {
+    "file": "org-new-relic.svg",
+    "source": "https://newrelic.com/sites/default/files/2026-05/%20New-relic-logo-black.svg",
+    "source_page": "https://newrelic.com/about/media-assets",
+    "bytes": 2906,
+    "sha256": "1d7d5c449abb9fbd9f7eb529f99dc0c7fc1b1f872f1e6cdf5903df7f978e0734",
+    "background": "light",
+    "note": "Original organization brand, used for identification only; not endorsement or an ownership claim."
+  },
+  {
+    "file": "org-technicolor.png",
+    "source": "https://cdn.prod.website-files.com/69e9442a2b884ce220f55ac1/69fcded300644c0780fe2687_TECH-2026_LOGO_Word_TM_RBW_RGB.png",
+    "source_page": "https://www.technicolor.com/",
+    "bytes": 17267,
+    "sha256": "b501e2487ae1f6daf55be25e8591b448e7c0d718d27021e39bd6b8c3f2dfcc99",
+    "background": "light",
+    "note": "Original organization brand, used for identification only; not endorsement or an ownership claim."
+  },
+  {
+    "file": "org-proofpoint.svg",
+    "source": "https://www.proofpoint.com/themes/custom/proofpoint/dist/app-drupal/assets/header-nav__logo-white.svg",
+    "source_page": "https://www.proofpoint.com/us",
+    "bytes": 5092,
+    "sha256": "d2f97220590cfbc6384f625f3b338bf4356c06ba4f3909c64289ab142c48ee19",
+    "background": "dark",
+    "note": "Original organization brand, used for identification only; not endorsement or an ownership claim."
+  },
+  {
+    "file": "org-paramount-studios.png",
+    "source": "https://www.paramountstudios.com/wp-content/uploads/2025/02/THE-STUDIOS_MOUNTAIN_logo_Wht-2-300x281.png",
+    "source_page": "https://www.paramountstudios.com/",
+    "bytes": 32616,
+    "sha256": "a57c7260a1d4648c0ff6e36ae3342aaf1611d2106d34bffa1a79e017188a7648",
+    "background": "dark",
+    "note": "Original organization brand, used for identification only; not endorsement or an ownership claim."
+  },
+  {
+    "file": "org-daimler-truck-na.svg",
+    "source": "https://northamerica.daimlertruck.com/_assets/75f6226c09e5c007d8cd4cce58533bf2/Images/logo-dtna.svg",
+    "source_page": "https://northamerica.daimlertruck.com/",
+    "bytes": 5603,
+    "sha256": "ebb2b1e3ddbf20a3e2889d2b81ef83a4d266b8431696e7158a2d9327e31812b8",
+    "background": "light",
+    "note": "Original organization brand, used for identification only; not endorsement or an ownership claim."
+  },
+  {
+    "file": "org-epic-systems.png",
+    "source": "https://media.epic.com/epicdotcom/site/images/header/site-logo.png",
+    "source_page": "https://www.epic.com/",
+    "bytes": 2651,
+    "sha256": "4921d2114a2d41d9e636c896b9287f5b8efb8104588f2c2981d3e747e49632a8",
+    "background": "light",
+    "note": "Original organization brand, used for identification only; not endorsement or an ownership claim."
+  },
+  {
+    "file": "org-duke-energy.png",
+    "source": "https://www.duke-energy.com/-/media/images/share/de-logo-share.png",
+    "source_page": "https://www.duke-energy.com/home",
+    "bytes": 25220,
+    "sha256": "031ed3a8e5f61899aa23130381bcb9e3d615600acbe868c0b1d81f1da2cad108",
+    "background": "light",
+    "note": "Original official Duke Energy share mark, locally resized. Identification only; trademark remains respective owner’s."
   }
 ]

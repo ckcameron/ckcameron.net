@@ -14,11 +14,11 @@ python3 -m unittest discover -s tests -v
 python3 -m http.server --directory site 8080
 ```
 
-Edit `data/profile.json` for biography and projects and `data/public-sources.json` for explicitly public feed/calendar sources. The GitHub feed uses public activity and the latest public commit of allowlisted repositories, CommonWealth uses its public announcements and events endpoints, and the Substack connector reads RSS/Atom. LinkedIn posts and personal calendar entries require a curated, deliberately public export; no private calendar or authenticated social feed is scraped. Status labels show when a source cannot be reached or is unconfigured. Patreon and Discord URLs are optional and not invented. No full public event details or third-party scripts are embedded.
+Edit `data/profile.json` for biography and projects and `data/public-sources.json` for explicitly public feed/calendar sources. GitHub activity is on the Development face; the CK Cameron overview shows other public activity and the personal public calendar. The GitHub feed uses public activity and the latest public commit of allowlisted repositories, CommonWealth uses its public announcements and events endpoints, and the Substack connector reads RSS/Atom. LinkedIn posts and personal calendar entries require a curated, deliberately public export; no private calendar or authenticated social feed is scraped. Status labels show when a source cannot be reached or is unconfigured. Patreon and Discord URLs are optional and not invented. No full public event details or third-party scripts are embedded. Four owner-approved public role-focused resume PDFs are linked on the Career face; the delivery pipeline verifies their exact hashes, MIME type and published HTTPS bytes.
 
 The main-only validation and delivery workflow refreshes these public feeds every six hours and on manual dispatch. It checks the tracked snapshot deterministically before refreshing, rebuilds and validates the refreshed pages, and passes them through the existing scoped OIDC, immutable guest-source, replication and live publication checks. Failed ordinary feeds retain the checked-in last public snapshot and display an unavailable status; unverified or unavailable personal calendar feeds do not publish stale events. LinkedIn and calendar require explicit public URLs, not private feed credentials.
 
-The generated `site/` directory is the only deployable artifact. All logo sources are recorded in `data/brands.json` and credited on the site. The profile portrait is the existing public GitHub avatar; interest illustrations are original SVG assets. Logo use is nominative only, not a claim of endorsement.
+The generated `site/` directory is the only deployable artifact. All logo sources are recorded in `data/brands.json` and credited on the site. Organization names always accompany marks; where a verified suitable mark is unavailable or usage is explicitly restricted, the name remains text-only. Selected unchanged Simple Icons artwork is from release 16.42.0 and uses its CC0 notice; no trademark rights are granted. The profile portrait is the existing public GitHub avatar; interest illustrations are original SVG assets. Logo use is nominative only, not a claim of endorsement.
 
 ## AWS architecture
 
@@ -72,7 +72,7 @@ Copyright © 2026 CK Cameron / CK Cameron Media, LLC. All rights reserved for
 the original portfolio code, documentation, design and original contents.
 See [LICENSE](LICENSE). Independently licensed components retain their existing
 licenses and notices; this reservation does not restrict their license rights.
-The browser guest's [complete corresponding source](https://ckcameron.net/downloads/portfolio-zsh-corresponding-source-690dfea745aff1fc.tar)
+The browser guest's [complete corresponding source](https://ckcameron.net/downloads/portfolio-zsh-corresponding-source-69767bd72b2a0332.tar)
 is hosted separately; its expected SHA-256 and size are recorded in
 [the source archive manifest](site/assets/zsh/source-archive.json).
 Operator-supplied video and cat photographs are deliberately not committed.
@@ -83,4 +83,4 @@ Operator-supplied video and cat photographs are deliberately not committed.
 regression tests, and the restricted OIDC static deployment. Delivery requires the operator-provisioned exact role and passing main checks;
 set repository variable PORTFOLIO_DEPLOY_ENABLED=false to pause delivery. Personal media and corresponding-source archive are preserved.
 
-The native terminal takes desktop keyboard focus when Home boots and no other page control has focus. Click or tap terminal output or the **Type** key to activate the actual serial keyboard; a highlighted terminal indicates active focus. On touch devices use Type to bring up the on-screen keyboard. Shift+Esc releases focus; native Tab and arrows remain Zsh editing commands.
+The native terminal takes desktop keyboard focus when the Terminal face boots and no other page control has focus. Click or tap terminal output or the **Type** key to activate the actual serial keyboard; a highlighted terminal indicates active focus. On touch devices use Type to bring up the on-screen keyboard. Shift+Esc releases focus; native Tab and arrows remain Zsh editing commands.
