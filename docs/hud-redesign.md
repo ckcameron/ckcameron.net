@@ -1,28 +1,30 @@
-# Compact wireframe HUD and rotating cube
+# Integrated six-face portfolio cube
 
-The homepage commands a compact workstation: an accessible desktop navigation rail,
-an actual six-face CSS 3D portfolio navigator, guest console and profile dossier.
-Each face is a normal article with a route to a public portfolio page. Select Identity,
-Career, Software, Advocacy, Expertise or About me using the buttons, arrow keys,
-horizontal pointer/touch drag, or the corresponding rail category. Nonselected faces
-are inert and hidden from the accessibility tree, though visible as adjacent glass
-panels. The site's ordinary rail, dropdown and overview links remain available even
-when 3D is unavailable. The motion toggle and reduced-motion preference eliminate
-animated transitions. No auto-spinning content or application-side tracking occurs.
+The site is one interface, not a cube preview beside a separate dashboard.
+The front/Home face contains the only terminal: the real isolated Zsh guest.
+The remaining faces contain profile.json, software/architecture, career and
+leadership, personal public calendar, and community/activities. One compact
+neon masthead uses the owner-provided CK Cameron Media, LLC mark and exact
+company name. A six-button navigation rail rotates the full set of content
+faces; it also supports arrow keys, Home/End and horizontal swipes across
+face headings. Touch/small screens, unsupported 3D and reduced-motion mode
+use a flat view of the same accessible content faces. No separate pseudo shell.
 
-The current media logo appears on the front face in a light inset. The wireframe and
-matrix are original code-authored assets inspired by the supplied reference, not a
-downloaded commercial theme. The cube does not alter terminal, Kagi or Zsh execution.
+All public deep URLs remain available as independently generated static
+documents with the appropriate cube face and detail selected. Normal
+same-origin navigation loads only the trusted static detail into its owning
+face and updates browser history. Back/forward and deep anchors remain usable.
+Home's guest DOM stays mounted through face changes and same-document detail
+navigation, so the local VM is not restarted. Ordinary links remain usable
+without JavaScript; the six faces are then stacked, and the shell requires
+JavaScript/WebAssembly to start. No external scripts or execution are added.
 
-## Regression checks
+Calendar content accepts only explicitly public personal calendar entries,
+not organizational events; absent a verified source it reports unconfigured.
+Community news and public project activity remain in their own face.
+No private calendar entries are fetched or published.
 
-From the repository root run the usual build/package commands, Python tests and Node
-terminal tests, then optionally run the local browser smoke test:
-
-    CHROMIUM_EXECUTABLE=/path/to/chromium HUD_SCREENSHOTS=/tmp/hud-checks node tests/hud_smoke.js
-
-Install playwright-core in a separate environment and use NODE_PATH if needed. The
-browser test starts an ephemeral localhost static server, checks six-face transforms,
-active/hidden/inert semantics, keyboard and click navigation, normal guest console
-commands, cat art, rail controls and no document overflows on desktop and mobile.
-The native Zsh guest has its own smoke test.
+The browser checks cover desktop/mobile layout, controls, actual deep links and
+history, terminal entry, reduced motion and guest persistence across faces.
+The actual Zsh smoke boots the real VM and verifies native commands, helpers,
+RAM reset, explicit stop and exit.

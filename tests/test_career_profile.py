@@ -73,7 +73,7 @@ class CareerProfileTests(unittest.TestCase):
             self.assertIn("Owner of CK Cameron Media, LLC", page)
             self.assertIn("assets/brands/" + logo.name, page)
             self.assertIn('alt="CK Cameron Media, LLC logo"', page)
-            self.assertIn('class="brand-box light media-brand"', page)
+            self.assertIn('class="company-mark"', page)
 
 
 if __name__ == "__main__":

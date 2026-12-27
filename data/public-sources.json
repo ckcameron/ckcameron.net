@@ -6,5 +6,6 @@
   "linkedin_profile":"https://www.linkedin.com/in/ckcameron",
   "linkedin_public_posts":[],
   "personal_public_events":[],
-  "public_calendar_json":null
+  "public_calendar_json":null,
+  "public_calendar_verified_public":false
 }

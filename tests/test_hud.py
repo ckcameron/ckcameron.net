@@ -17,19 +17,28 @@ class TestHUD(unittest.TestCase):
     def test_cube_face_semantics(self):
         home=(SITE/"index.html").read_text()
         p=Elements();p.feed(home)
-        self.assertEqual(set(p.faces),{"intro","career","software","advocacy","expertise","about"})
+        self.assertEqual(set(p.faces),{"home","profile","career","software","calendar","community"})
         self.assertEqual(len(set(a["data-position"] for a in p.faces.values())),6)
         self.assertEqual(set(p.faces),set(p.controls))
         self.assertEqual(p.ids.count("portfolio-terminal"),1)
-        self.assertLess(home.index('id="portfolio-terminal"'),home.index('class="metrics"'))
-        self.assertIn('aria-label="Main navigation"',home)
+        self.assertEqual(len(p.ids),len(set(p.ids)))
+        self.assertIn('aria-label="Choose a cube face"',home)
+        self.assertIn("<title>CK Cameron Media, LLC</title>",home)
         for key,face in p.faces.items():
             self.assertEqual(p.controls[key]["aria-controls"],face["id"])
-            self.assertEqual(p.controls[key]["aria-pressed"],str(key=="intro").lower())
-            self.assertEqual("inert" in face,key!="intro")
-            self.assertEqual(face.get("aria-hidden")=="true",key!="intro")
-        if (SITE/"assets/brands/ck-cameron-media.png").exists():
-            self.assertIn('class="cube-logo"',home)
+            self.assertEqual(p.controls[key]["aria-current"],str(key=="home").lower())
+        self.assertNotIn('home-command-deck',home)
+        self.assertNotIn('Collective calendar ↗',home)
+        self.assertIn('personal public calendar',home.lower())
+        self.assertIn('class="company-mark"',home)
+        # The standalone URL is still a complete cube and selects the proper
+        # face with the deep page embedded, rather than a separate dashboard.
+        for filename,key in (("terminal.html","home"),("calendar.html","calendar"),("about.html","profile"),("career.html","career"),("software.html","software"),("advocacy.html","community")):
+            page=(SITE/filename).read_text();q=Elements();q.feed(page)
+            self.assertEqual(set(q.faces),set(p.faces),filename)
+            self.assertEqual(q.ids.count("portfolio-terminal"),1,filename)
+            self.assertIn(f'data-active-face="{key}"',page,filename)
+            self.assertEqual(len(q.ids),len(set(q.ids)),filename)
     def test_cube_assets(self):
         for name in ("hud.css","hud-frame.svg","cube.css","cube.js"):
             self.assertTrue((SITE/"assets"/name).is_file())

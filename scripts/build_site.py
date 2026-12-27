@@ -43,52 +43,51 @@ def heading(name,cmd=""):
     return f'<div class="section-heading"><h2><span aria-hidden="true">›</span>{e(name)}</h2>{f"<span class=meta>{e(cmd)}</span>" if cmd else ""}</div>'
 def bullets(lines):return '<ul>'+''.join(f'<li>{e(x)}</li>' for x in lines)+'</ul>'
 def card(title,body,extra=""):return f'<article class="card"><h3>{e(title)}</h3><p>{e(body)}</p>{extra}</article>'
-menus=[
-("Career", [("career.html","Curriculum vitae"),*[(f"career-{x['id']}.html",x['company']) for x in P["career"]],("leadership.html","Leadership"),("education.html","Portland State University")]),
-("Software",[("software.html","All projects"),*[(f"software-{x['id']}.html",x['name']) for x in P["projects"]]]),
-("Advocacy",[("advocacy.html","Activism & community"),("advocacy.html#commonwealth","CommonWealth Collective"),("advocacy.html#freegeek","Free Geek"),("advocacy.html#rnw","Mediation"),("advocacy.html#smyrc","Queer advocacy")]),
-("Expertise",[("achievements.html","Major accomplishments & case studies"),("achievements.html#notable-organizations","Notable organizations"),("skills.html","Technologies & skills"),("leadership.html","Engineering leadership")]),
-("Terminal",[("terminal.html","Interactive terminal"),("architecture.html","System architecture"),("architecture.html#deploy","Deploy your own")]),
-("About me",[("about.html","My story"),("about.html#interests","Interests"),("about.html#values","Values"),("about.html#connect","Connect")])
-]
+# Generate a complete navigable cube for every public deep link. The visitor's
+# guest exists exactly once per document, on the Home face. JS can load an
+# internal detail into its correct face without navigating away from that VM.
+PAGE_CONTENTS={}
 CUBE_FACES=[
-    ("intro","front","Identity","01 / PROFILE","Systems · software · community","about.html","About me"),
-    ("career","right","Career","02 / CV","Engineering leadership, distributed infrastructure and enterprise systems.","career.html","View CV"),
-    ("software","back","Software","03 / SOURCE","Open-source infrastructure, storage and community software.","software.html","Projects"),
-    ("advocacy","left","Advocacy","04 / SOLIDARITY","Mutual aid, community institutions and open knowledge.","advocacy.html","Community work"),
-    ("expertise","top","Expertise","05 / SYSTEMS","Multi-exabyte storage, cloud architecture and reliability.","achievements.html","Case studies"),
-    ("about","bottom","About me","06 / CONTACT","Personal values, interests and public contact information.","about.html","Connect"),
+    ("home","front","Home","01 / ZSH"),
+    ("profile","right","Profile","02 / PROFILE.JSON"),
+    ("software","back","Software","03 / SOURCE"),
+    ("career","left","Career","04 / EXPERIENCE"),
+    ("calendar","top","Calendar","05 / PUBLIC CALENDAR"),
+    ("community","bottom","Community","06 / ACTIVITY")
 ]
-CUBE_PREVIEW={"Career":"career","Software":"software","Advocacy":"advocacy","Expertise":"expertise","About me":"about"}
-def cube_hub():
-    # Prefer the owner-selected logo, inset on a light surface for legibility.
-    logo_path=P.get("media_logo") or "assets/brands/ck-cameron-media.png"
-    if isinstance(logo_path,dict):
-        logo_path=logo_path.get("path","assets/brands/ck-cameron-media.png")
-    if not str(logo_path).startswith("assets/"):
-        logo_path="assets/brands/"+Path(str(logo_path)).name
-    intro_mark=img(logo_path,"CK Cameron Media, LLC logo","cube-logo") if (SITE/logo_path).is_file() else '<span class="cube-fallback" aria-hidden="true">CK<span>_</span></span>'
-    faces=[]; controls=[]
-    for key,position,title,label,summary,url,cta in CUBE_FACES:
-        selected=key=="intro"
-        mark=f'<div class="cube-brand">{intro_mark}</div>' if selected else f'<div class="cube-icon" aria-hidden="true">{e(label.split(" / ")[0])}</div>'
-        hidden="" if selected else ' aria-hidden="true" inert'
-        faces.append(f'<article class="cube-face" id="cube-face-{key}" data-face="{key}" data-position="{position}"{hidden}><span class="cube-face-kicker">{e(label)}</span>{mark}<h3>{e(title)}</h3><p>{e(summary)}</p>{link(url,cta+" ↗","cube-destination")}</article>')
-        controls.append(f'<button type="button" class="cube-select" data-face-target="{key}" aria-controls="cube-face-{key}" aria-pressed="{str(selected).lower()}">{e(title)}</button>')
-    return '<section class="cube-hub" aria-label="Rotatable portfolio navigation"><div class="cube-scene"><div class="cube-ambient" aria-hidden="true"></div><div class="cube-object" id="portfolio-cube" data-active-face="intro">'+''.join(faces)+'</div></div><div class="cube-controls" role="group" aria-label="Choose a cube face">'+''.join(controls)+'</div><p class="cube-status" id="cube-status" aria-live="polite">Face 01 / 06 · Identity</p></section>'
-def nav(active):
-    parts=[f'<li class="nav-item"><a class="nav-main" href="index.html" data-cube-preview="intro" {"aria-current=page" if active=="Home" else ""}><span class="nav-index" aria-hidden="true">00</span><span>Home</span></a></li>']
-    for i,(name,items) in enumerate(menus):
-        links="".join(f'<a href="{url}">{e(label)}</a>' for url,label in items)
-        preview=f' data-cube-preview="{e(CUBE_PREVIEW[name])}"' if name in CUBE_PREVIEW else ''
-        parts.append(f'<li class="nav-item"><button class="nav-main" aria-expanded="false" aria-controls="menu-{i}"{preview}{(" aria-current=page" if name==active else "")}><span class="nav-index" aria-hidden="true">{i+1:02}</span><span>{e(name)}</span><span class="caret" aria-hidden="true">›</span></button><div class="menu" id="menu-{i}">{links}</div></li>')
-    return '<header class="site-top"><div class="shell bar"><a class="wordmark" href="index.html"><span class="rail-mark" aria-hidden="true">CK<span>_</span></span><span class="wordmark-text"><span class="prompt">chase@</span>ckcameron<span class="teal">.net</span><span class="terminal-cursor" aria-hidden="true"></span></span></a><button class="mobile-toggle" aria-expanded="false" aria-controls="nav">MENU +</button><nav class="nav" id="nav" aria-label="Main navigation"><ul class="nav-list">'+''.join(parts)+'</ul></nav><div class="rail-meta" aria-hidden="true"><span>◇ PROFILE NODE</span><b>CK / 01</b><span>GUEST ACCESS</span></div></div></header>'
+def face_for_page(fname):
+    if fname in {"index.html","terminal.html"}:return "home"
+    if fname in {"about.html","privacy.html"}:return "profile"
+    if fname=="calendar.html":return "calendar"
+    if fname=="advocacy.html":return "community"
+    if fname=="architecture.html" or fname.startswith("software"):return "software"
+    return "career"
 def render(fname,title,active,content):
+    PAGE_CONTENTS[fname]=(title,active,content)
+def cube_hub(fname,overview):
+    face_key=face_for_page(fname)
+    is_detail=fname not in {"index.html","terminal.html","calendar.html"}
+    detail=PAGE_CONTENTS[fname][2] if is_detail else ""
+    faces=[];controls=[]
+    fallback={"home":"index.html","profile":"about.html","software":"software.html","career":"career.html","calendar":"calendar.html","community":"advocacy.html"}
+    for key,position,title,label in CUBE_FACES:
+        selected=key==face_key
+        detail_selected=selected and is_detail
+        detail_content=detail if detail_selected else ""
+        detail_attr="" if detail_selected else " hidden"
+        overview_attr=" hidden" if detail_selected else ""
+        faces.append(f'<section class="cube-face" id="cube-face-{key}" data-face="{key}" data-position="{position}" aria-label="{e(title)} face"><header class="cube-face-heading"><span class="cube-face-kicker">{e(label)}</span><span class="cube-face-label">{e(title)}</span><a class="cube-back" href="index.html#face={key}" data-face-target="{key}"{detail_attr}>‹ Face overview</a></header><div class="cube-face-body" tabindex="0" aria-label="{e(title)} content"><div class="cube-overview"{overview_attr}>{overview[key]}</div><div class="cube-detail" data-page="{e(fname) if detail_selected else ""}"{detail_attr}>{detail_content}</div></div></section>')
+        controls.append(f'<a class="cube-select" href="{fallback[key]}" data-face-target="{key}" aria-controls="cube-face-{key}" aria-current="{str(selected).lower()}">{e(title)}</a>')
+    return '<section class="cube-hub" aria-label="Portfolio navigation cube"><nav class="cube-controls" aria-label="Choose a cube face">'+''.join(controls)+'</nav><div class="cube-scene"><div class="cube-ambient" aria-hidden="true"></div><div class="cube-object" id="portfolio-cube" data-active-face="'+face_key+'">'+''.join(faces)+'</div></div><p class="cube-status" id="cube-status" aria-live="polite">Face '+str([f[0] for f in CUBE_FACES].index(face_key)+1).zfill(2)+' / 06</p></section>'
+def render_document(fname,overview):
+    title=PAGE_CONTENTS[fname][0]
+    page_title="CK Cameron Media, LLC" if fname=="index.html" else "CK Cameron Media, LLC | "+title
+    logo='<span class="company-mark-frame">'+img("assets/brands/ck-cameron-media.png","CK Cameron Media, LLC logo","company-mark")+"</span>"
     head=f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#030509"><meta name="description" content="{e('CK Cameron – engineering leadership, distributed systems, software and community work.')}"><title>{e(title)} | CK Cameron</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/terminal.css"><link rel="stylesheet" href="assets/cyber.css"><link rel="stylesheet" href="assets/hud.css"><link rel="stylesheet" href="assets/cube.css"><script defer src="assets/app.js"></script><script defer src="assets/ascii-shader.js"></script><script defer src="assets/terminal.js"></script><script defer src="assets/cube.js"></script></head>
-<body class="{'home-page' if fname=='index.html' else 'subpage'}"><canvas id="ascii-field" aria-hidden="true"></canvas><a class="skip" href="#main">Skip to content</a>{nav(active)}
-<main id="main" class="shell" tabindex="-1"><div class="holo-tools"><span class="signal">◈ SYSTEM // LOCAL INTERFACE</span><button id="motion-toggle" type="button" aria-pressed="false" class="motion-toggle">Motion: on</button></div>{content}</main>
-<footer class="footer"><div class="shell"><span>{link("mailto:"+P["email"],P["email"],"teal")} · Original work © 2026 CK Cameron / CK Cameron Media, LLC · All rights reserved.</span><span>{link("about.html#connect","Connect")} · {link("privacy.html","Privacy & attribution")} · {link(P["github"],"GitHub ↗")}</span></div></footer></body></html>'''
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><meta name="theme-color" content="#030509"><meta name="description" content="CK Cameron Media, LLC — engineering leadership, distributed systems, software and community work."><title>{e(page_title)}</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/terminal.css"><link rel="stylesheet" href="assets/cyber.css"><link rel="stylesheet" href="assets/hud.css"><link rel="stylesheet" href="assets/cube.css"><script defer src="assets/app.js"></script><script defer src="assets/ascii-shader.js"></script><script defer src="assets/terminal.js"></script><script defer src="assets/cube.js"></script></head>
+<body class="cube-site {'home-page' if fname=='index.html' else 'subpage'}"><canvas id="ascii-field" aria-hidden="true"></canvas><a class="skip" href="#main">Skip to content</a><header class="company-header"><a class="company-brand" href="index.html" data-face-target="home">{logo}<span>CK Cameron Media, LLC</span></a><button id="motion-toggle" type="button" aria-pressed="false" class="motion-toggle">Motion: on</button></header>
+<main id="main" class="shell cube-main" tabindex="-1">{cube_hub(fname,overview)}</main>
+<footer class="footer"><div class="shell"><span>{link("mailto:"+P["email"],P["email"],"teal")} · Original work © 2026 CK Cameron Media, LLC · All rights reserved.</span><span>{link("about.html#connect","Connect")} · {link("privacy.html","Privacy & attribution")} · {link(P["github"],"GitHub ↗")}</span></div></footer></body></html>'''
     (SITE/fname).write_text(head)
 def fdate(value):
     try:return datetime.fromisoformat(value).strftime("%d %b %Y")
@@ -103,30 +102,15 @@ def activity():
     return '<section class="card"><div class="activity-head"><h3>activity.stream</h3><label class="meta" for="feed-filter">Source <select class="filter" id="feed-filter"><option value="all">All sources</option>'+''.join(f'<option>{x}</option>' for x in ["GitHub","CommonWealth","Substack","LinkedIn"])+'</select></label></div><p class="meta" id="feed-count">'+str(len(A.get("entries",[])[:14]))+' updates shown</p>'+''.join(rows)+'<p id="feed-empty" class="empty hidden">No public entries from this source in the latest snapshot.</p><p class="footnote">Last checked: '+e(fdate(A.get("checked_at")) or 'Not yet checked')+'. Public sources only.</p><ul class="status-list">'+statuses+'</ul></section>'
 def calendar():
     rows=[]
-    for item in A.get('events',[]):
-        rows.append(f'<div class="feed-row"><div class="date">{e(fdate(item["date"]))}</div><div>{link(item["url"],item["title"])}<p>{e(item["source"])}</p></div></div>')
-    return '<section class="card"><h3 class="gold">upcoming.public</h3><p>Public appearances, talks, community meetings and events.</p>'+(''.join(rows) or '<div class="empty">No verified upcoming public events in the current snapshot.</div>')+'<p class="footnote">Only deliberately published events appear here. Private calendar details are excluded.</p>'+link("https://commonwealthcollective.website/calendar","Collective calendar ↗","button")+'</section>'
-home=f'''
-<div class="terminal-line"><span class="terminal-dot"></span><span class="prompt">root@portfolio:~$</span> whoami <span class="right">SYSTEMS / SOFTWARE / COMMUNITY</span></div>
-<div class="holo-stage home-command-deck">
-<section class="hero-main cube-panel" aria-labelledby="profile-title"><span class="panel-kicker"><span aria-hidden="true">◈</span> 01 / NAVIGABLE CUBE</span><span class="eyebrow">ENGINEER // ARCHITECT // ORGANIZER</span><h1 id="profile-title"><span>CK</span> Cameron.</h1>{cube_hub()}<p class="cube-tagline">Infrastructure without fragility. Engineering leadership without ego.</p></section>
-<section class="console-panel" aria-labelledby="console-title"><div class="panel-kicker"><span aria-hidden="true">◈</span> 02 / GUEST CONSOLE <a href="terminal.html">FULL SCREEN ↗</a></div><h2 id="console-title" class="visually-hidden">Interactive terminal</h2><section id="portfolio-terminal" class="portfolio-terminal" data-kagi-api="/api/demo"><noscript>Enable JavaScript for the interactive terminal.</noscript></section></section>
-<aside class="terminal-card" aria-label="Profile dossier"><div class="window-bar"><i></i><i></i><i></i><span>03 / profile.json</span></div><div class="profile-shell"><div class="portrait-row">{img("assets/brands/ck.jpg","CK Cameron profile portrait","portrait")}<div><p class="alias">ckcameron</p><span class="meta">Los Angeles, CA<br>People's Republic of Portland, OR</span></div></div><hr class="divider"><dl><dt>role</dt><dd>Engineering leader<br>Enterprise systems architect<br>{e(P["media_title"])}{media_brand()}</dd><dt>focus</dt><dd>Distributed storage · cloud<br>Reliability · security</dd><dt>languages</dt><dd>EN · JP · DE · ES</dd><dt>interests</dt><dd>Systems · mutual aid · cats</dd></dl><hr class="divider"><div class="cmd">$ cat about_me.md<br>{link("about.html","Read more ↗")} · {link("mailto:"+P["email"],P["email"])}<br>{link("about.html#contact-key","GPG / public key ↗")} · {link("https://commonwealthcollective.website/","CommonWealth ↗")}</div></div></aside>
-</div>
-<div class="metrics"><div class="metric"><b>Multi-EB</b><span>Built multi-exabyte national laboratory storage</span></div><div class="metric"><b>{e(P["leadership"]["team_scope"])}</b><span>People in teams and organizations I’ve managed</span></div><div class="metric"><b>3–5</b><span>Engineering managers reporting to me</span></div><div class="metric"><b>65%</b><span>Support resolution time reduction</span></div></div>
-<section class="card home-summary" aria-label="Portfolio overview"><p class="lead">I design, build and lead complex distributed systems, from exabyte-scale object storage to enterprise cloud platforms and robotics infrastructure. I also build open-source software and community institutions, because technology should serve people.</p>{buttons([("career.html","01 / VIEW CV"),("achievements.html","02 / CASE STUDIES"),("software.html","03 / SOFTWARE"),("advocacy.html","04 / COMMUNITY"),("terminal.html","05 / TERMINAL"),("https://commonwealthcollective.website/","06 / COMMONWEALTH ↗")])}</section>
-{heading("Latest activity","tail -f public.log")}
-<div class="two-col">{activity()}<div>{calendar()}<div class="spacer"></div>{card("Featured project: Kagi","Rust distributed object storage with Raft metadata, failure-aware placement, erasure coding and an experimental web console.",buttons([("software-kagi.html","Explore Kagi"),(P["projects"][0]["url"],"GitHub ↗")]))}</div></div>
-{heading("Selected work at scale","projects.index")}
-{case_cards([row for row in CASES if row["id"] in {"national-labs","amazon-risk","graymatter-infrastructure","dlr"}])}
-{buttons([("achievements.html","All major case studies")])}
-{heading("Where I’ve worked","experience.index")}
-<div class="brand-strip">{''.join(logo_link(x) for x in P["career"])}</div>
-<p class="footnote">Organization marks identify past professional experience, not sponsorship or endorsement.</p>'''
-render("index.html","Engineering portfolio","Home",home)
-terminal=desc("06 / terminal","Guest console","Launch a real, offline Zsh Linux guest. Navigate portfolio pages, find Easter eggs and try Kagi; there is no remote host shell or persistent visitor state.")
-terminal+='<section id="portfolio-terminal" class="portfolio-terminal" data-kagi-api="/api/demo"><noscript>Enable JavaScript for the interactive terminal.</noscript></section>'+buttons([("architecture.html","Architecture & deployment"),("software-kagi.html","Kagi project")])
+    for item in A.get("events",[]):
+        if item.get("source") != "Public calendar":continue
+        rows.append(f'<div class="feed-row"><div class="date">{e(fdate(item["date"]))}</div><div>{link(item["url"],item["title"])}<p>Personal public calendar</p></div></div>')
+    status=A.get("statuses",{}).get("Public calendar","not configured · personal public calendar only")
+    return '<section class="card"><h2>Upcoming personal public events</h2><p class="meta">'+e(status)+'</p>'+(''.join(rows) or '<div class="empty">No verified upcoming personal public events are published in the current snapshot.</div>')+'<p class="footnote">Only deliberately published personal events appear here. Private calendar entries and organizational calendars are excluded.</p></section>'
+terminal='<section id="portfolio-terminal" class="portfolio-terminal" data-kagi-api="/api/demo"><noscript>Enable JavaScript to run the real browser-local Zsh guest.</noscript></section>'
+render("index.html","Engineering portfolio","Home",terminal)
 render("terminal.html","Interactive terminal","Terminal",terminal)
+render("calendar.html","Personal public calendar","Calendar",calendar())
 site_diagram,kagi_diagram,aws_diagram=views()
 architecture=desc("07 / architecture","Under the hood","Three logical diagrams reveal how the public portfolio, Kagi object store, and the proposed on-demand AWS sandbox work. Motion can be disabled in the page controls.")
 architecture+=heading("01 / Portfolio build and delivery")+site_diagram+card("Multi-region static origin, dynamic public data","The build retrieves deliberately public data, generates static HTML, and validates it. CloudFront automatically scales global edge delivery and combines Shield Standard with WAF request filtering and rate limits. The primary private, versioned AES-256 encrypted S3 Standard origin in us-west-2 replicates new object versions asynchronously to us-east-2; CloudFront can fail over static reads to the replica on defined origin errors. Both buckets span at least three AZs. The custom-domain plan supports TLS 1.2 and 1.3; hybrid ML-KEM is available only on compatible TLS 1.3 clients. Live handshake, recovery and SSL Labs checks are required; no verified grade or complete post-quantum claim is made yet.")
@@ -206,5 +190,15 @@ privacy+=card("Public data only","The site displays public article links, public
 if (ROOT/"data/brands.json").exists():privacy+='<div class="card"><ul>'+''.join(f'<li>{link(x["source"],x["file"]+" · source")}</li>' for x in json.loads((ROOT/"data/brands.json").read_text()))+'</ul></div>'
 render("privacy.html","Privacy & attribution","About me",privacy)
 (SITE/"assets/favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect rx="10" width="64" height="64" fill="#101a29"/><path d="m13 20 13 12-13 12m17 0h20" fill="none" stroke="#57e2c6" stroke-width="6"/></svg>')
+# Each face contains actual usable content, not an icon linking to a duplicate
+# rectangular dashboard. All long-form pages are rendered into their owning
+# face on direct URLs as well as same-document navigation.
+profile_overview=f"""<section class="card profile-json"><div class="portrait-row">{img("assets/brands/ck.jpg","CK Cameron profile portrait","portrait")}<div><h2>CK Cameron</h2><p class="meta">Los Angeles, CA · People's Republic of Portland, OR</p></div></div><dl><dt>role</dt><dd>Engineering leader · Enterprise systems architect<br>{e(P["media_title"])}</dd><dt>focus</dt><dd>Distributed storage · cloud · reliability · security</dd><dt>languages</dt><dd>EN · JP · DE · ES</dd><dt>interests</dt><dd>Systems · mutual aid · cats</dd></dl><p>I design, build and lead complex distributed systems and community institutions.</p>{buttons([("about.html","About me"),("about.html#interests","Interests"),("about.html#values","Values"),("about.html#connect","Connect"),("about.html#contact-key","Public key"),("mailto:"+P["email"],"Email")])}</section>"""
+career_overview=f"""<div class="metrics"><div class="metric"><b>Multi-EB</b><span>National laboratory storage</span></div><div class="metric"><b>{e(P["leadership"]["team_scope"])}</b><span>Teams &amp; organizations</span></div><div class="metric"><b>3–5</b><span>Engineering managers reporting</span></div><div class="metric"><b>65%</b><span>Support resolution reduction</span></div></div>{buttons([("career.html","Curriculum vitae"),("leadership.html","Leadership"),("achievements.html","Case studies"),("skills.html","Technologies & skills"),("education.html","Education")])}<h2>Career</h2>{buttons([(f"career-{x['id']}.html",x['company']) for x in P["career"]])}<div class="brand-strip">{''.join(logo_link(x) for x in P["career"])}</div>"""
+software_overview=card("Featured: Kagi","Rust distributed object storage, failure-aware placement, Raft metadata and erasure coding.",buttons([("software-kagi.html","Explore Kagi"),(P["projects"][0]["url"],"GitHub ↗")]))+heading("Open source projects")+buttons([(f"software-{x['id']}.html",x['name']) for x in P["projects"]])+buttons([("software.html","All projects"),("architecture.html","Architecture"),("architecture.html#deploy","Deployment templates")])
+community_overview=card("Advocacy & community","Mutual aid, community institutions and open knowledge.",buttons([("advocacy.html","Community work"),("advocacy.html#commonwealth","CommonWealth Collective"),("https://commonwealthcollective.website/","Collective website ↗")]))+heading("Latest public activity")+activity()
+overview={"home":terminal,"profile":profile_overview,"career":career_overview,"software":software_overview,"calendar":calendar(),"community":community_overview}
+for fname in PAGE_CONTENTS:render_document(fname,overview)
+
 # Static HTTPS hosting artifacts: no private dates, API credentials or source configuration are published.
 print("Built",len(list(SITE.glob("*.html"))),"pages")
