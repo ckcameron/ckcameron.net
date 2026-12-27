@@ -167,6 +167,46 @@
         "PQ crypto",
         "CUDA",
         "Rust"
+      ],
+      "languages": [
+        "Rust (core)",
+        "C/C++ and CUDA (native acceleration)",
+        "Python, Go and Shell (tools)",
+        "JavaScript, CSS and HTML (console)",
+        "SysML (models)"
+      ],
+      "technologies": [
+        "Raft consensus, failure-domain placement, erasure coding",
+        "S3-compatible interfaces, virtual block paths",
+        "CUDA/native codecs, Linux eBPF, container tooling"
+      ],
+      "architecture": "Client interfaces route to authoritative Raft metadata and failure-aware placement; distributed fragments live on storage nodes. The planner derives a candidate layout. Experimental disposable cluster, not production proof.",
+      "flow": [
+        "S3 / namespace / block",
+        "Raft metadata + placement",
+        "Distributed storage nodes"
+      ],
+      "resources": [
+        [
+          "Architecture",
+          "docs/ARCHITECTURE.md"
+        ],
+        [
+          "Planner",
+          "docs/MONTECARLO.md"
+        ],
+        [
+          "Container demo guide",
+          "deploy/demo/README.md"
+        ],
+        [
+          "Lab script",
+          "kagi-lab.py"
+        ],
+        [
+          "Build validation",
+          "BUILD-VALIDATION.md"
+        ]
       ]
     },
     {
@@ -182,6 +222,44 @@
         "FreeBSD",
         "XNU",
         "ARM64"
+      ],
+      "languages": [
+        "C",
+        "Shell",
+        "Makefile"
+      ],
+      "technologies": [
+        "FreeBSD 16-CURRENT / ARM64",
+        "KLD modules and FKI interface",
+        "PAC, memory geometry and translation-table research"
+      ],
+      "architecture": "Early two-module prototype: hosted-XNU bootstrap consumer requests host capabilities and preliminary memory services from an FKI provider. XNU execution and activation of page translations are not implemented.",
+      "flow": [
+        "XNU bootstrap KLD",
+        "Host-neutral FKI",
+        "FreeBSD / arm64 host KLD"
+      ],
+      "resources": [
+        [
+          "Build instructions",
+          "README.md#build-and-checks"
+        ],
+        [
+          "FKI porting map",
+          "docs/xnulinux-fki-v5.md"
+        ],
+        [
+          "ARM64 translation design",
+          "docs/arm64-translation-maintenance.md"
+        ],
+        [
+          "Validation checklist",
+          "docs/validation-matrix.md"
+        ],
+        [
+          "Kernel Makefile",
+          "Makefile"
+        ]
       ]
     },
     {
@@ -196,6 +274,39 @@
         "FreeBSD",
         "Linux ABI",
         "Kernel"
+      ],
+      "languages": [
+        "C (kernel compatibility)",
+        "C++, Assembly, Shell, Makefile and other languages (upstream tree)"
+      ],
+      "technologies": [
+        "FreeBSD kernel, Linux ABI",
+        "Syscall compatibility, native build tooling",
+        "Upstream FreeBSD tests and release infrastructure"
+      ],
+      "architecture": "The upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.",
+      "flow": [
+        "Linux userland calls",
+        "FreeBSD Linuxulator",
+        "FreeBSD kernel services"
+      ],
+      "resources": [
+        [
+          "Source roadmap",
+          "README.md"
+        ],
+        [
+          "Kernel tree",
+          "sys/README.md"
+        ],
+        [
+          "Build instructions",
+          "Makefile"
+        ],
+        [
+          "Release tooling",
+          "release/"
+        ]
       ]
     },
     {
@@ -211,6 +322,40 @@
         "Networking",
         "Python",
         "Automation"
+      ],
+      "languages": [
+        "Python",
+        "C (eBPF)",
+        "Shell"
+      ],
+      "technologies": [
+        "DNS enrichment, IPv4/IPv6 optimization",
+        "FireHOL iprange, ipset/iptables",
+        "Unbound, dnscrypt-proxy, TCP Wrappers, TC eBPF"
+      ],
+      "architecture": "Mixed feeds are parsed and optionally resolved, then deduplicated into lists and self-contained installer bundles. Enforcement is separate and opt-in, with documented recovery.",
+      "flow": [
+        "IP/domain feeds",
+        "Parser + DNS + optimizer",
+        "Lists + inspected installers"
+      ],
+      "resources": [
+        [
+          "Getting started",
+          "docs/wiki/Getting-Started.md"
+        ],
+        [
+          "Deployment guide",
+          "docs/wiki/Deployment.md"
+        ],
+        [
+          "eBPF docs",
+          "docs/wiki/eBPF.md"
+        ],
+        [
+          "CLI entry",
+          "blocklists"
+        ]
       ]
     },
     {
@@ -225,6 +370,38 @@
         "CLI",
         "Python",
         "Documentation"
+      ],
+      "languages": [
+        "Python"
+      ],
+      "technologies": [
+        "Python CLI and standard library",
+        "Local SQLite registry, JSON receipts",
+        "Interactive publisher signup and removal documentation"
+      ],
+      "architecture": "A local registry supports the consenting recipient: review a source, personally decide what to submit at its publisher, and record the result. No service is hosted and this is not a third-party signup engine.",
+      "flow": [
+        "Local source registry",
+        "Human-reviewed publisher page",
+        "Local result receipt"
+      ],
+      "resources": [
+        [
+          "Scope and installation",
+          "README.md"
+        ],
+        [
+          "Command reference",
+          "docs/COMMANDS.md"
+        ],
+        [
+          "Source directory",
+          "SOURCES.md"
+        ],
+        [
+          "Python packaging",
+          "pyproject.toml"
+        ]
       ]
     },
     {
@@ -242,6 +419,101 @@
         "AWS",
         "Privacy",
         "Community"
+      ],
+      "languages": [
+        "TypeScript / JavaScript",
+        "Python",
+        "PL/pgSQL",
+        "HCL, Shell, CSS, HTML"
+      ],
+      "technologies": [
+        "React 19, Vite, Lucide",
+        "AWS Cognito, Aurora PostgreSQL (target)",
+        "AWS S3 media and archives, Terraform, CI"
+      ],
+      "architecture": "Public React site and separately protected volunteer/administrative workflows; target Cognito authentication and Aurora PostgreSQL Global Database, isolated media/recording storage. Source, test deployment and production launch are separate milestones.",
+      "flow": [
+        "Public/volunteer routes",
+        "Auth + API boundary",
+        "Aurora and private storage (target)"
+      ],
+      "resources": [
+        [
+          "Architecture map",
+          "docs/architecture-map.md"
+        ],
+        [
+          "Editable diagram",
+          "docs/diagrams/system-map.dot"
+        ],
+        [
+          "Production plan",
+          "docs/production-architecture.md"
+        ],
+        [
+          "Aurora Terraform module",
+          "infra/aws/aurora-global/"
+        ],
+        [
+          "Database schema",
+          "database/aurora/"
+        ]
+      ]
+    },
+    {
+      "id": "portfolio",
+      "name": "ckcameron.net",
+      "url": "https://github.com/ckcameron/ckcameron.net",
+      "site": "https://www.ckcameron.net/",
+      "status": "Live portfolio · original work all rights reserved",
+      "language": "Python / JavaScript",
+      "summary": "Cyberpunk six-face portfolio with a real browser-local Linux/Zsh environment, public activity and reproducible AWS infrastructure.",
+      "details": "Deterministic static build, CloudFront/S3 delivery with replicated static assets, no visitor shell on AWS. Optional Kagi native sandbox is separate and gated.",
+      "tags": [
+        "AWS",
+        "Static builds",
+        "Virtualization",
+        "IaC"
+      ],
+      "languages": [
+        "Python",
+        "JavaScript",
+        "HTML/CSS",
+        "Shell",
+        "HCL"
+      ],
+      "technologies": [
+        "CloudFront, S3 cross-region replication, AWS WAF",
+        "CloudFormation, Terraform, GitHub Actions OIDC",
+        "v86 / WebAssembly, Linux / Zsh"
+      ],
+      "architecture": "Public-source ingestion and checked static build produce versioned private S3 objects in us-west-2, replicated to us-east-2 and served by CloudFront. Zsh VM runs locally in a browser worker; Kagi has a separate, bounded optional cloud architecture.",
+      "flow": [
+        "Public sources + CI build",
+        "S3 (west → east replica)",
+        "CloudFront + browser-local VM"
+      ],
+      "resources": [
+        [
+          "Source and IaC",
+          "README.md"
+        ],
+        [
+          "Edge CloudFormation",
+          "infrastructure/site.yaml"
+        ],
+        [
+          "Storage CloudFormation",
+          "infrastructure/storage.yaml"
+        ],
+        [
+          "Terraform modules",
+          "infrastructure/terraform/"
+        ],
+        [
+          "Browser VM guide",
+          "docs/browser-zsh.md"
+        ]
       ]
     }
   ],
@@ -389,11 +661,18 @@
       "Project and stakeholder management",
       "Risk management",
       "Sociological analysis",
-      "Team leadership at scales from 5 to over 150 people",
+      "Led teams as small as 3; built department with CTO to nearly 200 people",
       "Cross-organizational facilitation and career development",
       "Navigating adverse circumstances and evolving stakeholders",
       "Complex, long-term initiative leadership",
-      "Organizational power dynamics"
+      "Organizational power dynamics",
+      "Evidence-based decision making",
+      "Compliance-aware leadership",
+      "Executive communication",
+      "Enterprise-wide initiative leadership",
+      "Creative problem solving",
+      "Integrity and accountability",
+      "Coaching and mediation"
     ]
   },
   "languages": [
@@ -937,6 +1216,90 @@
       "url": null,
       "logo": null,
       "additional_customer": true
+    },
+    {
+      "id": "paramount-studios",
+      "name": "Paramount Studios",
+      "url": null,
+      "logo": null,
+      "additional_partner": true
+    },
+    {
+      "id": "smithsonian",
+      "name": "Smithsonian Institution",
+      "url": null,
+      "logo": null,
+      "additional_partner": true
+    },
+    {
+      "id": "intel",
+      "name": "Intel",
+      "url": null,
+      "logo": null,
+      "additional_partner": true
+    },
+    {
+      "id": "daimler-truck-na",
+      "name": "Daimler Truck North America",
+      "url": null,
+      "logo": null,
+      "additional_partner": true
+    },
+    {
+      "id": "disney",
+      "name": "Disney",
+      "url": null,
+      "logo": null,
+      "additional_partner": true
+    },
+    {
+      "id": "washington-public-health",
+      "name": "Washington Department of Public Health",
+      "url": null,
+      "logo": null,
+      "additional_partner": true
+    },
+    {
+      "id": "cox-communications",
+      "name": "Cox Communications",
+      "url": null,
+      "logo": null,
+      "additional_partner": true
+    },
+    {
+      "id": "time-warner",
+      "name": "Time Warner",
+      "url": null,
+      "logo": null,
+      "additional_partner": true
+    },
+    {
+      "id": "hpe",
+      "name": "Hewlett Packard Enterprise",
+      "url": null,
+      "logo": null,
+      "additional_partner": true
+    },
+    {
+      "id": "epic-systems",
+      "name": "Epic Systems",
+      "url": null,
+      "logo": null,
+      "additional_partner": true
+    },
+    {
+      "id": "apple",
+      "name": "Apple",
+      "url": null,
+      "logo": null,
+      "additional_partner": true
+    },
+    {
+      "id": "google",
+      "name": "Google",
+      "url": null,
+      "logo": null,
+      "additional_partner": true
     }
   ],
   "gpg": {
@@ -949,10 +1312,82 @@
   },
   "media_logo": "ck-cameron-media.png",
   "leadership": {
-    "team_scope": "5–150+",
+    "team_scope": "3",
     "direct_manager_reports": "3–5",
-    "summary": "I have managed teams of five people through organizations of more than 150 people at a time. In a manager-of-managers role, I had three to five engineering managers reporting directly to me. I view management as facilitating each team member’s relationship to the wider organization, helping people make the most of their skills and find satisfaction in their roles.",
-    "philosophy": "I approach management as a facilitative role: understand the strengths and aspirations of each person, help them build meaningful relationships with the rest of the organization, and create conditions in which they can develop their skills and take satisfaction in their work.",
-    "complexity": "I have extensive experience navigating adverse circumstances, continually evolving stakeholder groups and volatile organizational power dynamics, while leading complex and long-term initiatives. I work to make the tradeoffs legible, sustain alignment as priorities and relationships shift, and keep teams focused on outcomes."
-  }
+    "summary": "I have led teams as small as three and, with the CTO, built and scaled an engineering department from the ground up to nearly 200 people. I have directly supervised individual contributors, teams and managers, including three to five engineering managers in a manager-of-managers role. I use coaching, mentoring and facilitation to help people develop, align stakeholders and deliver measurable results.",
+    "philosophy": "I approach management as a facilitative role: understand the strengths and aspirations of each person, help them build meaningful relationships with the rest of the organization, and create conditions in which they can develop their skills and take satisfaction in their work. My approach draws on extensive coaching, mentoring and mediation techniques.",
+    "complexity": "I have extensive experience navigating adverse circumstances, continually evolving stakeholder groups and volatile organizational power dynamics, while leading complex and long-term initiatives. I work to make the tradeoffs legible, sustain alignment as priorities and relationships shift, and keep teams focused on outcomes.",
+    "department_scale": "Nearly 200",
+    "strengths": "Integrity and accountability guide my work. I bring deep technical judgment, mediation, creative vision and clear communication to difficult problems. I am compliance-aware and evidence-based, with experience developing organizations and driving enterprise-wide initiatives. Colleagues have repeatedly recognized me for solving problems previously thought impossible. I am always a student, pushing myself to grow and evolve."
+  },
+  "programming_languages": [
+    "Rust",
+    "C",
+    "C++",
+    "Python",
+    "Ruby",
+    "Shell",
+    "TypeScript",
+    "Ada",
+    "Zig"
+  ],
+  "experience_years": [
+    [
+      "Engineering",
+      "18"
+    ],
+    [
+      "Software development",
+      "24"
+    ],
+    [
+      "Project management & consulting",
+      "15"
+    ],
+    [
+      "Engineering leadership & management",
+      "12"
+    ]
+  ],
+  "technical_accomplishments": [
+    {
+      "title": "Novel infrastructure automation & change testing systems",
+      "body": "Designed novel infrastructure automation and change-validation systems. At Cloudmark, Git-driven Puppet, Ruby and Python automation and infrastructure change testing helped make maintenance more repeatable and reduced interruptions; I also established repeatable release and quality-control systems at GrayMatter Robotics.",
+      "links": [
+        [
+          "career-cloudmark.html",
+          "Cloudmark experience"
+        ],
+        [
+          "career-graymatter.html",
+          "GrayMatter Robotics experience"
+        ]
+      ]
+    },
+    {
+      "title": "Remote systems replication frameworks",
+      "body": "Created remote systems replication frameworks and operational tooling for distributed infrastructure at Scality, combining replication with data-integrity checks and recovery automation. These capabilities supported more repeatable operation and disaster recovery.",
+      "links": [
+        [
+          "career-scality.html",
+          "Scality experience"
+        ]
+      ]
+    },
+    {
+      "title": "Legacy systems adapted to containerized architectures",
+      "body": "Adapted legacy systems into containerized architectures, bringing application modernization and migration experience from AWS Professional Services together with cloud-native release infrastructure and engineering workflows at GrayMatter Robotics. The focus was making systems deployable, maintainable and testable rather than merely moving them into containers.",
+      "links": [
+        [
+          "career-aws.html",
+          "AWS Professional Services experience"
+        ],
+        [
+          "career-graymatter.html",
+          "GrayMatter Robotics experience"
+        ]
+      ]
+    }
+  ],
+  "education_perspective": "My education in the social sciences gives me a distinctive perspective as an engineer. Sociology taught me to understand how institutions work, navigate interpersonal and organizational dynamics, and recognize the forces shaping how groups make decisions. These skills have been the bedrock of my engineering leadership. I approach problems a little differently from many engineers, which helps me turn the highly technical into the understandable, collaborate across functions, facilitate between stakeholders and connect engineering decisions to the needs of the wider organization."
 }
