@@ -72,3 +72,40 @@ Primary documentation:
 - [ACM certificate request fields](https://docs.aws.amazon.com/acm/latest/APIReference/API_RequestCertificate.html)
 - [CloudFront distribution fields](https://docs.aws.amazon.com/cloudfront/latest/APIReference/API_DistributionConfig.html)
 - [CloudFront FAQ: HTTP/3](https://aws.amazon.com/cloudfront/faqs/)
+
+
+## Renegotiation, stateful session caching and ALPN/NPN
+
+CloudFront explicitly does **not** support TLS renegotiation for viewer or
+origin requests to prevent renegotiation attacks. TLS 1.3 removed
+renegotiation; HTTP/2 over TLS 1.2 prohibits it independently. RFC 5746
+secure-renegotiation signaling in a TLS 1.2 handshake does not prove that
+client-initiated renegotiation is allowed. The verifier never initiates
+renegotiation, and no CloudFront configuration switch exists.
+
+Session tickets and stateful session-ID caching are distinct resumption
+mechanisms. CloudFront documents managed ticket-based resumption; a successful
+TLS 1.3 ticket reconnect does not prove that TLS 1.2 stateful session caching
+is available. The direct verifier now disables TLS tickets for one TLS 1.2
+handshake, checks for a nonempty session ID without exposing its value, and
+makes at most one ticket-disabled reconnect. Positive reuse establishes
+stateful resumption in the sampled edge; a fresh session or missing ID does
+not establish global absence (a different edge can miss a cache). No
+customer-controlled CloudFront session-cache or ticket-lifetime switch is
+exposed.
+
+ALPN is the standardized negotiation mechanism (RFC 7301), required for
+HTTP/2 over TLS. The verifier offers h2 and http/1.1 separately under TLS 1.2
+and verifies the selected protocol and hostname certificate. It optionally
+offers legacy Next Protocol Negotiation (NPN) **without** ALPN once, under
+TLS 1.2 only, to report observed negotiation rather than infer support.
+No protocol minimum is lowered, no legacy cipher is enabled, and NPN
+is never required for successful modern HTTPS. These are handshake tests;
+they do not send HTTP/2 requests on the ALPN-only connection.
+
+References:
+- [CloudFront policy on renegotiation](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https.html)
+- [AWS managed session tickets](https://aws.amazon.com/about-aws/whats-new/2014/08/20/amazon-cloudfront-adds-support-for-advanced-ssl-features/)
+- [RFC 7301 ALPN](https://www.rfc-editor.org/rfc/rfc7301.html)
+- [RFC 9113 HTTP/2](https://www.rfc-editor.org/rfc/rfc9113.html)
+- [RFC 9325 TLS recommendations](https://www.rfc-editor.org/rfc/rfc9325.html)

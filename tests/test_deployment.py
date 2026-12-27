@@ -88,6 +88,17 @@ class DeploymentTests(unittest.TestCase):
         self.assertIn("max-age=31536000; includeSubDomains; preload",site)
         self.assertIn("'strict-transport-security': {value: '${HstsHeader}'}",site)
         self.assertIn("HstsHeader: !FindInMap [HstsSettings, !Ref HstsMode, Header]",site)
+    def test_transport_session_probe_is_bounded(self):
+        verify=(INFRA/"verify-tls.sh").read_text()
+        self.assertIn('-tls1_2 -no_ticket -sess_out',verify)
+        self.assertIn('-tls1_2 -no_ticket -sess_in',verify)
+        self.assertEqual(verify.count('-no_ticket -sess_in'),1)
+        self.assertIn('Reused, TLSv1.2',verify)
+        self.assertIn('for proto in h2 http/1.1',verify)
+        self.assertIn('-nextprotoneg',verify)
+        self.assertIn('no renegotiation attempted',verify)
+        self.assertNotIn('-client_renegotiation',verify)
+        self.assertIn('umask 077',verify)
     def test_regional_and_edge_contract(self):
         deploy=(INFRA/"deploy-site.sh").read_text()
         for region in ("us-west-2","us-east-2","us-east-1"):

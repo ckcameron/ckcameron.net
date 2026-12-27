@@ -92,5 +92,47 @@ if [[ -s "$dir/session" ]]; then
 else
   echo 'Ticket not observed in this sample; provider-managed resumption not verified.'
 fi
+echo "=== TLS 1.2 stateful session-ID resumption, tickets disabled ==="
+# One bounded read-only request and at most one reconnect. A session file may
+# contain secrets; keep it private and never log the identifier or master key.
+timeout 20 openssl s_client "${base[@]}" -tls1_2 -no_ticket -sess_out "$dir/session-id" -ign_eof <"$dir/request" >"$dir/id-handshake" 2>&1 || true
+if [[ -s "$dir/session-id" ]] && openssl sess_id -in "$dir/session-id" -noout -text | grep -Eq 'Session-ID: [0-9A-Fa-f]+'; then
+  echo 'TLS 1.2 nonempty session ID observed with ticket negotiation disabled.'
+  timeout 20 openssl s_client "${base[@]}" -tls1_2 -no_ticket -sess_in "$dir/session-id" -ign_eof <"$dir/request" >"$dir/id-resume" 2>&1 || true
+  if grep -q 'Reused, TLSv1.2' "$dir/id-resume"; then
+    echo 'TLS 1.2 session-ID resumption observed (stateful cache path, not a session ticket).'
+  else
+    echo 'TLS 1.2 session-ID resumption not observed in one reconnect; edge-local cache or service limits unknown.'
+  fi
+else
+  echo 'TLS 1.2 nonempty session ID not observed with tickets disabled; stateful cache not verified.'
+fi
+# RFC 5746 secure-renegotiation signaling is not permission to initiate
+# renegotiation; CloudFront intentionally refuses it. Do not attempt any.
+grep -E '^Secure Renegotiation (IS|IS NOT) supported' "$dir/id-handshake" || true
+echo 'CloudFront does not support client-initiated renegotiation; no renegotiation attempted.'
+echo "=== Modern ALPN negotiation ==="
+for proto in h2 http/1.1; do
+  result=$(timeout 20 openssl s_client "${base[@]}" -tls1_2 -alpn "$proto" </dev/null 2>&1 || true)
+  if grep -Fxq "ALPN protocol: $proto" <<<"$result" && grep -q 'Verify return code: 0 (ok)' <<<"$result"; then
+    echo "TLS 1.2 ALPN $proto negotiated and certificate verified."
+  else
+    echo "ALPN $proto was not verified." >&2; exit 1
+  fi
+done
+echo "=== Optional legacy NPN-only sample ==="
+if openssl s_client -help 2>&1 | grep -q -- '-nextprotoneg'; then
+  # No ALPN offer in this sample: NPN alone, same verified TLS 1.2 minimum.
+  npn=$(timeout 20 openssl s_client "${base[@]}" -tls1_2 -nextprotoneg 'h2,http/1.1' </dev/null 2>&1 || true)
+  if grep -Eq '^Next protocol:.*(h2|http/1\.1)' <<<"$npn" && grep -q 'Verify return code: 0 (ok)' <<<"$npn"; then
+    echo 'Legacy NPN-only negotiation observed in this edge sample.'
+  elif grep -q 'Verify return code: 0 (ok)' <<<"$npn"; then
+    echo 'NPN-only handshake completed, but no NPN protocol selected; ALPN is the supported modern mechanism.'
+  else
+    echo 'NPN-only probe inconclusive; no legacy protocol support asserted.'
+  fi
+else
+  echo 'OpenSSL build lacks the NPN option; no NPN claim.'
+fi
 echo "Independent SSL Labs test: https://www.ssllabs.com/ssltest/analyze.html?d=$host"
 echo 'Verified public-edge checks only; no origin, certificate-signature PQ or SSL Labs grade assertion.'
