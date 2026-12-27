@@ -1,6 +1,6 @@
 # ckcameron.net · CK Cameron's portfolio
 
-A terminal-inspired, accessible static portfolio: career and individual job panels, independent software, open-source and community advocacy, accomplishments, leadership, PSU education, skills and languages, personal values, illustrated interests, and public activity/calendar. Ten detailed, linked case studies describe CK’s personally led scientific storage, global transportation, enterprise migration and robotics work; organization names and marks are for identification, not endorsement.
+An accessible six-face 3D portfolio: default CK Cameron profile, Development, Career, Activism and volunteering, Personal, and a dedicated auto-start real Zsh Terminal. Collective and Services Offered have visible sub-tabs and independent URLs. Content includes career and individual job panels, independent software, open-source and community advocacy, accomplishments, leadership, PSU education, skills and languages, personal values, illustrated interests, and public activity/calendar. Ten detailed, linked case studies describe CK’s personally led scientific storage, global transportation, enterprise migration and robotics work; organization names and marks are for identification, not endorsement.
 
 ## Local development
 
@@ -15,6 +15,8 @@ python3 -m http.server --directory site 8080
 ```
 
 Edit `data/profile.json` for biography and projects and `data/public-sources.json` for explicitly public feed/calendar sources. The GitHub feed uses public activity and the latest public commit of allowlisted repositories, CommonWealth uses its public announcements and events endpoints, and the Substack connector reads RSS/Atom. LinkedIn posts and personal calendar entries require a curated, deliberately public export; no private calendar or authenticated social feed is scraped. Status labels show when a source cannot be reached or is unconfigured. Patreon and Discord URLs are optional and not invented. No full public event details or third-party scripts are embedded.
+
+The main-only validation and delivery workflow refreshes these public feeds every six hours and on manual dispatch. It checks the tracked snapshot deterministically before refreshing, rebuilds and validates the refreshed pages, and passes them through the existing scoped OIDC, immutable guest-source, replication and live publication checks. Failed ordinary feeds retain the checked-in last public snapshot and display an unavailable status; unverified or unavailable personal calendar feeds do not publish stale events. LinkedIn and calendar require explicit public URLs, not private feed credentials.
 
 The generated `site/` directory is the only deployable artifact. All logo sources are recorded in `data/brands.json` and credited on the site. The profile portrait is the existing public GitHub avatar; interest illustrations are original SVG assets. Logo use is nominative only, not a claim of endorsement.
 

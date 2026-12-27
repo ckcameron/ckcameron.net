@@ -2,7 +2,7 @@
  * Never invokes a live Kagi operation or location request. */
 const assert=require('node:assert/strict');
 let pw;try{pw=require('playwright');}catch(_){pw=require('playwright-core');}
-const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
+const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
 (async()=>{
  const launch={headless:true};if(process.env.CHROMIUM_EXECUTABLE)launch.executablePath=process.env.CHROMIUM_EXECUTABLE;
  if(process.env.CHROMIUM_NO_SANDBOX==='1')launch.args=['--no-sandbox','--disable-dev-shm-usage','--single-process'];
@@ -16,7 +16,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  assert.doesNotMatch(await log.innerText(),/diagnostics|inspect/i);
  const boot=async()=>{await page.getByRole('button',{name:'Start Zsh'}).click();await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});};
  const input=page.locator('#portfolio-command');
- const ready=()=>page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.trim().endsWith('❯'),{},{timeout:60000});
+ const ready=()=>page.waitForFunction(()=>{const caret=document.querySelector('.pt-native-row .pt-native-caret');if(!caret)return false;let prefix='';for(let n=caret.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
  const send=async(line,pattern,timeout=60000)=>{
   await ready();
   await input.fill(line);
@@ -86,7 +86,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  await page.locator('.cube-select[data-face-target=profile]').click();
  await page.locator('#cube-face-profile').getByRole('link',{name:'About me',exact:true}).click();
  await page.waitForURL('**/about.html');await page.locator('.cube-select[data-face-target=home]').click();
- await page.waitForURL('**/index.html');
+ await page.waitForURL('**/terminal.html');
  await send('if [[ -f ~/ephemeral.txt ]]; then echo PERSISTED_ACROSS_FACES; fi','PERSISTED_ACROSS_FACES$');
  await page.getByRole('button',{name:'Stop Zsh'}).click();await page.getByText('ZSH / DISCONNECTED',{exact:true}).waitFor();
  await boot();await send('if [[ -e ~/ephemeral.txt ]]; then echo FAILED_PERSIST; else echo RAM_CLEAN; fi','RAM_CLEAN$');
