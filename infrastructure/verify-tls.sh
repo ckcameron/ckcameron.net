@@ -53,8 +53,18 @@ if curl -V | grep -q HTTP3; then
   version=$(curl --noproxy '*' --http3-only -fsS -o /dev/null -w '%{http_version}' --max-time 20 "https://$host/")
   [[ "$version" == 3 ]] || { echo 'HTTP/3 negotiation failed'; exit 1; }
   echo 'HTTP/3 negotiated'
+elif openssl s_client -help 2>&1 | grep -q -- '-quic'; then
+  # OpenSSL can verify a QUIC/TLS handshake and h3 ALPN but is not an HTTP/3
+  # client. Never equate handshake success with an HTTP request/response.
+  quic=$(timeout 20 openssl s_client "${base[@]}" -quic -alpn h3 </dev/null 2>&1 || true)
+  if grep -q 'ALPN protocol: h3' <<<"$quic" && grep -q 'Verify return code: 0 (ok)' <<<"$quic"; then
+    echo 'QUIC/TLS handshake with h3 ALPN and certificate verification observed; HTTP/3 request not tested.'
+  else
+    echo 'QUIC/TLS fallback handshake inconclusive on this runner; HTTP/3 request not tested.'
+  fi
+  grep -i '^alt-svc:' <<<"$headers" || true
 else
-  echo 'HTTP/3 client unavailable; Alt-Svc advertisement is not a QUIC handshake.'
+  echo 'HTTP/3 client and OpenSSL QUIC unavailable; Alt-Svc advertisement is not a QUIC handshake.'
   grep -i '^alt-svc:' <<<"$headers" || true
 fi
 # Session ticket contains secrets. Keep it in a private temp directory; never

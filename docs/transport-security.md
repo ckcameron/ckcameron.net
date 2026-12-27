@@ -58,11 +58,14 @@ It checks TLS 1.2, actual forced hybrid TLS 1.3, rejection of TLS 1.0/1.1,
 the SNI-only custom certificate and HSTS/redirect, then reports observed
 OCSP, Must-Staple, tickets, resumption and advertised TLS early-data limit.
 The ticket never leaves a private temporary directory. Actual HTTP/3 is
-tested only if curl supports it; an Alt-Svc header alone is not proof.
+tested only if curl supports it; otherwise OpenSSL QUIC is attempted when
+available and may verify an h3 ALPN/TLS handshake, not HTTP/3 request success.
+An Alt-Svc header alone is not proof.
 Probe apex only after cutover; use SSL Labs independently for a grade.
 
 Primary documentation:
 - [CloudFront viewer protocols, cipher policies and hybrid exchange](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html)
+- [CloudFront alternate names and SNI/domain-fronting limits](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/CNAMEs.html)
 - [CloudFront viewer certificate / SNI](https://docs.aws.amazon.com/cloudfront/latest/APIReference/API_ViewerCertificate.html)
 - [TLS 1.3 session resumption](https://aws.amazon.com/about-aws/whats-new/2022/06/amazon-cloudfront-supports-tls-1-3-session-resumption-viewer-connections/)
 - [CloudFront OCSP stapling](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorS3Origin.html)
