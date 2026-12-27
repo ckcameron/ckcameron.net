@@ -45,7 +45,7 @@
   html:not(.motion-off) .cube-ready .cube-object[data-active-face="profile"] {--cube-turn:rotateY(-90deg)}
   html:not(.motion-off) .cube-ready .cube-object[data-active-face="software"] {--cube-turn:rotateY(-180deg)}
   html:not(.motion-off) .cube-ready .cube-object[data-active-face="career"] {--cube-turn:rotateY(90deg)}
-  html:not(.motion-off) .cube-ready .cube-object[data-active-face="calendar"] {--cube-turn:rotateX(-90deg)}
+  html:not(.motion-off) .cube-ready .cube-object[data-active-face="personal"] {--cube-turn:rotateX(-90deg)}
   html:not(.motion-off) .cube-ready .cube-object[data-active-face="community"] {--cube-turn:rotateX(90deg)}
   html:not(.motion-off) .cube-ready .cube-face {position:absolute;inset:0;margin:0;display:flex;flex-direction:column;border:2px solid #50c7ff;box-shadow:0 0 15px #299dff55,inset 0 0 0 3px #061020,inset 0 0 0 4px #2c7ea9;background:linear-gradient(130deg,#10283af0,#07111eea 75%),repeating-linear-gradient(0deg,transparent 0 24px,#299dff20 24px 25px);backface-visibility:hidden;overflow:hidden;pointer-events:auto}
   html:not(.motion-off) .cube-ready .cube-face[aria-hidden="true"] {display:flex;opacity:.65;pointer-events:none}
@@ -110,3 +110,24 @@
 .profile-details h2 {margin:0 0 6px}
 .profile-details .buttons {flex-wrap:wrap}
 @media(max-width:1199px),(max-height:849px){.profile-dossier{grid-template-columns:minmax(0,1fr)}}
+
+/* Compact, accessible architecture diagrams and inventories. */
+.project-stack h4{margin:7px 0 3px;color:var(--cyan);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.project-stack ul{margin:3px 0 10px;padding-inline-start:20px}
+.project-flow{display:flex;align-items:stretch;gap:16px;margin:12px 0;color:#d7f4ff;font:12px/1.4 var(--mono)}
+.project-flow span{flex:1;min-width:0;position:relative;display:grid;place-items:center;text-align:center;padding:9px;border:1px solid #54c7ff;border-radius:3px;background:#102b41;overflow-wrap:anywhere}
+.project-flow span:not(:last-child)::after{content:"→";position:absolute;left:calc(100% + 2px);color:#b6ff4d}
+@media(max-width:470px){.project-flow{flex-direction:column;gap:16px}.project-flow span:not(:last-child)::after{content:"↓";left:50%;top:100%}}
+
+.cube-subtabs{display:flex;justify-content:center;gap:5px;margin:0 auto 7px;max-width:900px}
+.cube-subtab{font:11px var(--mono);text-decoration:none!important;color:#b6ff4d;padding:5px 9px;border:1px solid #4a817d;border-radius:3px;background:#07151f}
+.cube-subtab:focus-visible,.cube-subtab:hover{background:#163043;color:#fff;border-color:#50c7ff}
+@media(max-width:759px){.cube-ready .cube-face{min-height:clamp(160px,calc(100dvh - 213px),700px);max-height:calc(100dvh - 208px)}.cube-ready #cube-face-home{height:calc(100dvh - 208px)}}
+/* Chromium clips pointer hit testing on the rotated top/bottom faces when
+   the outer face also owns overflow:hidden. The body remains the clipped
+   scrolling viewport; inactive faces remain non-interactive. */
+.cube-scene{pointer-events:auto}
+.cube-ambient{pointer-events:none}
+@media(min-width:760px) and (min-height:600px) and (prefers-reduced-motion:no-preference){
+ html:not(.motion-off) .cube-ready .cube-face:not([aria-hidden="true"]){backface-visibility:visible;pointer-events:auto;overflow:visible}
+}

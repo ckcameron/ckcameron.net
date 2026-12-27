@@ -4,6 +4,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
 defaults:
   run:
     shell: bash
@@ -48,6 +50,16 @@ jobs:
             --test-reporter=lcov --test-reporter-destination=reports/js.lcov \
             tests/test_terminal.js tests/test_zsh_bridge.mjs | tee reports/js.txt
           test -s reports/js.lcov
+      # Keep the tracked snapshot deterministic on PRs. Only the trusted main
+      # schedule/manual run gets new public data, validates it, then delivers
+      # through the unchanged OIDC/replication/guest-source gate.
+      - name: Refresh validated public activity for trusted main delivery
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        run: |
+          python scripts/refresh_activity.py
+          python scripts/build_site.py
+          python scripts/package_deployment.py
+          python -m unittest discover -s tests -v
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
