@@ -25,6 +25,31 @@ else:
     sys.exit("Unexpected or mutating API call "+str(args))
 """
 
+FAKE_REPLICA_AWS = """#!/usr/bin/env python3
+import os,sys
+from pathlib import Path
+args=sys.argv[1:]
+mode=os.environ["FAKE_MODE"]
+state=Path(os.environ["FAKE_REPLICA_STATE"])
+if args[:2]==["sts","get-caller-identity"]:
+    print("222222222222" if mode=="wrong" else "111111111111")
+elif args[:2]==["organizations","describe-organization"]:
+    print("111111111111" if mode=="management" else "333333333333")
+elif args[:2]==["secretsmanager","describe-secret"]:
+    q=args[args.index("--query")+1]
+    if q=="Name": print("demo")
+    elif q.startswith("ReplicationStatus"): print("Failed" if mode=="failed" else ("InSync" if mode=="existing" or state.exists() else "None"))
+    elif q=="PrimaryRegion": print("us-west-2")
+    elif q=="ARN": print("arn:aws:secretsmanager:us-east-1:111111111111:secret:demo-ABC123")
+    else: sys.exit("Unexpected query")
+elif args[:2]==["secretsmanager","replicate-secret-to-regions"]:
+    if mode!="new" or "--no-force-overwrite-replica-secret" not in args or "--force-overwrite-replica-secret" in args:
+        sys.exit("Unsafe or unexpected mutation")
+    state.write_text("replicated")
+else:
+    sys.exit("Unexpected or plaintext API call")
+"""
+
 class DeploymentTests(unittest.TestCase):
     def run_dns(self, mode):
         with tempfile.TemporaryDirectory() as tmp:
@@ -33,6 +58,25 @@ class DeploymentTests(unittest.TestCase):
             binary.chmod(0o755)
             env=dict(os.environ, PATH=tmp+os.pathsep+os.environ.get("PATH",""), PORTFOLIO_ACCOUNT_ID="111111111111", PORTFOLIO_MANAGEMENT_ACCOUNT_ID="333333333333", FAKE_MODE=mode)
             return subprocess.run(["bash",str(INFRA/"dns-records.sh")],env=env,capture_output=True,text=True)
+    def test_demo_origin_replication_contract(self):
+        site=(INFRA/"site.yaml").read_text()
+        self.assertIn("OriginProtocolPolicy: https-only, OriginSSLProtocols: [TLSv1.2]",site)
+        self.assertIn("MinimumProtocolVersion: TLSv1.2_2025",site)
+        self.assertIn("arn:aws:secretsmanager:us-east-1:[0-9]{12}:secret:",site)
+        for mode in ("new","existing","wrong","management","failed"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                binary=Path(tmp)/"aws"
+                binary.write_text(FAKE_REPLICA_AWS)
+                binary.chmod(0o755)
+                env=dict(os.environ,PATH=tmp+os.pathsep+os.environ.get("PATH",""),FAKE_MODE=mode,FAKE_REPLICA_STATE=str(Path(tmp)/"state"))
+                result=subprocess.run(["sh",str(INFRA/"demo/replicate-origin-secret.sh"),"111111111111","arn:aws:secretsmanager:us-west-2:111111111111:secret:demo-ABC123"],env=env,capture_output=True,text=True)
+                if mode in ("new","existing"):
+                    self.assertEqual(result.returncode,0,result.stderr)
+                    self.assertEqual(result.stdout.strip(),"arn:aws:secretsmanager:us-east-1:111111111111:secret:demo-ABC123")
+                    self.assertEqual((Path(tmp)/"state").exists(),mode=="new")
+                else:
+                    self.assertNotEqual(result.returncode,0)
+                    self.assertFalse((Path(tmp)/"state").exists())
     def test_dns_alias(self):
         r=self.run_dns("alias")
         self.assertEqual(r.returncode,0,r.stderr)

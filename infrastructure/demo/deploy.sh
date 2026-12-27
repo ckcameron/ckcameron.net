@@ -69,6 +69,7 @@ aws cloudformation create-stack --region "$region" --stack-name ckcameron-kagi-d
 aws cloudformation wait stack-create-complete --region "$region" --stack-name ckcameron-kagi-demo
 echo "DemoApiDomainName: $(output ckcameron-kagi-demo DemoApiDomainName)"
 echo "DemoApiOriginPath: $(output ckcameron-kagi-demo DemoApiOriginPath)"
-echo "DemoOriginSecretArn: $secretarn"
+echo "Backend DemoOriginSecretArn (regional primary): $secretarn"
+echo "Site stack uses the us-east-1 replica ARN, not the regional primary. For Oregon, run sh infrastructure/demo/replicate-origin-secret.sh with the approved account and primary ARN from repository root."
 echo "EligibleAvailabilityZones: $(output ckcameron-kagi-demo EligibleAvailabilityZones)"
 echo "RegionalApiWebAclArn: $(output ckcameron-kagi-demo RegionalApiWebAclArn)"

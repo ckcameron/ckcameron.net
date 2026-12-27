@@ -34,7 +34,8 @@ Parameters:
   DemoOriginSecretArn:
     Type: String
     Default: ""
-    Description: ARN of Secrets Manager secret containing the raw shared origin header token.
+    Description: us-east-1 replica ARN of the regional broker origin secret; the CloudFormation dynamic reference resolves in the site stack Region.
+    AllowedPattern: '^$|^arn:aws:secretsmanager:us-east-1:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+$'
   AnycastIpListId:
     Type: String
     Default: ''
@@ -336,7 +337,7 @@ Resources:
             - Id: kagi-demo
               DomainName: !Ref DemoApiDomainName
               OriginPath: /visitor
-              CustomOriginConfig: {OriginProtocolPolicy: https-only, OriginSSLProtocols: [TLSv1.3]}
+              CustomOriginConfig: {OriginProtocolPolicy: https-only, OriginSSLProtocols: [TLSv1.2]}
               OriginCustomHeaders:
                 - HeaderName: X-Demo-Origin
                   HeaderValue: !Sub '{{resolve:secretsmanager:${DemoOriginSecretArn}:SecretString}}'

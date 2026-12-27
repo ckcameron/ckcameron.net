@@ -202,8 +202,13 @@ before deciding to retry.
   [policy matrix](https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-list.html)).
   This is FIPS/PFS-capable and hybrid-PQ-enabled; it permits TLS 1.2 fallback.
   AWS's TLS1.3-only policies do not carry the explicit PQ designation.
-  Configure CloudFront custom-origin TLS1.3 where available. On a live
-  deployment test actual negotiated groups with a compatible client, e.g.
+  CloudFront's custom-origin API accepts `TLSv1.2` as its highest configurable
+  minimum; retain HTTPS-only and set `OriginSSLProtocols: [TLSv1.2]` (see
+  [OriginSslProtocols API](https://docs.aws.amazon.com/cloudfront/latest/APIReference/API_OriginSslProtocols.html)).
+  This does not downgrade the public viewer policy `TLSv1.2_2025`; compatible
+  viewers can still negotiate TLS 1.3 hybrid PQ groups. Do not assert origin-hop
+  hybrid PQ without direct evidence. On a live deployment test actual negotiated
+  groups with a compatible client, e.g.
   `openssl s_client -connect HOST:443 -servername HOST -tls1_3 -groups X25519MLKEM768 -verify_return_error -brief`.
   Supported OpenSSL group syntax varies by version. An HTTP 403 without the
   origin secret is expected; the negotiated TLS group, not the HTTP status,
@@ -250,8 +255,22 @@ and run `python3 scripts/kagi-demo --build-profile portable`; see
 
 Create a raw-string random origin secret in AWS Secrets Manager, in the new
 workload account and deployment region (not a JSON object; 32–128 URL-safe
-characters). Share only its ARN, not the secret, with CloudFormation. Use
-the same ARN for both stacks. Deploy the optional private ECR/artifact and
+characters). Share only its ARN, not the secret, with CloudFormation. The
+regional broker stack resolves the primary secret in us-west-2. The portfolio
+CloudFormation stack runs in us-east-1, and its dynamic reference must resolve a
+secret **in us-east-1**; the us-west-2 ARN alone fails the distribution update.
+Replicate the primary secret to us-east-1 with Secrets Manager (no overwrite;
+regional managed KMS encryption) and wait for `InSync`. The exact same secret
+value is replicated; never retrieve or copy its plaintext manually. This adds
+one standard regional secret charge (see [Secrets Manager pricing](https://aws.amazon.com/secrets-manager/pricing/)).
+
+```sh
+# Explicitly authorized operator action; no force overwrite or plaintext output.
+sh infrastructure/demo/replicate-origin-secret.sh DEDICATED_ACCOUNT_ID WEST_ORIGIN_SECRET_ARN
+```
+
+The helper emits only the east replica ARN. Use the **west primary ARN** for
+`backend.yaml` and the **east replica ARN** for `site.yaml`. Deploy the optional private ECR/artifact and
 backend stacks using:
 
 ```sh
@@ -289,14 +308,16 @@ when deleted; review/remove explicitly when no longer needed.
 Backend outputs `DemoApiDomainName` and `DemoApiOriginPath` (always
 `/visitor`), `EligibleAvailabilityZones` and `RegionalApiWebAclArn`. Verify
 that expected eligible subnets and WAF association exist before activating
-the live route. Use the origin domain plus stage origin path and the same
-`DemoOriginSecretArn` in the optional portfolio site stack. The distribution
+the live route. Use the origin domain plus stage origin path and the **us-east-1
+replica ARN** as `DemoOriginSecretArn` in the portfolio site stack. The regional
+backend parameter continues to use the primary us-west-2 ARN. The distribution
 must preserve the viewer Authorization and Content-Type headers, suppress
 viewer Host, configure zero cache TTL, and overwrite X-Demo-Origin via its
 private custom header. Do not send browser requests directly to execute-api.
-Rotate the raw origin token by coordinating updates to both stacks;
-dynamic references do not refresh just because a Secrets Manager value
-changes.
+Rotate the primary raw origin token, wait for replica synchronization, and
+coordinate updates to both stacks; dynamic references do not refresh just
+because a Secrets Manager value changes. Do not delete the primary or replica
+while either stack still resolves it.
 
 Before enabling: verify API health through CloudFront; reject direct
 origin requests with missing, malformed and correctly shaped incorrect
