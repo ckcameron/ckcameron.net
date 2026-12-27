@@ -14,6 +14,15 @@ class DeliveryTests(unittest.TestCase):
                       "github.event_name != 'pull_request'", "PORTFOLIO_DEPLOY_ENABLED",
                       "id-token: write", "995122970269:role/ckcameron-portfolio-github-deploy"):
             self.assertIn(value,deploy)
+    def test_scheduled_feed_is_main_only(self):
+        workflow=(ROOT/'.github/workflows/check.yml').read_text()
+        self.assertIn("cron: '17 */6 * * *'",workflow)
+        step=workflow.split('name: Refresh validated public activity',1)[1].split('      - uses:',1)[0]
+        self.assertIn("github.ref == 'refs/heads/main'",step)
+        self.assertIn("github.event_name == 'schedule'",step)
+        self.assertIn("python scripts/refresh_activity.py",step)
+        self.assertIn("python -m unittest discover -s tests -v",step)
+        self.assertLess(workflow.index('git diff --exit-code -- site/'),workflow.index('name: Refresh validated public activity'))
     def test_wrong_account_refused_without_write(self):
         with tempfile.TemporaryDirectory() as directory:
             aws=Path(directory)/'aws'

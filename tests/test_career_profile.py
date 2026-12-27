@@ -52,14 +52,18 @@ class CareerProfileTests(unittest.TestCase):
 
     def test_manager_scope_and_philosophy(self):
         leadership = self.profile["leadership"]
-        self.assertEqual(leadership["team_scope"], "5–150+")
+        self.assertEqual(leadership["team_scope"], "3")
+        self.assertEqual(leadership["department_scale"], "Nearly 200")
+        self.assertEqual(dict(self.profile["experience_years"]),{"Engineering":"18","Software development":"24","Project management & consulting":"15","Engineering leadership & management":"12"})
         self.assertEqual(leadership["direct_manager_reports"], "3–5")
         homepage = (SITE / "index.html").read_text()
         leadership_page = (SITE / "leadership.html").read_text()
         for page in (homepage, leadership_page):
-            self.assertIn("5–150+", page)
+            self.assertIn("Nearly 200", page)
             self.assertIn("3–5", page)
-        self.assertIn("more than 150 people at a time", leadership_page)
+        self.assertIn("with the CTO, built and scaled an engineering department from the ground up to nearly 200 people", leadership_page)
+        for value in ("18 years","24 years","15 years","12 years"):
+            self.assertIn(value,(SITE/"career.html").read_text())
         self.assertIn("facilitative role", leadership_page)
         self.assertIn("volatile organizational power dynamics", leadership_page)
         self.assertIn("complex and long-term initiatives", leadership_page)

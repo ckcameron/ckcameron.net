@@ -17,7 +17,7 @@ class TestHUD(unittest.TestCase):
     def test_cube_face_semantics(self):
         home=(SITE/"index.html").read_text()
         p=Elements();p.feed(home)
-        self.assertEqual(set(p.faces),{"home","profile","career","software","calendar","community"})
+        self.assertEqual(set(p.faces),{"home","profile","career","software","personal","community"})
         self.assertEqual(len(set(a["data-position"] for a in p.faces.values())),6)
         self.assertEqual(set(p.faces),set(p.controls))
         self.assertEqual(p.ids.count("portfolio-terminal"),1)
@@ -26,16 +26,19 @@ class TestHUD(unittest.TestCase):
         self.assertIn("<title>CK Cameron Media, LLC</title>",home)
         for key,face in p.faces.items():
             self.assertEqual(p.controls[key]["aria-controls"],face["id"])
-            self.assertEqual(p.controls[key]["aria-current"],str(key=="home").lower())
+            self.assertEqual(p.controls[key]["aria-current"],str(key=="profile").lower())
         self.assertNotIn('home-command-deck',home)
         self.assertNotIn('Collective calendar ↗',home)
         self.assertIn('personal public calendar',home.lower())
         self.assertIn('class="company-logo"',home)
+        self.assertIn('Latest public development activity',home)
+        self.assertIn('Infrastructure templates &amp; scripting',home)
+        self.assertIn('Professional strengths',home)
         self.assertNotIn('id="motion-toggle"',home)
         self.assertTrue((SITE/'assets/brands/ck-cameron-media-horizontal-outline.png').is_file())
         # The standalone URL is still a complete cube and selects the proper
         # face with the deep page embedded, rather than a separate dashboard.
-        for filename,key in (("terminal.html","home"),("calendar.html","calendar"),("about.html","profile"),("career.html","career"),("software.html","software"),("advocacy.html","community")):
+        for filename,key in (("terminal.html","home"),("calendar.html","profile"),("about.html","personal"),("career.html","career"),("software.html","software"),("advocacy.html","community"),("commonwealth.html","community"),("services.html","career")):
             page=(SITE/filename).read_text();q=Elements();q.feed(page)
             self.assertEqual(set(q.faces),set(p.faces),filename)
             self.assertEqual(q.ids.count("portfolio-terminal"),1,filename)
