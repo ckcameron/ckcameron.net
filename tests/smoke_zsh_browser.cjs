@@ -63,6 +63,19 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  ['base64 encode hi','aGk=$'],['base64 decode aGk=','hi$'],['hex encode hello','68656c6c6f$'],['hex decode 68656c6c6f','hello$'],['rot13 hello','uryyb$']
  ])await send(line,pattern);
  await send('thefuck --version','The Fuck 3\\.32',180000);
+ await send('git --version','git version 2\\.49\\.1');
+ const repos=JSON.parse(require('node:fs').readFileSync(require('node:path').resolve(__dirname,'../scripts/zsh/repositories.json'),'utf8')).repositories;
+ for(const repo of repos){
+  await send('cd ~/'+repo.name+' && git rev-parse HEAD',repo.revision);
+  await send('git status --porcelain >/tmp/repo-status && test ! -s /tmp/repo-status && echo REPO_CLEAN_'+repo.name.replace(/[^A-Za-z0-9]/g,'_'),'REPO_CLEAN_'+repo.name.replace(/[^A-Za-z0-9]/g,'_'));
+  await send('git --no-pager log -1 --format=%H',repo.revision);
+  await send('git ls-files --sparse | head -n 1 | grep -q . && echo TRACKED_'+repo.name.replace(/[^A-Za-z0-9]/g,'_'),'TRACKED_'+repo.name.replace(/[^A-Za-z0-9]/g,'_'));
+ }
+ await send('git fetch origin || echo REMOTE_DISABLED','REMOTE_DISABLED');
+ await send('cd ~/freebsd-src && test -f sys/compat/linux/linux_futex.c && echo LINUXULATOR_PRESENT','LINUXULATOR_PRESENT');
+ await send('cd ~/kagi-object-store && test -f src/main.rs && test ! -e fuzz/target && echo KAGI_SOURCE_PRESENT','KAGI_SOURCE_PRESENT');
+ await send('cd ~');
+
  // Native ZLE owns completion and history, not a browser-side history list.
  await send('[[ -o zle ]] && echo NATIVE_ZLE_READY','NATIVE_ZLE_READY$');
  await send('cd ~');await ready();

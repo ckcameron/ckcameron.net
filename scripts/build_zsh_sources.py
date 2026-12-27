@@ -8,6 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 CONFIG=ROOT/"scripts/zsh"
 from zsh_theme import THEMES
 from zsh_python import APPS
+from zsh_repositories import REPOSITORIES, verify_repository_archive
 PINS=json.loads((CONFIG/"source-inputs.json").read_text())
 def verify(path,algorithm,checksum):
     with path.open("rb") as f:
@@ -56,6 +57,7 @@ def add(archive,path,filename):
 def main():
     p=argparse.ArgumentParser();p.add_argument("--cache",type=Path,required=True);p.add_argument("--output",type=Path,required=True);args=p.parse_args()
     targets=list(inputs(args.cache))
+    repositories=verify_repository_archive(args.cache)
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
         futures=[pool.submit(fetch,*target) for target in targets];errors=[]
         for f in concurrent.futures.as_completed(futures):
@@ -65,9 +67,10 @@ def main():
     args.output.parent.mkdir(parents=True,exist_ok=True);temp=args.output.with_name(args.output.name+".tmp")
     with tarfile.open(temp,"w") as a:
         for target,*_ in sorted(targets):add(a,target,"guest-sources/upstream/"+target.relative_to(args.cache).as_posix())
+        add(a,repositories,"guest-sources/upstream/"+repositories.name)
         for path in sorted(CONFIG.rglob("*")):
             if path.is_file():add(a,path,"guest-sources/build/"+path.relative_to(CONFIG).as_posix())
-        for name in ("build_zsh_sources.py","build_zsh_guest.py","zsh_theme.py","zsh_python.py"):
+        for name in ("build_zsh_sources.py","build_zsh_guest.py","zsh_theme.py","zsh_python.py","zsh_repositories.py","bundle_guest_repositories.py"):
             add(a,ROOT/"scripts"/name,"guest-sources/build/"+name)
         for notice in sorted((ROOT/"site/assets/zsh").glob("*LICENSE*.txt")):
             add(a,notice,"guest-sources/build/licenses/"+notice.name)

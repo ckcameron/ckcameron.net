@@ -318,7 +318,7 @@
   }
   // The educational build sequence is fixed, explicitly simulated, and never
   // executes guest commands. Evidence from the backend is separate.
-  function buildWalkthrough(raw){
+  function buildWalkthrough(raw,stageHistory){
     const provenance=verifiedProvenance(raw);
     return {
       label:'BUILD WALKTHROUGH · SIMULATION ONLY (collapse to skip)',
@@ -330,7 +330,9 @@
         'No source checkout, compilation, scan or new image build is occurring for this guest.'
       ],
       evidence:provenance?'Actual cached release: source '+provenance.sourceRevision+' • image '+provenance.imageDigest:
-        'Actual cached release digest is not reported by this backend version.'
+        'Actual cached release digest is not reported by this backend version.',
+      telemetry:validatedStages(stageHistory)?.length?'Live startup milestones will report real observations separately.':
+        'Structured startup milestones are not reported by this backend version; the following legacy status text is actual, not simulated.'
     };
   }
   class LiveDemo {
@@ -409,7 +411,7 @@
         }
         this.session={id:data.sessionId,token:data.token,state:data.state,expiresAt:data.expiresAt};
         if(this.pageHidden){this.closeOnPageHide();return 'Live launch interrupted by page navigation; close requested.';}
-        this.notify({buildWalkthrough:buildWalkthrough(data.provenance)});
+        this.notify({buildWalkthrough:buildWalkthrough(data.provenance,data.startupStages)});
         this.updateStartup(data,true);
         this.pollTimer=setInterval(()=>this.poll(),2500);
         this.heartbeatTimer=setInterval(()=>this.heartbeat(),20000);
@@ -761,7 +763,7 @@
       else if(value.buildWalkthrough){
         const details=make('details','pt-kagi-walkthrough');details.open=true;details.append(make('summary','pt-kagi-walkthrough-title',value.buildWalkthrough.label));
         for(const line of value.buildWalkthrough.lines)details.append(make('div','pt-kagi-walkthrough-step',line));
-        details.append(make('div','pt-kagi-provenance',value.buildWalkthrough.evidence));row.append(details);
+        details.append(make('div','pt-kagi-provenance',value.buildWalkthrough.evidence),make('div','pt-kagi-pending',value.buildWalkthrough.telemetry));row.append(details);
       }
       else if(value.download instanceof Uint8Array && value.download.length<=2048){
         const button=make('button','pt-run','Save '+value.label+' ('+value.download.length+' bytes)');

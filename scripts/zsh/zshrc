@@ -3,7 +3,10 @@
 export TERM=xterm-256color
 export ZSH=/opt/oh-my-zsh ZSH_CUSTOM=/opt/oh-my-zsh/custom ZSH_CACHE_DIR=$HOME/.cache/oh-my-zsh
 ZSH_THEME=powerlevel10k/powerlevel10k
-plugins=()
+plugins=(git)
+# Real local Git: never fetch omitted sparse blobs or use guest remote protocols.
+export GIT_NO_LAZY_FETCH=1 GIT_TERMINAL_PROMPT=0
+
 zstyle ':omz:update' mode disabled
 DISABLE_AUTO_UPDATE=true
 DISABLE_AUTO_TITLE=true

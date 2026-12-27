@@ -18,7 +18,7 @@ def add_themes(fs, inputs):
                 # Keep actual runtime libraries, completions and theme. Do not
                 # bundle unused third-party plugins or updater/install scripts.
                 if name=='ohmyzsh.tar.gz':
-                    keep=rel in ('oh-my-zsh.sh','LICENSE.txt','tools/check_for_upgrade.sh','tools/compaudit.zsh') or rel.startswith(('lib/','functions/','completions/'))
+                    keep=rel in ('oh-my-zsh.sh','LICENSE.txt','tools/check_for_upgrade.sh','tools/compaudit.zsh') or rel.startswith(('lib/','functions/','completions/','plugins/git/'))
                 elif name=='powerlevel10k.tar.gz':
                     keep=rel in ('LICENSE','powerlevel10k.zsh-theme','prompt_powerlevel10k_setup','powerlevel9k.zsh-theme') or rel.startswith(('internal/','config/'))
                 elif name=='fast-syntax-highlighting.tar.gz':

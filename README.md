@@ -72,7 +72,7 @@ Copyright © 2026 CK Cameron / CK Cameron Media, LLC. All rights reserved for
 the original portfolio code, documentation, design and original contents.
 See [LICENSE](LICENSE). Independently licensed components retain their existing
 licenses and notices; this reservation does not restrict their license rights.
-The browser guest's [complete corresponding source](https://ckcameron.net/downloads/portfolio-zsh-corresponding-source-69767bd72b2a0332.tar)
+The browser guest's [complete corresponding source](https://ckcameron.net/downloads/portfolio-zsh-corresponding-source-3707cbcacafc2a2c.tar)
 is hosted separately; its expected SHA-256 and size are recorded in
 [the source archive manifest](site/assets/zsh/source-archive.json).
 Operator-supplied video and cat photographs are deliberately not committed.
@@ -84,3 +84,5 @@ regression tests, and the restricted OIDC static deployment. Delivery requires t
 set repository variable PORTFOLIO_DEPLOY_ENABLED=false to pause delivery. Personal media and corresponding-source archive are preserved.
 
 The native terminal takes desktop keyboard focus when the Terminal face boots and no other page control has focus. Click or tap terminal output or the **Type** key to activate the actual serial keyboard; a highlighted terminal indicates active focus. On touch devices use Type to bring up the on-screen keyboard. Shift+Esc releases focus; native Tab and arrows remain Zsh editing commands.
+
+The local browser shell includes six genuine, revision-pinned public Git worktrees under `~/repos` (and home symlinks); large projects are explicitly sparse. See [browser guest details](docs/browser-zsh.md#pinned-public-source-checkouts). No remote network is exposed.
