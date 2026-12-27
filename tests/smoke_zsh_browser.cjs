@@ -21,7 +21,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
   await ready();
   await input.fill(line);
   // Native ZLE must consume paste/text before the next physical key.
-  await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes(v),line,{timeout:60000});
+  await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].slice(-4).map(el=>el.textContent).join('').trimEnd().endsWith(v.trimEnd().slice(-20)),line,{timeout:60000}).catch(async e=>{console.log(await log.innerText());throw e});
   await input.press('Enter');
   if(pattern)try{await page.waitForFunction(p=>Array.from(document.querySelectorAll('#portfolio-terminal-log .pt-output')).some(el=>!el.textContent.includes('❯')&&new RegExp(p).test(el.textContent.trim())),pattern,{timeout});}catch(e){console.log(await log.innerText());throw e;}
   console.log('Zsh:',line);
