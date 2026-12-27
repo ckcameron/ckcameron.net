@@ -480,7 +480,11 @@
 .portfolio-terminal .pt-ansi-reverse:not([class*="pt-bg-"]) {background:var(--pt-fg)}
 @keyframes pt-native-blink {0%,49%{opacity:1}50%,100%{opacity:.45}}
 @media (prefers-reduced-motion:reduce) {.portfolio-terminal .pt-native-caret {animation:none}}
-.portfolio-terminal .pt-key-capture {position:absolute;bottom:2px;left:2px;width:2px;height:2px;opacity:0;border:0;padding:0;resize:none;font-size:16px}
+.portfolio-terminal .pt-key-capture {position:sticky;bottom:2px;left:2px;display:block;width:2px;height:2px;margin:0;opacity:.01;border:0;padding:0;resize:none;font-size:16px;overflow:hidden}
+.portfolio-terminal.pt-keyboard-focused .pt-log {outline:2px solid var(--pt-accent);outline-offset:-2px}
+.portfolio-terminal .pt-keyboard-focus {color:var(--pt-accent);white-space:nowrap}
+.portfolio-terminal.pt-keyboard-focused .pt-keyboard-focus {background:#172b36;border-color:var(--pt-accent)}
+@media(pointer:coarse) {.portfolio-terminal .pt-keyboard-focus {min-height:44px;min-width:50px}}
 .portfolio-terminal .pt-key-capture[hidden],.portfolio-terminal .pt-native-keys[hidden] {display:none!important}
 .portfolio-terminal .pt-native-keys {display:flex;gap:4px;flex-wrap:wrap;padding:6px 10px;border-top:1px solid var(--pt-line);background:var(--pt-bg);flex-shrink:0}
 .portfolio-terminal .pt-native-keys .pt-chip {min-height:30px;padding:3px 9px}

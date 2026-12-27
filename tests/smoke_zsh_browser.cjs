@@ -27,8 +27,32 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
   console.log('Zsh:',line);
  };
  await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
- assert.notEqual(await input.evaluate(e=>e===document.activeElement),true,'automatic boot must not steal focus');
+ assert.equal(await input.evaluate(e=>e===document.activeElement),true,'desktop Home auto-focuses only the native keyboard');
  await ready();
+ const physical=async(line,result)=>{
+  await ready();
+  assert.equal(await input.evaluate(e=>e===document.activeElement),true,'physical keys must target native keyboard');
+  await page.keyboard.type(line,{delay:20});
+  await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].slice(-3).map(el=>el.textContent).join('').trimEnd().endsWith(v),line,{timeout:60000});
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].some(el=>el.textContent.trim()===v),result,{timeout:60000});
+ };
+ await physical('echo KEYBOARD_AUTO_FOCUS','KEYBOARD_AUTO_FOCUS');
+ await ready();
+ await page.keyboard.press('Shift+Escape');
+ assert.notEqual(await input.evaluate(e=>e===document.activeElement),true,'explicit keyboard escape releases focus');
+ // A real pointer click must retain the keyboard focus after default focus.
+ // locator.fill() would focus by itself and mask the reported regression.
+ await log.click({position:{x:35,y:45}});
+ await physical('echo KEYBOARD_TRUSTED_CLICK','KEYBOARD_TRUSTED_CLICK');
+ await ready();
+ await page.keyboard.type('echo KEYBOARD_EDITx',{delay:20});
+ await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('KEYBOARD_EDITx'),{},{timeout:60000});
+ await page.keyboard.press('Backspace');
+ await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.trimEnd().endsWith('KEYBOARD_EDIT'),{},{timeout:60000});
+ await page.keyboard.press('Enter');
+ await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].some(el=>el.textContent.trim()==='KEYBOARD_EDIT'),{},{timeout:60000});
+ console.log('Native physical keyboard auto focus, click, release and editing passed');
  await send('help','exit \\(discard local VM\\)');assert.doesNotMatch(await log.innerText(),/opt-in local diagnostics|inspect location/);
  for(const [line,pattern] of [
  ['echo "VERSION=$ZSH_VERSION"','VERSION=5\\.9'],['whence -w fuck','fuck: function'],['whence -w _zsh_autosuggest_start history-substring-search-up','history-substring-search-up: function'],['whence -w omz spaceship::prompt','spaceship::prompt: function'],['print -r -- "$ZSH_THEME"','spaceship/spaceship'],['id','uid=1000\\(guest\\)'],['pwd','/home/guest'],
@@ -42,14 +66,14 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  // Native ZLE owns completion and history, not a browser-side history list.
  await send('[[ -o zle ]] && echo NATIVE_ZLE_READY','NATIVE_ZLE_READY$');
  await send('cd ~');await ready();
- await page.locator('#portfolio-command').fill('cd proj');
- await page.locator('#portfolio-command').press('Tab');await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('cd projects'),{},{timeout:60000});
- await page.locator('#portfolio-command').press('Enter');
+ await page.keyboard.type('cd proj',{delay:20});await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('cd proj'),{},{timeout:60000});
+ await page.keyboard.press('Tab');await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('cd projects'),{},{timeout:60000});
+ await page.keyboard.press('Enter');
  await send('pwd','/home/guest/projects$');
  await send('echo NATIVE_HISTORY_MARKER','NATIVE_HISTORY_MARKER$');
  const count=await log.locator('.pt-native-row').filter({hasText:/^NATIVE_HISTORY_MARKER$/}).count();
- await ready();await page.locator('#portfolio-command').press('ArrowUp');await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('echo NATIVE_HISTORY_MARKER'),{},{timeout:60000});
- await page.locator('#portfolio-command').press('Enter');
+ await ready();await page.keyboard.press('ArrowUp');await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('echo NATIVE_HISTORY_MARKER'),{},{timeout:60000});
+ await page.keyboard.press('Enter');
  await page.waitForFunction(n=>Array.from(document.querySelectorAll('.pt-native-row')).filter(el=>el.textContent==='NATIVE_HISTORY_MARKER').length>n,count,{timeout:25000});
  await send('open about');await page.getByRole('link',{name:'Open about ↗'}).waitFor();
  await send('cats');await page.getByText('The Cattywampas',{exact:true}).waitFor();await send('cat ~/.cats/byte.svg');await page.locator('.pt-cat-caption').filter({hasText:'Ayka'}).last().waitFor();

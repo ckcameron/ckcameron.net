@@ -80,3 +80,5 @@ Operator-supplied video and cat photographs are deliberately not committed.
 [CI/CD and coverage](docs/ci-cd.md) describes coverage gates, reports, browser
 regression tests, and the restricted OIDC static deployment. Delivery requires the operator-provisioned exact role and passing main checks;
 set repository variable PORTFOLIO_DEPLOY_ENABLED=false to pause delivery. Personal media and corresponding-source archive are preserved.
+
+The native terminal takes desktop keyboard focus when Home boots and no other page control has focus. Click or tap terminal output or the **Type** key to activate the actual serial keyboard; a highlighted terminal indicates active focus. On touch devices use Type to bring up the on-screen keyboard. Shift+Esc releases focus; native Tab and arrows remain Zsh editing commands.
