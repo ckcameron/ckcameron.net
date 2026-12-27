@@ -74,3 +74,9 @@ The browser guest's [complete corresponding source](https://ckcameron.net/downlo
 is hosted separately; its expected SHA-256 and size are recorded in
 [the source archive manifest](site/assets/zsh/source-archive.json).
 Operator-supplied video and cat photographs are deliberately not committed.
+
+## Continuous validation and delivery
+
+[CI/CD and coverage](docs/ci-cd.md) describes coverage gates, reports, browser
+regression tests, and the restricted OIDC static deployment. Delivery requires the operator-provisioned exact role and passing main checks;
+set repository variable PORTFOLIO_DEPLOY_ENABLED=false to pause delivery. Personal media and corresponding-source archive are preserved.

@@ -1,0 +1,62 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Dedicated portfolio static-only GitHub OIDC delivery identity (operator bootstrap only)
+Conditions:
+  DedicatedPortfolioAccount: !Equals [!Ref AWS::AccountId, "995122970269"]
+Resources:
+  GitHubOIDC:
+    Condition: DedicatedPortfolioAccount
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+  DeliveryRole:
+    Condition: DedicatedPortfolioAccount
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: ckcameron-portfolio-github-deploy
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Ref GitHubOIDC
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: 'repo:ckcameron@25638002/ckcameron.net@1513667218:ref:refs/heads/main'
+      Policies:
+        - PolicyName: PortfolioStaticDelivery
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource:
+                  - arn:aws:s3:::ckcameron-portfolio-995122970269-us-west-2
+                  - arn:aws:s3:::ckcameron-portfolio-995122970269-us-east-2
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource:
+                  - arn:aws:s3:::ckcameron-portfolio-995122970269-us-west-2/*
+                  - arn:aws:s3:::ckcameron-portfolio-995122970269-us-east-2/*
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource:
+                  - arn:aws:s3:::ckcameron-portfolio-995122970269-us-west-2/*.html
+                  - arn:aws:s3:::ckcameron-portfolio-995122970269-us-west-2/assets/*
+                  - arn:aws:s3:::ckcameron-portfolio-995122970269-us-west-2/downloads/portfolio-deployment.zip
+              - Effect: Deny
+                Action: s3:PutObject
+                Resource:
+                  - arn:aws:s3:::ckcameron-portfolio-995122970269-us-west-2/assets/cats/*
+                  - arn:aws:s3:::ckcameron-portfolio-995122970269-us-west-2/assets/media/*
+                  - arn:aws:s3:::ckcameron-portfolio-995122970269-us-west-2/downloads/portfolio-zsh-corresponding-source.tar
+              - Effect: Allow
+                Action: [cloudfront:CreateInvalidation, cloudfront:GetInvalidation]
+                Resource: arn:aws:cloudfront::995122970269:distribution/E31FG4P414IUMA
+Outputs:
+  DeliveryRoleArn:
+    Condition: DedicatedPortfolioAccount
+    Value: !GetAtt DeliveryRole.Arn

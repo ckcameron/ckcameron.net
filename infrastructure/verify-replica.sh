@@ -8,7 +8,11 @@ account=$(aws sts get-caller-identity --query Account --output text)
 stack="${PORTFOLIO_STACK:-ckcameron-portfolio-preview}"
 cd "$(dirname "$0")/.."
 out() { aws cloudformation describe-stacks --region us-east-1 --stack-name "$stack" --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue | [0]" --output text; }
-src=$(out ContentBucket); dst=$(out BackupContentBucket)
+if [[ -n "${PORTFOLIO_PRIMARY_BUCKET:-}" || -n "${PORTFOLIO_REPLICA_BUCKET:-}" ]]; then
+  src="${PORTFOLIO_PRIMARY_BUCKET:?Set both explicit buckets}"; dst="${PORTFOLIO_REPLICA_BUCKET:?Set both explicit buckets}"
+else
+  src=$(out ContentBucket); dst=$(out BackupContentBucket)
+fi
 [[ -n "$src" && "$src" != None && -n "$dst" && "$dst" != None ]] || exit 1
 # No assumed fixed replication SLA; poll for a bounded duration, fail closed.
 python3 - "$src" "$dst" <<'PY'
