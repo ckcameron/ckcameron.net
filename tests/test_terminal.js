@@ -345,3 +345,20 @@ test('Kagi stage updates validate elapsed times and preserve the exact observed 
   client.clearSession();
   assert.equal(out.length,2);
 });
+
+test('expired startup stops the progress indicator; temporary poll errors are not repeated',async()=>{
+  const {LiveDemo}=require('../site/assets/terminal.js');
+  let status=500;
+  const notices=[];
+  const client=new LiveDemo('/api/demo',x=>notices.push(x),{now:()=>1000,fetch:async()=>res(status,{})});
+  client.session={id:'abc123',token:'test-token',state:'starting',expiresAt:2000,startupStages:[{id:'admitted',elapsedSeconds:0}]};
+  await client.poll();await client.poll();
+  assert.equal(notices.filter(x=>typeof x==='string'&&x.includes('status unavailable')).length,1);
+  status=410;await client.poll();
+  assert.equal(client.session,null);
+  assert.equal(notices.at(-2).startupProgress.state,'ended');
+  assert.match(notices.at(-1),/session expired/);
+  client.session={id:'abc123',state:'starting',expiresAt:2000,startupStages:[{id:'admitted',elapsedSeconds:0}]};
+  assert.match(await client.stop(),/already expired/);
+  assert.equal(client.session,null);
+});
