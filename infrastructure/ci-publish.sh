@@ -25,6 +25,7 @@ mkdir -p site/downloads
 trap 'rm -f "site/$archive"' EXIT
 aws s3api get-object --bucket "$primary" --key "$archive" "site/$archive" --region us-west-2 >/dev/null
 python3 scripts/verify_zsh_release.py
+python3 scripts/verify_resume_assets.py
 python3 - "$primary" "$replica" "$archive" <<'PY'
 import json, subprocess, sys
 primary, replica, key = sys.argv[1:]
@@ -63,6 +64,7 @@ for path in index.html terminal.html; do
   actual=$(curl --fail --silent --show-error --max-time 20 "https://www.ckcameron.net/$path" | sha256sum | cut -d ' ' -f1)
   [[ "$actual" == "$expected" ]] || { echo "Published HTTPS bytes differ for $path" >&2; exit 1; }
 done
+python3 scripts/verify_resume_assets.py --live
 # Apex DNSSEC delegation may still be in the registrar's hold window; advisory
 # until the domain has been manually moved to the expected CloudFront service.
 expected=$(sha256sum site/index.html | cut -d ' ' -f1)

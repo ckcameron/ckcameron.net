@@ -1061,7 +1061,8 @@
       "id": "lanl",
       "name": "Los Alamos National Laboratory",
       "url": "https://www.lanl.gov/",
-      "logo": null
+      "logo": "org-lanl.svg",
+      "logo_background": "light"
     },
     {
       "id": "vatican",
@@ -1109,8 +1110,9 @@
       "id": "duke-energy",
       "name": "Duke Energy",
       "url": null,
-      "logo": null,
-      "additional_customer": true
+      "logo": "org-duke-energy.png",
+      "additional_customer": true,
+      "logo_background": "light"
     },
     {
       "id": "us-army",
@@ -1123,22 +1125,25 @@
       "id": "seagate",
       "name": "Seagate",
       "url": null,
-      "logo": null,
-      "additional_customer": true
+      "logo": "org-seagate.svg",
+      "additional_customer": true,
+      "logo_background": "light"
     },
     {
       "id": "ge-aerospace",
       "name": "GE Aerospace",
       "url": null,
-      "logo": null,
-      "additional_customer": true
+      "logo": "org-ge-aerospace.svg",
+      "additional_customer": true,
+      "logo_background": "dark"
     },
     {
       "id": "ge-medical-imaging",
       "name": "GE Medical Imaging",
       "url": null,
-      "logo": null,
-      "additional_customer": true
+      "logo": "org-ge-medical-imaging.png",
+      "additional_customer": true,
+      "logo_background": "light"
     },
     {
       "id": "hhmi",
@@ -1151,22 +1156,25 @@
       "id": "american-family-insurance",
       "name": "American Family Insurance",
       "url": null,
-      "logo": null,
-      "additional_customer": true
+      "logo": "org-american-family-insurance.svg",
+      "additional_customer": true,
+      "logo_background": "light"
     },
     {
       "id": "salesforce",
       "name": "Salesforce",
       "url": null,
-      "logo": null,
-      "additional_customer": true
+      "logo": "org-salesforce.png",
+      "additional_customer": true,
+      "logo_background": "light"
     },
     {
       "id": "autodesk",
       "name": "Autodesk",
       "url": null,
-      "logo": null,
-      "additional_customer": true
+      "logo": "org-autodesk.svg",
+      "additional_customer": true,
+      "logo_background": "light"
     },
     {
       "id": "nike",
@@ -1179,8 +1187,9 @@
       "id": "puppet",
       "name": "Puppet",
       "url": null,
-      "logo": null,
-      "additional_customer": true
+      "logo": "org-puppet.svg",
+      "additional_customer": true,
+      "logo_background": "light"
     },
     {
       "id": "smarsh",
@@ -1193,15 +1202,17 @@
       "id": "new-relic",
       "name": "New Relic",
       "url": null,
-      "logo": null,
-      "additional_customer": true
+      "logo": "org-new-relic.svg",
+      "additional_customer": true,
+      "logo_background": "light"
     },
     {
       "id": "technicolor",
       "name": "Technicolor",
       "url": null,
-      "logo": null,
-      "additional_customer": true
+      "logo": "org-technicolor.png",
+      "additional_customer": true,
+      "logo_background": "light"
     },
     {
       "id": "ntt",
@@ -1214,15 +1225,17 @@
       "id": "proofpoint",
       "name": "Proofpoint",
       "url": null,
-      "logo": null,
-      "additional_customer": true
+      "logo": "org-proofpoint.svg",
+      "additional_customer": true,
+      "logo_background": "dark"
     },
     {
       "id": "paramount-studios",
       "name": "Paramount Studios",
       "url": null,
-      "logo": null,
-      "additional_partner": true
+      "logo": "org-paramount-studios.png",
+      "additional_partner": true,
+      "logo_background": "dark"
     },
     {
       "id": "smithsonian",
@@ -1242,8 +1255,9 @@
       "id": "daimler-truck-na",
       "name": "Daimler Truck North America",
       "url": null,
-      "logo": null,
-      "additional_partner": true
+      "logo": "org-daimler-truck-na.svg",
+      "additional_partner": true,
+      "logo_background": "light"
     },
     {
       "id": "disney",
@@ -1284,8 +1298,9 @@
       "id": "epic-systems",
       "name": "Epic Systems",
       "url": null,
-      "logo": null,
-      "additional_partner": true
+      "logo": "org-epic-systems.png",
+      "additional_partner": true,
+      "logo_background": "light"
     },
     {
       "id": "apple",

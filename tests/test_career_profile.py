@@ -87,6 +87,19 @@ class CareerProfileTests(unittest.TestCase):
             self.assertIn(phrase,text)
         for f in ("career.html","leadership.html"):
             self.assertIn(text,(SITE/f).read_text())
+    def test_roster_marks_are_local_and_names_visible(self):
+        import hashlib
+        sources={row["file"]:row for row in json.loads((ROOT/"data/brands.json").read_text())}
+        page=(SITE/"career.html").read_text()
+        for row in self.profile["clients"]:
+            self.assertIn(row["name"].replace("&","&amp;"),page)
+            if row.get("logo"):
+                path=SITE/"assets/brands"/row["logo"]
+                self.assertTrue(path.is_file(),row["name"])
+                self.assertIn(row["logo"],sources)
+                self.assertIn(f'src="assets/brands/{row["logo"]}"',page)
+                info=sources[row["logo"]]
+                if "sha256" in info:self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),info["sha256"])
     def test_manager_scope_and_philosophy(self):
         leadership = self.profile["leadership"]
         self.assertEqual(leadership["team_scope"], "3")

@@ -53,6 +53,18 @@ class CalendarTests(unittest.TestCase):
                 refresh.snapshot()
             return json.loads(out.read_text())
 
+    def test_busy_github_feed_does_not_crowd_out_other_public_sources(self):
+        github=[{'source':'GitHub','title':f'Commit {n}','date':f'2026-12-27T12:{n:02}:00+00:00','url':f'https://github.com/example/repo/commit/{n}','detail':'Public commit'} for n in range(40)]
+        other={**COLLECTIVE,'date':'2026-12-26T09:00:00+00:00'}
+        with tempfile.TemporaryDirectory() as folder:
+            config_file=Path(folder)/'sources.json';out=Path(folder)/'activity.json'
+            config_file.write_text(json.dumps({'personal_public_events':[],'public_calendar_json':None,'public_calendar_verified_public':False}))
+            with patch.multiple(refresh,CONFIG=config_file,OUT=out),patch.object(refresh,'github',return_value=(github,[])),patch.object(refresh,'commonwealth',return_value=([other],[])),patch.object(refresh,'substack',return_value=([],[])),patch.object(refresh,'linkedin',return_value=([],[])):
+                refresh.snapshot()
+            rows=json.loads(out.read_text())['entries']
+        self.assertEqual(sum(row['source']=='GitHub' for row in rows),30)
+        self.assertIn(other,rows)
+
     def test_unconfigured_clears_old_and_collective_events(self):
         snapshot=self.snapshot_with({})
         self.assertEqual(snapshot['events'],[])

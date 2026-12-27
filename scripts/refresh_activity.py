@@ -179,7 +179,14 @@ def snapshot():
     upcoming={x["url"]+"|"+x["date"]+"|"+x["title"]:x for x in events if dt.datetime.fromisoformat(x["date"])>=now}
     if statuses.get("Public calendar")=="current" and not upcoming:
         statuses["Public calendar"]="no public events"
-    out={"checked_at":now.isoformat(),"statuses":statuses,"entries":list(unique.values())[:30],"events":sorted(upcoming.values(),key=lambda x:x["date"])[:14]}
+    # Bound each public source independently so GitHub churn cannot crowd all
+    # other sources out of the default personal activity snapshot.
+    counts={}; retained=[]
+    for x in unique.values():
+        source=x["source"];cap=30 if source=="GitHub" else 14
+        if counts.get(source,0)>=cap:continue
+        counts[source]=counts.get(source,0)+1;retained.append(x)
+    out={"checked_at":now.isoformat(),"statuses":statuses,"entries":retained,"events":sorted(upcoming.values(),key=lambda x:x["date"])[:14]}
     tmp=OUT.with_suffix(".tmp");tmp.write_text(json.dumps(out,indent=2)+"\n");tmp.replace(OUT)
     print(json.dumps({"entries":len(out["entries"]),"events":len(out["events"]),"statuses":statuses}))
 if __name__=="__main__": snapshot()

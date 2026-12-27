@@ -8,6 +8,7 @@ from architecture import views
 ROOT=Path(__file__).resolve().parents[1]
 SITE=ROOT/"site"
 P=json.loads((ROOT/"data/profile.json").read_text())
+RESUMES=json.loads((ROOT/"data/resumes.json").read_text()) if (ROOT/"data/resumes.json").exists() else []
 A=json.loads((ROOT/"data/activity.json").read_text()) if (ROOT/"data/activity.json").exists() else {"entries":[],"events":[],"statuses":{},"checked_at":None}
 def e(s):return escape(str(s),quote=True)
 def link(url,text,cls=""):
@@ -16,17 +17,27 @@ def tag(x):return f'<span class="tag">{e(x)}</span>'
 def tags(seq):return '<div class="skill-list">'+''.join(map(tag,seq))+'</div>'
 def img(path,alt,cls=""):
     return f'<img src="{e(path)}" alt="{e(alt)}"'+(f' class="{e(cls)}"' if cls else '')+' decoding="async">'
-def brand(name,file):
+def brand(name,file,background=None):
     if file and (SITE/'assets/brands'/file).is_file():
-        light=" light" if file in {"aws.svg","psu.svg","freegeek.svg","rnw.jpg","smyrc.png","cloudmark.png","dlr.svg","ornl.svg","llnl.svg","lanl.svg","uaf.svg","amazon.svg"} else ""
-        return f'<div class="brand-box{light}">{img("assets/brands/"+file,name+" logo")}</div>'
+        light=" light" if background=="light" or (background is None and file in {"aws.svg","psu.svg","freegeek.svg","rnw.jpg","smyrc.png","cloudmark.png","dlr.svg","ornl.svg","llnl.svg","llnl.png","lanl.svg","uaf.svg","uaf.png","amazon.svg"}) else ""
+        asset=img("assets/brands/"+file,name+" logo").replace(' decoding=',' loading="lazy" decoding=')
+        return f'<div class="brand-box{light}">{asset}</div>'
     return f'<div class="brand-box"><span>{e(name)}</span></div>'
 def media_brand():
     """Owner-provided mark, kept readable on a light inset against the dark HUD."""
     return f'<div class="brand-box light media-brand">{img("assets/brands/"+P["media_logo"],"CK Cameron Media, LLC logo")}</div>'
 def logo_link(row,namekey="company"):
-    b=brand(row[namekey],row.get('logo'))
+    b=brand(row[namekey],row.get('logo'),row.get("logo_background"))
     return f'<a href="{e(row["url"])}" aria-label="{e(row[namekey])} official website">{b}</a>' if row.get('url') else b
+def roster_link(row):
+    """Always display the organization's name even if its logo is available."""
+    name=row["name"]
+    logo=row.get("logo")
+    if logo and (SITE/'assets/brands'/logo).is_file():
+        mark=brand(name,logo,row.get("logo_background"))+'<span class="roster-name">'+e(name)+'</span>'
+    else:
+        mark='<span class="roster-name roster-text-only">'+e(name)+'</span>'
+    return f'<a class="roster-item" href="{e(row["url"])}">{mark}</a>' if row.get("url") else f'<div class="roster-item">{mark}</div>'
 CLIENTS={x["id"]:x for x in P.get("clients",[])}
 CASES=P.get("case_studies",[])
 def case_brands(row):
@@ -93,14 +104,18 @@ def render_document(fname,overview):
 def fdate(value):
     try:return datetime.fromisoformat(value).strftime("%d %b %Y")
     except (ValueError,TypeError):return ""
-def activity():
+def activity(sources,stream_id,title):
+    """Render a public-only source subset; each filter owns its own panel."""
+    items=[item for item in A.get("entries",[]) if item["source"] in sources][:14]
     rows=[]
-    for item in A.get("entries",[])[:14]:
+    for item in items:
         source=item["source"]
         rows.append(f'<article class="feed-row" data-source="{e(source)}"><div><span class="source-badge" data-source="{e(source)}">{e(source)}</span><div class="date">{e(fdate(item["date"]))}</div></div><div>{link(item["url"],item["title"])}<p>{e(item["detail"])}</p></div></article>')
-    if not rows: rows.append('<p class="empty">No public entries are available yet. The feed refresh will populate this panel.</p>')
-    statuses=''.join(f'<li><span>{e(k)}</span><span>{e(v)}</span></li>' for k,v in A.get("statuses",{}).items())
-    return '<section class="card"><div class="activity-head"><h3>activity.stream</h3><label class="meta" for="feed-filter">Source <select class="filter" id="feed-filter"><option value="all">All sources</option>'+''.join(f'<option>{x}</option>' for x in ["GitHub","CommonWealth","Substack","LinkedIn"])+'</select></label></div><p class="meta" id="feed-count">'+str(len(A.get("entries",[])[:14]))+' updates shown</p>'+''.join(rows)+'<p id="feed-empty" class="empty hidden">No public entries from this source in the latest snapshot.</p><p class="footnote">Last checked: '+e(fdate(A.get("checked_at")) or 'Not yet checked')+'. Public sources only.</p><ul class="status-list">'+statuses+'</ul></section>'
+    statuses=''.join(f'<li><span>{e(k)}</span><span>{e(v)}</span></li>' for k,v in A.get("statuses",{}).items() if k in sources)
+    filter_id=stream_id+"-filter"
+    filters=(f'<label class="meta" for="{filter_id}">Source <select class="filter" id="{filter_id}" data-feed-filter><option value="all">All sources</option>'+''.join(f'<option>{e(x)}</option>' for x in sources)+'</select></label>') if len(sources)>1 else ''
+    empty='empty hidden' if rows else 'empty'
+    return f'<section class="card activity-stream" data-activity-stream="{e(stream_id)}"><div class="activity-head"><h3>{e(title)}</h3>{filters}</div><p class="meta" data-feed-count>{len(items)} updates shown</p>'+''.join(rows)+f'<p data-feed-empty class="{empty}">No public entries from this source in the latest snapshot.</p><p class="footnote">Last checked: '+e(fdate(A.get("checked_at")) or 'Not yet checked')+'. Public sources only.</p><ul class="status-list">'+statuses+'</ul></section>'
 def calendar():
     rows=[]
     for item in A.get("events",[]):
@@ -121,8 +136,19 @@ architecture+=heading("04 / Browser-local Zsh guest")+card("Real shell, no remot
 architecture+='<section id="deploy">'+heading("05 / Reproduce the environment")+card("Infrastructure and source bundle","Download the deployable, reviewable code bundle. CloudFormation and Terraform manage the site, while the optional sandbox has its own deployment artifacts. Use your own dedicated AWS account, short-lived credentials and reviewed spending limits. Registrar delegation remains manual: the deployment prints ACM validation CNAMEs and the CloudFront hostname; the optional Route 53 stack stages apex and www aliases plus DNSSEC signing. Route 53 is a staged migration option (*), not proof of active delegation. Static content is replicated and verified before cache invalidation.",buttons([("downloads/portfolio-deployment.zip","Download source and IaC ↓"),("https://github.com/ckcameron/kagi-object-store","Kagi source ↗")]))+'<p class="footnote">The downloadable source contains no cloud credentials, live account IDs, session tokens, visitor uploads or private calendar data. Read the included deployment instructions and review the change set before creating billable resources.</p></section>'
 render("architecture.html","System architecture","Terminal",architecture)
 
+def resume_cards():
+    """Owner-approved public PDF downloads, never unbacked placeholder links."""
+    if not RESUMES:return ""
+    cards=[]
+    for row in RESUMES:
+        path=row["path"]
+        if not (SITE/path).is_file():raise ValueError("Missing approved public resume: "+path)
+        label=f"Download {row['title']} resume (PDF)"
+        button=f'<a class="button primary" href="{e(path)}" download type="application/pdf">{e(label)} ↓</a>'
+        cards.append(card(row["title"],row["summary"],'<p class="meta">PDF · '+str(row["pages"])+' pages · '+str(round(row["size_bytes"]/1024))+' KiB</p>'+button))
+    return '<section id="resume-downloads">'+heading("Tailored resumes")+ '<p>Four role-focused versions of my experience. Choose the resume most relevant to your team.</p><div class="grid-2">'+''.join(cards)+'</div></section>'
 career=desc("01 / career","Curriculum vitae","Engineering leadership · Enterprise cloud architecture · Distributed systems. Select any position for responsibilities, results and systems.")
-career+='<div class="metrics">'+''.join(f'<div class="metric"><b>{e(years)} years</b><span>{e(label)}</span></div>' for label,years in P["experience_years"])+'</div>'+card("Leadership scope and approach",P["leadership"]["summary"],buttons([("leadership.html","Leadership philosophy")]))+buttons([("leadership.html","Leadership"),("achievements.html","Major accomplishments"),("education.html","Education"),("services.html","Services Offered")])+heading("Professional experience")
+career+=resume_cards()+'<div class="metrics">'+''.join(f'<div class="metric"><b>{e(years)} years</b><span>{e(label)}</span></div>' for label,years in P["experience_years"])+'</div>'+card("Leadership scope and approach",P["leadership"]["summary"],buttons([("leadership.html","Leadership philosophy")]))+buttons([("leadership.html","Leadership"),("achievements.html","Major accomplishments"),("education.html","Education"),("services.html","Services Offered")])+heading("Professional experience")
 for row in P["career"]:
     career+=f'<article class="card job-card job-stack">{logo_link(row)}<div class="job-content"><p class="job-date">{e(row["dates"])}</p><h3>{e(row["company"])}</h3><b>{e(row["role"])}</b><p>{e(row["summary"])}</p>{link("career-"+row["id"]+".html","View role & accomplishments →","button")}</div></article>'
 career+=heading("Education and languages")+card("Portland State University · BA Sociology","2003–2007 · Professional experience living and working in Japan.",buttons([("education.html","Education details"),("skills.html","Language proficiencies")]))
@@ -155,7 +181,7 @@ def project_flow(row):
 def project_arch(row):
     return '<article class="card"><h3>'+e(row["name"])+'</h3>'+project_flow(row)+'<p>'+e(row["architecture"])+'</p>'+project_resources(row)+'</article>'
 software=desc("02 / development","Development","Public repositories, independent software, research and upstream contributions. Project status and upstream ownership are explicit.")
-software+='<section class="card"><h3>Languages I write in</h3>'+tags(P["programming_languages"])+'</section>'+heading("Repositories")+ '<div class="grid-2">'+''.join(f'<article class="card project-card"><div class="project-id">{e(row["status"])}</div><h3>{e(row["name"])}</h3><p>{e(row["summary"])}</p>{project_stack(row)}{buttons([("software-"+row["id"]+".html","Details →"),(row["url"],"GitHub ↗")])}</article>' for row in P["projects"])+'</div>'
+software+='<section id="development-activity">'+heading("Latest GitHub activity")+activity(("GitHub",),"github-activity","github.activity")+'</section>'+'<section class="card"><h3>Languages I write in</h3>'+tags(P["programming_languages"])+'</section>'+heading("Repositories")+ '<div class="grid-2">'+''.join(f'<article class="card project-card"><div class="project-id">{e(row["status"])}</div><h3>{e(row["name"])}</h3><p>{e(row["summary"])}</p>{project_stack(row)}{buttons([("software-"+row["id"]+".html","Details →"),(row["url"],"GitHub ↗")])}</article>' for row in P["projects"])+'</div>'
 software+='<section id="infrastructure-templates">'+heading("Infrastructure templates & scripting")+ '<p>Logical diagrams describe source boundaries or explicitly marked target architectures. Review licenses, prerequisites, security and costs before using a template. Local utilities have install instructions rather than fictitious cloud stacks.</p>'+buttons([("architecture.html","Full portfolio & Kagi architecture"),("architecture.html#deploy","Download portfolio deployment templates")])+''.join(project_arch(row) for row in P["projects"])+'</section>'
 render("software.html","Development","Development",software)
 for row in P["projects"]:
@@ -190,9 +216,9 @@ for group,ids in [
     ("Robotics, engineering leadership and product",{"graymatter-infrastructure","graymatter-product"}),
 ]:
     ach+=heading(group)+case_cards([row for row in CASES if row["id"] in ids])
-ach+='<section id="notable-organizations">'+heading("Notable organizations","client and organization index")+'<div class="brand-strip">'+''.join(logo_link(row,"name") for row in P["clients"] if not (row.get("additional_customer") or row.get("additional_partner")))+'</div>'
-ach+=heading("Other customers I’ve worked with")+'<p>Across my career, I have worked with these additional customer organizations:</p><div class="brand-strip">'+''.join(logo_link(row,"name") for row in P["clients"] if row.get("additional_customer"))+'</div><p class="footnote">These organization names identify my prior project and customer experience, not a list of direct employers. Links refer to the organizations themselves, not independent verification of my personal contributions or endorsement by the organizations. Restricted or unavailable marks are represented by text.</p></section>'
-ach+=heading("Additional consulting & architecture engagements")+'<div class="brand-strip">'+''.join(logo_link(row,"name") for row in P["clients"] if row.get("additional_partner"))+'</div><p class="footnote">Additional professional engagements and collaborators, primarily in engineering consulting or systems architecture. Roles varied by engagement; these are not direct employers and specific engagements are not described here.</p>'
+ach+='<section id="notable-organizations">'+heading("Notable organizations","client and organization index")+'<div class="brand-strip">'+''.join(roster_link(row) for row in P["clients"] if not (row.get("additional_customer") or row.get("additional_partner")))+'</div>'
+ach+=heading("Other customers I’ve worked with")+'<p>Across my career, I have worked with these additional customer organizations:</p><div class="brand-strip">'+''.join(roster_link(row) for row in P["clients"] if row.get("additional_customer"))+'</div><p class="footnote">These organization names identify my prior project and customer experience, not a list of direct employers. Links refer to the organizations themselves, not independent verification of my personal contributions or endorsement by the organizations. Restricted or unavailable marks are represented by text.</p></section>'
+ach+=heading("Additional consulting & architecture engagements")+'<div class="brand-strip">'+''.join(roster_link(row) for row in P["clients"] if row.get("additional_partner"))+'</div><p class="footnote">Additional professional engagements and collaborators, primarily in engineering consulting or systems architecture. Roles varied by engagement; these are not direct employers and specific engagements are not described here.</p>'
 ach+=heading("Engineering and systems accomplishments")+technical_accomplishments()
 ach+=heading("Additional experience")+ '<div class="grid-2">'+card("High-throughput spam-filtering infrastructure","Cloudmark: operated global telecommunications and ISP filtering infrastructure; directed zero-downtime border-network work and optimized storage throughput.",buttons([("career-cloudmark.html","Cloudmark experience")]))+card("Community infrastructure","CommonWealth Collective and Free Geek: community organizing, open technology and participatory governance.",buttons([("advocacy.html","Community work")]))+'</div>'
 render("achievements.html","Major accomplishments","Expertise",ach)
@@ -234,13 +260,13 @@ render("privacy.html","Privacy & attribution","About me",privacy)
 profile_overview=f"""<section class="card profile-json"><div class="profile-dossier">{img("assets/brands/ck.jpg","CK Cameron profile portrait","portrait")}<div class="profile-details"><h2>CK Cameron</h2><p class="meta">Los Angeles, CA · People's Republic of Portland, OR</p><dl><dt>role</dt><dd>Engineering leader · Enterprise systems architect<br>{e(P["media_title"])}</dd><dt>focus</dt><dd>Distributed storage · cloud · reliability · security</dd><dt>languages</dt><dd>EN · JP · DE · ES</dd><dt>interests</dt><dd>Systems · mutual aid · cats</dd></dl><p>I design, build and lead complex distributed systems and community institutions.</p>{buttons([("about.html","About me"),("about.html#interests","Interests"),("about.html#values","Values"),("index.html#profile-connect","Connect"),("about.html#contact-key","Public key"),("mailto:"+P["email"],"Email")])}</div></div></section>"""
 profile_links= '<section id="profile-connect" class="card"><h3>Connect</h3>'+buttons([(P["github"],"GitHub ↗"),(P["linkedin"],"LinkedIn ↗"),(P["patreon"],"Patreon ↗"),(P["discord"],"Discord ↗"),("mailto:"+P["email"],P["email"]),(P["substack"],"Substack ↗"),("about.html#contact-key","OpenPGP public key")])+('<p class="footnote">Patreon public profile link not yet supplied.</p>' if not P["patreon"] else '')+('<p class="footnote">Discord public profile or invite link not yet supplied.</p>' if not P["discord"] else '')+'</section>'
 profile_links=profile_links.replace('<h3>Connect</h3>','<h3>CK Cameron · Connect</h3>')
-profile_overview=profile_links+buttons([("index.html#profile-activity","Latest activity ↓"),("index.html#profile-calendar","Public calendar ↓"),("index.html#profile-portrait","Portrait & profile ↓")])+'<section id="profile-portrait">'+profile_overview+'</section><section id="profile-activity">'+heading("Latest public development activity")+activity()+'</section><section id="profile-calendar">'+heading("My public calendar")+calendar()+'</section>'
+profile_overview=profile_links+buttons([("index.html#profile-activity","Latest activity ↓"),("software.html#development-activity","GitHub activity →"),("index.html#profile-calendar","Public calendar ↓"),("index.html#profile-portrait","Portrait & profile ↓")])+'<section id="profile-portrait">'+profile_overview+'</section><section id="profile-activity">'+heading("Latest public activity")+activity(("CommonWealth","Substack","LinkedIn"),"profile-activity","public.activity")+'</section><section id="profile-calendar">'+heading("My public calendar")+calendar()+'</section>'
 career_overview=f"""<div class="metrics"><div class="metric"><b>Multi-EB</b><span>National laboratory storage</span></div><div class="metric"><b>{e(P["leadership"]["team_scope"])}</b><span>Smallest team led</span></div><div class="metric"><b>{e(P["leadership"]["department_scale"])}</b><span>Department built with CTO</span></div><div class="metric"><b>3–5</b><span>Engineering managers reporting</span></div><div class="metric"><b>65%</b><span>Support resolution reduction</span></div></div>"""+career
 career_overview+=heading("Professional strengths")+card("Leadership & systems engineering",P["leadership"]["strengths"],tags(P["skills"]["Leadership and nontechnical"])+buttons([("leadership.html","Leadership philosophy"),("skills.html","Technical strengths & languages")]))
 career_overview+=card("Strengths-led, participatory management",P["management_philosophy"])
 career_overview+=card("Mentorship and shared learning",P["learning_philosophy"])
 career_overview+=heading("Major projects & accomplishments")+technical_accomplishments()+case_cards(CASES)+buttons([("achievements.html","Full accomplishments and case studies")])
-career_overview+=heading("Organizations I have worked with or for")+ '<p class="footnote">Employers appear in the work history above. Organizations below include selected client, engineering consulting, systems architecture and project engagements. Roles varied; links do not imply endorsement.</p><div class="brand-strip">'+''.join(logo_link(row,"name") for row in P["clients"])+'</div>'+heading("Education")+edu
+career_overview+=heading("Organizations I have worked with or for")+ '<p class="footnote">Employers appear in the work history above. Organizations below include selected client, engineering consulting, systems architecture and project engagements. Roles varied; links do not imply endorsement.</p><div class="brand-strip">'+''.join(roster_link(row) for row in P["clients"])+'</div>'+heading("Education")+edu
 overview={"home":terminal,"profile":profile_overview,"career":career_overview,"software":software,"personal":about,"community":adv}
 for fname in PAGE_CONTENTS:render_document(fname,overview)
 
