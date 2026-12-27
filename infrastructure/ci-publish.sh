@@ -31,6 +31,8 @@ root=Path('site')
 for p in root.rglob('*'):
     if p.is_symlink(): raise SystemExit('Unexpected symlink: '+str(p))
     if not p.is_file(): continue
+    if p.stat().st_size >= 8*1024*1024:
+        raise SystemExit('Release object exceeds single-part MD5 verification limit: '+str(p))
     rel=p.relative_to(root)
     allowed=(len(rel.parts)==1 and p.suffix=='.html') or (
         rel.parts[0]=='assets' and rel.parts[:2] not in [('assets','cats'),('assets','media')]) or (
@@ -44,7 +46,18 @@ PORTFOLIO_ACCOUNT_ID="$account" PORTFOLIO_MANAGEMENT_ACCOUNT_ID=standalone \
   PORTFOLIO_PRIMARY_BUCKET="$primary" PORTFOLIO_REPLICA_BUCKET="$replica" infrastructure/verify-replica.sh
 id=$(aws cloudfront create-invalidation --distribution-id "$distribution" --paths '/*' --query Invalidation.Id --output text)
 aws cloudfront wait invalidation-completed --distribution-id "$distribution" --id "$id"
-for host in ckcameron.net www.ckcameron.net; do
-  curl --fail --silent --show-error --max-time 20 "https://$host/" | grep -F 'CK Cameron' >/dev/null
-  curl --fail --silent --show-error --max-time 20 "https://$host/terminal.html" | grep -F 'portfolio-terminal' >/dev/null
+# The www hostname is the production endpoint during the registrar hold.
+# Compare its exact bytes to the validated build, not just an HTTP status.
+for path in index.html terminal.html; do
+  expected=$(sha256sum "site/$path" | cut -d ' ' -f1)
+  actual=$(curl --fail --silent --show-error --max-time 20 "https://www.ckcameron.net/$path" | sha256sum | cut -d ' ' -f1)
+  [[ "$actual" == "$expected" ]] || { echo "Published HTTPS bytes differ for $path" >&2; exit 1; }
 done
+# Apex DNSSEC delegation may still be in the registrar's hold window; advisory
+# until the domain has been manually moved to the expected CloudFront service.
+expected=$(sha256sum site/index.html | cut -d ' ' -f1)
+if actual=$(curl --fail --silent --show-error --max-time 20 https://ckcameron.net/index.html | sha256sum | cut -d ' ' -f1) && [[ "$actual" == "$expected" ]]; then
+  echo 'Apex also serves the verified release.'
+else
+  echo '::warning::Apex does not yet serve this release; verify DNS delegation separately.'
+fi

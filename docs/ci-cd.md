@@ -55,8 +55,11 @@ and verifies replication metadata. It removes the local archive before upload.
 The artifact is restricted to static files; symlinks, unexpected files, owner
 photos and media fail closed. S3 sync never deletes and never uploads the
 protected archive or personal media. Versioned replication is verified before
-CloudFront invalidation; the job waits for invalidation then checks HTTPS
-homepage and terminal on apex and www. Existing custom-domain, security,
+CloudFront invalidation. The read-back gate compares each release object’s
+local MD5 with single-part SSE-S3 ETags, lengths and replication state in both
+buckets. The job waits for invalidation then checks SHA-256 of the actual HTTPS
+homepage and terminal files on production www. Apex is advisory during the DNSSEC
+registrar hold; it is reported as matching only when its HTTPS bytes match. Existing custom-domain, security,
 source-archive, and visitor-demo resources are not modified.
 
 If a guest-runtime update changes its source archive, publish and verify the

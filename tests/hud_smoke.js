@@ -76,7 +76,19 @@ const server=http.createServer((req,res)=>{
     assert.deepEqual(errors,[],'browser JS errors');
     if(out){
       const coverage=(await page.coverage.stopJSCoverage()).filter(entry=>entry.url.startsWith(base+'/assets/'));
-      const summary=coverage.map(({url,text,ranges})=>({script:new URL(url).pathname,sourceCharacters:text.length,executedCharacters:ranges.reduce((n,r)=>n+r.end-r.start,0)}));
+      // Playwright returns raw V8 coverage: nested function/block ranges.
+      // Partition boundaries; the innermost block controls each span's count.
+      const summary=coverage.filter(entry=>typeof entry.source==='string').map(({url,source,functions})=>{
+        const ranges=functions.flatMap(f=>f.ranges),offsets=[...new Set([0,source.length,...ranges.flatMap(r=>[r.startOffset,r.endOffset])])].sort((a,b)=>a-b);
+        let executedCharacters=0;
+        for(let i=1;i<offsets.length;i++){
+          const a=offsets[i-1],b=offsets[i];
+          const inner=ranges.filter(r=>r.startOffset<=a&&r.endOffset>=b).sort((x,y)=>(x.endOffset-x.startOffset)-(y.endOffset-y.startOffset))[0];
+          if(inner&&inner.count>0)executedCharacters+=b-a;
+        }
+        return {script:new URL(url).pathname,sourceCharacters:source.length,executedCharacters};
+      });
+      assert.ok(summary.length>0,'browser JS coverage is empty');
       fs.writeFileSync(path.join(out,'js-browser-coverage-'+viewport.width+'.json'),JSON.stringify(summary,null,2));
     }
     console.log('Cube + HUD passed',viewport);
