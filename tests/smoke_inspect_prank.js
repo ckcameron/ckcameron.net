@@ -39,11 +39,12 @@ const server=http.createServer((req,res)=>{
     await context.addCookies([{name:'test_fixture',value:'must-not-be-sent',url:base}]);
     await page.goto(base+(viewport.width<500?'/index.html':'/terminal.html'));await page.waitForSelector('#portfolio-terminal[data-terminal-mounted=true]');
     const input=page.locator('#portfolio-command'),log=page.locator('#portfolio-terminal-log'),prank=page.locator('.pt-prank');
-    const run=async cmd=>{const echoes=page.getByText('Permission denied. One tiny rebellion authorized.',{exact:true});const before=await echoes.count();await input.fill(cmd);await page.locator('.pt-form .pt-run').click();if(cmd==='sudo')await echoes.nth(before).waitFor({state:'attached'});};
+    const ready=()=>page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.trim().endsWith('❯'),{},{timeout:60000});
+    const run=async cmd=>{const echoes=page.getByText('Permission denied. One tiny rebellion authorized.',{exact:true});const before=await echoes.count();await ready();await input.fill(cmd);await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes(v),cmd,{timeout:60000});await page.locator('#portfolio-command').press('Enter');if(cmd==='sudo')await echoes.nth(before).waitFor({state:'attached'});};
     const before=calls.length;
-    assert.equal(await page.locator('.pt-form').isVisible(),false);
+    assert.equal(await page.locator('#portfolio-command').isVisible(),false);
     assert.doesNotMatch(await page.locator('#portfolio-terminal').innerText(),/inspect|diagnostics|simulated shell/i);
-    await page.getByRole('button',{name:'Start Zsh',exact:true}).click();await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:95000});
+    await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
     if(viewport.width<500){
       // Model the soft keyboard reducing the content viewport.
       await page.setViewportSize({width:viewport.width,height:510});
@@ -70,7 +71,7 @@ const server=http.createServer((req,res)=>{
     assert.equal(await prank.locator('video').count(),1);
     await prank.locator('video[hidden]').waitFor({state:'attached'});
     assert.equal(await page.locator('dialog.pt-sudo').count(),0);
-    assert.equal(await page.locator('.pt-form').evaluate(el=>el.inert),true);
+    assert.equal(await page.locator('.pt-log').evaluate(el=>el.inert),true);
     assert.match(await prank.innerText(),/YOU GOT ROLLED/);
     if(process.env.HUD_SCREENSHOTS)await page.screenshot({path:path.join(process.env.HUD_SCREENSHOTS,'prank-'+viewport.width+'.png')});
     const animation=await prank.locator('.pt-prank-pixels i').first().evaluate(el=>getComputedStyle(el).animationName);
@@ -83,7 +84,7 @@ const server=http.createServer((req,res)=>{
     // Use the exact outer overlay as the tap-outside target, away from its card.
     const rect=await prank.boundingBox();await page.mouse.click(rect.x+3,rect.y+3);
     assert.equal(await prank.isVisible(),false);assert.equal(await input.evaluate(el=>el===document.activeElement),true);
-    assert.equal(await page.locator('.pt-form').evaluate(el=>el.inert),false);
+    assert.equal(await page.locator('.pt-log').evaluate(el=>el.inert),false);
     assert.equal(calls.length,before+1,'sudo does not request the inspect endpoint');
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
     console.log('Inspect and prank browser smoke passed',viewport);

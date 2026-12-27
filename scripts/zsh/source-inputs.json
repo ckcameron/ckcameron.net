@@ -1,8 +1,134 @@
-{"aports":{
-"linux-lts":{"commit":"6a0c60d347a1193d1d7ebb41a6e72dc0da1e8137","upstream":{"linux-6.12.tar.xz":"https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.tar.xz","patch-6.12.114.patch.xz":"https://cdn.kernel.org/pub/linux/kernel/v6.x/patch-6.12.114.xz"}},
-"busybox":{"commit":"e5808491252be4fa64843c0390813fd8d33edb40","upstream":{"busybox-1.37.0.tar.bz2":"https://busybox.net/downloads/busybox-1.37.0.tar.bz2"}},
-"musl":{"commit":"ddaf59b84bc6983a37d6e24d2210c2c4791642bb","upstream":{"musl-1.2.5.tar.gz":"https://musl.libc.org/releases/musl-1.2.5.tar.gz"}},
-"libcap":{"commit":"f1c200cd047f2bbd6dfffc9ddb73d9e3a980cdea","upstream":{"libcap-2.78.tar.xz":"https://kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-2.78.tar.xz"}},
-"ncurses":{"commit":"3fefbe8dda8b3e85458edb190e2f3a69ad16035c","upstream":{"ncurses-6.5-20250503.tgz":"https://invisible-mirror.net/archives/ncurses/current/ncurses-6.5-20250503.tgz"}},
-"zsh":{"commit":"8cd10457339db83d978b3814b239119d64d53832","upstream":{"zsh-5.9.tar.xz":"https://sourceforge.net/projects/zsh/files/zsh/5.9/zsh-5.9.tar.xz"}}
-},"seabios":{"url":"https://codeload.github.com/coreboot/seabios/tar.gz/refs/tags/rel-1.16.2","version":"rel-1.16.2-0-gea1b7a0","sha256":"fcb12b790971dd9918b1c631b34677f996bd283f0f8ee5c57aa98ab90645f5c0"}}
+{
+  "aports": {
+    "linux-lts": {
+      "commit": "6a0c60d347a1193d1d7ebb41a6e72dc0da1e8137",
+      "upstream": {
+        "linux-6.12.tar.xz": "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.tar.xz",
+        "patch-6.12.114.patch.xz": "https://cdn.kernel.org/pub/linux/kernel/v6.x/patch-6.12.114.xz"
+      }
+    },
+    "busybox": {
+      "commit": "e5808491252be4fa64843c0390813fd8d33edb40",
+      "upstream": {
+        "busybox-1.37.0.tar.bz2": "https://busybox.net/downloads/busybox-1.37.0.tar.bz2"
+      }
+    },
+    "musl": {
+      "commit": "ddaf59b84bc6983a37d6e24d2210c2c4791642bb",
+      "upstream": {
+        "musl-1.2.5.tar.gz": "https://musl.libc.org/releases/musl-1.2.5.tar.gz"
+      }
+    },
+    "libcap": {
+      "commit": "f1c200cd047f2bbd6dfffc9ddb73d9e3a980cdea",
+      "upstream": {
+        "libcap-2.78.tar.xz": "https://kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-2.78.tar.xz"
+      }
+    },
+    "ncurses": {
+      "commit": "3fefbe8dda8b3e85458edb190e2f3a69ad16035c",
+      "upstream": {
+        "ncurses-6.5-20250503.tgz": "https://invisible-mirror.net/archives/ncurses/current/ncurses-6.5-20250503.tgz"
+      }
+    },
+    "zsh": {
+      "commit": "8cd10457339db83d978b3814b239119d64d53832",
+      "upstream": {
+        "zsh-5.9.tar.xz": "https://sourceforge.net/projects/zsh/files/zsh/5.9/zsh-5.9.tar.xz"
+      }
+    },
+    "python3": {
+      "commit": "712199df117586aee4a5a8138360636deafcae27",
+      "repo": "main",
+      "upstream": {
+        "Python-3.12.16.tar.xz": "https://www.python.org/ftp/python/3.12.16/Python-3.12.16.tar.xz"
+      }
+    },
+    "py3-colorama": {
+      "commit": "71a773b0618ce60d276a3df74ed69e6bd6d13237",
+      "repo": "community",
+      "upstream": {}
+    },
+    "py3-six": {
+      "commit": "73e7e732104d5c89009442aa6c383a170f81f6fe",
+      "repo": "main",
+      "upstream": {}
+    },
+    "py3-psutil": {
+      "commit": "cc536e7ee9404e6ff6fabe01fd4a863a8b44d3c2",
+      "repo": "community",
+      "upstream": {
+        "psutil-7.0.0.tar.gz": "https://files.pythonhosted.org/packages/2a/80/336820c1ad9286a4ded7e845b2eccfcb27851ab8ac6abece774a6ff4d3de/psutil-7.0.0.tar.gz"
+      }
+    },
+    "py3-decorator": {
+      "commit": "efb09891678283575ab12f86416ef54f70b87def",
+      "repo": "community",
+      "upstream": {}
+    },
+    "libffi": {
+      "commit": "8f614ad274e9bd2ea687a1b93ff2d5b3c9677111",
+      "repo": "main",
+      "upstream": {
+        "libffi-3.8.3.tar.gz": "https://github.com/libffi/libffi/releases/download/v3.8.3/libffi-3.8.3.tar.gz"
+      }
+    },
+    "expat": {
+      "commit": "e984628726a69f707a8fa20cfa26f40ac602b5de",
+      "repo": "main",
+      "upstream": {}
+    },
+    "gcc": {
+      "commit": "fbf60319be3bbaf6dd32ef55cc6fb7189e05c266",
+      "repo": "main",
+      "upstream": {}
+    },
+    "sqlite": {
+      "commit": "a0750ee6eaf38eba083ffc21867b1a4c487db663",
+      "repo": "main",
+      "upstream": {}
+    },
+    "bzip2": {
+      "commit": "33283848034c9885d984c8e8697c645c57324938",
+      "repo": "main",
+      "upstream": {}
+    },
+    "xz": {
+      "commit": "289357ec7195af033bf305dd199f2a414d8d264a",
+      "repo": "main",
+      "upstream": {}
+    },
+    "openssl": {
+      "commit": "f8fa79965fd31253ef78cd8b81743935fb50ff5a",
+      "repo": "main",
+      "upstream": {}
+    },
+    "zlib": {
+      "commit": "a01d2885b6dc5443913a4a40f3689984ab66e7bb",
+      "repo": "main",
+      "upstream": {
+        "zlib-1.4.tar.gz": "https://zlib.net/zlib-1.4.tar.gz"
+      }
+    },
+    "gdbm": {
+      "commit": "cf76e1b436494c60e0c188400007dbf78bbff5f0",
+      "repo": "main",
+      "upstream": {}
+    },
+    "mpdecimal": {
+      "commit": "c0519b85456e9b838e3142e1d233aab0b433b476",
+      "repo": "main",
+      "upstream": {}
+    },
+    "readline": {
+      "commit": "be0833caee3020f089f02c5d7223e971a9a11ffb",
+      "repo": "main",
+      "upstream": {}
+    }
+  },
+  "seabios": {
+    "url": "https://codeload.github.com/coreboot/seabios/tar.gz/refs/tags/rel-1.16.2",
+    "version": "rel-1.16.2-0-gea1b7a0",
+    "sha256": "fcb12b790971dd9918b1c631b34677f996bd283f0f8ee5c57aa98ab90645f5c0"
+  }
+}

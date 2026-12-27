@@ -1,0 +1,7 @@
+{
+  "upstream_release": "https://github.com/ryanoasis/nerd-fonts/releases/tag/v3.4.0",
+  "archive_url": "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/CommitMono.zip",
+  "archive_sha256": "fa658c4056a304398aea6459146700383a64a82d5bd6ece267e1375e7aa67f23",
+  "license": "OFL-1.1",
+  "font_sha256": "a126774b8756e383df4f94849e59808c089361c8171cc3820d10ee5a6a561c82"
+}

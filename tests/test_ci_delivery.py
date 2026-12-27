@@ -27,9 +27,10 @@ class DeliveryTests(unittest.TestCase):
         script=(ROOT/'infrastructure/ci-publish.sh').read_text()
         upload=script.split('aws s3 sync',1)[1].split('PORTFOLIO_ACCOUNT_ID=',1)[0]
         self.assertNotIn('--delete',upload)
-        for item in ('assets/cats/*','assets/media/*','"$archive"','--no-follow-symlinks'):
+        for item in ('assets/cats/*','assets/media/*','downloads/portfolio-zsh-corresponding-source*.tar','--no-follow-symlinks'):
             self.assertIn(item,upload)
         self.assertLess(script.index('verify_zsh_release.py'),script.index('aws s3 sync'))
         self.assertLess(script.index('verify-replica.sh'),script.index('create-invalidation'))
-        self.assertIn('portfolio-zsh-corresponding-source.tar',script)
+        self.assertIn('portfolio-zsh-corresponding-source-',script)
+        self.assertIn('portfolio-zsh-corresponding-source*.tar',script)
 if __name__=='__main__':unittest.main()

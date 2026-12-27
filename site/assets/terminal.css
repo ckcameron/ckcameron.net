@@ -465,3 +465,22 @@
 .pt-fg-253{color:#dadada}.pt-bg-253{background-color:#dadada}
 .pt-fg-254{color:#e4e4e4}.pt-bg-254{background-color:#e4e4e4}
 .pt-fg-255{color:#eeeeee}.pt-bg-255{background-color:#eeeeee}
+
+/* Exact pinned OFL Nerd Fonts Commit Mono release; local fonts only.
+   System color emoji and broad Unicode faces cover glyphs outside its cmap. */
+@font-face {font-family:"Commit Mono Nerd Font Mono";src:url("fonts/CommitMonoNerdFontMono-Regular.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
+.portfolio-terminal {--pt-mono:"Commit Mono Nerd Font Mono","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",ui-monospace,monospace}
+.portfolio-terminal,.portfolio-terminal input,.portfolio-terminal textarea,.portfolio-terminal button {font-family:"Commit Mono Nerd Font Mono","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",ui-monospace,monospace}
+
+/* Native serial ZLE: the guest screen is the prompt, not a second input form. */
+.portfolio-terminal .pt-log {position:relative;cursor:text}
+.portfolio-terminal .pt-native-row {min-height:1.55em;margin:0!important;white-space:pre-wrap;overflow-wrap:anywhere}
+.portfolio-terminal .pt-native-caret {background:var(--pt-accent);color:var(--pt-bg);min-width:1ch;display:inline-block;animation:pt-native-blink 1.2s steps(1,end) infinite}
+.portfolio-terminal .pt-ansi-reverse:not([class*="pt-fg-"]) {color:var(--pt-bg)}
+.portfolio-terminal .pt-ansi-reverse:not([class*="pt-bg-"]) {background:var(--pt-fg)}
+@keyframes pt-native-blink {0%,49%{opacity:1}50%,100%{opacity:.45}}
+@media (prefers-reduced-motion:reduce) {.portfolio-terminal .pt-native-caret {animation:none}}
+.portfolio-terminal .pt-key-capture {position:absolute;bottom:2px;left:2px;width:2px;height:2px;opacity:0;border:0;padding:0;resize:none;font-size:16px}
+.portfolio-terminal .pt-key-capture[hidden],.portfolio-terminal .pt-native-keys[hidden] {display:none!important}
+.portfolio-terminal .pt-native-keys {display:flex;gap:4px;flex-wrap:wrap;padding:6px 10px;border-top:1px solid var(--pt-line);background:var(--pt-bg);flex-shrink:0}
+.portfolio-terminal .pt-native-keys .pt-chip {min-height:30px;padding:3px 9px}

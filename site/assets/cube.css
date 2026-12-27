@@ -2,14 +2,10 @@
    beside a duplicate dashboard. Flat mobile/reduced-motion access remains. */
 .cube-site {padding-left:0!important;min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
 .company-header {position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:7px max(12px,calc((100vw - 1040px)/2));border-bottom:1px solid #299dff80;background:#050b15e8;box-shadow:0 0 20px #299dff25}
-.company-brand {display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;text-decoration:none!important;color:var(--chartreuse);font:800 clamp(13px,3.8vw,23px)/1.1 var(--mono);letter-spacing:-.045em}
-.company-brand span {background:linear-gradient(90deg,#c5ff29,#6dcaff 65%,#ff62b5);background-clip:text;-webkit-background-clip:text;color:transparent}
-/* Crop only the mark portion of the owner's transparent original art. Cyan
-   edge shadow makes the black interrobang legible on the dark masthead. */
-.company-mark-frame {display:block;position:relative;overflow:hidden;flex:none;width:clamp(17px,5vw,26px);height:clamp(29px,7.5vw,46px)}
-.company-mark-frame .company-mark {position:absolute;left:0;top:0;max-width:none;height:125%;width:auto;filter:drop-shadow(1px 0 #299dff) drop-shadow(-1px 0 #6dcaff) drop-shadow(0 1px #299dff) drop-shadow(0 -1px #6dcaff)}
-
-.company-header .motion-toggle {flex:none;font-size:10px;white-space:nowrap;padding-inline:6px}
+.company-brand {display:flex;align-items:center;min-width:0;width:min(100%,340px);text-decoration:none!important;align-self:center}
+.company-brand .company-logo {display:block;width:100%;height:auto;object-fit:contain;object-position:left center;max-width:100%;margin-block:-9%}
+/* Negative margins absorb only the generated bitmap’s transparent top/bottom
+   padding (visible art starts at row 201 of 724); no crop or clipping is applied. */
 .cube-site .cube-main {width:min(1100px,calc(100% - 24px));padding:9px 0 6px;min-height:0;flex:1;display:grid;place-items:center}
 .cube-site .footer {padding:8px 0 10px;font-size:10px;background:#050a12;flex:none}
 .cube-site .footer .shell {width:min(1040px,calc(100% - 24px));gap:5px}
@@ -70,7 +66,7 @@
 .cube-ready #cube-face-home .cube-overview {flex:1;min-height:0;display:flex;flex-direction:column}
 .cube-ready #cube-face-home .portfolio-terminal {flex:1;min-height:0;display:flex;flex-direction:column}
 .cube-ready #cube-face-home .pt-log {flex:1;min-height:76px;max-height:none;height:auto}
-.cube-ready #cube-face-home :is(.pt-window,.pt-form,.pt-hint,.pt-zsh-source) {flex-shrink:0}
+.cube-ready #cube-face-home :is(.pt-window,.pt-native-keys,.pt-hint,.pt-zsh-source) {flex-shrink:0}
 
 @media(max-width:759px) {
  .cube-site .cube-main {width:calc(100% - 18px);display:block;padding-top:6px;align-items:start}
@@ -85,3 +81,32 @@
  .cube-site .footer .shell {font-size:9px}
 }
 @media print {.cube-ready .cube-face[aria-hidden="true"] {display:block!important}.cube-face{position:relative!important;transform:none!important;max-height:none!important}.cube-object{transform:none!important;height:auto!important}.cube-scene{height:auto!important}}
+
+/* Static ASCII version of the user's interrobang and anatomical brain mark.
+   The quiet, decorative layer remains behind the navigable faces. */
+.brand-ascii {position:fixed;inset:auto auto 3vh 1vw;margin:0;z-index:0;pointer-events:none;user-select:none;font:700 clamp(7px,1.25vw,20px)/1 var(--mono);white-space:pre;color:#6dcaff;opacity:.23;text-shadow:0 0 5px #299dff}
+.cube-site .cube-main,.cube-site .footer {position:relative;z-index:1}
+.cube-site .portfolio-terminal {--pt-bg:#04080ed9;--pt-panel:#0c192be6}
+.cube-site .portfolio-terminal .pt-window {background:linear-gradient(110deg,#0c2238e6,#11192de0)}
+@supports (transform-style:preserve-3d) {
+ @media(min-width:760px) and (min-height:600px) and (prefers-reduced-motion:no-preference) {
+  html:not(.motion-off) .cube-ready #cube-face-home {background:linear-gradient(130deg,#10283ad9,#07111eb3 75%),repeating-linear-gradient(0deg,transparent 0 24px,#299dff20 24px 25px)}
+ }
+}
+@media(max-width:759px){.brand-ascii {left:auto;right:1vw;bottom:10vh;opacity:.13}}
+@media print {.brand-ascii{display:none}}
+
+/* Preserve the full 460 × 460 original headshot; never upscale or crop it.
+   A broader cube surface gives the original portrait and shell room on desktop. */
+.cube-site .profile-json .portrait-row {align-items:flex-start;flex-wrap:wrap}
+.cube-site .profile-json .portrait,.cube-site .profile-hero .portrait {width:460px;height:auto;max-width:100%;aspect-ratio:1;object-fit:contain;flex-shrink:1}
+@media(min-width:760px) {
+ .cube-site .cube-main {width:min(1240px,calc(100% - 24px))}
+ .cube-scene {--cube-size:min(90vw,calc(100svh - 190px),980px)}
+}
+
+.profile-dossier {display:grid;gap:12px;grid-template-columns:minmax(0,460px) minmax(0,1fr);align-items:start}
+.profile-details {min-width:0}
+.profile-details h2 {margin:0 0 6px}
+.profile-details .buttons {flex-wrap:wrap}
+@media(max-width:1199px),(max-height:849px){.profile-dossier{grid-template-columns:minmax(0,1fr)}}

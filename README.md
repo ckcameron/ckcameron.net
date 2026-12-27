@@ -44,7 +44,7 @@ The original GitHub avatar is byte-for-byte the public portrait published by CK'
 
 Browser helpers invoke network requests only after explicit visitor action. See the site's privacy notice for details of optional, non-tracking browser actions; no port probing, covert location request or automatic diagnostic collection occurs.
 
-`sudo` is an automatic in-terminal playback of the operator-supplied local clip, not a privileged command or confirmation dialog. If autoplay audio is blocked, playback retries muted and offers Unmute; if the clip is unavailable, the original silent CRT/pixel gag appears. Dismiss it with Close, Escape or a tap outside to stop and reset playback. The source archive intentionally excludes the clip; provide your own authorized MP4 under site/assets/media/sudo-prank.mp4. Reduced-motion and the site's motion toggle disable the fallback animation. See the local media handling documentation.
+`sudo` is an automatic in-terminal playback of the operator-supplied local clip, not a privileged command or confirmation dialog. If autoplay audio is blocked, playback retries muted and offers Unmute; if the clip is unavailable, the original silent CRT/pixel gag appears. Dismiss it with Close, Escape or a tap outside to stop and reset playback. The source archive intentionally excludes the clip; provide your own authorized MP4 under site/assets/media/sudo-prank.mp4. The system’s reduced-motion preference disables the fallback animation. See the local media handling documentation.
 
 ## Transport security and quantum readiness
 
@@ -60,7 +60,7 @@ Validation CI runs the Python site checks, Node terminal tests, CloudFormation l
 
 ### Real browser-local Zsh
 
-The console boots genuine Zsh 5.9 with Oh My Zsh and Powerlevel10k in an offline ephemeral Alpine Linux VM. [Guest architecture, tests and corresponding-source release](docs/browser-zsh.md). No visitor shell runs on AWS.
+The console automatically boots genuine Zsh 5.9 with Oh My Zsh, Spaceship, fast-syntax-highlighting, autosuggestions and history substring search in an offline ephemeral Alpine Linux VM. [Guest architecture, tests and corresponding-source release](docs/browser-zsh.md). No visitor shell runs on AWS.
 
 The `cats` helper shows Ayka and The Cattywampas; legacy hidden SVG aliases remain compatible in the native guest. The five operator-supplied sanitized JPEGs are deployed separately, excluded from the public code archive; see [browser Zsh](docs/browser-zsh.md).
 
@@ -70,7 +70,7 @@ Copyright © 2026 CK Cameron / CK Cameron Media, LLC. All rights reserved for
 the original portfolio code, documentation, design and original contents.
 See [LICENSE](LICENSE). Independently licensed components retain their existing
 licenses and notices; this reservation does not restrict their license rights.
-The browser guest's [complete corresponding source](https://ckcameron.net/downloads/portfolio-zsh-corresponding-source.tar)
+The browser guest's [complete corresponding source](https://ckcameron.net/downloads/portfolio-zsh-corresponding-source-690dfea745aff1fc.tar)
 is hosted separately; its expected SHA-256 and size are recorded in
 [the source archive manifest](site/assets/zsh/source-archive.json).
 Operator-supplied video and cat photographs are deliberately not committed.

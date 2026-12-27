@@ -8,7 +8,17 @@ primary=ckcameron-portfolio-995122970269-us-west-2
 replica=ckcameron-portfolio-995122970269-us-east-2
 distribution=E31FG4P414IUMA
 [[ "$(aws sts get-caller-identity --query Account --output text)" == "$account" ]]
-archive=downloads/portfolio-zsh-corresponding-source.tar
+# Resolve only a verified hash-addressed source key from the release manifest.
+archive=$(python3 - <<'PYKEY'
+import json,re
+m=json.load(open("site/assets/zsh/source-archive.json"))
+sha=m.get("sha256","")
+assert re.fullmatch(r"[a-f0-9]{64}",sha)
+key="downloads/portfolio-zsh-corresponding-source-"+sha[:16]+".tar"
+assert m.get("path")==key
+print(key)
+PYKEY
+)
 # Check existing source in both regions; hash the primary bytes before release.
 # The source archive remains independently owned and is never copied back to S3.
 mkdir -p site/downloads
@@ -41,7 +51,7 @@ for p in root.rglob('*'):
 PY
 # No --delete; protected categories excluded defensively even though absent.
 aws s3 sync site/ "s3://$primary/" --region us-west-2 --storage-class STANDARD --cache-control "public,max-age=300" --no-progress --no-follow-symlinks \
-  --exclude 'assets/cats/*' --exclude 'assets/media/*' --exclude "$archive"
+  --exclude 'assets/cats/*' --exclude 'assets/media/*' --exclude 'downloads/portfolio-zsh-corresponding-source*.tar'
 PORTFOLIO_ACCOUNT_ID="$account" PORTFOLIO_MANAGEMENT_ACCOUNT_ID=standalone \
   PORTFOLIO_PRIMARY_BUCKET="$primary" PORTFOLIO_REPLICA_BUCKET="$replica" infrastructure/verify-replica.sh
 id=$(aws cloudfront create-invalidation --distribution-id "$distribution" --paths '/*' --query Invalidation.Id --output text)

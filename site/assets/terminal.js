@@ -604,15 +604,18 @@
     const log=make('div','pt-log');
     log.id='portfolio-terminal-log';log.setAttribute('role','log');log.setAttribute('aria-live','polite');
     log.setAttribute('aria-label','Terminal output');log.tabIndex=0;
-    const form=make('form','pt-form');
-    const label=make('label','pt-prompt','zsh ›');label.htmlFor='portfolio-command';
-    const input=make('input','pt-input');input.id='portfolio-command';input.type='text';input.maxLength=MAX_LINE;
-    input.autocomplete='off';input.autocapitalize='off';input.spellcheck=false;
-    input.setAttribute('aria-label','Terminal command');input.setAttribute('aria-describedby','portfolio-terminal-hint');
-    input.placeholder='echo $ZSH_VERSION';form.hidden=true;input.disabled=true;
-    const submit=make('button','pt-run','Run');submit.type='submit';
-    form.append(label,input,submit);
-    const hint=make('p','pt-hint','Start Zsh to boot an offline Linux VM in this browser. No remote shell or persistent state.');
+    // The sole text target is an assistive/mobile keyboard capture. It is
+    // inside the serial display, never a separate visible command form.
+    const input=make('textarea','pt-key-capture');input.id='portfolio-command';input.rows=1;
+    input.autocomplete='off';input.autocapitalize='off';input.spellcheck=false;input.disabled=true;input.hidden=true;
+    input.setAttribute('aria-label','Zsh terminal keyboard');input.setAttribute('aria-describedby','portfolio-terminal-hint');
+    log.append(input);
+    const keybar=make('div','pt-native-keys');keybar.hidden=true;
+    keybar.setAttribute('aria-label','Terminal keys');
+    for(const [key,text,label] of [['Tab','Tab','Complete command'],['ArrowUp','↑','Up / history'],['ArrowDown','↓','Down / history'],['ArrowLeft','←','Left'],['ArrowRight','→','Right'],['Escape','Esc','Escape'],['Backspace','⌫','Backspace'],['Enter','↵','Enter']]){
+      const button=make('button','pt-chip',text);button.type='button';button.setAttribute('aria-label',label);button.addEventListener('click',()=>{sendKey(key);if(!prankOpen)input.focus();});keybar.append(button);
+    }
+    const hint=make('p','pt-hint','The local Zsh guest boots automatically when the terminal face opens. No remote shell or persistent state.');
     hint.id='portfolio-terminal-hint';
     const sourceNotice=make('a','pt-link pt-zsh-source','Zsh guest source & licenses ↗');
     sourceNotice.href=new URL('zsh/SOURCES.html',scriptUrl).href;
@@ -622,19 +625,20 @@
       row.replaceChildren();
       for(const segment of segments){
         const span=make('span','',segment.text);
-        span.classList.add(...segment.classes.filter(c=>/^pt-(?:fg|bg)-(?:[0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^pt-ansi-bold$/.test(c)));
+        span.classList.add(...segment.classes.filter(c=>/^pt-(?:fg|bg)-(?:[0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^pt-ansi-(?:bold|reverse)$/.test(c)));
         row.append(span);
       }
     }
     function setPartial(value,segments){
+      if(screen)return;
       if(!value){partialRow?.remove();partialRow=null;return;}
-      if(!partialRow){partialRow=make('div','pt-output pt-zsh-partial');log.append(partialRow);}
+      if(!partialRow){partialRow=make('div','pt-output pt-zsh-partial');log.insertBefore(partialRow,input);}
       if(segments)appendAnsi(partialRow,segments);else partialRow.textContent=value;log.scrollTop=log.scrollHeight;
     }
     function append(value,cls='pt-output',segments=null){
       if(value===undefined||value===null||value==='')return;
       setPartial('');
-      const row=make('div',cls);
+      const row=make('div',cls+' pt-bridge-row');
       if(typeof value==='string'){if(segments)appendAnsi(row,segments);else row.textContent=value;}
       else if(value.download instanceof Uint8Array && value.download.length<=2048){
         const button=make('button','pt-run','Save '+value.label+' ('+value.download.length+' bytes)');
@@ -663,7 +667,7 @@
       }else if(value.link){
         const anchor=make('a','pt-link',value.label+' ↗');anchor.href=new URL(value.link,siteBase).href;
         row.append(anchor);if(value.navigate)window.location.assign(anchor.href);
-      }else if(value.clear){log.replaceChildren();return;}
+      }else if(value.clear){if(screen)screen.reset();else log.replaceChildren(input);return;}
       else if(value.sudo){
         row.textContent='Permission denied. One tiny rebellion authorized.';
         // A directly submitted native sudo already used the visitor's click
@@ -672,8 +676,8 @@
         if(pendingSudoEchoUntil>performance.now())pendingSudoEchoUntil=0;else showSudo();
       }
       else row.textContent=String(value);
-      log.append(row);
-      while(log.children.length>300)log.firstElementChild.remove();
+      log.insertBefore(row,input);
+      while(log.querySelectorAll('.pt-bridge-row').length>100)log.querySelector('.pt-bridge-row').remove();
       log.scrollTop=log.scrollHeight;
     }
     // Local operator-supplied video, with the original silent CRT gag as fallback.
@@ -752,21 +756,58 @@
     document.addEventListener('keydown',event=>{
       if(prankOpen&&event.key==='Escape'){event.preventDefault();event.stopPropagation();closeSudo();}
     });
-    let historyIndex=0, draft='';
-    let zsh=null,guestShell=null,zshState='idle',generation=0,guestHistory=[];
+    let draft='',draftKnown=true,composing=false;
+    let zsh=null,guestShell=null,zshState='idle',generation=0,screen=null;
+    let autoAttempted=false,focusAfterBoot=false;
+    const cube=root.closest('#portfolio-cube');
+    const terminalVisible=()=>!cube||cube.dataset.activeFace==='home';
+    const rows=new Map();
+    function clearNativeRows(){for(const row of rows.values())row.remove();rows.clear();}
+    function renderRow(id,cells,cursor){
+      let row=rows.get(id);
+      if(!row){row=make('div','pt-output pt-native-row');rows.set(id,row);log.insertBefore(row,input);}
+      // Render only fixed palette classes and text. The visible caret belongs
+      // to the guest screen; textarea is exclusively a keyboard capture.
+      row.replaceChildren();let text='',classes=[];
+      function flush(){if(!text)return;const span=make('span','',text);span.classList.add(...classes);row.append(span);text='';}
+      for(let i=0;i<=Math.max(cells.length-1,cursor??-1);i++){
+        const cell=cells[i]||{text:' ',classes:[]};
+        if(i===cursor){flush();const caret=make('span','pt-native-caret',cell.text);caret.setAttribute('aria-hidden','true');row.append(caret);continue;}
+        const same=classes.join(' ')===cell.classes.join(' ');if(!same){flush();classes=cell.classes;}
+        text+=cell.text;
+      }
+      flush();
+    }
+    function sendText(value){
+      if(zshState!=='ready'||prankOpen||!zsh)return false;
+      const sent=screen?.bracketedPaste&&Array.from(value).length>1?zsh.paste(value):zsh.text(value);
+      if(!sent)return false;
+      if(draftKnown){draft+=value;if(draft.length>MAX_LINE)draftKnown=false;}
+      log.scrollTop=log.scrollHeight;return true;
+    }
+    function sendKey(key){
+      if(zshState!=='ready'||prankOpen||!zsh?.key(key))return false;
+      if(key==='Enter'){
+        // Direct, unedited sudo retains the user-activation opportunity.
+        // All other editing/history/completion paths rely on the guest bridge.
+        if(draftKnown&&/^\s*sudo(?:\s|$)/.test(draft)){pendingSudoEchoUntil=performance.now()+30000;showSudo();}
+        draft='';draftKnown=true;
+      }else if(key==='Backspace'&&draftKnown)draft=Array.from(draft).slice(0,-1).join('');
+      else if(key==='Ctrl+C'||key==='Ctrl+U'){draft='';draftKnown=true;}
+      else draftKnown=false;
+      log.scrollTop=log.scrollHeight;return true;
+    }
     function updateZsh(state){
       zshState=state;const active=state!=='idle';
       badge.textContent=state==='ready'?'REAL ZSH / OFFLINE VM':active?'BOOTING ZSH':'ZSH / DISCONNECTED';
       startZsh.textContent=active?'Stop Zsh':'Start Zsh';
       startZsh.setAttribute('aria-pressed',String(active));interruptZsh.hidden=state!=='ready';
-      form.hidden=state!=='ready';input.disabled=state!=='ready';submit.disabled=state!=='ready';
-      label.textContent='zsh ›';
-      input.placeholder='echo $ZSH_VERSION';
-      hint.textContent=state==='ready'?'Oh My Zsh + Powerlevel10k · 128 MiB guest · no network or host filesystem · Ctrl-C interrupts · exit discards':
-        active?'Booting Linux locally (~13.4 MiB downloads). No server shell or visitor uploads.':
+      input.hidden=state!=='ready';input.disabled=state!=='ready';keybar.hidden=state!=='ready';
+      hint.textContent=state==='ready'?'Oh My Zsh + Spaceship · 256 MiB guest · native Tab and arrows · Shift+Esc leaves keyboard focus · Ctrl-C interrupts · exit discards':
+        active?'Booting Linux locally (about 26 MiB downloads). No server shell or visitor uploads.':
         'Start Zsh to launch a new offline Linux guest. No remote shell or persistent state.';
-      historyIndex=guestHistory.length;draft='';
-      if(!prankOpen){if(state==='ready')input.focus();else if(state==='idle')startZsh.focus();}
+      draft='';draftKnown=true;
+      if(!prankOpen&&terminalVisible()&&focusAfterBoot){if(state==='ready')input.focus();else if(state==='idle')startZsh.focus();}
     }
     function discardGuestBrowserState(){
       if(guestShell){guestShell.sim.stop();guestShell.live.closeOnPageHide();guestShell=null;}
@@ -788,71 +829,86 @@
       }
       if(request.confirmation){
         setPartial('');
-        const row=make('div','pt-output pt-zsh-action');
+        const row=make('div','pt-output pt-zsh-action pt-bridge-row');
         if(request.args[0]==='inspect'&&request.args.length===1)row.append(make('p','pt-hint-output',INSPECT_NOTICE));
         const button=make('button','pt-run','Run browser action: '+request.args.join(' '));
         button.type='button';
         button.addEventListener('click',event=>{
           if(!event.isTrusted||button.disabled)return;button.disabled=true;void executeBridge();
         },{once:true});
-        row.append(button);log.append(row);
-        while(log.children.length>300)log.firstElementChild.remove();log.scrollTop=log.scrollHeight;
+        row.append(button);log.insertBefore(row,input);
+        while(log.querySelectorAll('.pt-bridge-row').length>100)log.querySelector('.pt-bridge-row').remove();log.scrollTop=log.scrollHeight;
       }else await executeBridge();
     }
-    startZsh.addEventListener('click',async()=>{
-      if(zshState!=='idle')return stopZsh();
-      const launch=++generation;guestHistory=[];log.replaceChildren();partialRow=null;updateZsh('booting');
+    async function launchZsh(manual=false){
+      if(zshState!=='idle')return;
+      autoAttempted=true;focusAfterBoot=manual;
+      const launch=++generation;screen=null;pendingSudoEchoUntil=0;rows.clear();log.replaceChildren(input);partialRow=null;updateZsh('booting');
       append('Starting a real local Linux/Zsh guest. Resources are discarded on stop or exit; no persistent data.');
       try{
-        const {BrowserZsh}=await import(new URL('zsh/client.js',scriptUrl).href);
+        const [{BrowserZsh},{TerminalScreen}]=await Promise.all([import(new URL('zsh/client.js',scriptUrl).href),import(new URL('zsh/display.js',scriptUrl).href)]);
         if(launch!==generation)return;
         guestShell=new Shell({api:root.dataset.kagiApi||'',notify:message=>{if(generation===launch)append(message,'pt-output');}});
-        zsh=new BrowserZsh({onOutput:(value,segments)=>append(value,'pt-output',segments),onPartial:setPartial,onState:updateZsh,
+        screen=new TerminalScreen({render:renderRow,remove:id=>{rows.get(id)?.remove();rows.delete(id);},clear:clearNativeRows});
+        zsh=new BrowserZsh({onTerminal:raw=>{if(generation===launch){screen.write(raw);log.scrollTop=log.scrollHeight;}},onOutput:(value,segments)=>append(value,'pt-output',segments),onPartial:setPartial,onState:updateZsh,
           onBridge:request=>handleBridge(request,launch),
           onClose:message=>{zsh=null;generation++;discardGuestBrowserState();append(message,'pt-hint-output');}});
         zsh.start();
+        if(document.hidden)zsh.pause(true);
       }catch(_){if(launch===generation)stopZsh('Zsh unavailable in this browser. Check WebAssembly support and retry Start Zsh.');}
-    });
-    interruptZsh.addEventListener('click',()=>zsh?.interrupt());
-
-    async function run(){
-      if(prankOpen||zshState!=='ready')return;
-      {
-        const line=input.value;
-        if(!zsh?.send(line)){append('Native command exceeds 512-byte limit or contains a control character.','pt-error');return;}
-        input.value='';if(line.trim()){guestHistory.push(line);if(guestHistory.length>100)guestHistory.shift();}
-        historyIndex=guestHistory.length;draft='';
-        if(line.trim()==='clear'){log.replaceChildren();setPartial('');}else append('zsh › '+line,'pt-command');
-        // Existing source-verified guest cats() lists the historical SVG aliases.
-        // Augment the exact interactive helper invocation in the browser, while
-        // preserving actual guest execution and the immutable guest binaries.
-        if(line.trim()==='cats')append({cats:CAT_GROUPS});
-        // Begin local playback synchronously on direct sudo submission, while
-        // still sending the command to the genuine isolated guest. This gives
-        // mobile browsers the strongest available user-activation signal.
-        if(/^\s*sudo(?:\s|$)/.test(line)){pendingSudoEchoUntil=performance.now()+2500;showSudo();}
-        if(!prankOpen)input.focus();return;
-      }
     }
-    form.addEventListener('submit',event=>{event.preventDefault();run();});
-    input.addEventListener('keydown',event=>{
-      const history=guestHistory;
-      if(zshState==='ready'&&event.ctrlKey&&event.key.toLowerCase()==='c'&&!input.value){event.preventDefault();zsh?.interrupt();}
-      else if(event.key==='ArrowUp'){
-        event.preventDefault();if(!history.length)return;
-        if(historyIndex===history.length)draft=input.value;
-        historyIndex=Math.max(0,historyIndex-1);input.value=history[historyIndex];
-      }else if(event.key==='ArrowDown'){
-        event.preventDefault();historyIndex=Math.min(history.length,historyIndex+1);
-        input.value=historyIndex===history.length?draft:history[historyIndex];
-      }
+    startZsh.addEventListener('click',()=>{
+      focusAfterBoot=true;
+      if(zshState!=='idle')return stopZsh();
+      void launchZsh(true);
     });
-    root.replaceChildren(header,log,form,hint,sourceNotice,prank);
+    interruptZsh.addEventListener('click',()=>{if(sendKey('Ctrl+C'))input.focus();});
+
+    // Direct keyboard input is delivered as actual serial text/keys, not
+    // local command history or browser-side completion.
+    function flushInput(){
+      if(composing||!input.value)return;
+      const value=input.value;input.value='';
+      if(!sendText(value))append('Only bounded single-line text (512 UTF-8 bytes per input) is accepted.','pt-error');
+    }
+    input.addEventListener('compositionstart',()=>{composing=true;});
+    input.addEventListener('compositionend',()=>{composing=false;flushInput();});
+    input.addEventListener('input',flushInput);
+    input.addEventListener('paste',event=>{event.preventDefault();if(!sendText(event.clipboardData?.getData('text')||''))append('Paste only bounded single-line text.','pt-error');});
+    input.addEventListener('beforeinput',event=>{
+      if(event.inputType==='insertLineBreak'||event.inputType==='insertParagraph'){event.preventDefault();sendKey('Enter');}
+      else if(event.inputType==='deleteContentBackward'&&!input.value&&!composing){event.preventDefault();sendKey('Backspace');}
+    });
+    input.addEventListener('keydown',event=>{
+      if(zshState!=='ready'||event.isComposing)return;
+      // Escape the keyboard capture using Shift+Escape: Tab itself belongs
+      // to native ZLE and must not move browser focus.
+      if(event.shiftKey&&event.key==='Escape'){event.preventDefault();startZsh.focus();return;}
+      if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='v')return;
+      if(event.metaKey)return;
+      let key=event.key;
+      if(event.ctrlKey)key='Ctrl+'+key.toUpperCase();
+      else if(event.altKey)key='Alt+'+key.toUpperCase();
+      else if(event.shiftKey&&key==='Tab')key='Shift+Tab';
+      if(sendKey(key)){event.preventDefault();event.stopPropagation();}
+    });
+    log.addEventListener('pointerdown',event=>{
+      if(zshState==='ready'&&!prankOpen&&!event.target.closest('button,a,textarea'))input.focus();
+    });
+    root.replaceChildren(header,log,keybar,hint,sourceNotice,prank);
     append(BANNER,'pt-banner');
     append('CK Cameron | systems architecture · reliable infrastructure · open source');
-    append('Zsh guest offline. Select Start Zsh to begin an isolated Linux session.','pt-hint-output');
-    window.addEventListener('pagehide',()=>stopZsh('Page closed; guest discarded.'));
-    document.addEventListener('visibilitychange',()=>zsh?.pause(document.visibilityState==='hidden'));
+    append('Zsh guest will boot when this face is first opened.','pt-hint-output');
+    // Defer the first launch until cube routing has resolved a direct deep link.
+    // A visitor who explicitly stops/exits will never be restarted automatically.
+    function maybeAutoStart(){
+      if(!autoAttempted&&terminalVisible()&&!document.hidden)void launchZsh();
+    }
+    const faceObserver=cube?new MutationObserver(maybeAutoStart):null;
+    faceObserver?.observe(cube,{attributes:true,attributeFilter:['data-active-face']});
+    setTimeout(maybeAutoStart,0);
+    window.addEventListener('pagehide',()=>{faceObserver?.disconnect();autoAttempted=true;stopZsh('Page closed; guest discarded.');});
+    document.addEventListener('visibilitychange',()=>{zsh?.pause(document.hidden);maybeAutoStart();});
 
   }
   const exported={Shell,Simulation,LiveDemo,tokenize,resolvePath,kagiRequest,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,COMMANDS,PAGES};

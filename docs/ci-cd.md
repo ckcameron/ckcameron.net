@@ -66,3 +66,5 @@ If a guest-runtime update changes its source archive, publish and verify the
 complete corresponding source separately before enabling the matching site
 release. If deployment fails, examine reports and versioned objects before
 retrying; never use a destructive sync or publish from an unvalidated PR.
+
+The release manifest identifies the immutable corresponding-source TAR key containing the first 16 hexadecimal characters of its full SHA-256; CI reads and verifies this exact full archive in both regions, never writes it, and ignores any source TAR under downloads. Older archive paths remain hosted for the earlier guest release. IAM policy does not grant PutObject on any corresponding-source TAR.

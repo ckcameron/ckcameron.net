@@ -71,9 +71,8 @@ class CareerProfileTests(unittest.TestCase):
         for filename in ("index.html", "about.html"):
             page = (SITE / filename).read_text()
             self.assertIn("Owner of CK Cameron Media, LLC", page)
-            self.assertIn("assets/brands/" + logo.name, page)
-            self.assertIn('alt="CK Cameron Media, LLC logo"', page)
-            self.assertIn('class="company-mark"', page)
+            self.assertIn("assets/brands/ck-cameron-media-horizontal-outline.png", page)
+            self.assertIn('alt="CK Cameron Media, LLC" class="company-logo"', page)
 
 
 if __name__ == "__main__":

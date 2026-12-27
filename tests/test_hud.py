@@ -30,7 +30,9 @@ class TestHUD(unittest.TestCase):
         self.assertNotIn('home-command-deck',home)
         self.assertNotIn('Collective calendar ↗',home)
         self.assertIn('personal public calendar',home.lower())
-        self.assertIn('class="company-mark"',home)
+        self.assertIn('class="company-logo"',home)
+        self.assertNotIn('id="motion-toggle"',home)
+        self.assertTrue((SITE/'assets/brands/ck-cameron-media-horizontal-outline.png').is_file())
         # The standalone URL is still a complete cube and selects the proper
         # face with the deep page embedded, rather than a separate dashboard.
         for filename,key in (("terminal.html","home"),("calendar.html","calendar"),("about.html","profile"),("career.html","career"),("software.html","software"),("advocacy.html","community")):

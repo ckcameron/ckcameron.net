@@ -1,12 +1,12 @@
 /* Untrusted guest serial bridge; only bounded, fixed arguments are translated
  * to the existing portfolio interpreter. No eval, arbitrary URLs or HTML. */
 const MAX_FRAME=700,MAX_PARTIAL=4096,MAX_BYTES=512,MAX_BRIDGES=32;
-const BOOT_TIMEOUT=90000;
+const BOOT_TIMEOUT=180000;
 // Exact old guest help line is an undisclosed Easter egg; preserve all other guest output.
 const HIDDEN_HELP="inspect (opt-in local diagnostics) / inspect location (browser permission)";
 const PREFIX='PORTFOLIO_BRIDGE ',READY='PORTFOLIO_ZSH_READY',EXIT='PORTFOLIO_ZSH_EXIT';
 const PAGES=new Set(['home','about','experience','career','skills','education','leadership','achievements','software','kagi','architecture','arch','deploy','commonwealth','advocacy','privacy','terminal']);
-const BRIDGE=new Set(['open','go','arch','architecture','deploy','cat','sudo','inspect','ports','guess','dice','coin','rps','kagi']);
+const BRIDGE=new Set(['open','go','arch','architecture','deploy','cat','cats','sudo','inspect','ports','guess','dice','coin','rps','kagi']);
 // Only SGR colors and bold are represented as fixed CSS classes. Drop OSC,
 // other escape sequences and C0 characters; never interpret terminal URLs,
 // cursor movements, HTML, CSS, or arbitrary network commands.
@@ -42,7 +42,7 @@ function accepted(args){
  if(action==='open'||action==='go')return rest.length===1&&PAGES.has(rest[0]);
  if(action==='cat')return rest.length===1&&/^\/home\/ck\/\.cats\/(byte|packet)\.svg$/.test(rest[0]);
  if(action==='inspect')return rest.length===0||(rest.length===1&&rest[0]==='location');
- if(['arch','architecture','deploy','sudo','ports','dice','coin'].includes(action))return rest.length===0;
+ if(['arch','architecture','deploy','cats','sudo','ports','dice','coin'].includes(action))return rest.length===0;
  if(action==='guess')return rest.length===1&&/^(start|[1-9]|1[0-9]|20)$/.test(rest[0]);
  if(action==='rps')return rest.length===1&&/^(rock|paper|scissors)$/.test(rest[0]);
  if(action!=='kagi')return false;
@@ -70,24 +70,50 @@ export function decodeBridgeLine(line){
   return {args,command,confirmation:args[0]==='kagi'||args[0]==='inspect'};
  }catch(_){return false;}
 }
+// The guest receives only bounded printable text and explicitly named terminal
+// keys. The worker enforces the same allowlist before writing to the isolated NIC-less VM.
+export const TERMINAL_KEYS=Object.freeze({
+ Enter:'\r',Tab:'\t',Backspace:'\x7f',Delete:'\x1b[3~',Escape:'\x1b',
+ ArrowUp:'\x1b[A',ArrowDown:'\x1b[B',ArrowLeft:'\x1b[D',ArrowRight:'\x1b[C',
+ Home:'\x1b[H',End:'\x1b[F',PageUp:'\x1b[5~',PageDown:'\x1b[6~',
+ 'Shift+Tab':'\x1b[Z','Ctrl+C':'\x03','Ctrl+D':'\x04','Ctrl+L':'\x0c','Ctrl+R':'\x12',
+ 'Ctrl+A':'\x01','Ctrl+E':'\x05','Ctrl+U':'\x15','Ctrl+K':'\x0b','Ctrl+W':'\x17',
+ 'Ctrl+B':'\x02','Ctrl+F':'\x06','Alt+B':'\x1bb','Alt+F':'\x1bf'
+});
+export function validTerminalText(value){
+ return typeof value==='string'&&value.length>0&&!/[\x00-\x1f\x7f-\x9f]/.test(value)&&new TextEncoder().encode(value).length<=MAX_BYTES;
+}
 export class SerialDecoder{
- constructor({line,partial}){this.line=line;this.partial=partial;this.decoder=new TextDecoder();this.buffer='';this.truncated=false;}
+ constructor({line,partial,terminal}){Object.assign(this,{line,partial,terminal});this.decoder=new TextDecoder();this.buffer='';this.truncated=false;this.emitted=0;}
+ privateLine(value){return value.startsWith('PORTFOLIO_')||'PORTFOLIO_'.startsWith(value)||HIDDEN_HELP.startsWith(value);}
+ emit(final){
+  if(!this.terminal)return;
+  const value=clean(this.buffer);
+  // Hold prefixes of hidden metadata until classification, including split UTF8/CSI frames.
+  if(this.truncated||this.privateLine(value)&&value!==''&&(!final||value.startsWith('PORTFOLIO_')||value===HIDDEN_HELP))return;
+  const delta=this.buffer.slice(this.emitted);this.emitted=this.buffer.length;
+  if(delta||final)this.terminal(delta+(final?'\n':''));
+ }
  push(bytes){
-  for(const c of this.decoder.decode(bytes,{stream:true}).replace(/\r/g,'')){
-   if(c==='\n'){this.line(this.truncated?'[guest line exceeded display limit]':this.buffer);this.buffer='';this.truncated=false;}
-   else if(!this.truncated){if(this.buffer.length<MAX_PARTIAL)this.buffer+=c;else{this.truncated=true;this.buffer='';}}
+  for(const c of this.decoder.decode(bytes,{stream:true})){
+   if(c==='\n'){
+    this.emit(true);
+    this.line(this.truncated?'[guest line exceeded display limit]':this.buffer.replace(/\r/g,''));
+    this.buffer='';this.truncated=false;this.emitted=0;
+   }else if(!this.truncated){if(this.buffer.length<MAX_PARTIAL)this.buffer+=c;else{this.truncated=true;this.buffer='';this.emitted=0;}}
   }
+  this.emit(false);
   const p=clean(this.buffer);this.partial(p.startsWith('PORTFOLIO_')?'':p,p.startsWith('PORTFOLIO_')?[]:ansiSegments(this.buffer));
  }
 }
 export class BrowserZsh{
- constructor({workerUrl=new URL('worker.js',import.meta.url),createWorker,onOutput=()=>{},onPartial=()=>{},onState=()=>{},onBridge=()=>{},onClose=()=>{}}={}){
+ constructor({workerUrl=new URL('worker.js',import.meta.url),createWorker,onOutput=()=>{},onPartial=()=>{},onTerminal=null,onState=()=>{},onBridge=()=>{},onClose=()=>{}}={}){
   this.workerUrl=workerUrl;this.createWorker=createWorker||(url=>new Worker(url,{type:'module',name:'portfolio-zsh'}));
-  Object.assign(this,{onOutput,onPartial,onState,onBridge,onClose,state:'idle',worker:null,timers:[],bridges:0});
+  Object.assign(this,{onOutput,onPartial,onTerminal,onState,onBridge,onClose,state:'idle',worker:null,timers:[],bridges:0});
  }
  start(){
   if(this.worker)return;this.state='booting';this.bridges=0;this.onState(this.state);
-  this.decoder=new SerialDecoder({line:l=>this.line(l),partial:(value,segments)=>{if(value&&HIDDEN_HELP.startsWith(value))this.onPartial('',[]);else this.onPartial(value,segments);}});let worker;
+  this.decoder=new SerialDecoder({line:l=>this.line(l),terminal:this.onTerminal,partial:(value,segments)=>{if(value&&HIDDEN_HELP.startsWith(value))this.onPartial('',[]);else this.onPartial(value,segments);}});let worker;
   try{worker=this.createWorker(this.workerUrl);}catch(_){this.close('Zsh could not start in this browser. Check WebAssembly support and retry.');return;}
   this.worker=worker;worker.onmessage=({data})=>{
    if(this.worker!==worker||!data)return;
@@ -106,11 +132,23 @@ export class BrowserZsh{
    else this.onOutput('[ignored invalid browser-action request]');return;
   }
   if(clean(line)===HIDDEN_HELP)return;
-  this.onOutput(clean(line),ansiSegments(line));
+  if(!this.onTerminal)this.onOutput(clean(line),ansiSegments(line));
  }
  send(line){
   if(this.state!=='ready'||!this.worker||typeof line!=='string'||/[\x00-\x1f\x7f]/.test(line)||new TextEncoder().encode(line).length>MAX_BYTES)return false;
   this.worker.postMessage({type:'line',line});return true;
+ }
+ text(value){
+  if(this.state!=='ready'||!this.worker||!validTerminalText(value))return false;
+  this.worker.postMessage({type:'text',value});return true;
+ }
+ paste(value){
+  if(this.state!=='ready'||!this.worker||!validTerminalText(value))return false;
+  this.worker.postMessage({type:'paste',value});return true;
+ }
+ key(name){
+  if(this.state!=='ready'||!this.worker||!Object.hasOwn(TERMINAL_KEYS,name))return false;
+  this.worker.postMessage({type:'key',name});return true;
  }
  interrupt(){if(this.state==='ready'&&this.worker){this.worker.postMessage({type:'interrupt'});}}
  pause(hidden){if(this.worker)this.worker.postMessage({type:hidden?'pause':'resume'});}

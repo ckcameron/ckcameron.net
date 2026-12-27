@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "size_bytes": 16362109,
+  "sha256": "d0a1daf209c0950784aa6063c1a9db059698ca55e50610a74891ab3843520e83",
+  "parts": [
+    {
+      "name": "ramdisk-000-325cb25680496f5b.bin",
+      "size_bytes": 1572864,
+      "sha256": "325cb25680496f5b448e5867dc6a26ebf13e839def330725f5de4278180220e0"
+    },
+    {
+      "name": "ramdisk-001-784082a54235475f.bin",
+      "size_bytes": 1572864,
+      "sha256": "784082a54235475fdb2087cb6199ba543c3c5b25d61cc3bd63e66d833f8ea507"
+    },
+    {
+      "name": "ramdisk-002-3afb528a359af43a.bin",
+      "size_bytes": 1572864,
+      "sha256": "3afb528a359af43aa03f808b9a268df9dbfdd1dd54b14631da2abe543dfd0038"
+    },
+    {
+      "name": "ramdisk-003-f657bc8994a5ade6.bin",
+      "size_bytes": 1572864,
+      "sha256": "f657bc8994a5ade69674b95257db2cc775304e308c43edfce9aa194961f36401"
+    },
+    {
+      "name": "ramdisk-004-a499c09b82ca59b4.bin",
+      "size_bytes": 1572864,
+      "sha256": "a499c09b82ca59b404190eb10f81202b7d7286b42e276ba4219fbc5c9cd9f211"
+    },
+    {
+      "name": "ramdisk-005-d023bdc031721aef.bin",
+      "size_bytes": 1572864,
+      "sha256": "d023bdc031721aef6e35245749b8f5226b518e1e74d93cf445002512cdf55db9"
+    },
+    {
+      "name": "ramdisk-006-8fa0de201012f620.bin",
+      "size_bytes": 1572864,
+      "sha256": "8fa0de201012f620ca4a525d35c4fec44fc79ef7277657e30cf19e432274a259"
+    },
+    {
+      "name": "ramdisk-007-d4b51fefca17e0d3.bin",
+      "size_bytes": 1572864,
+      "sha256": "d4b51fefca17e0d398407f4dc08714e71b98df886cb356ebd119bd3fcf64f921"
+    },
+    {
+      "name": "ramdisk-008-714980ac528567f0.bin",
+      "size_bytes": 1572864,
+      "sha256": "714980ac528567f067d6f93c7494bc0fc73d3c9d819127c534ce665aeb2488a2"
+    },
+    {
+      "name": "ramdisk-009-b674fafc13b39c0a.bin",
+      "size_bytes": 1572864,
+      "sha256": "b674fafc13b39c0aaf58f908b1be660a5b067e6afb6fefd6d40f3ffba9cc7667"
+    },
+    {
+      "name": "ramdisk-010-768415b744302630.bin",
+      "size_bytes": 633469,
+      "sha256": "768415b7443026300f7cb2a577c96bd1effb6d7c1adbb6ce4ab08e2821ad3c3e"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 CONFIG=ROOT/"scripts/zsh"
 from zsh_theme import THEMES
+from zsh_python import APPS
 PINS=json.loads((CONFIG/"source-inputs.json").read_text())
 def verify(path,algorithm,checksum):
     with path.open("rb") as f:
@@ -39,10 +40,13 @@ def inputs(cache):
         if not entries:raise RuntimeError("Missing APKBUILD hashes "+pkg)
         for checksum,filename in entries:
             if Path(filename).name!=filename or filename.startswith("."):raise ValueError("Invalid source name")
-            if filename in info["upstream"]:urls=["https://distfiles.alpinelinux.org/distfiles/v3.22/"+filename,info["upstream"][filename]]
-            else:urls=[f"https://raw.githubusercontent.com/alpinelinux/aports/{info['commit']}/main/{pkg}/{filename}",f"https://api.github.com/repos/alpinelinux/aports/contents/main/{pkg}/{filename}?ref={info['commit']}",f"https://gitlab.alpinelinux.org/alpine/aports/-/raw/{info['commit']}/main/{pkg}/{filename}"]
+            repo=info.get("repo","main")
+            urls=["https://distfiles.alpinelinux.org/distfiles/v3.22/"+filename]
+            if filename in info["upstream"]:urls.append(info["upstream"][filename])
+            urls.extend([f"https://raw.githubusercontent.com/alpinelinux/aports/{info['commit']}/{repo}/{pkg}/{filename}",f"https://api.github.com/repos/alpinelinux/aports/contents/{repo}/{pkg}/{filename}?ref={info['commit']}",f"https://gitlab.alpinelinux.org/alpine/aports/-/raw/{info['commit']}/{repo}/{pkg}/{filename}"])
             yield cache/pkg/filename,urls,"sha512",checksum
     for name,info in THEMES.items():yield cache/"themes"/name,[info["url"]],"sha256",info["sha256"]
+    for name,info in APPS.items():yield cache/"python-apps"/name,[info["url"]],"sha256",info["sha256"]
     b=PINS["seabios"];yield cache/"seabios"/"seabios-1.16.2.tar.gz",[b["url"]],"sha256",b["sha256"]
 def add(archive,path,filename):
     info=archive.gettarinfo(str(path),filename)
@@ -63,9 +67,11 @@ def main():
         for target,*_ in sorted(targets):add(a,target,"guest-sources/upstream/"+target.relative_to(args.cache).as_posix())
         for path in sorted(CONFIG.rglob("*")):
             if path.is_file():add(a,path,"guest-sources/build/"+path.relative_to(CONFIG).as_posix())
-        for name in ("build_zsh_sources.py","build_zsh_guest.py","zsh_theme.py"):
+        for name in ("build_zsh_sources.py","build_zsh_guest.py","zsh_theme.py","zsh_python.py"):
             add(a,ROOT/"scripts"/name,"guest-sources/build/"+name)
-        add(a,ROOT/"site/assets/zsh/V86-LICENSE.txt","guest-sources/build/V86-LICENSE.txt")
+        for notice in sorted((ROOT/"site/assets/zsh").glob("*LICENSE*.txt")):
+            add(a,notice,"guest-sources/build/licenses/"+notice.name)
+        add(a,ROOT/"site/assets/zsh/PYTHON-RUNTIME-NOTICES.txt","guest-sources/build/licenses/PYTHON-RUNTIME-NOTICES.txt")
         add(a,ROOT/"docs/browser-zsh.md","guest-sources/build/README.md")
     temp.replace(args.output)
     print("Source archive ready",args.output,args.output.stat().st_size,"verified inputs",len(targets))
