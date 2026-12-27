@@ -1,50 +1,165 @@
-name: portfolio validation
+name: portfolio validation and delivery
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+defaults:
+  run:
+    shell: bash
 permissions:
   contents: read
+concurrency:
+  group: portfolio-validation-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python3 scripts/make_interest_art.py
-      - run: python3 scripts/build_site.py
-      - run: python3 scripts/package_deployment.py
-      - run: python3 -m unittest discover -s tests -v
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: node --test tests/test_terminal.js tests/test_zsh_bridge.mjs
-      - run: git diff --exit-code -- site/
-  backend:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - run: python -m pip install coverage==7.10.7
+      - name: Build, deterministic content, Python coverage and tests
+        run: |
+          mkdir -p reports
+          coverage run --branch --include='scripts/*' scripts/make_interest_art.py
+          coverage run --append --branch --include='scripts/*' scripts/build_site.py
+          coverage run --append --branch --include='scripts/*' scripts/package_deployment.py
+          coverage run --append --branch --include='scripts/*' -m unittest discover -s tests -v
+          coverage report --fail-under=65 | tee reports/python.txt
+          coverage xml -o reports/python.xml
+          coverage html -d reports/python-html
+          git diff --exit-code -- site/
+      - name: JS unit coverage and LCOV
+        run: |
+          node --test --experimental-test-coverage \
+            --test-coverage-include='site/assets/terminal.js' \
+            --test-coverage-include='site/assets/zsh/client.js' \
+            --test-coverage-lines=65 --test-coverage-branches=70 --test-coverage-functions=80 \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=lcov --test-reporter-destination=reports/js.lcov \
+            tests/test_terminal.js tests/test_zsh_bridge.mjs | tee reports/js.txt
+          test -s reports/js.lcov
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: portfolio-coverage
+          path: reports/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: validated-static-site
+          path: |
+            site/
+            !site/assets/cats/**
+            !site/assets/media/**
+            !site/downloads/portfolio-zsh-corresponding-source.tar
+          if-no-files-found: error
+          retention-days: 3
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: ckcameron/kagi-object-store
           ref: b8fb4f80b402bfe36dc30b27957579fb7c04dc17
           path: upstream-kagi
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r infrastructure/demo/requirements-test.txt
-      - run: cfn-lint -r us-east-1 -t infrastructure/site.yaml
+      - run: python -m pip install -r infrastructure/demo/requirements-test.txt coverage==7.10.7
+      - run: cfn-lint -r us-east-1 -t infrastructure/site.yaml infrastructure/dns.yaml
       - run: cfn-lint -r us-west-2 us-east-2 -t infrastructure/storage.yaml infrastructure/storage-policy.yaml
+      - run: cfn-lint -r us-west-2 -t infrastructure/github-ci-role.yaml
       - run: cfn-lint -r us-west-2 -t infrastructure/demo/backend.yaml infrastructure/demo/artifacts.yaml
       - run: for f in infrastructure/demo/*.sh infrastructure/*.sh; do bash -n "$f"; done
-      - name: Broker, lease, protocol and worker tests
+      - name: Broker, lease, protocol and worker coverage
         working-directory: infrastructure/demo
         env:
           KAGI_DEMO_SOURCE: ${{ github.workspace }}/upstream-kagi/scripts/kagi-demo
-        run: python -m unittest -v test_backend test_https_import
+        run: |
+          mkdir -p ../../reports-backend
+          coverage run --branch --include='broker.py,worker.py,runtime.py,protocol.py,https_import.py' -m unittest -v test_backend test_https_import
+          coverage report --fail-under=70 | tee ../../reports-backend/backend.txt
+          coverage xml -o ../../reports-backend/backend.xml
+          coverage html -d ../../reports-backend/backend-html
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: backend-coverage
+          path: reports-backend/
+          if-no-files-found: error
+          retention-days: 14
+  browser:
+    # Playwright 1.55 supports 24.04, not the newer ubuntu-latest image.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save --no-package-lock playwright-core@1.55.0
+      - run: npx --no-install playwright-core install --with-deps chromium
+      - name: Desktop and mobile HUD, inspect, sudo and native Zsh
+        run: |
+          mkdir -p browser-reports
+          export HUD_SCREENSHOTS="$PWD/browser-reports"
+          node tests/hud_smoke.js
+          node tests/smoke_inspect_prank.js
+          node tests/smoke_sudo_video.js
+          python tests/ci_browser_server.py >browser-reports/server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for attempt in {1..20}; do curl --fail --silent http://127.0.0.1:8912/terminal.html >/dev/null && break; sleep 1; done
+          node tests/smoke_zsh_browser.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: browser-smoke
+          path: browser-reports/
+          if-no-files-found: warn
+          retention-days: 7
+  deploy:
+    needs: [check, backend, browser]
+    if: github.repository == 'ckcameron/ckcameron.net' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PORTFOLIO_DEPLOY_ENABLED != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: validated-static-site
+          path: site/
+      - uses: aws-actions/configure-aws-credentials@ff717079ee2060e4bcee96c4779b553acc87447c # v4
+        with:
+          role-to-assume: arn:aws:iam::995122970269:role/ckcameron-portfolio-github-deploy
+          aws-region: us-west-2
+          allowed-account-ids: '995122970269'
+          role-session-name: portfolio-github-${{ github.run_id }}
+      - name: Publish tested static files, verify replication and live endpoints
+        run: bash infrastructure/ci-publish.sh

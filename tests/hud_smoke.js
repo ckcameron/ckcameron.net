@@ -21,6 +21,7 @@ const server=http.createServer((req,res)=>{
   try{
     const context=await browser.newContext({viewport,reducedMotion:viewport.width===1440?'no-preference':'reduce',hasTouch:viewport.width<1024,isMobile:viewport.width<1024});
     const page=await context.newPage();
+    if(out)await page.coverage.startJSCoverage({resetOnNavigation:false});
     await page.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());
     const errors=[];page.on('pageerror',e=>errors.push(String(e)));
     await page.goto(base+'/index.html');await page.waitForSelector('.cube-ready');
@@ -63,7 +64,7 @@ const server=http.createServer((req,res)=>{
     await page.locator('#portfolio-command').fill('ls -a');await page.getByRole('button',{name:'Run',exact:true}).click();
     await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('.cats'));
     await page.locator('#portfolio-command').fill('cat .cats/byte.svg');await page.getByRole('button',{name:'Run',exact:true}).click();
-    await page.waitForSelector('.pt-cat');
+    await page.locator('.pt-cat-caption').filter({hasText:'Ayka'}).waitFor();
     if(viewport.width<1024)await page.getByRole('button',{name:'MENU +'}).click();
     const career=page.locator('button[data-cube-preview=career]');
     await career.focus();await page.keyboard.press('Enter');
@@ -73,6 +74,23 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.getByRole('link',{name:'Curriculum vitae'}).isVisible(),false);
     await career.click();await page.getByRole('link',{name:'Curriculum vitae'}).click();await page.waitForURL('**/career.html');
     assert.deepEqual(errors,[],'browser JS errors');
+    if(out){
+      const coverage=(await page.coverage.stopJSCoverage()).filter(entry=>entry.url.startsWith(base+'/assets/'));
+      // Playwright returns raw V8 coverage: nested function/block ranges.
+      // Partition boundaries; the innermost block controls each span's count.
+      const summary=coverage.filter(entry=>typeof entry.source==='string').map(({url,source,functions})=>{
+        const ranges=functions.flatMap(f=>f.ranges),offsets=[...new Set([0,source.length,...ranges.flatMap(r=>[r.startOffset,r.endOffset])])].sort((a,b)=>a-b);
+        let executedCharacters=0;
+        for(let i=1;i<offsets.length;i++){
+          const a=offsets[i-1],b=offsets[i];
+          const inner=ranges.filter(r=>r.startOffset<=a&&r.endOffset>=b).sort((x,y)=>(x.endOffset-x.startOffset)-(y.endOffset-y.startOffset))[0];
+          if(inner&&inner.count>0)executedCharacters+=b-a;
+        }
+        return {script:new URL(url).pathname,sourceCharacters:source.length,executedCharacters};
+      });
+      assert.ok(summary.length>0,'browser JS coverage is empty');
+      fs.writeFileSync(path.join(out,'js-browser-coverage-'+viewport.width+'.json'),JSON.stringify(summary,null,2));
+    }
     console.log('Cube + HUD passed',viewport);
   }finally{await browser.close()}
  }

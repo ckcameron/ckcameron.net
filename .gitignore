@@ -5,3 +5,11 @@ site/downloads/portfolio-zsh-corresponding-source.tar
 # Operator-supplied media, deployed separately from public source.
 site/assets/media/sudo-prank.mp4
 site/assets/cats/*.jpg
+site/downloads/portfolio-deployment.zip
+.coverage
+reports/
+reports-backend/
+browser-reports/
+node_modules/
+.venv/
+upstream-kagi/
