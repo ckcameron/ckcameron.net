@@ -1,0 +1,16 @@
+{
+  "ohmyzsh.tar.gz": {
+    "repository": "https://github.com/ohmyzsh/ohmyzsh",
+    "commit": "85eb471f60886ff4344dc7ede65b247640ccb287",
+    "url": "https://codeload.github.com/ohmyzsh/ohmyzsh/tar.gz/85eb471f60886ff4344dc7ede65b247640ccb287",
+    "sha256": "ce7c42a5ae3fdc5fc5942e2eb5cd6934c8263932bd0ce7ea56058285c5faa721",
+    "license": "MIT"
+  },
+  "powerlevel10k.tar.gz": {
+    "repository": "https://github.com/romkatv/powerlevel10k",
+    "commit": "00919c410b0b831044202028b0d77caa1a3a2f5a",
+    "url": "https://codeload.github.com/romkatv/powerlevel10k/tar.gz/00919c410b0b831044202028b0d77caa1a3a2f5a",
+    "sha256": "19ec0ad363071d37941ae25b5800dc210d0abcfe8643e97c27aec17cf15e789f",
+    "license": "MIT"
+  }
+}

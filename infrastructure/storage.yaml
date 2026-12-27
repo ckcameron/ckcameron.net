@@ -1,0 +1,89 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Private, versioned S3 Standard content storage; optionally replicate new versions to an independent same-account regional bucket.
+Parameters:
+  BucketName:
+    Type: String
+    AllowedPattern: '^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$'
+  DestinationBucketArn:
+    Type: String
+    Default: ''
+    Description: Replication destination ARN (same account; created first); empty creates the backup bucket.
+  NoncurrentDays:
+    Type: Number
+    Default: 365
+    MinValue: 90
+  Environment:
+    Type: String
+    Default: preview
+    AllowedValues: [preview, production]
+Conditions:
+  Replicate: !Not [!Equals [!Ref DestinationBucketArn, '']]
+Resources:
+  ReplicationRole:
+    Type: AWS::IAM::Role
+    Condition: Replicate
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: s3.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEqualsIfExists: {aws:SourceAccount: !Ref AWS::AccountId}
+              ArnEqualsIfExists: {aws:SourceArn: !Sub 'arn:${AWS::Partition}:s3:::${BucketName}'}
+      Policies:
+        - PolicyName: ReplicatePublishedVersions
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [s3:GetReplicationConfiguration, s3:ListBucket]
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${BucketName}'
+              - Effect: Allow
+                Action: [s3:GetObjectVersionForReplication, s3:GetObjectVersionAcl, s3:GetObjectVersionTagging]
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${BucketName}/*'
+              - Effect: Allow
+                Action: [s3:ReplicateObject, s3:ReplicateTags]
+                Resource: !Sub '${DestinationBucketArn}/*'
+  Content:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Ref BucketName
+      OwnershipControls:
+        Rules: [{ObjectOwnership: BucketOwnerEnforced}]
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      VersioningConfiguration: {Status: Enabled}
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireOlderVersions
+            Status: Enabled
+            NoncurrentVersionExpiration: {NoncurrentDays: !Ref NoncurrentDays}
+      ReplicationConfiguration: !If
+        - Replicate
+        - Role: !GetAtt ReplicationRole.Arn
+          Rules:
+            - Id: CrossRegionContentReplica
+              Status: Enabled
+              Priority: 1
+              Filter: {Prefix: ''}
+              DeleteMarkerReplication: {Status: Disabled}
+              Destination: {Bucket: !Ref DestinationBucketArn, StorageClass: STANDARD}
+        - !Ref AWS::NoValue
+      Tags:
+        - {Key: Project, Value: ckcameron.net}
+        - {Key: Environment, Value: !Ref Environment}
+        - {Key: Purpose, Value: !If [Replicate, primary, backup]}
+Outputs:
+  BucketName: {Value: !Ref Content}
+  BucketArn: {Value: !GetAtt Content.Arn}
+  BucketDomain: {Value: !GetAtt Content.RegionalDomainName}

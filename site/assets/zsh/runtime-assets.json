@@ -1,0 +1,50 @@
+{
+  "kernel.bin": {
+    "size_bytes": 8237568,
+    "sha256": "90b1bf42ca7d1ff28c6a32962747a1e3083294629607ce62e7a1734de04af13e"
+  },
+  "initrd.cpio.gz": {
+    "size_bytes": 3190705,
+    "sha256": "5202ba8b7d227f7c0c8f6d7923d62fc92d30f7c8fb8135117e0d3d7041c057fb"
+  },
+  "seabios.bin": {
+    "size_bytes": 131072,
+    "sha256": "73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98"
+  },
+  "vgabios.bin": {
+    "size_bytes": 36352,
+    "sha256": "a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880"
+  },
+  "v86.js": {
+    "size_bytes": 359919,
+    "sha256": "9aa4038ee6fe42e21f60180d021813669a37de9f528c164042a68b0bbc411fc6"
+  },
+  "v86.wasm": {
+    "size_bytes": 1966879,
+    "sha256": "ce4f791fba7b428ea4b1c695f0ea064d97a8c2eb4e15ecc41cfd07ac510f5a16"
+  },
+  "v86-fallback.wasm": {
+    "size_bytes": 1999734,
+    "sha256": "b88cac3e968766e2d40c25817af846e0ef41a337e51c4013a47c436d0fcc63ea"
+  },
+  "worker.js": {
+    "size_bytes": 2496,
+    "sha256": "bd2caec0e7c4ac91a2b91ff661d23bcbca8d6132b8d1d03e0098fa5b5450cefc"
+  },
+  "client.js": {
+    "size_bytes": 8601,
+    "sha256": "23c99ce7679db850f4ff8268347218f41420c01a9d76b9095f6ef2a01c02e0cf"
+  },
+  "theme-sources.json": {
+    "size_bytes": 721,
+    "sha256": "af8cef4304de03ec5741010f6626febe0fe5dc4a56c2cb6db5cc78d827bd69e4"
+  },
+  "OMZ-LICENSE.txt": {
+    "size_bytes": 1142,
+    "sha256": "6772e603fd19666902ab7541f49f3d9e92637539fb0840605615d8c6d18fc3f6"
+  },
+  "P10K-LICENSE.txt": {
+    "size_bytes": 1354,
+    "sha256": "4fb6c63d7d7ece6d4a68c9a8cc42d3c6a5c7e1303f0b501f68aa6b470270aec6"
+  }
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" role="img" aria-labelledby="title desc">
+ <title id="title">Byte the terminal cat</title><desc id="desc">A sleepy teal cat peeking over a code terminal.</desc>
+ <rect width="320" height="220" rx="16" fill="#0b1723"/>
+ <circle cx="260" cy="36" r="23" fill="#173943"/>
+ <path d="M89 130V42l47 39q24-12 48 0l47-39v88" fill="#57e2c6" stroke="#173d45" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M102 62l31 26-31 13zm116 0-31 26 31 13z" fill="#f48eb7" opacity=".75"/>
+ <ellipse cx="160" cy="117" rx="75" ry="57" fill="#57e2c6"/>
+ <path d="M128 113q10 10 20 0m24 0q10 10 20 0" stroke="#12333c" stroke-width="5" stroke-linecap="round" fill="none"/>
+ <path d="m153 128 7 6 7-6" stroke="#12333c" stroke-width="3" stroke-linecap="round" fill="none"/>
+ <path d="M138 137l-36 3m36-10-40-4m84 11 36 3m-36-10 40-4" stroke="#32786f" stroke-width="2" stroke-linecap="round"/>
+ <rect x="31" y="143" width="258" height="55" rx="8" fill="#102130" stroke="#426070" stroke-width="2"/>
+ <path d="m51 163 10 9-10 9m18 0h28" stroke="#57e2c6" stroke-width="4" stroke-linecap="round" fill="none"/>
+ <ellipse cx="110" cy="143" rx="16" ry="9" fill="#57e2c6"/><ellipse cx="210" cy="143" rx="16" ry="9" fill="#57e2c6"/>
+ <text x="117" y="179" fill="#a5b4ca" font-family="monospace" font-size="14">purr -v</text>
+</svg>

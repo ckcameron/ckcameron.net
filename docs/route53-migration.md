@@ -1,0 +1,23 @@
+# Route 53 apex aliases and DNSSEC migration
+
+The optional authoritative DNS stack is separate from the site. It uses Route 53 A and AAAA alias records for the apex and www, rather than pinning dynamic CloudFront addresses. The authoritative DNS service is global; ACM, the DNSSEC KMS key and encryption for 14-day query logs use us-east-1. The S3 primary remains Oregon and the replica Ohio. Existing registration stays at the existing registrar. Nothing changes delegation or domain ownership automatically.
+
+## Safely stage the zone
+
+1. Obtain a complete export of the existing public DNS zone, including every mail, DKIM, SPF, DMARC, CAA, domain verification, ACME challenge, service-discovery, wildcard, subdelegation and other application record. An external DNS lookup is **not** an exhaustive export. Back up the export privately; never publish an account's zone file in this source repository.
+2. Confirm the production CloudFront distribution and certificate cover both domain names, and the selected Identity Center account is the isolated workload account. Run `infrastructure/deploy-dns.sh` after setting the same portfolio account, management account, site stack and domain variables. By default signing is off and registrar delegation is unchanged. Alternately use the independent `infrastructure/dns-terraform` wrapper for the same template; never manage the same stack twice.
+3. Import and compare the complete DNS zone. Preserve non-website records, including all existing mail routing values, and the ACM validation CNAMEs for automated renewal. Keep Amazon authorization in the apex CAA record. Do not import old SOA, apex NS, DNSKEY, RRSIG, NSEC/NSEC3 or parent DS. The new stack manages apex and www A/AAAA aliases; don't import the prior apex A/AAAA or www CNAME over them.
+4. Query each of the four newly assigned Route 53 nameservers directly for website aliases, MX, TXT, DKIM, CAA and validation records. Compare with the reviewed inventory and resolve every difference before delegation.
+
+## Registrar cutover and DNSSEC
+
+AWS does not support transferring an existing third-party DNSSEC configuration directly into Route 53. The old DS must be withdrawn before changing the nameservers to avoid SERVFAIL for validating resolvers. This is a planned short unsigned transition, not permanently disabling DNSSEC.
+
+- Lower the current provider's apex NS TTL before migration if supported and wait out the prior TTL. Confirm the parent DS TTL, then remove only the **old DS** at the registrar; keep the existing signed authoritative service running. Wait the full prior DS TTL and verify validating resolvers no longer return the old DS.
+- Change the domain's nameservers at the registrar to the four Route 53 nameservers. Keep the old provider's zone active during propagation. Wait the previous delegation TTL (including parent NS caches); check new authoritative delegation, mail routing and HTTPS from independent resolvers.
+- Enable Route 53 signing using `PORTFOLIO_DNSSEC_SIGNING=true PORTFOLIO_DNSSEC_MIGRATION_READY=true infrastructure/deploy-dns.sh`. The wrapper refuses implicitly disabling existing signing. Verify Route 53 `GetDNSSEC` reports Signing and an active KSK; query DNSKEY and RRSIG from each Route 53 nameserver. Publish the exact new DS from Route 53 at the existing registrar (algorithm ECDSAP256SHA256/13, digest SHA256/2).
+- Verify the parent publishes the new DS, the DS matches the new DNSKEY, queries validate through independent DNSSEC-validating resolvers, and the web and mail smoke checks still pass. Retire the old zone only after stabilization; don't delete it or any private source backups during migration.
+
+DNSSEC protects the authenticity and integrity of DNS responses, not confidentiality; Route 53 signing currently uses classical elliptic-curve cryptography, not post-quantum DNSSEC. The CloudFront TLS policy is separately configured. Query logs are encrypted with a dedicated KMS key and retained for 14 days for security investigation; DNS queries may contain hostnames and resolver addresses. Pay-as-you-go cost includes a public hosted zone, KMS keys, non-alias DNS queries, and CloudWatch ingestion/storage. Route 53 alias queries targeting CloudFront do not incur an additional DNS query charge. Review current prices before deployment.
+
+References: [AWS migration procedure](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/migrate-dns-domain-in-use.html), [DNSSEC setup](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec-enable-signing.html), [Route 53 pricing](https://aws.amazon.com/route53/pricing/), [KMS pricing](https://aws.amazon.com/kms/pricing/).

@@ -1,0 +1,133 @@
+# All framework/theme files are immutable, local guest files. Never update or
+# install plugins or gitstatus from the web.
+export TERM=xterm-256color
+export ZSH=/opt/oh-my-zsh ZSH_CUSTOM=/opt/oh-my-zsh/custom ZSH_CACHE_DIR=$HOME/.cache/oh-my-zsh
+ZSH_THEME=powerlevel10k/powerlevel10k
+plugins=()
+zstyle ':omz:update' mode disabled
+DISABLE_AUTO_UPDATE=true
+DISABLE_AUTO_TITLE=true
+DISABLE_MAGIC_FUNCTIONS=true
+ZSH_DISABLE_COMPFIX=true
+GITSTATUS_AUTO_INSTALL=0
+typeset -g POWERLEVEL9K_DISABLE_GITSTATUS=true
+typeset -g POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true
+typeset -g POWERLEVEL9K_INSTANT_PROMPT=off
+typeset -g POWERLEVEL9K_MODE=ascii
+typeset -g POWERLEVEL9K_PROMPT_ADD_NEWLINE=false
+typeset -g POWERLEVEL9K_TRANSIENT_PROMPT=off
+typeset -g POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(context dir status prompt_char)
+typeset -g POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=()
+typeset -g POWERLEVEL9K_CONTEXT_ALWAYS_SHOW=true
+typeset -g POWERLEVEL9K_CONTEXT_DEFAULT_TEMPLATE='%n@%m'
+typeset -g POWERLEVEL9K_CONTEXT_DEFAULT_FOREGROUND=0
+typeset -g POWERLEVEL9K_CONTEXT_DEFAULT_BACKGROUND=33
+typeset -g POWERLEVEL9K_DIR_FOREGROUND=0
+typeset -g POWERLEVEL9K_DIR_BACKGROUND=118
+typeset -g POWERLEVEL9K_DIR_ANCHOR_FOREGROUND=0
+typeset -g POWERLEVEL9K_DIR_SHORTENED_FOREGROUND=0
+typeset -g POWERLEVEL9K_STATUS_OK=false
+typeset -g POWERLEVEL9K_STATUS_ERROR=true
+typeset -g POWERLEVEL9K_STATUS_ERROR_FOREGROUND=0
+typeset -g POWERLEVEL9K_STATUS_ERROR_BACKGROUND=201
+typeset -g POWERLEVEL9K_PROMPT_CHAR_OK_VIINS_CONTENT_EXPANSION='>'
+typeset -g POWERLEVEL9K_PROMPT_CHAR_ERROR_VIINS_CONTENT_EXPANSION='>'
+typeset -g POWERLEVEL9K_PROMPT_CHAR_OK_VIINS_FOREGROUND=118
+typeset -g POWERLEVEL9K_PROMPT_CHAR_ERROR_VIINS_FOREGROUND=201
+typeset -g POWERLEVEL9K_LEFT_SEGMENT_SEPARATOR=''
+typeset -g POWERLEVEL9K_LEFT_SUBSEGMENT_SEPARATOR='|'
+typeset -g POWERLEVEL9K_MULTILINE_FIRST_PROMPT_PREFIX=''
+typeset -g POWERLEVEL9K_MULTILINE_LAST_PROMPT_PREFIX=''
+source "$ZSH/oh-my-zsh.sh"
+# Browser supplies line entry. Keep Zsh's native line-reader and real prompt,
+# not a pretend shell or an unsupported full-screen terminal UI.
+unsetopt zle prompt_cr prompt_sp
+PROMPT_EOL_MARK=''
+# Do not emit host/path OSC metadata into the serial display.
+autoload -Uz add-zsh-hook
+add-zsh-hook -d precmd omz_termsupport_cwd
+HISTFILE=$HOME/.zsh_history
+HISTSIZE=200
+SAVEHIST=200
+setopt append_history
+__portfolio() {
+  local payload
+  payload=$(printf '%s\0' "$@" | /bin/base64 | /bin/tr -d '\n')
+  printf '\nPORTFOLIO_BRIDGE %s\n' "$payload"
+}
+help() {
+  cat <<'EOF'
+REAL ZSH 5.9 / Oh My Zsh + Powerlevel10k / Alpine Linux in a private, temporary browser VM.
+Native shell: echo $ZSH_VERSION, whoami, pwd, cd, ls, cat, variables,
+pipelines, grep, printf, history (fc -l). No NIC or host filesystem.
+open <page> / go <page> / arch / architecture / deploy (click generated links)
+cats / cat ~/.cats/byte.svg / cat ~/.cats/packet.svg
+hash sha256 <text> / base64 encode|decode <text> / hex encode|decode <text>
+rot13 <text> / ports (fictional example, not a scan)
+inspect (opt-in local diagnostics) / inspect location (browser permission)
+guess start|<1-20> / dice / coin / rps rock|paper|scissors
+sudo (harmless visual joke, not escalation)
+kagi help / kagi sim start / kagi sim put demo/key "text" / kagi sim get demo/key
+kagi health / kagi start / kagi status / kagi put|get|delete / kagi stop
+  Short commands target the real remote demo only if independently available.
+  Browser confirmation required; simulation is always explicit: kagi sim ...
+exit (discard local VM)
+EOF
+}
+open() { __portfolio open "$@"; }
+go() { __portfolio go "$@"; }
+arch() { __portfolio arch "$@"; }
+architecture() { __portfolio architecture "$@"; }
+deploy() { __portfolio deploy "$@"; }
+sudo() { __portfolio sudo; }
+inspect() { __portfolio inspect "$@"; }
+ports() { __portfolio ports "$@"; }
+guess() { __portfolio guess "$@"; }
+dice() { __portfolio dice "$@"; }
+coin() { __portfolio coin "$@"; }
+rps() { __portfolio rps "$@"; }
+kagi() {
+  case "${1-}" in
+    start|health|session|status|stop|close|put|get|delete|scrub|repair|smoke) __portfolio kagi live "$@";;
+    *) __portfolio kagi "$@";;
+  esac
+}
+cats() { print -r -- 'Hidden illustrations:'; /bin/ls -l "$HOME/.cats"; print -r -- 'Use cat ~/.cats/byte.svg or cat ~/.cats/packet.svg.'; }
+cat() {
+  if [[ $# == 1 ]]; then
+    case "${1:A}" in
+      "$HOME/.cats/byte.svg") __portfolio cat /home/ck/.cats/byte.svg; return;;
+      "$HOME/.cats/packet.svg") __portfolio cat /home/ck/.cats/packet.svg; return;;
+    esac
+  fi
+  /bin/cat "$@"
+}
+hash() {
+  if [[ "${1-}" == sha256 ]]; then shift; printf '%s' "$*" | /bin/sha256sum
+  else builtin hash "$@"; fi
+}
+base64() {
+  case "${1-}" in
+    encode) shift; printf '%s' "$*" | /bin/base64;;
+    decode) shift; printf '%s' "$*" | /bin/base64 -d; printf '\n';;
+    *) /bin/base64 "$@";;
+  esac
+}
+hex() {
+  local op="${1-}"
+  [[ $# -ge 2 ]] || { print -u2 'Usage: hex encode|decode <text>'; return 1; }
+  shift
+  case "$op" in
+    encode) printf '%s' "$*" | /bin/xxd -p | /bin/tr -d '\n'; printf '\n';;
+    decode) printf '%s' "$*" | /bin/xxd -r -p; printf '\n';;
+    *) print -u2 'Usage: hex encode|decode <text>'; return 1;;
+  esac
+}
+rot13() { printf '%s\n' "$*" | /bin/tr 'A-Za-z' 'N-ZA-Mn-za-m'; }
+stty -echo
+printf 'PORTFOLIO_ZSH_READY\n'
+if (( $+functions[omz] && $+functions[p10k] )); then
+  printf 'Real Zsh %s · Oh My Zsh + Powerlevel10k · offline Linux guest. Type help.\n' "$ZSH_VERSION"
+else
+  printf 'Theme initialization unavailable; native Zsh remains available. Type help.\n'
+fi

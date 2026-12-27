@@ -1,0 +1,88 @@
+from pathlib import Path
+import json, unittest, html.parser, importlib.util
+ROOT=Path(__file__).resolve().parents[1]
+SITE=ROOT/'site'
+spec=importlib.util.spec_from_file_location('refresh',ROOT/'scripts/refresh_activity.py')
+refresh=importlib.util.module_from_spec(spec);spec.loader.exec_module(refresh)
+class Parser(html.parser.HTMLParser):
+ def __init__(self):super().__init__();self.links=[];self.images=[];self.ids=set()
+ def handle_starttag(self,tag,attrs):
+  a=dict(attrs)
+  if a.get('id'):self.ids.add(a['id'])
+  if tag=='a' and 'href' in a:self.links.append(a['href'])
+  if tag=='img' and 'src' in a:self.images.append(a['src'])
+class TestSite(unittest.TestCase):
+ def test_all_routes_and_assets(self):
+  profile=json.loads((ROOT/"data/profile.json").read_text());pages=list(SITE.glob('*.html'));self.assertEqual(len(pages),12+len(profile["career"])+len(profile["projects"])+len(profile.get("case_studies",[])))
+  for p in pages:
+   q=Parser();q.feed(p.read_text());self.assertIn('main',q.ids,p)
+   for u in q.links+q.images:
+    if ':' in u or u.startswith('#'):continue
+    target,_,anchor=u.partition('#')
+    # These exact five operator-supplied photos are absent in the public
+    # source package by design, and must be staged separately on deployment.
+    optional_photos={f'assets/cats/{name}-{n}.jpg' for name in ('ayka','cattywampas') for n in (1,2)}|{'assets/cats/together.jpg'}
+    if target not in optional_photos: self.assertTrue((SITE/target).is_file(),(p.name,u))
+    if target.endswith('.html') and anchor:
+     a=Parser();a.feed((SITE/target).read_text());self.assertIn(anchor,a.ids,(p.name,u))
+ def test_case_studies_and_organizations(self):
+  data=json.loads((ROOT/'data/profile.json').read_text())
+  index=(SITE/'achievements.html').read_text()
+  for case in data.get('case_studies',[]):
+   path='case-'+case['id']+'.html'
+   self.assertIn(path,index)
+   self.assertIn(case["title"],html.unescape((SITE/path).read_text()))
+   self.assertTrue(all(x in {c['id'] for c in data['clients']} for x in case['orgs']))
+  self.assertIn('multi-exabyte',index.lower())
+  self.assertIn('last-mile delivery telematics',index.lower())
+  self.assertIn('American Genetics',index)
+ def test_profile_interests_and_social(self):
+  html=(SITE/'about.html').read_text()
+  for key,label in json.loads((ROOT/'data/profile.json').read_text())['interests']:
+   if key=='cats':
+    for slug in ('ayka','cattywampas'):
+     for n in (1,2): self.assertIn(f'assets/cats/{slug}-{n}.jpg',html)
+    self.assertIn('assets/cats/together.jpg',html)
+    self.assertIn('The Cattywampas',html)
+   else:
+    self.assertIn('assets/interests/'+key+'.svg',html)
+    self.assertTrue((SITE/'assets/interests'/f'{key}.svg').is_file())
+  self.assertIn('chase@ckcameron.net',html);self.assertIn('Japan',html)
+ def test_public_identity(self):
+  profile=json.loads((ROOT/'data/profile.json').read_text())
+  self.assertEqual(profile['name'],'CK Cameron')
+  self.assertEqual(profile['email'],'chase@ckcameron.net')
+  self.assertEqual(profile['media_title'],'Owner of CK Cameron Media, LLC')
+  for page in ('index.html','about.html'):
+   self.assertIn(profile['media_title'],(SITE/page).read_text())
+  for page in SITE.glob('*.html'):
+   source=page.read_text()
+   self.assertIn('mailto:chase@ckcameron.net',source,page.name)
+   self.assertNotIn('Chase (CK) Cameron',source,page.name)
+   self.assertNotIn('Chase CK Cameron',source,page.name)
+   self.assertNotIn('ck@ckcameron.net',source,page.name)
+ def test_architecture_and_contact_key(self):
+  profile=json.loads((ROOT/'data/profile.json').read_text())
+  self.assertIn('3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB',(SITE/'about.html').read_text())
+  self.assertTrue((SITE/profile['gpg']['url']).read_text().startswith('-----BEGIN PGP PUBLIC KEY BLOCK-----'))
+  html=(SITE/'architecture.html').read_text()
+  self.assertEqual(html.count('<svg role="img"'),3)
+  self.assertIn('downloads/portfolio-deployment.zip',html)
+  self.assertTrue((SITE/'downloads/portfolio-deployment.zip').is_file())
+  for page in ('index.html','terminal.html'):
+   self.assertIn('data-kagi-api="/api/demo"',(SITE/page).read_text())
+ def test_public_url_boundary(self):
+  for u in ['http://localhost','https://user:pass@github.com','https://github.com.evil.invalid/','javascript:alert(1)']:
+   self.assertIsNone(refresh.safe_url(u,{'github.com'}))
+  self.assertEqual(refresh.safe_url('https://github.com/ckcameron',{'github.com'}),'https://github.com/ckcameron')
+ def test_no_invalid_events(self):
+  self.assertIsNone(refresh.entry('GitHub','x','not a date','https://github.com'))
+  self.assertIsNone(refresh.entry('LinkedIn','x','2026-12-26T20:00:00Z','javascript:alert(1)'))
+ def test_activity_sources(self):
+  p=(ROOT/'data/activity.json')
+  if not p.exists():self.skipTest('Snapshot not yet generated')
+  d=json.loads(p.read_text())
+  for x in d['entries']+d['events']:
+   self.assertIn(x['source'],{'GitHub','CommonWealth','Substack','LinkedIn','Public calendar'})
+   self.assertTrue(refresh.safe_url(x['url']));self.assertTrue(refresh.iso(x['date']))
+if __name__=='__main__':unittest.main()

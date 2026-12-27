@@ -1,0 +1,30 @@
+name: refresh public activity
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/refresh_activity.py
+      - run: python3 scripts/build_site.py
+      - run: python3 scripts/package_deployment.py
+      - run: python3 -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/test_terminal.js tests/test_zsh_bridge.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-public-site
+          path: site/
+          retention-days: 7
+      # Deployment is intentionally not enabled until the dedicated workload
+      # account exists and CK has approved public content and configured OIDC.

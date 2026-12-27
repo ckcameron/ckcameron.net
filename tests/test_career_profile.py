@@ -1,0 +1,80 @@
+"""Validate owner-approved career, leadership and branding updates."""
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / "site"
+
+
+class CareerProfileTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.profile = json.loads((ROOT / "data/profile.json").read_text())
+
+    def test_removed_role_not_public(self):
+        self.assertNotIn("rackspace", [row["id"] for row in self.profile["career"]])
+        self.assertFalse((SITE / "career-rackspace.html").exists())
+        self.assertFalse((SITE / "assets/brands/rackspace.svg").exists())
+        for page in SITE.glob("*.html"):
+            self.assertNotIn("rackspace", page.read_text().lower(), page.name)
+
+    def test_scality_engagements_connected_to_role(self):
+        cases = {row["id"]: row for row in self.profile["case_studies"]}
+        employer = (SITE / "career-scality.html").read_text()
+        for slug in ("national-labs", "vatican", "nasa"):
+            case = cases[slug]
+            self.assertEqual(case["related"], "scality")
+            self.assertIn("Scality", case["intro"])
+            self.assertIn(f'case-{slug}.html', employer)
+            page = (SITE / f"case-{slug}.html").read_text()
+            self.assertIn("While working at Scality", page)
+            self.assertIn('career-scality.html', page)
+        for org in ("Oak Ridge National Laboratory", "Lawrence Livermore National Laboratory",
+                    "Los Alamos National Laboratory", "University of Alaska Fairbanks"):
+            self.assertIn(org, employer)
+
+    def test_additional_customers_are_not_career_roles(self):
+        expected = {
+            "Duke Energy", "U.S. Army", "Seagate", "GE Aerospace",
+            "GE Medical Imaging", "Howard Hughes Medical Institute",
+            "American Family Insurance", "Salesforce", "Autodesk", "Nike",
+            "Puppet", "Smarsh", "New Relic", "Technicolor", "NTT", "Proofpoint",
+        }
+        customers = {row["name"] for row in self.profile["clients"] if row.get("additional_customer")}
+        self.assertEqual(customers, expected)
+        self.assertTrue(customers.isdisjoint({row["company"] for row in self.profile["career"]}))
+        page = (SITE / "achievements.html").read_text()
+        self.assertIn("Other customers I’ve worked with", page)
+        self.assertIn("not a list of direct employers", page)
+        for name in expected:
+            self.assertIn(name, page)
+
+    def test_manager_scope_and_philosophy(self):
+        leadership = self.profile["leadership"]
+        self.assertEqual(leadership["team_scope"], "5–150+")
+        self.assertEqual(leadership["direct_manager_reports"], "3–5")
+        homepage = (SITE / "index.html").read_text()
+        leadership_page = (SITE / "leadership.html").read_text()
+        for page in (homepage, leadership_page):
+            self.assertIn("5–150+", page)
+            self.assertIn("3–5", page)
+        self.assertIn("more than 150 people at a time", leadership_page)
+        self.assertIn("facilitative role", leadership_page)
+        self.assertIn("volatile organizational power dynamics", leadership_page)
+        self.assertIn("complex and long-term initiatives", leadership_page)
+
+    def test_owner_provided_logo(self):
+        logo = SITE / "assets/brands" / self.profile["media_logo"]
+        self.assertTrue(logo.is_file())
+        self.assertEqual(logo.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
+        for filename in ("index.html", "about.html"):
+            page = (SITE / filename).read_text()
+            self.assertIn("Owner of CK Cameron Media, LLC", page)
+            self.assertIn("assets/brands/" + logo.name, page)
+            self.assertIn('alt="CK Cameron Media, LLC logo"', page)
+            self.assertIn('class="brand-box light media-brand"', page)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,121 @@
+/* Untrusted guest serial bridge; only bounded, fixed arguments are translated
+ * to the existing portfolio interpreter. No eval, arbitrary URLs or HTML. */
+const MAX_FRAME=700,MAX_PARTIAL=4096,MAX_BYTES=512,MAX_BRIDGES=32;
+const BOOT_TIMEOUT=90000,IDLE_TIMEOUT=120000,LIFE_TIMEOUT=600000;
+const PREFIX='PORTFOLIO_BRIDGE ',READY='PORTFOLIO_ZSH_READY',EXIT='PORTFOLIO_ZSH_EXIT';
+const PAGES=new Set(['home','about','experience','career','skills','education','leadership','achievements','software','kagi','architecture','arch','deploy','commonwealth','advocacy','privacy','terminal']);
+const BRIDGE=new Set(['open','go','arch','architecture','deploy','cat','sudo','inspect','ports','guess','dice','coin','rps','kagi']);
+// Only SGR colors and bold are represented as fixed CSS classes. Drop OSC,
+// other escape sequences and C0 characters; never interpret terminal URLs,
+// cursor movements, HTML, CSS, or arbitrary network commands.
+export function ansiSegments(input){
+ const out=[];let fg=null,bg=null,bold=false,text='';
+ const flush=()=>{if(text){out.push({text,classes:[fg!==null?'pt-fg-'+fg:'',bg!==null?'pt-bg-'+bg:'',bold?'pt-ansi-bold':''].filter(Boolean)});text='';}};
+ const content=String(input).replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\|$)/g,'').replace(/\x1b[P^_].*?(?:\x1b\\|$)/g,'');
+ for(let i=0;i<content.length;){
+  const c=content[i++];
+  if(c==='\x1b'){
+   const m=/^\[([0-?]*)([ -/]*)([@-~])/.exec(content.slice(i));
+   if(!m){if(i<content.length)i++;continue;}
+   i+=m[0].length;if(m[3]!=='m'||m[2]||! /^[\d;]*$/.test(m[1]))continue;
+   flush();const params=(m[1]||'0').split(';').map(x=>Number(x||0));
+   for(let j=0;j<params.length;j++){
+    const n=params[j];if(n===0){fg=bg=null;bold=false;}else if(n===1)bold=true;else if(n===22)bold=false;
+    else if(n===39)fg=null;else if(n===49)bg=null;
+    else if(n>=30&&n<=37)fg=n-30;else if(n>=90&&n<=97)fg=n-82;
+    else if(n>=40&&n<=47)bg=n-40;else if(n>=100&&n<=107)bg=n-92;
+    else if(n===38||n===48){
+     if(params[j+1]===5&&Number.isInteger(params[j+2])&&params[j+2]>=0&&params[j+2]<=255){if(n===38)fg=params[j+2];else bg=params[j+2];j+=2;}
+     else if(params[j+1]===2)j+=4;
+    }
+   }continue;
+  }
+  if(c==='\t'||c==='\n'||c>=' '&&c!=='\x7f')text+=c;
+ }
+ flush();return out;
+}
+const clean=s=>ansiSegments(s).map(segment=>segment.text).join('');
+function accepted(args){
+ const [action,...rest]=args;if(!BRIDGE.has(action))return false;
+ if(action==='open'||action==='go')return rest.length===1&&PAGES.has(rest[0]);
+ if(action==='cat')return rest.length===1&&/^\/home\/ck\/\.cats\/(byte|packet)\.svg$/.test(rest[0]);
+ if(action==='inspect')return rest.length===0||(rest.length===1&&rest[0]==='location');
+ if(['arch','architecture','deploy','sudo','ports','dice','coin'].includes(action))return rest.length===0;
+ if(action==='guess')return rest.length===1&&/^(start|[1-9]|1[0-9]|20)$/.test(rest[0]);
+ if(action==='rps')return rest.length===1&&/^(rock|paper|scissors)$/.test(rest[0]);
+ if(action!=='kagi')return false;
+ if(!rest.length||rest[0]==='help')return rest.length<=1;
+ const mode=['import','download'].includes(rest[0])?'live':rest[0];
+ const op=['import','download'].includes(rest[0])?rest[0]:rest[1],more=rest.slice(['import','download'].includes(rest[0])?1:2);
+ if(mode!=='live'&&mode!=='sim')return false;if(!op)return true;
+ const plain=mode==='live'?['start','stop','close','health','session','status','smoke']:['start','stop','status','ls','failover','restore','smoke'];
+ if(plain.includes(op))return !more.length;
+ if(mode==='live'&&op==='import')return more.length===2&&/^demo\/[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(more[0])&&more[1].length<=400&&/^https:\/\/[^\s?#]+$/.test(more[1]);
+ if(mode==='live'&&op==='download')return more.length===1&&/^demo\/[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(more[0]);
+ if(!['put','get','delete','scrub','repair'].includes(op))return false;
+ if(!/^demo\/[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(more[0]||''))return false;
+ return op==='put'?more.length>=2&&more.slice(1).join(' ').length>0:more.length===1;
+}
+export function decodeBridgeLine(line){
+ if(!line.startsWith(PREFIX))return null;const frame=line.slice(PREFIX.length);
+ if(!frame||frame.length>MAX_FRAME||! /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(frame))return false;
+ try{
+  const bytes=Uint8Array.from(atob(frame),c=>c.charCodeAt(0));if(bytes.byteLength>MAX_BYTES)return false;
+  const raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(!raw.endsWith('\0'))return false;
+  const args=raw.slice(0,-1).split('\0');if(args.length>32||args.some(a=>/[\x00-\x1f\x7f]/.test(a))||!accepted(args))return false;
+  const command=args.map(a=>'"'+a.replace(/[\\"]/g,'\\$&')+'"').join(' ');
+  if(command.length>MAX_BYTES)return false;
+  return {args,command,confirmation:args[0]==='kagi'||args[0]==='inspect'};
+ }catch(_){return false;}
+}
+export class SerialDecoder{
+ constructor({line,partial}){this.line=line;this.partial=partial;this.decoder=new TextDecoder();this.buffer='';this.truncated=false;}
+ push(bytes){
+  for(const c of this.decoder.decode(bytes,{stream:true}).replace(/\r/g,'')){
+   if(c==='\n'){this.line(this.truncated?'[guest line exceeded display limit]':this.buffer);this.buffer='';this.truncated=false;}
+   else if(!this.truncated){if(this.buffer.length<MAX_PARTIAL)this.buffer+=c;else{this.truncated=true;this.buffer='';}}
+  }
+  const p=clean(this.buffer);this.partial(p.startsWith('PORTFOLIO_')?'':p,p.startsWith('PORTFOLIO_')?[]:ansiSegments(this.buffer));
+ }
+}
+export class BrowserZsh{
+ constructor({workerUrl=new URL('worker.js',import.meta.url),createWorker,onOutput=()=>{},onPartial=()=>{},onState=()=>{},onBridge=()=>{},onClose=()=>{}}={}){
+  this.workerUrl=workerUrl;this.createWorker=createWorker||(url=>new Worker(url,{type:'module',name:'portfolio-zsh'}));
+  Object.assign(this,{onOutput,onPartial,onState,onBridge,onClose,state:'idle',worker:null,timers:[],bridges:0});
+ }
+ start(){
+  if(this.worker)return;this.state='booting';this.bridges=0;this.onState(this.state);
+  this.decoder=new SerialDecoder({line:l=>this.line(l),partial:this.onPartial});let worker;
+  try{worker=this.createWorker(this.workerUrl);}catch(_){this.close('Real Zsh could not start in this browser. The simulator is still available.');return;}
+  this.worker=worker;worker.onmessage=({data})=>{
+   if(this.worker!==worker||!data)return;
+   if(data.type==='serial'&&data.bytes instanceof Uint8Array&&data.bytes.length<=4096)this.decoder.push(data.bytes);
+   else if(data.type==='error')this.close(String(data.message||'Guest error').slice(0,200));
+  };
+  worker.onerror=()=>{if(this.worker===worker)this.close('Guest emulator failed to load. Check asset availability and browser WebAssembly support.');};
+  this.timers.push(setTimeout(()=>{if(this.worker===worker&&this.state!=='ready')this.close('Real Zsh boot timed out; session discarded.');},BOOT_TIMEOUT),
+   setTimeout(()=>{if(this.worker===worker)this.close('Guest session reached its ten-minute limit; session discarded.');},LIFE_TIMEOUT));
+ }
+ line(line){
+  if(line===READY&&this.state==='booting'){this.state='ready';this.onState(this.state);this.noteInput();return;}
+  if(line===EXIT&&this.worker){this.close('Guest exited; RAM session discarded.');return;}
+  if(line.startsWith(PREFIX)){
+   const request=decodeBridgeLine(line);
+   if(request&&this.state==='ready'){if(++this.bridges<=MAX_BRIDGES)this.onBridge(request);else if(this.bridges===MAX_BRIDGES+1)this.onOutput('Browser-action quota exhausted. Native shell is still available.');}
+   else this.onOutput('[ignored invalid browser-action request]');return;
+  }
+  this.onOutput(clean(line),ansiSegments(line));
+ }
+ noteInput(){clearTimeout(this.idle);this.idle=setTimeout(()=>this.close('Guest idle for two minutes; RAM session discarded.'),IDLE_TIMEOUT);}
+ send(line){
+  if(this.state!=='ready'||!this.worker||typeof line!=='string'||/[\x00-\x1f\x7f]/.test(line)||new TextEncoder().encode(line).length>MAX_BYTES)return false;
+  this.noteInput();this.worker.postMessage({type:'line',line});return true;
+ }
+ interrupt(){if(this.state==='ready'&&this.worker){this.noteInput();this.worker.postMessage({type:'interrupt'});}}
+ pause(hidden){if(this.worker)this.worker.postMessage({type:hidden?'pause':'resume'});}
+ close(reason='Guest stopped; RAM session discarded.'){
+  const active=Boolean(this.worker||this.state!=='idle');this.worker?.terminate();this.worker=null;
+  this.timers.forEach(clearTimeout);this.timers.length=0;clearTimeout(this.idle);
+  this.state='idle';this.decoder=null;this.onPartial('');if(active){this.onState('idle');this.onClose(reason);}
+ }
+}

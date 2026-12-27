@@ -1,0 +1,82 @@
+/* Browser smoke for the actual simulation/overlay code with the exact edge
+ * function evaluated locally against documentation-range fixture IPs. */
+const {chromium}=require('playwright-core');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),http=require('node:http');
+const root=path.resolve(__dirname,'../site');
+const template=fs.readFileSync(path.join(__dirname,'../infrastructure/site.yaml'),'utf8');
+const code=template.split('  ViewerInspect:'+String.fromCharCode(10))[1].split('  DemoOriginRequest:'+String.fromCharCode(10))[0].split('      FunctionCode: |'+String.fromCharCode(10))[1]
+ .split(String.fromCharCode(10)).map(line=>line.slice(8)).join(String.fromCharCode(10));
+const handler=vm.runInNewContext(code+String.fromCharCode(10)+'handler');
+const calls=[];
+const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.json':'application/json','.wasm':'application/wasm'};
+const server=http.createServer((req,res)=>{
+ const target=new URL(req.url,'http://127.0.0.1');
+ if(target.pathname==='/api/inspect'){
+  calls.push({method:req.method,path:req.url,headers:req.headers});
+  const response=handler({viewer:{ip:'203.0.113.77'},request:{uri:target.pathname,method:req.method,querystring:Object.fromEntries(target.searchParams)}});
+  res.writeHead(response.statusCode,Object.fromEntries(Object.entries(response.headers).map(([k,v])=>[k,v.value])));
+  return res.end(response.body.data);
+ }
+ const file=path.resolve(root,'.'+target.pathname);
+ if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.statusCode=404;return res.end();}
+ res.setHeader('Content-Type',types[path.extname(file)]||'application/octet-stream');
+ res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none';");
+ fs.createReadStream(file).pipe(res);
+});
+(async()=>{
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const base='http://127.0.0.1:'+server.address().port;
+ const executablePath=process.env.CHROMIUM_EXECUTABLE||undefined;
+ const args=process.env.CHROMIUM_ARGS?JSON.parse(process.env.CHROMIUM_ARGS):[];
+ try{
+  for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
+   const browser=await chromium.launch({executablePath,args,headless:true});
+   try{
+    const context=await browser.newContext({viewport,reducedMotion:viewport.width===390?'reduce':'no-preference',hasTouch:viewport.width===390,isMobile:viewport.width===390});
+    const page=await context.newPage(),external=[],errors=[];
+    page.on('request',request=>{if(!request.url().startsWith(base+'/'))external.push(request.url())});
+    page.on('pageerror',error=>errors.push(String(error)));
+    await context.addCookies([{name:'test_fixture',value:'must-not-be-sent',url:base}]);
+    await page.goto(base+'/terminal.html');await page.waitForSelector('#portfolio-terminal[data-terminal-mounted=true]');
+    const input=page.locator('#portfolio-command'),log=page.locator('#portfolio-terminal-log'),prank=page.locator('.pt-prank');
+    const run=async cmd=>{await input.fill(cmd);await page.locator('.pt-form .pt-run').click()};
+    const before=calls.length;
+    await run('cats');await log.getByText('Ayka',{exact:true}).waitFor();await log.getByText('The Cattywampas',{exact:true}).waitFor();
+    await log.getByText('Ayka & The Cattywampas',{exact:true}).waitFor();
+    assert.equal(await log.locator('.pt-cat-caption').count(),3);
+    await run('whoami');assert.equal(calls.length,before,'not automatic');
+    await run('inspect');
+    await log.getByText(/Public-facing connection IP \(CloudFront edge\): 203.0.113.77/).waitFor();
+    assert.equal(calls.length,before+1);
+    const request=calls.at(-1);
+    assert.equal(request.method,'GET');assert.equal(request.path,'/api/inspect');
+    assert.equal(request.headers.cookie,undefined);assert.equal(request.headers.referer,undefined);
+    assert.match(await log.innerText(),/Browser family:.*OS family/);
+    assert.match(await log.innerText(),/WebAuthn API:/);
+    assert.match(await log.innerText(),/not observable/);
+    await run('sudo');await prank.waitFor({state:'visible'});
+    assert.equal(await prank.locator('a,audio,iframe').count(),0);
+    assert.equal(await prank.locator('video').count(),1);
+    await prank.locator('video[hidden]').waitFor({state:'attached'});
+    assert.equal(await page.locator('dialog.pt-sudo').count(),0);
+    assert.equal(await page.locator('.pt-form').evaluate(el=>el.inert),true);
+    assert.match(await prank.innerText(),/YOU GOT ROLLED/);
+    if(process.env.HUD_SCREENSHOTS)await page.screenshot({path:path.join(process.env.HUD_SCREENSHOTS,'prank-'+viewport.width+'.png')});
+    const animation=await prank.locator('.pt-prank-pixels i').first().evaluate(el=>getComputedStyle(el).animationName);
+    assert.equal(animation,viewport.width===390?'none':'pt-crt-bars');
+    await page.keyboard.press('Escape');assert.equal(await prank.isVisible(),false);
+    assert.equal(await input.evaluate(el=>el===document.activeElement),true);
+    await run('sudo');await prank.waitFor({state:'visible'});await prank.getByRole('button',{name:'Close',exact:true}).click();
+    assert.equal(await prank.isVisible(),false);assert.equal(await input.evaluate(el=>el===document.activeElement),true);
+    await run('sudo');await prank.waitFor({state:'visible'});
+    // Use the exact outer overlay as the tap-outside target, away from its card.
+    const rect=await prank.boundingBox();await page.mouse.click(rect.x+3,rect.y+3);
+    assert.equal(await prank.isVisible(),false);assert.equal(await input.evaluate(el=>el===document.activeElement),true);
+    assert.equal(await page.locator('.pt-form').evaluate(el=>el.inert),false);
+    assert.equal(calls.length,before+1,'sudo does not request the inspect endpoint');
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+    console.log('Inspect and prank browser smoke passed',viewport);
+   }finally{await browser.close()}
+  }
+ }finally{server.close()}
+})().catch(error=>{console.error(error);server.close();process.exitCode=1});

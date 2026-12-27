@@ -1,0 +1,50 @@
+name: portfolio validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/make_interest_art.py
+      - run: python3 scripts/build_site.py
+      - run: python3 scripts/package_deployment.py
+      - run: python3 -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/test_terminal.js tests/test_zsh_bridge.mjs
+      - run: git diff --exit-code -- site/
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ckcameron/kagi-object-store
+          ref: b8fb4f80b402bfe36dc30b27957579fb7c04dc17
+          path: upstream-kagi
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r infrastructure/demo/requirements-test.txt
+      - run: cfn-lint -r us-east-1 -t infrastructure/site.yaml
+      - run: cfn-lint -r us-west-2 us-east-2 -t infrastructure/storage.yaml infrastructure/storage-policy.yaml
+      - run: cfn-lint -r us-west-2 -t infrastructure/demo/backend.yaml infrastructure/demo/artifacts.yaml
+      - run: for f in infrastructure/demo/*.sh infrastructure/*.sh; do bash -n "$f"; done
+      - name: Broker, lease, protocol and worker tests
+        working-directory: infrastructure/demo
+        env:
+          KAGI_DEMO_SOURCE: ${{ github.workspace }}/upstream-kagi/scripts/kagi-demo
+        run: python -m unittest -v test_backend test_https_import

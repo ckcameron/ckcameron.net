@@ -1,0 +1,79 @@
+/* Original holographic interface, inspired by transparent sci-fi instrumentation.
+   Background is decorative; content remains opaque enough for reading. */
+:root{--bg:#05080e;--panel:#0a1521;--panel-deep:#08131d;--line:#25445c;--teal:#64f6dd;--cyan:#70bbff;--pink:#f58ec8;--gold:#f5d178}
+body{background:#05080e;isolation:isolate}
+#ascii-field{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2;opacity:.32}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,#0c244366,transparent 65%),linear-gradient(0deg,#05080eea,#05080e22 60%);pointer-events:none;z-index:-1}
+.site-top{background:#070e18ea;border-bottom:1px solid #2e6485;box-shadow:0 1px 15px #38a4ed22}
+.wordmark{font-size:clamp(14px,2vw,20px)}
+.terminal-cursor{display:inline-block;width:7px;height:13px;margin-left:5px;background:var(--teal);vertical-align:baseline}
+.holo-stage{perspective:1100px;position:relative;margin-block:14px 28px}
+.holo-stage::after{content:"";position:absolute;inset:auto 4% -12px;height:16px;background:linear-gradient(90deg,transparent,#2996c555,transparent);filter:blur(6px);pointer-events:none}
+.hero-main,.terminal-card,.card,.metric{border-radius:2px;border-color:#2a526f;background:linear-gradient(135deg,#102337ee,#070f19f2 75%);box-shadow:inset 0 0 0 2px #030b136b}
+.hero-main,.terminal-card{box-shadow:inset 0 0 0 3px #050d14,inset 0 0 0 4px #2f6882,0 0 24px #1966a21a;position:relative}
+.hero-main::before,.terminal-card::before{content:"";height:6px;width:108px;position:absolute;top:0;right:12px;background:repeating-linear-gradient(112deg,#65c4fa 0 4px,transparent 4px 8px);opacity:.7;z-index:2}
+.hero-main:after{border-color:#317aa0;box-shadow:0 0 0 18px #0f344a,0 0 0 36px #102333;opacity:.25}
+.holo-stage .hero-main{transform:rotateY(2deg);transform-origin:right center}
+.holo-stage .terminal-card{transform:rotateY(-4deg);transform-origin:left center}
+.hero h1{font-family:var(--mono);font-size:clamp(42px,6vw,85px);letter-spacing:-.07em}
+.ascii-name{font-family:var(--mono);font-weight:700;font-size:clamp(8px,1.45vw,18px);line-height:1.1;color:#68deff;white-space:pre;margin:12px 0;text-shadow:0 0 12px #25acee88;overflow-x:auto}
+.name-label{font:600 11px var(--mono);color:var(--muted);letter-spacing:.16em;text-transform:uppercase}
+.holo-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;color:#93a8c3;font:11px var(--mono)}
+.motion-toggle{background:#091523;color:#a8dbff;border:1px solid #356480;padding:7px 12px;font:inherit;cursor:pointer}
+.holo-tools .signal{color:#64f6dd}
+.holo-stage .button,.card .button{border-radius:1px}
+.card:focus-within,.metric:focus-within{border-color:#57bcda}
+.arch-diagram{margin:8px 0 20px;overflow-x:auto;background:#050d17;border:1px solid #254963;border-radius:2px}
+.arch-diagram svg{display:block;min-width:620px;width:100%;height:auto}
+.arch-diagram .node{fill:#0b2134;stroke:#58a8d5;stroke-width:1.6}
+.arch-diagram .node-isolated{fill:#152638;stroke:#d69ce7;stroke-width:1.6}
+.arch-diagram .node-safe{fill:#102e2b;stroke:#64f6dd;stroke-width:1.6}
+.arch-diagram .node-text{fill:#e5ebf5;font:600 14px var(--mono)}
+.arch-diagram .node-detail{fill:#a5b4ca;font:11px var(--mono)}
+.arch-diagram .frame{fill:#0c1b28;stroke:#31506b;stroke-width:1;stroke-dasharray:5 5}
+.arch-diagram .frame-text{fill:#78c9ed;font:11px var(--mono);letter-spacing:1px}
+.arch-diagram .wire{stroke:#72cfed;stroke-width:2.5;fill:none;stroke-dasharray:6 8;animation:packet 2s linear infinite}
+.arch-diagram .wire.control{stroke:#e2b5f1}
+.arch-diagram .wire.return{stroke:#64f6dd;stroke-dasharray:3 7;animation-direction:reverse}
+.arch-diagram .edge-label{fill:#9ac5dc;font:11px var(--mono)}
+@keyframes packet{to{stroke-dashoffset:-28}}
+.motion-off .arch-diagram .wire{animation:none}
+@media(prefers-reduced-motion:reduce){.arch-diagram .wire{animation:none}.holo-stage .hero-main,.holo-stage .terminal-card{transform:none}}
+@media(max-width:960px){.holo-stage .hero-main,.holo-stage .terminal-card{transform:none}.ascii-name{font-size:clamp(8px,1.5vw,16px)}}
+@media(max-width:600px){.ascii-name{font-size:clamp(7px,2.1vw,12px)}.hero-main{padding:23px 17px}.holo-tools{gap:5px}.arch-diagram svg{min-width:560px}}
+/* CK's palette: luminous accents over near-black tinted glass. */
+:root{--bg:#030509;--panel:#0a101b;--panel-deep:#080c16;--line:#274486;--teal:#b9ff2c;--cyan:#36a4ff;--pink:#ff47ae;--gold:#bdfd44;--violet:#bd72ff;--electric:#1888ff;--chartreuse:#c5ff29;--lime:#66ff58;--hotpink:#ff3baf;--neonpurple:#ac4cff}
+body::before{background:radial-gradient(ellipse at 15% 5%,#152d6555,transparent 45%),radial-gradient(ellipse at 90% 70%,#5d1b6a33,transparent 56%),linear-gradient(0deg,#030509ed,#03050944 75%)}
+.hero-main,.terminal-card,.card,.metric{background:linear-gradient(132deg,#0a1626f3,#080b14f8 64%,#190c29f4);border-color:#245bb3}
+.hero-main,.terminal-card{box-shadow:inset 0 0 0 3px #050912,inset 0 0 0 4px #2a65bd,0 0 28px #166aff20}
+.hero-main::before,.terminal-card::before{background:repeating-linear-gradient(112deg,var(--electric) 0 4px,transparent 4px 8px)}
+.hero-main h1 span{color:var(--chartreuse);text-shadow:0 0 22px #a8ff2450}
+.ascii-name{color:#55b8ff;text-shadow:0 0 16px #238bff80}
+.terminal-card{border-color:#ac4cff;box-shadow:inset 0 0 0 3px #050912,inset 0 0 0 4px #8050cc,0 0 28px #a44cff24}
+.terminal-card::before{background:repeating-linear-gradient(112deg,var(--hotpink) 0 4px,transparent 4px 8px)}
+.metric:nth-child(2){border-color:#793ee0}.metric:nth-child(3){border-color:#ad287b}.metric:nth-child(4){border-color:#50772b}
+.metric:nth-child(4) b{color:var(--lime)}
+.card .button,.hero-main .button{border-color:#3962bd;color:#8acfff;background:#101a2b}
+.button.primary,.card .button.primary,.hero-main .button.primary{background:linear-gradient(120deg,#c5ff29,#66ff58);border-color:#b5ff30;color:#0a1c07}
+.holo-tools .signal{color:var(--lime)}.window-bar i{background:var(--hotpink)}.window-bar i:nth-child(2){background:var(--neonpurple)}.window-bar i:nth-child(3){background:var(--lime)}
+.arch-diagram .node{stroke:#36a4ff}.arch-diagram .node-isolated{stroke:#e77cff}.arch-diagram .node-safe{stroke:#b9ff2c}
+.arch-diagram .wire{stroke:#36a4ff}.arch-diagram .wire.control{stroke:#ff47ae}.arch-diagram .wire.return{stroke:#b9ff2c}
+/* Extra terminal menu needs the compact menu before the desktop bar crowds. */
+@media(max-width:900px) and (min-width:721px){
+  .bar{min-height:61px;gap:8px}.mobile-toggle{display:block}
+  .nav{display:none;position:absolute;top:100%;left:0;width:100%;background:#080d18;border-bottom:1px solid var(--line);padding:12px 15px;max-height:80vh;overflow:auto}.nav.open{display:block}.nav-list{display:block}
+  .nav-main{font-size:14px;width:100%;text-align:left;padding:12px}.menu{position:static;width:100%;max-width:none;box-shadow:none;margin:0 0 5px;border:0;border-left:1px solid var(--line);border-radius:0;padding-left:16px}
+  .nav-item:hover>.menu,.nav-item:focus-within>.menu{display:none}.nav-item.open>.menu,.nav-item.open:focus-within>.menu,.nav-item.open:hover>.menu{display:block}
+}
+@media print{#ascii-field,.holo-tools,.ascii-name,.portfolio-terminal{display:none!important}.hero-main,.terminal-card{transform:none;box-shadow:none;background:white;color:#111}}
+#contact-key{margin-top:20px;scroll-margin-top:90px}.key-fingerprint{font:700 15px var(--mono);color:var(--chartreuse)!important;overflow-wrap:anywhere;line-height:1.8;letter-spacing:.04em}
+.portfolio-terminal{--pt-bg:#050910;--pt-panel:#0c1526;--pt-line:#2d5ab2;--pt-fg:#e5effa;--pt-muted:#a5b4ca;--pt-accent:#c5ff29;--pt-error:#ff69bf;border-radius:2px;box-shadow:inset 0 0 0 2px #080b15,0 0 22px #238bff20}
+.portfolio-terminal .pt-window{background:linear-gradient(120deg,#0a2040,#17102a);border-bottom-color:#7e3ddf}
+.portfolio-terminal .pt-lights i{background:#ff3baf}.portfolio-terminal .pt-lights i:nth-child(2){background:#ac4cff}.portfolio-terminal .pt-lights i:nth-child(3){background:#66ff58}
+/* Layer the glyph renderer over the body fill, beneath opaque content;
+   ensure it remains visible in the margins even on a black display. */
+#ascii-field{z-index:0;opacity:.58}
+body::before{z-index:0;background:radial-gradient(ellipse at 15% 5%,#152d6530,transparent 45%),radial-gradient(ellipse at 90% 70%,#5d1b6a25,transparent 56%),linear-gradient(0deg,#030509af,#03050908 78%)}
+main,.footer{position:relative;z-index:1}
+#ascii-field{opacity:.36}
+body::before{background:radial-gradient(ellipse at 15% 5%,#152d6530,transparent 45%),radial-gradient(ellipse at 90% 70%,#5d1b6a25,transparent 56%),linear-gradient(0deg,#03050980,#03050912 78%)}

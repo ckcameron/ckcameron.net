@@ -1,0 +1,24 @@
+Copyright © 2026 CK Cameron / CK Cameron Media, LLC.
+All rights reserved.
+
+Except as expressly identified below, the original code, documentation, design,
+and original content of this repository are proprietary. Public availability
+of the repository is not a general license to copy, modify, redistribute,
+publish, or exploit that original material. No permission is granted except
+as required by applicable law or the applicable platform terms, or by the
+copyright holder's express written authorization.
+
+Third-party materials are not claimed under this reservation. Their copyrights,
+licenses, notices, and applicable permissions remain with their respective
+rights holders. In particular, the browser guest incorporates independently
+licensed v86, Linux, BusyBox, Zsh, musl, SeaBIOS, SeaVGABIOS, libcap, ncurses,
+Oh My Zsh and Powerlevel10k components; their licenses and notices remain in
+site/assets/zsh/ and scripts/zsh/, and their corresponding-source access and
+redistribution rights are not restricted by this notice. Logos, marks and
+other third-party materials retain their respective legal status. This notice
+does not alter any rights or obligations under those third-party licenses.
+
+Complete corresponding source for the distributed guest runtime:
+https://ckcameron.net/downloads/portfolio-zsh-corresponding-source.tar
+See docs/browser-zsh.md, site/assets/zsh/SOURCES.html, and
+site/assets/zsh/source-archive.json for attribution and verification.

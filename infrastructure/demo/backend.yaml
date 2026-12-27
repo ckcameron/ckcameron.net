@@ -1,0 +1,620 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Real Kagi disposable Fargate visitor sessions across 2-3 eligible AZ subnets; regional ingress protection, isolated sweeper, and fixed global slot/day/command/lease limits.
+Parameters:
+  AvailabilityZoneA:
+    Type: AWS::EC2::AvailabilityZone::Name
+    Description: First available standard AZ in this account and Region.
+  AvailabilityZoneB:
+    Type: AWS::EC2::AvailabilityZone::Name
+    Description: Second distinct available standard AZ.
+  AvailabilityZoneC:
+    Type: String
+    Default: ''
+    AllowedPattern: '(^$|^[a-z0-9-]+[a-z]$)'
+    Description: Optional third distinct available standard AZ; leave empty only if unavailable.
+  CodeBucket:
+    Type: String
+    Description: Dedicated private S3 artifact bucket in this account/Region.
+  CodeKey:
+    Type: String
+    Description: Immutable content-addressed broker zip object key.
+  TaskImage:
+    Type: String
+    AllowedPattern: '[0-9]{12}\.dkr\.ecr\.[a-z0-9-]+\.amazonaws\.com/[a-z0-9._/-]+@sha256:[a-f0-9]{64}'
+    Description: Private ECR image reference pinned to a reviewed digest.
+  DemoOriginSecretArn:
+    Type: String
+    AllowedPattern: 'arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+'
+    Description: ARN of the same raw-string secret used in the CloudFront origin header.
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
+Rules:
+  DistinctDemoZones:
+    Assertions:
+      - Assert: !Not [!Equals [!Ref AvailabilityZoneA, !Ref AvailabilityZoneB]]
+        AssertDescription: The demo requires two distinct AZs.
+      - Assert: !Or
+          - !Equals [!Ref AvailabilityZoneC, '']
+          - !And
+            - !Not [!Equals [!Ref AvailabilityZoneC, !Ref AvailabilityZoneA]]
+            - !Not [!Equals [!Ref AvailabilityZoneC, !Ref AvailabilityZoneB]]
+        AssertDescription: A third AZ must be empty or distinct from the first two.
+Conditions:
+  HasThirdAz: !Not [!Equals [!Ref AvailabilityZoneC, '']]
+Resources:
+  Sessions:
+    Type: AWS::DynamoDB::Table
+    # Deliberately disposable: disable demo, stop tasks, then delete this
+    # mailbox table with the stack. No visitor payload is retained by design.
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Regional multi-AZ managed mailbox; on-demand scaling for bursty demo traffic without a provisioned database.
+        must: Preserve conditional global slot/day accounting; TTL is not a task cleanup mechanism.
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      OnDemandThroughput: {MaxReadRequestUnits: 100, MaxWriteRequestUnits: 50}
+      AttributeDefinitions: [{AttributeName: pk, AttributeType: S}]
+      KeySchema: [{AttributeName: pk, KeyType: HASH}]
+      SSESpecification: {SSEEnabled: true}
+      TimeToLiveSpecification: {AttributeName: ttl, Enabled: true}
+      # ttl expires daily budget counters only; never expires an active task slot.
+  Cluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterSettings: [{Name: containerInsights, Value: disabled}]
+  Network:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.200.0.0/24
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: [{Key: Name, Value: !Sub '${AWS::StackName}-demo-only'}]
+  Gateway:
+    Type: AWS::EC2::InternetGateway
+  GatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: {VpcId: !Ref Network, InternetGatewayId: !Ref Gateway}
+  Subnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Network
+      CidrBlock: 10.200.0.0/26
+      AvailabilityZone: !Ref AvailabilityZoneA
+      MapPublicIpOnLaunch: false
+  SubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Network
+      CidrBlock: 10.200.0.64/26
+      AvailabilityZone: !Ref AvailabilityZoneB
+      MapPublicIpOnLaunch: false
+  SubnetC:
+    Type: AWS::EC2::Subnet
+    Condition: HasThirdAz
+    Properties:
+      VpcId: !Ref Network
+      CidrBlock: 10.200.0.128/26
+      AvailabilityZone: !Ref AvailabilityZoneC
+      MapPublicIpOnLaunch: false
+  RouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref Network}
+  DefaultRoute:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayAttachment
+    Properties: {RouteTableId: !Ref RouteTable, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref Gateway}
+  SubnetRoute:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref Subnet, RouteTableId: !Ref RouteTable}
+  SubnetRouteB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref SubnetB, RouteTableId: !Ref RouteTable}
+  SubnetRouteC:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Condition: HasThirdAz
+    Properties: {SubnetId: !Ref SubnetC, RouteTableId: !Ref RouteTable}
+  TaskSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      VpcId: !Ref Network
+      GroupDescription: No ingress; outbound TCP 443 to public destinations (trusted worker; no arbitrary visitor requests).
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0}
+  WorkerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: !Sub '/ecs/${AWS::StackName}/kagi-visitor', RetentionInDays: 7}
+  BrokerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-broker', RetentionInDays: 7}
+  SweeperLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-sweeper', RetentionInDays: 7}
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Dedicated demo service identity, with no visitor-accessible credentials.
+        must: Scope resources and actions to this demo stack.
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: ecs-tasks.amazonaws.com}, Action: sts:AssumeRole}]
+      Policies:
+        - PolicyName: PullDigestAndLog
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - {Effect: Allow, Action: 'ecr:GetAuthorizationToken', Resource: '*'}
+              - Effect: Allow
+                Action: ['ecr:BatchCheckLayerAvailability','ecr:GetDownloadUrlForLayer','ecr:BatchGetImage']
+                Resource: !Sub
+                  - 'arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/${Repository}'
+                  - Repository: !Select [0, !Split ['@sha256:', !Select [1, !Split ['.amazonaws.com/', !Ref TaskImage]]]]
+              - Effect: Allow
+                Action: ['logs:CreateLogStream','logs:PutLogEvents']
+                Resource: !GetAtt WorkerLogs.Arn
+  WorkerRole0:
+    Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Dedicated demo service identity, with no visitor-accessible credentials.
+        must: Scope resources and actions to this demo stack.
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: ecs-tasks.amazonaws.com}, Action: sts:AssumeRole}]
+      Policies:
+        - PolicyName: SessionMailbox
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ['dynamodb:GetItem','dynamodb:UpdateItem']
+                Resource: !GetAtt Sessions.Arn
+                Condition: {'ForAllValues:StringEquals': {'dynamodb:LeadingKeys': ['slot-0']}, 'Null': {'dynamodb:LeadingKeys': 'false'}}
+  Task0:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '2048'
+      Memory: '4096'
+      TaskRoleArn: !GetAtt WorkerRole0.Arn
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      RuntimePlatform: {OperatingSystemFamily: LINUX, CpuArchitecture: X86_64}
+      ContainerDefinitions:
+        - Name: kagi
+          Image: !Ref TaskImage
+          Essential: true
+          User: '10001:10001'
+          StopTimeout: 10
+          LinuxParameters:
+            InitProcessEnabled: true
+            Capabilities: {Drop: [ALL]}
+          Environment: [{Name: TABLE, Value: !Ref Sessions}]
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref WorkerLogs
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: session
+  WorkerRole1:
+    Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Dedicated demo service identity, with no visitor-accessible credentials.
+        must: Scope resources and actions to this demo stack.
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: ecs-tasks.amazonaws.com}, Action: sts:AssumeRole}]
+      Policies:
+        - PolicyName: SessionMailbox
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ['dynamodb:GetItem','dynamodb:UpdateItem']
+                Resource: !GetAtt Sessions.Arn
+                Condition: {'ForAllValues:StringEquals': {'dynamodb:LeadingKeys': ['slot-1']}, 'Null': {'dynamodb:LeadingKeys': 'false'}}
+  Task1:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '2048'
+      Memory: '4096'
+      TaskRoleArn: !GetAtt WorkerRole1.Arn
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      RuntimePlatform: {OperatingSystemFamily: LINUX, CpuArchitecture: X86_64}
+      ContainerDefinitions:
+        - Name: kagi
+          Image: !Ref TaskImage
+          Essential: true
+          User: '10001:10001'
+          StopTimeout: 10
+          LinuxParameters:
+            InitProcessEnabled: true
+            Capabilities: {Drop: [ALL]}
+          Environment: [{Name: TABLE, Value: !Ref Sessions}]
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref WorkerLogs
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: session
+  WorkerRole2:
+    Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Dedicated demo service identity, with no visitor-accessible credentials.
+        must: Scope resources and actions to this demo stack.
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: ecs-tasks.amazonaws.com}, Action: sts:AssumeRole}]
+      Policies:
+        - PolicyName: SessionMailbox
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ['dynamodb:GetItem','dynamodb:UpdateItem']
+                Resource: !GetAtt Sessions.Arn
+                Condition: {'ForAllValues:StringEquals': {'dynamodb:LeadingKeys': ['slot-2']}, 'Null': {'dynamodb:LeadingKeys': 'false'}}
+  Task2:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '2048'
+      Memory: '4096'
+      TaskRoleArn: !GetAtt WorkerRole2.Arn
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      RuntimePlatform: {OperatingSystemFamily: LINUX, CpuArchitecture: X86_64}
+      ContainerDefinitions:
+        - Name: kagi
+          Image: !Ref TaskImage
+          Essential: true
+          User: '10001:10001'
+          StopTimeout: 10
+          LinuxParameters:
+            InitProcessEnabled: true
+            Capabilities: {Drop: [ALL]}
+          Environment: [{Name: TABLE, Value: !Ref Sessions}]
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref WorkerLogs
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: session
+  WorkerRole3:
+    Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Dedicated demo service identity, with no visitor-accessible credentials.
+        must: Scope resources and actions to this demo stack.
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: ecs-tasks.amazonaws.com}, Action: sts:AssumeRole}]
+      Policies:
+        - PolicyName: SessionMailbox
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ['dynamodb:GetItem','dynamodb:UpdateItem']
+                Resource: !GetAtt Sessions.Arn
+                Condition: {'ForAllValues:StringEquals': {'dynamodb:LeadingKeys': ['slot-3']}, 'Null': {'dynamodb:LeadingKeys': 'false'}}
+  Task3:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '2048'
+      Memory: '4096'
+      TaskRoleArn: !GetAtt WorkerRole3.Arn
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      RuntimePlatform: {OperatingSystemFamily: LINUX, CpuArchitecture: X86_64}
+      ContainerDefinitions:
+        - Name: kagi
+          Image: !Ref TaskImage
+          Essential: true
+          User: '10001:10001'
+          StopTimeout: 10
+          LinuxParameters:
+            InitProcessEnabled: true
+            Capabilities: {Drop: [ALL]}
+          Environment: [{Name: TABLE, Value: !Ref Sessions}]
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref WorkerLogs
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: session
+  BrokerRole:
+    Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Dedicated demo service identity, with no visitor-accessible credentials.
+        must: Scope resources and actions to this demo stack.
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: sts:AssumeRole}]
+      Policies:
+        - PolicyName: VisitorControl
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ['dynamodb:GetItem','dynamodb:PutItem','dynamodb:UpdateItem','dynamodb:DeleteItem']
+                Resource: !GetAtt Sessions.Arn
+              - Effect: Allow
+                Action: ecs:RunTask
+                Resource: [!Ref Task0, !Ref Task1, !Ref Task2, !Ref Task3]
+                Condition: {ArnEquals: {'ecs:cluster': !GetAtt Cluster.Arn}}
+              - Effect: Allow
+                Action: iam:PassRole
+                Resource: [!GetAtt WorkerRole0.Arn, !GetAtt WorkerRole1.Arn, !GetAtt WorkerRole2.Arn, !GetAtt WorkerRole3.Arn, !GetAtt ExecutionRole.Arn]
+                Condition: {StringEquals: {'iam:PassedToService': ecs-tasks.amazonaws.com}}
+              - Effect: Allow
+                Action: ['logs:CreateLogStream','logs:PutLogEvents']
+                Resource: !GetAtt BrokerLogs.Arn
+  SweeperRole:
+    Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Independent cleanup identity with no launch permission or origin credential.
+        must: Restrict cleanup to this dedicated cluster and its four fixed slots.
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: sts:AssumeRole}]
+      Policies:
+        - PolicyName: VisitorCleanup
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ['dynamodb:GetItem','dynamodb:UpdateItem','dynamodb:DeleteItem']
+                Resource: !GetAtt Sessions.Arn
+                Condition: {'ForAllValues:StringEquals': {'dynamodb:LeadingKeys': ['slot-0','slot-1','slot-2','slot-3']}, 'Null': {'dynamodb:LeadingKeys': 'false'}}
+              - Effect: Allow
+                Action: ['ecs:StopTask','ecs:DescribeTasks']
+                Resource: !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:task/${Cluster}/*'
+              - Effect: Allow
+                Action: ecs:ListTasks
+                Resource: '*'
+                Condition: {ArnEquals: {'ecs:cluster': !GetAtt Cluster.Arn}}
+              - Effect: Allow
+                Action: ['logs:CreateLogStream','logs:PutLogEvents']
+                Resource: !GetAtt SweeperLogs.Arn
+  Broker:
+    Type: AWS::Lambda::Function
+    DependsOn: [BrokerLogs, DefaultRoute, SubnetRoute, SubnetRouteB]
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Regional managed Lambda scales requests on demand, with hard concurrency limit and no provisioned workers.
+        must: Keep visitor launch count and fixed slot limits independent of request throttles.
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-broker'
+      Runtime: python3.12
+      Handler: broker.lambda_handler
+      Role: !GetAtt BrokerRole.Arn
+      Code: {S3Bucket: !Ref CodeBucket, S3Key: !Ref CodeKey}
+      Timeout: 28
+      MemorySize: 256
+      ReservedConcurrentExecutions: 8
+      Environment:
+        Variables:
+          TABLE: !Ref Sessions
+          CLUSTER: !Ref Cluster
+          TASK_DEFINITION_0: !Ref Task0
+          TASK_DEFINITION_1: !Ref Task1
+          TASK_DEFINITION_2: !Ref Task2
+          TASK_DEFINITION_3: !Ref Task3
+          # Fargate chooses from all eligible AZ subnets; no AZ preference or
+          # cross-AZ replication guarantee is implied by this list.
+          SUBNETS: !If
+            - HasThirdAz
+            - !Join [',', [!Ref Subnet, !Ref SubnetB, !Ref SubnetC]]
+            - !Join [',', [!Ref Subnet, !Ref SubnetB]]
+          TASK_SG: !Ref TaskSg
+          ORIGIN_TOKEN: !Sub '{{resolve:secretsmanager:${DemoOriginSecretArn}:SecretString}}'
+  Sweeper:
+    Type: AWS::Lambda::Function
+    DependsOn: SweeperLogs
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Independent reserved cleanup capacity so API traffic cannot starve task teardown.
+        must: No launch permission or origin secret; never release an uncertain task slot.
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-sweeper'
+      Runtime: python3.12
+      Handler: broker.sweeper_handler
+      Role: !GetAtt SweeperRole.Arn
+      Code: {S3Bucket: !Ref CodeBucket, S3Key: !Ref CodeKey}
+      Timeout: 55
+      MemorySize: 256
+      ReservedConcurrentExecutions: 1
+      Environment:
+        Variables:
+          TABLE: !Ref Sessions
+          CLUSTER: !Ref Cluster
+  Api:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: !Sub '${AWS::StackName}-visitor-api'
+      EndpointConfiguration: {Types: [REGIONAL]}
+      EndpointAccessMode: STRICT
+      # Strongest documented Regional policy offering hybrid PQ key exchange
+      # and PFS/FIPS. Allows TLS1.2 as compatibility fallback; not PQ-only.
+      SecurityPolicy: SecurityPolicy_TLS13_1_2_FIPS_PFS_PQ_2025_09
+      FailOnWarnings: true
+      Body:
+        swagger: '2.0'
+        info: {title: kagi-visitor-api, version: '1'}
+        schemes: [https]
+        paths:
+          /api/demo/health:
+            get:
+              responses: {'200': {description: Demo API response}}
+              x-amazon-apigateway-integration:
+                type: aws_proxy
+                httpMethod: POST
+                uri: !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Broker.Arn}/invocations'
+          /api/demo/sessions:
+            post:
+              responses: {'200': {description: Demo API response}}
+              x-amazon-apigateway-integration:
+                type: aws_proxy
+                httpMethod: POST
+                uri: !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Broker.Arn}/invocations'
+          /api/demo/sessions/{id}:
+            parameters:
+              - {name: id, in: path, required: true, type: string}
+            get:
+              responses: {'200': {description: Demo API response}}
+              x-amazon-apigateway-integration:
+                type: aws_proxy
+                httpMethod: POST
+                uri: !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Broker.Arn}/invocations'
+          /api/demo/sessions/{id}/commands:
+            parameters:
+              - {name: id, in: path, required: true, type: string}
+            post:
+              responses: {'200': {description: Demo API response}}
+              x-amazon-apigateway-integration:
+                type: aws_proxy
+                httpMethod: POST
+                uri: !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Broker.Arn}/invocations'
+          /api/demo/sessions/{id}/heartbeat:
+            parameters:
+              - {name: id, in: path, required: true, type: string}
+            post:
+              responses: {'200': {description: Demo API response}}
+              x-amazon-apigateway-integration:
+                type: aws_proxy
+                httpMethod: POST
+                uri: !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Broker.Arn}/invocations'
+          /api/demo/sessions/{id}/close:
+            parameters:
+              - {name: id, in: path, required: true, type: string}
+            post:
+              responses: {'200': {description: Demo API response}}
+              x-amazon-apigateway-integration:
+                type: aws_proxy
+                httpMethod: POST
+                uri: !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Broker.Arn}/invocations'
+  # Bump logical ID when the REST API method definition changes.
+  DemoApiDeploymentV1:
+    Type: AWS::ApiGateway::Deployment
+    Properties: {RestApiId: !Ref Api}
+  ApiStage:
+    Type: AWS::ApiGateway::Stage
+    Properties:
+      RestApiId: !Ref Api
+      DeploymentId: !Ref DemoApiDeploymentV1
+      StageName: visitor
+      CacheClusterEnabled: false
+      MethodSettings:
+        - ResourcePath: '/*'
+          HttpMethod: '*'
+          ThrottlingBurstLimit: 12
+          ThrottlingRateLimit: 5
+          DataTraceEnabled: false
+          LoggingLevel: 'OFF'
+        - ResourcePath: '/~1api~1demo~1sessions'
+          HttpMethod: POST
+          ThrottlingBurstLimit: 2
+          ThrottlingRateLimit: 0.2
+          DataTraceEnabled: false
+          LoggingLevel: 'OFF'
+  RegionalApiAcl:
+    Type: AWS::WAFv2::WebACL
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Block malformed direct-origin traffic and volumetric abuse before Lambda; regional because this is a Regional REST API.
+        must: Do not store the real origin credential in any WAF rule or enable request sampling/logging of visitor headers/body; Lambda still verifies the actual secret.
+    Properties:
+      Scope: REGIONAL
+      DefaultAction: {Allow: {}}
+      VisibilityConfig: {CloudWatchMetricsEnabled: true, MetricName: KagiVisitorApi, SampledRequestsEnabled: false}
+      Rules:
+        - Name: OriginHeaderShape
+          Priority: 0
+          Action: {Block: {}}
+          Statement:
+            NotStatement:
+              Statement:
+                RegexMatchStatement:
+                  RegexString: '^[A-Za-z0-9_-]{32,128}$'
+                  FieldToMatch: {SingleHeader: {Name: x-demo-origin}}
+                  TextTransformations: [{Priority: 0, Type: NONE}]
+          VisibilityConfig: {CloudWatchMetricsEnabled: true, MetricName: OriginHeaderShape, SampledRequestsEnabled: false}
+        - Name: OversizeBody
+          Priority: 1
+          Action: {Block: {}}
+          Statement:
+            SizeConstraintStatement:
+              ComparisonOperator: GT
+              Size: 4096
+              FieldToMatch: {Body: {OversizeHandling: MATCH}}
+              TextTransformations: [{Priority: 0, Type: NONE}]
+          VisibilityConfig: {CloudWatchMetricsEnabled: true, MetricName: OversizeBody, SampledRequestsEnabled: false}
+        # Source IP is intentionally used, not attacker-controllable forwarded
+        # headers. The generous floor accommodates shared CloudFront egress IPs;
+        # edge viewer-rate rules and API stage throttles remain separate.
+        - Name: SourceRate
+          Priority: 2
+          Action: {Block: {}}
+          Statement:
+            RateBasedStatement:
+              AggregateKeyType: IP
+              EvaluationWindowSec: 300
+              Limit: 1800
+          VisibilityConfig: {CloudWatchMetricsEnabled: true, MetricName: SourceRate, SampledRequestsEnabled: false}
+  RegionalApiAclAssociation:
+    Type: AWS::WAFv2::WebACLAssociation
+    DependsOn: ApiStage
+    Properties:
+      ResourceArn: !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}::/restapis/${Api}/stages/visitor'
+      WebACLArn: !GetAtt RegionalApiAcl.Arn
+  InvokeApi:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref Broker
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/visitor/*/api/demo/*'
+  Cleanup:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: rate(1 minute)
+      State: ENABLED
+      Targets:
+        - Arn: !GetAtt Sweeper.Arn
+          Id: Cleanup
+          RetryPolicy: {MaximumEventAgeInSeconds: 120, MaximumRetryAttempts: 2}
+  InvokeCleanup:
+    Type: AWS::Lambda::Permission
+    Properties: {Action: lambda:InvokeFunction, FunctionName: !Ref Sweeper, Principal: events.amazonaws.com, SourceArn: !GetAtt Cleanup.Arn}
+Outputs:
+  DemoApiDomainName:
+    Description: Use in the portfolio CloudFront DemoApiDomainName parameter.
+    Value: !Sub '${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
+  DemoApiOriginPath: {Value: '/visitor'}
+  SessionTable: {Value: !Ref Sessions}
+  DemoCluster: {Value: !Ref Cluster}
+  MaxConcurrentTasks: {Value: '4'}
+  EligibleAvailabilityZones:
+    Description: Two required AZs and an optional third for independent visitor-task placement.
+    Value: !If [HasThirdAz, !Join [',', [!Ref AvailabilityZoneA, !Ref AvailabilityZoneB, !Ref AvailabilityZoneC]], !Join [',', [!Ref AvailabilityZoneA, !Ref AvailabilityZoneB]]]
+  RegionalApiWebAclArn:
+    Description: Regional API origin protection; CloudFront viewer WAF is separate.
+    Value: !GetAtt RegionalApiAcl.Arn

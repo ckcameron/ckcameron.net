@@ -1,0 +1,391 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: CK Cameron portfolio with optional isolated demo API route; deploy ONLY in the dedicated governed workload account. Regional multi-AZ encrypted S3 origin, global CloudFront HTTPS/OAC, Shield Standard and WAF, retained content.
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
+Parameters:
+  PrimaryBucketName:
+    Type: String
+    Description: Primary versioned S3 bucket in us-west-2.
+  PrimaryBucketDomain:
+    Type: String
+    AllowedPattern: '^.+[.]s3[.]us-west-2[.]amazonaws[.]com$'
+  BackupBucketName:
+    Type: String
+    Description: Cross-region S3 replica in us-east-2.
+  BackupBucketDomain:
+    Type: String
+    AllowedPattern: '^.+[.]s3[.]us-east-2[.]amazonaws[.]com$'
+  DomainName:
+    Type: String
+    Default: ckcameron.net
+  CertificateArn:
+    Type: String
+    Default: ''
+    Description: Optional validated us-east-1 ACM certificate covering apex and www; leave empty for the CloudFront HTTPS preview domain.
+  WwwAlias:
+    Type: String
+    Default: www.ckcameron.net
+  DemoApiDomainName:
+    Type: String
+    Default: ""
+    Description: Optional regional API Gateway hostname (without scheme); empty disables visitor demo.
+    AllowedPattern: '^$|^[a-z0-9-]+[.]execute-api[.][a-z0-9-]+[.]amazonaws[.]com$'
+  DemoOriginSecretArn:
+    Type: String
+    Default: ""
+    Description: ARN of Secrets Manager secret containing the raw shared origin header token.
+  AnycastIpListId:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^aip_[A-Za-z0-9]+$'
+    Description: Optional pre-approved CloudFront Anycast list ID (additional charges); leave empty for DNS alias/CNAME.
+  EnableIPv6:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: Use false only for an approved IPv4-only Anycast list; dualstack is the default.
+  Environment:
+    Type: String
+    Default: preview
+    AllowedValues: [preview, production]
+Rules:
+  DemoConfigurationTogether:
+    Assertions:
+      - Assert: !Or [!And [!Equals [!Ref DemoApiDomainName, ""], !Equals [!Ref DemoOriginSecretArn, ""]], !And [!Not [!Equals [!Ref DemoApiDomainName, ""]], !Not [!Equals [!Ref DemoOriginSecretArn, ""]]]]
+        AssertDescription: Demo hostname and origin secret ARN must be supplied together.
+  ProductionRequiresCustomCertificate:
+    RuleCondition: !Or [!Equals [!Ref Environment, production], !Not [!Equals [!Ref DemoApiDomainName, ""]]]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref CertificateArn, ""]]
+        AssertDescription: Production and live visitor demo require owned-domain ACM certificate and TLS 1.3-only policy.
+Conditions:
+  DemoEnabled: !Not [!Equals [!Ref DemoApiDomainName, ""]]
+  CustomDomain: !Not [!Equals [!Ref CertificateArn, '']]
+  StaticIpList: !Not [!Equals [!Ref AnycastIpListId, '']]
+  IPv6: !Equals [!Ref EnableIPv6, 'true']
+Resources:
+  OriginAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Sign every origin request; do not expose a public S3 website endpoint.
+        must: SigV4 always signing.
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-oac'
+        Description: Private portfolio origin
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+  Headers:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub '${AWS::StackName}-security'
+        SecurityHeadersConfig:
+          ContentSecurityPolicy:
+            ContentSecurityPolicy: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none';"
+            Override: true
+          ContentTypeOptions: {Override: true}
+          FrameOptions: {FrameOption: DENY, Override: true}
+          ReferrerPolicy: {ReferrerPolicy: no-referrer, Override: true}
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 31536000
+            IncludeSubdomains: false
+            Preload: false
+            Override: true
+          XSSProtection: {Protection: true, ModeBlock: true, Override: true}
+        CustomHeadersConfig:
+          Items:
+            - {Header: Permissions-Policy, Value: 'camera=(), microphone=(), geolocation=(self)', Override: true}
+  GuestWorkerHeaders:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Permit WebAssembly JIT and v86 internal scheduling worker for the one dedicated offline VM worker script, without relaxing document script policy.
+        must: Apply only to /assets/zsh/worker.js; never allow general unsafe-eval or external script/network origins.
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub '${AWS::StackName}-guest-worker'
+        SecurityHeadersConfig:
+          ContentSecurityPolicy:
+            ContentSecurityPolicy: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none';"
+            Override: true
+          ContentTypeOptions: {Override: true}
+          FrameOptions: {FrameOption: DENY, Override: true}
+          ReferrerPolicy: {ReferrerPolicy: no-referrer, Override: true}
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 31536000
+            IncludeSubdomains: false
+            Preload: false
+            Override: true
+        CustomHeadersConfig:
+          Items:
+            - {Header: Permissions-Policy, Value: 'camera=(), microphone=(), geolocation=()', Override: true}
+  SiteCache:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub '${AWS::StackName}-public-cache'
+        DefaultTTL: 300
+        MinTTL: 0
+        MaxTTL: 3600
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingBrotli: true
+          EnableAcceptEncodingGzip: true
+          CookiesConfig: {CookieBehavior: none}
+          HeadersConfig: {HeaderBehavior: none}
+          QueryStringsConfig: {QueryStringBehavior: none}
+  ViewerInspect:
+    Type: AWS::CloudFront::Function
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Return only the requesting connection IP for an explicitly invoked terminal inspect command, directly at the edge without origin or third-party lookup.
+        must: Exact GET /api/inspect only; never read forwarded IP headers, log, persist, or cache the result; no CORS, cookies or request-derived metadata other than viewer.ip.
+    Properties:
+      Name: !Sub '${AWS::StackName}-viewer-inspect'
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Opt-in visitor connection IP echo
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function response(code, description, value, allow) {
+          var headers = {
+            'content-type': {value: 'application/json; charset=utf-8'},
+            'cache-control': {value: 'private, no-store, max-age=0, must-revalidate'},
+            'pragma': {value: 'no-cache'},
+            'expires': {value: '0'},
+            'x-content-type-options': {value: 'nosniff'},
+            'content-security-policy': {value: "default-src 'none'; base-uri 'none'; frame-ancestors 'none'"},
+            'referrer-policy': {value: 'no-referrer'},
+            'cross-origin-resource-policy': {value: 'same-origin'},
+            'strict-transport-security': {value: 'max-age=31536000'}
+          };
+          if (allow) headers.allow = {value: 'GET'};
+          return {statusCode: code, statusDescription: description, headers: headers,
+            body: {encoding: 'text', data: JSON.stringify(value)}};
+        }
+        function handler(event) {
+          var request = event.request;
+          if (request.uri !== '/api/inspect')
+            return response(404, 'Not Found', {error: 'not_found'}, false);
+          if (request.method !== 'GET')
+            return response(405, 'Method Not Allowed', {error: 'method_not_allowed'}, true);
+          if (Object.keys(request.querystring || {}).length)
+            return response(400, 'Bad Request', {error: 'query_not_allowed'}, false);
+          // This is CloudFront's observed connection IP, not a viewer-supplied
+          // forwarding header. VPN/proxy/NAT egress is intentionally unaltered.
+          var ip = event.viewer && event.viewer.ip;
+          if (typeof ip !== 'string' || !/^[0-9a-fA-F:.]{2,45}$/.test(ip))
+            return response(503, 'Service Unavailable', {error: 'connection_ip_unavailable'}, false);
+          return response(200, 'OK', {ip: ip}, false);
+        }
+  DemoOriginRequest:
+    Type: AWS::CloudFront::OriginRequestPolicy
+    Condition: DemoEnabled
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Forward Authorization with caching disabled, replace viewer Host for REST origin.
+        must: No cookies or query strings; origin custom header overwrites viewer-supplied token.
+    Properties:
+      OriginRequestPolicyConfig:
+        Name: !Sub '${AWS::StackName}-demo-origin'
+        CookiesConfig: {CookieBehavior: none}
+        QueryStringsConfig: {QueryStringBehavior: none}
+        HeadersConfig: {HeaderBehavior: allExcept, Headers: [Host]}
+  EdgeWebAcl:
+    Type: AWS::WAFv2::WebACL
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Shield Standard mitigates network/transport floods; this ACL adds edge HTTP filtering and rate caps.
+        must: Deploy in us-east-1; disable sampled requests to avoid retaining viewer credentials or private request bodies.
+    Properties:
+      Name: !Sub '${AWS::StackName}-edge'
+      Scope: CLOUDFRONT
+      DefaultAction: {Allow: {}}
+      VisibilityConfig: {CloudWatchMetricsEnabled: true, MetricName: PortfolioEdgeWaf, SampledRequestsEnabled: false}
+      Rules:
+        - Name: EdgeIpReputation
+          Priority: 0
+          OverrideAction: {None: {}}
+          Statement:
+            ManagedRuleGroupStatement: {VendorName: AWS, Name: AWSManagedRulesAmazonIpReputationList}
+          VisibilityConfig: {CloudWatchMetricsEnabled: true, MetricName: EdgeIpReputation, SampledRequestsEnabled: false}
+        - Name: KnownBadInputs
+          Priority: 1
+          OverrideAction: {None: {}}
+          Statement:
+            ManagedRuleGroupStatement: {VendorName: AWS, Name: AWSManagedRulesKnownBadInputsRuleSet}
+          VisibilityConfig: {CloudWatchMetricsEnabled: true, MetricName: KnownBadInputs, SampledRequestsEnabled: false}
+        - Name: EdgePerIpFloodLimit
+          Priority: 2
+          Action: {Block: {}}
+          Statement:
+            RateBasedStatement: {AggregateKeyType: IP, Limit: 1500, EvaluationWindowSec: 300}
+          VisibilityConfig: {CloudWatchMetricsEnabled: true, MetricName: EdgePerIpFloodLimit, SampledRequestsEnabled: false}
+        - Name: DemoPerIpFloodLimit
+          Priority: 3
+          Action: {Block: {}}
+          Statement:
+            RateBasedStatement:
+              AggregateKeyType: IP
+              Limit: 120
+              EvaluationWindowSec: 60
+              ScopeDownStatement:
+                ByteMatchStatement:
+                  FieldToMatch: {UriPath: {}}
+                  PositionalConstraint: STARTS_WITH
+                  SearchString: /api/demo/
+                  TextTransformations: [{Priority: 0, Type: NONE}]
+          VisibilityConfig: {CloudWatchMetricsEnabled: true, MetricName: DemoPerIpFloodLimit, SampledRequestsEnabled: false}
+      Tags: [{Key: Project, Value: ckcameron.net}]
+  EdgeWafLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub 'aws-waf-logs-${AWS::StackName}-edge'
+      RetentionInDays: 14
+      Tags: [{Key: Project, Value: ckcameron.net}]
+  EdgeWafLogging:
+    Type: AWS::WAFv2::LoggingConfiguration
+    Properties:
+      ResourceArn: !GetAtt EdgeWebAcl.Arn
+      LogDestinationConfigs: [!Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${EdgeWafLogGroup}']
+      RedactedFields:
+        - SingleHeader: {Name: authorization}
+        - SingleHeader: {Name: cookie}
+        - SingleHeader: {Name: x-demo-origin}
+        - QueryString: {}
+      LoggingFilter:
+        DefaultBehavior: DROP
+        Filters:
+          - Behavior: KEEP
+            Requirement: MEETS_ANY
+            Conditions: [{ActionCondition: {Action: BLOCK}}]
+  EdgeBlockAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Investigate elevated blocked request count; WAF mitigation is already active.
+      Namespace: AWS/WAFV2
+      MetricName: BlockedRequests
+      Dimensions:
+        - {Name: WebACL, Value: !Sub '${AWS::StackName}-edge'}
+        - {Name: Rule, Value: ALL}
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 1000
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Globally distributed, automatically scaling edge delivery backed by regional multi-AZ S3 with no persistent web servers.
+        must: No public bucket or DNS changes. TLS 1.3-only custom certificate; demo unavailable on default-certificate preview.
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        Comment: ckcameron.net portfolio
+        Aliases: !If [CustomDomain, [!Ref DomainName, !Ref WwwAlias], !Ref 'AWS::NoValue']
+        HttpVersion: http2and3
+        CustomErrorResponses:
+          - {ErrorCode: 403, ErrorCachingMinTTL: 0}
+          - {ErrorCode: 404, ErrorCachingMinTTL: 0}
+          - {ErrorCode: 500, ErrorCachingMinTTL: 0}
+          - {ErrorCode: 502, ErrorCachingMinTTL: 0}
+          - {ErrorCode: 503, ErrorCachingMinTTL: 0}
+          - {ErrorCode: 504, ErrorCachingMinTTL: 0}
+        IPV6Enabled: !If [IPv6, true, false]
+        PriceClass: PriceClass_All
+        AnycastIpListId: !If [StaticIpList, !Ref AnycastIpListId, !Ref AWS::NoValue]
+        WebACLId: !GetAtt EdgeWebAcl.Arn
+        Origins:
+          - Id: portfolio
+            DomainName: !Ref PrimaryBucketDomain
+            OriginAccessControlId: !GetAtt OriginAccess.Id
+            S3OriginConfig: {OriginAccessIdentity: ''}
+          - Id: portfolio-replica
+            DomainName: !Ref BackupBucketDomain
+            OriginAccessControlId: !GetAtt OriginAccess.Id
+            S3OriginConfig: {OriginAccessIdentity: ''}
+          - !If
+            - DemoEnabled
+            - Id: kagi-demo
+              DomainName: !Ref DemoApiDomainName
+              OriginPath: /visitor
+              CustomOriginConfig: {OriginProtocolPolicy: https-only, OriginSSLProtocols: [TLSv1.3]}
+              OriginCustomHeaders:
+                - HeaderName: X-Demo-Origin
+                  HeaderValue: !Sub '{{resolve:secretsmanager:${DemoOriginSecretArn}:SecretString}}'
+            - !Ref 'AWS::NoValue'
+        OriginGroups:
+          Quantity: 1
+          Items:
+            - Id: portfolio-ha
+              FailoverCriteria:
+                StatusCodes: {Quantity: 4, Items: [500, 502, 503, 504]}
+              Members:
+                Quantity: 2
+                Items: [{OriginId: portfolio}, {OriginId: portfolio-replica}]
+        CacheBehaviors:
+          - PathPattern: /api/inspect
+            TargetOriginId: portfolio-ha
+            ViewerProtocolPolicy: https-only
+            # CloudFront's smallest method set includes HEAD; the function
+            # rejects HEAD and every non-GET method before reflecting any IP.
+            AllowedMethods: [GET, HEAD]
+            CachedMethods: [GET, HEAD]
+            Compress: false
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # AWS managed CachingDisabled
+            ResponseHeadersPolicyId: !Ref Headers
+            FunctionAssociations:
+              - EventType: viewer-request
+                FunctionARN: !GetAtt ViewerInspect.FunctionMetadata.FunctionARN
+          - PathPattern: /assets/zsh/worker.js
+            TargetOriginId: portfolio-ha
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: !Ref SiteCache
+            ResponseHeadersPolicyId: !Ref GuestWorkerHeaders
+          - !If
+            - DemoEnabled
+            - PathPattern: /api/demo/*
+              TargetOriginId: kagi-demo
+              ViewerProtocolPolicy: https-only
+              AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
+              CachedMethods: [GET, HEAD]
+              Compress: false
+              CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # AWS managed CachingDisabled
+              OriginRequestPolicyId: !Ref DemoOriginRequest
+              ResponseHeadersPolicyId: !Ref Headers
+            - !Ref 'AWS::NoValue'
+        DefaultCacheBehavior:
+          TargetOriginId: portfolio-ha
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: !Ref SiteCache
+          ResponseHeadersPolicyId: !Ref Headers
+        ViewerCertificate: !If
+          - CustomDomain
+          - {AcmCertificateArn: !Ref CertificateArn, SslSupportMethod: sni-only, MinimumProtocolVersion: TLSv1.3_2025}
+          - {CloudFrontDefaultCertificate: true}
+      Tags:
+        - {Key: Project, Value: ckcameron.net}
+        - {Key: Environment, Value: !Ref Environment}
+Outputs:
+  ContentBucket: {Value: !Ref PrimaryBucketName}
+  BackupContentBucket: {Value: !Ref BackupBucketName}
+  CloudFrontId: {Value: !Ref Distribution}
+  PreviewUrl: {Value: !Sub 'https://${Distribution.DomainName}'}
+  DnsTarget: {Value: !GetAtt Distribution.DomainName}
+  EdgeWebAclArn: {Value: !GetAtt EdgeWebAcl.Arn}
+  AnycastIpListId: {Value: !Ref AnycastIpListId}
+  IPv6Enabled: {Value: !Ref EnableIPv6}
+  CustomDomain: {Value: !If [CustomDomain, !Ref DomainName, 'not-configured']}
+  WwwDomain: {Value: !If [CustomDomain, !Ref WwwAlias, 'not-configured']}

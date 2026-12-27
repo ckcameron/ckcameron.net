@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+site/downloads/portfolio-zsh-corresponding-source.tar
+
+# Operator-supplied media, deployed separately from public source.
+site/assets/media/sudo-prank.mp4
+site/assets/cats/*.jpg

@@ -1,2 +1,76 @@
-# ckcameron.net
-My portfolio site and associated media/scripting
+# ckcameron.net · CK Cameron's portfolio
+
+A terminal-inspired, accessible static portfolio: career and individual job panels, independent software, open-source and community advocacy, accomplishments, leadership, PSU education, skills and languages, personal values, illustrated interests, and public activity/calendar. Ten detailed, linked case studies describe CK’s personally led scientific storage, global transportation, enterprise migration and robotics work; organization names and marks are for identification, not endorsement.
+
+## Local development
+
+Requires Python 3.12 or newer for the build and feed collector. No application framework, database, browser tokens, analytics, or installed Python packages are required.
+
+```sh
+python3 scripts/refresh_activity.py  # public endpoints only; retains stale status on failure
+python3 scripts/make_interest_art.py
+python3 scripts/build_site.py
+python3 -m unittest discover -s tests -v
+python3 -m http.server --directory site 8080
+```
+
+Edit `data/profile.json` for biography and projects and `data/public-sources.json` for explicitly public feed/calendar sources. The GitHub feed uses public activity and the latest public commit of allowlisted repositories, CommonWealth uses its public announcements and events endpoints, and the Substack connector reads RSS/Atom. LinkedIn posts and personal calendar entries require a curated, deliberately public export; no private calendar or authenticated social feed is scraped. Status labels show when a source cannot be reached or is unconfigured. Patreon and Discord URLs are optional and not invented. No full public event details or third-party scripts are embedded.
+
+The generated `site/` directory is the only deployable artifact. All logo sources are recorded in `data/brands.json` and credited on the site. The profile portrait is the existing public GitHub avatar; interest illustrations are original SVG assets. Logo use is nominative only, not a claim of endorsement.
+
+## AWS architecture
+
+The dedicated Control Tower workload account for ckcameron.net is the only authorized deployment target; do not deploy in the AWS Organizations management account or CommonWealth accounts. The default architecture is a private, encrypted, versioned S3 Standard primary in us-west-2 with a cross-region replica in us-east-2; CloudFront global edge caching and automatic scaling, Shield Standard, WAF, OAC, security headers and HTTPS. CloudFront read-only origin failover is explicit; the static tier requires no database, NAT gateway, EC2 or always-running service. An initial CloudFront preview can use its default HTTPS domain, without altering public DNS. ACM in us-east-1 must cover owned apex and WWW before custom aliases are activated.
+
+`infrastructure/site.yaml` is the proposed global edge CloudFormation template; `infrastructure/storage.yaml` and `storage-policy.yaml` provision regional primary/backup buckets with restricted policies. `infrastructure/publish.sh` refuses the management account and any account not explicitly matching `PORTFOLIO_ACCOUNT_ID`. Deploy only after validating the template, confirming the dedicated account ID and current DNS domain control, reviewing the site and change set. For source-driven refreshes the scheduled Actions workflow builds a fresh, test-validated static artifact; activate a narrowly scoped GitHub-to-AWS OIDC deployment role in the dedicated account only after that account and public deployment are approved. No static AWS access keys in GitHub.
+
+Public profile fields are self-reported and based on CK’s current CV and supplied biography; no private contact details or operational activism details are included beyond the approved public email and descriptions. No client names are invented. The site has not been deployed.
+
+## Interactive terminal and visual architecture
+
+The original compact HUD uses a desktop navigation rail and a true six-face rotating cube integrated beside the guest console and profile dossier. See [HUD layout and browser checks](docs/hud-redesign.md).
+
+The redesigned black-glass cyberpunk UI uses an original WebGL ASCII glyph shader (procedural wave, ring and noise fields), electric-blue framing, chartreuse/lime status accents, hot pink and neon purple. It respects reduced-motion settings, pauses rendering while hidden, and has a motion control; the content works without WebGL. The visual reference is [AzamSEC's cyberpunk 3D portfolio](https://ko-fi.com/s/6da7b7d78a); this implementation is original.
+
+The console implements an allowlisted, local simulated shell, navigable site shortcuts, safe local encoding/hash utilities, small games, and undisclosed visual easter eggs. `architecture` opens logical diagrams for the site, the Kagi system and proposed AWS sandbox; `deploy` opens deployment downloads. No visitor input is evaluated as arbitrary JavaScript or a server shell. If the server-side demo is disabled, the separate in-browser sandbox is clearly labeled a simulation. The optional real Kagi session requires the separate demo infrastructure and validated deployment; see `infrastructure/demo/`. The real shell can use `kagi import demo/key https://public-host/path` and `kagi download demo/key` against the bounded visitor demo, with 2,048-byte objects, 10-second public HTTPS import deadlines, DNS pinning, TLS hostname validation, no redirects or credentials, and explicit binary saves. The simulation cannot import remote content. The CloudFront demo route is optional, uncached, and forwards bearer auth only to the broker; no user command is executed by the portfolio itself.
+
+**Deployment and DNS:** [High-availability, failover, and manual DNS handoff](docs/ha-deployment.md) documents both regions, failure boundaries and live release gates. The scripts request a domain certificate and print validation records; once validated and deployed, `dns-records.sh` emits the authoritative endpoint and optional pre-approved Anycast IPs. Registrar delegation, paid static IP allocation and Shield Advanced subscription are never automatic. The optional [Route 53 DNSSEC migration stack](docs/route53-migration.md) stages apex and www aliases, encrypted DNS query logs, and a domain-local signing key; import and verify all existing records before manual NS/DS cutover. Static source bytes and replicated versions must be verified before cache invalidation. The demo API is regional and bounded, not a globally replicated stateful cluster.
+
+For the public source bundle run `python3 scripts/package_deployment.py` after the build. It includes public site source, documentation, templates, scripts, and Terraform wrappers, and excludes local/cloud credentials, private state, Git metadata and recursive downloads. Preview locally using `python3 -m http.server --directory site 8080`. Deploy the static site with `infrastructure/deploy-site.sh` or `infrastructure/terraform/` (choose one ownership mechanism), followed by `infrastructure/publish.sh`. Supply the isolated workload account as well as the distinct management account ID; use `standalone` only for an actually standalone account. For demo activation, supply the broker's regional API hostname and a reference to the shared Secrets Manager token. Do not expose or commit the token.
+
+The original GitHub avatar is byte-for-byte the public portrait published by CK's GitHub account. The contact panel provides the newer public OpenPGP key (fingerprint `3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB`), exported from the account's public key listing and labeled with its expiration; no private keys are used.
+
+## Opt-in browser inspection and sudo prank
+
+The terminal’s explicit `inspect` command (native Zsh requires the existing browser-action click) reports a coarse browser and OS family, browser timezone, secure-context and WebCrypto/WebAuthn API availability locally. It makes a single credentialless GET to this site’s own `/api/inspect` endpoint: a CloudFront Function reflects only CloudFront’s observed viewer connection IP, which may be the address of a VPN/proxy/NAT. The endpoint is GET-only, rejects query strings, has no CORS, no caching and no application logs or storage. Ordinary CloudFront/WAF security processing and access logs still apply. No port probes, credential queries, precise location, TLS-cipher or patch claims. `inspect location` separately requests coarse location through browser permission.
+
+`sudo` is an automatic in-terminal playback of the operator-supplied local clip, not a privileged command or confirmation dialog. If autoplay audio is blocked, playback retries muted and offers Unmute; if the clip is unavailable, the original silent CRT/pixel gag appears. Dismiss it with Close, Escape or a tap outside to stop and reset playback. The source archive intentionally excludes the clip; provide your own authorized MP4 under site/assets/media/sudo-prank.mp4. Reduced-motion and the site's motion toggle disable the fallback animation. See [the inspect and prank design](docs/inspect-prank.md).
+
+## Transport security and quantum readiness
+
+The custom-domain deployment uses CloudFront `TLSv1.3_2025` (TLS 1.3 only), an ACM certificate with the exact apex and WWW names, HTTPS-only demo routing, and a full year of HSTS. CloudFront supports the hybrid `X25519MLKEM768` and `SecP256r1MLKEM768` key exchanges on compatible viewers. Classical TLS 1.3 clients may still negotiate a classical key exchange, and CloudFront/ACM public certificates are not asserted to be post-quantum signatures. AWS's default CloudFront certificate forces an older minimum policy, so it is only a static preview option: the template will reject production or any enabled demo without an owned-domain certificate. The S3 OAC path uses HTTPS and SigV4, encrypted AES-256 at rest. The API origin is configured for TLS 1.3 only; AWS managed service link-level hybrid negotiation must be independently verified wherever available. The Kagi loopback TLS path and public OpenPGP key have their own algorithms; no end-to-end PQ claim is made without handshake evidence. AES-256 at rest is not the same thing as a post-quantum public-key exchange.
+
+After deployment, use `infrastructure/verify-tls.sh your-owned-domain` from a machine with OpenSSL hybrid group support to require a successful, certificate-validated TLS 1.3 ML-KEM hybrid handshake, reject legacy protocol handshakes, and check HSTS/security headers. Then independently run [Qualys SSL Labs](https://www.ssllabs.com/ssltest/) against both owned public hostnames and inspect the result. The goal is grade A+; no grade can be claimed until scanning the actual deployed host. HSTS preload and `includeSubDomains` are not enabled until all existing subdomains have been audited to avoid breaking unrelated services.
+
+References: [CloudFront security policies and quantum-safe key exchanges](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html), [CloudFront origin encryption](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html), [AWS PQ confidentiality status](https://aws.amazon.com/security/post-quantum-cryptography/aws-pq-readiness-confidentiality/), [SSL Labs rating guide](https://github.com/ssllabs/research/wiki/SSL-Server-Rating-Guide).
+
+The demo stack's regional REST API selects the documented `SecurityPolicy_TLS13_1_2_FIPS_PFS_PQ_2025_09`, with CloudFront-to-API restricted to TLS 1.3. AWS does not currently expose a regional policy that both mandates TLS 1.3 and selects the named PQ/PFS configuration; the underlying managed endpoint still has its documented TLS 1.2 compatibility fallback. The independent published test must confirm actual hybrid key establishment where observable. Do not upload confidential material to an experimental visitor session.
+
+Validation CI runs the Python site checks, Node terminal tests, CloudFormation lints, and isolated backend tests (Moto DynamoDB and a fake ECS service plus real pinned upstream configuration generation). The manually triggered `real Kagi visitor container smoke` workflow is a separate real-image build and seven-process loopback quorum/object round trip; it must pass before cloud enablement. Neither a mock test nor a visual terminal simulation proves that the OCI image works.
+
+### Real browser-local Zsh
+
+The opt-in console boots genuine Zsh 5.9 with Oh My Zsh and Powerlevel10k in an offline ephemeral Alpine Linux VM. [Guest architecture, tests and corresponding-source release](docs/browser-zsh.md). No visitor shell runs on AWS.
+
+The `cats` helper shows Ayka and The Cattywampas; legacy hidden SVG aliases remain compatible in the native guest. The five operator-supplied sanitized JPEGs are deployed separately, excluded from the public code archive; see [browser Zsh](docs/browser-zsh.md).
+
+## Copyright and third-party licenses
+
+Copyright © 2026 CK Cameron / CK Cameron Media, LLC. All rights reserved for
+the original portfolio code, documentation, design and original contents.
+See [LICENSE](LICENSE). Independently licensed components retain their existing
+licenses and notices; this reservation does not restrict their license rights.
+The browser guest's [complete corresponding source](https://ckcameron.net/downloads/portfolio-zsh-corresponding-source.tar)
+is hosted separately; its expected SHA-256 and size are recorded in
+[the source archive manifest](site/assets/zsh/source-archive.json).
+Operator-supplied video and cat photographs are deliberately not committed.

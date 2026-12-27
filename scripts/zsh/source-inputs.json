@@ -1,0 +1,8 @@
+{"aports":{
+"linux-lts":{"commit":"6a0c60d347a1193d1d7ebb41a6e72dc0da1e8137","upstream":{"linux-6.12.tar.xz":"https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.tar.xz","patch-6.12.114.patch.xz":"https://cdn.kernel.org/pub/linux/kernel/v6.x/patch-6.12.114.xz"}},
+"busybox":{"commit":"e5808491252be4fa64843c0390813fd8d33edb40","upstream":{"busybox-1.37.0.tar.bz2":"https://busybox.net/downloads/busybox-1.37.0.tar.bz2"}},
+"musl":{"commit":"ddaf59b84bc6983a37d6e24d2210c2c4791642bb","upstream":{"musl-1.2.5.tar.gz":"https://musl.libc.org/releases/musl-1.2.5.tar.gz"}},
+"libcap":{"commit":"f1c200cd047f2bbd6dfffc9ddb73d9e3a980cdea","upstream":{"libcap-2.78.tar.xz":"https://kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-2.78.tar.xz"}},
+"ncurses":{"commit":"3fefbe8dda8b3e85458edb190e2f3a69ad16035c","upstream":{"ncurses-6.5-20250503.tgz":"https://invisible-mirror.net/archives/ncurses/current/ncurses-6.5-20250503.tgz"}},
+"zsh":{"commit":"8cd10457339db83d978b3814b239119d64d53832","upstream":{"zsh-5.9.tar.xz":"https://sourceforge.net/projects/zsh/files/zsh/5.9/zsh-5.9.tar.xz"}}
+},"seabios":{"url":"https://codeload.github.com/coreboot/seabios/tar.gz/refs/tags/rel-1.16.2","version":"rel-1.16.2-0-gea1b7a0","sha256":"fcb12b790971dd9918b1c631b34677f996bd283f0f8ee5c57aa98ab90645f5c0"}}

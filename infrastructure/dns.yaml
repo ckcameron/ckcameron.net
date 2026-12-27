@@ -1,0 +1,170 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Staged public Route 53 DNS for the portfolio, CloudFront apex and www aliases, encrypted short-retention query logs, and optional DNSSEC signing. Deploy in us-east-1; registrar changes are deliberately manual.
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
+Parameters:
+  DomainName:
+    Type: String
+    Default: ckcameron.net
+    AllowedPattern: '^[a-z0-9][a-z0-9.-]+[a-z0-9]$'
+  CloudFrontDomain:
+    Type: String
+    AllowedPattern: '^d[a-z0-9]+[.]cloudfront[.]net$'
+  EnableIPv6:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+  EnableSigning:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Enable only after existing records are reconciled and previous provider DS cache has expired. Publish the new registrar DS separately.
+Conditions:
+  IPv6: !Equals [!Ref EnableIPv6, 'true']
+  Signing: !Equals [!Ref EnableSigning, 'true']
+Resources:
+  PublicZone:
+    Type: AWS::Route53::HostedZone
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Keep registrar-controlled delegation independent of workload deployment.
+        must: Never remove old provider or publish new DS until migration gates pass.
+    Properties:
+      Name: !Ref DomainName
+      HostedZoneConfig:
+        Comment: Isolated portfolio public DNS; registrar delegation is manual.
+      HostedZoneTags: [{Key: Project, Value: !Ref DomainName}]
+  ApexAlias:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref PublicZone
+      Name: !Ref DomainName
+      Type: A
+      AliasTarget: {DNSName: !Ref CloudFrontDomain, HostedZoneId: Z2FDTNDATAQYW2, EvaluateTargetHealth: false}
+  ApexAliasIPv6:
+    Type: AWS::Route53::RecordSet
+    Condition: IPv6
+    Properties:
+      HostedZoneId: !Ref PublicZone
+      Name: !Ref DomainName
+      Type: AAAA
+      AliasTarget: {DNSName: !Ref CloudFrontDomain, HostedZoneId: Z2FDTNDATAQYW2, EvaluateTargetHealth: false}
+  WwwAlias:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref PublicZone
+      Name: !Sub 'www.${DomainName}'
+      Type: A
+      AliasTarget: {DNSName: !Ref CloudFrontDomain, HostedZoneId: Z2FDTNDATAQYW2, EvaluateTargetHealth: false}
+  WwwAliasIPv6:
+    Type: AWS::Route53::RecordSet
+    Condition: IPv6
+    Properties:
+      HostedZoneId: !Ref PublicZone
+      Name: !Sub 'www.${DomainName}'
+      Type: AAAA
+      AliasTarget: {DNSName: !Ref CloudFrontDomain, HostedZoneId: Z2FDTNDATAQYW2, EvaluateTargetHealth: false}
+  DnsSigningKey:
+    Type: AWS::KMS::Key
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Account-local signing-only KMS key for Route 53 DNSSEC.
+        must: Keep enabled and usable until the registrar DS is removed and the cache lifetime has elapsed.
+    Properties:
+      Description: Portfolio DNSSEC key-signing key
+      KeySpec: ECC_NIST_P256
+      KeyUsage: SIGN_VERIFY
+      PendingWindowInDays: 30
+      KeyPolicy:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AccountAdministration
+            Effect: Allow
+            Principal: {AWS: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:root'}
+            Action: 'kms:*'
+            Resource: '*'
+          - Sid: ZoneSigning
+            Effect: Allow
+            Principal: {Service: dnssec-route53.amazonaws.com}
+            Action: [kms:DescribeKey, kms:GetPublicKey, kms:Sign]
+            Resource: '*'
+            Condition:
+              StringEquals: {aws:SourceAccount: !Ref AWS::AccountId}
+              ArnEquals: {aws:SourceArn: !Sub 'arn:${AWS::Partition}:route53:::hostedzone/${PublicZone}'}
+          - Sid: ZoneSigningGrant
+            Effect: Allow
+            Principal: {Service: dnssec-route53.amazonaws.com}
+            Action: kms:CreateGrant
+            Resource: '*'
+            Condition:
+              Bool: {kms:GrantIsForAWSResource: true}
+              StringEquals: {aws:SourceAccount: !Ref AWS::AccountId}
+              ArnEquals: {aws:SourceArn: !Sub 'arn:${AWS::Partition}:route53:::hostedzone/${PublicZone}'}
+      Tags: [{Key: Project, Value: !Ref DomainName}]
+  KeySigningKey:
+    Type: AWS::Route53::KeySigningKey
+    Condition: Signing
+    Properties:
+      HostedZoneId: !Ref PublicZone
+      KeyManagementServiceArn: !GetAtt DnsSigningKey.Arn
+      Name: portfolio_ksk
+      Status: ACTIVE
+  ZoneSigning:
+    Type: AWS::Route53::DNSSEC
+    Condition: Signing
+    DependsOn: KeySigningKey
+    Properties:
+      HostedZoneId: !Ref PublicZone
+  QueryLogKey:
+    Type: AWS::KMS::Key
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Description: Encrypted Route 53 query logs (14-day retention)
+      EnableKeyRotation: true
+      KeyPolicy:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AccountAdministration
+            Effect: Allow
+            Principal: {AWS: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:root'}
+            Action: 'kms:*'
+            Resource: '*'
+          - Sid: EncryptOnlyDomainQueryLog
+            Effect: Allow
+            Principal: {Service: !Sub 'logs.${AWS::Region}.${AWS::URLSuffix}'}
+            Action: [kms:Encrypt, kms:Decrypt, 'kms:ReEncrypt*', 'kms:GenerateDataKey*', kms:DescribeKey]
+            Resource: '*'
+            Condition:
+              ArnEquals:
+                'kms:EncryptionContext:aws:logs:arn': !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/route53/${DomainName}'
+      Tags: [{Key: Project, Value: !Ref DomainName}]
+  QueryLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/route53/${DomainName}'
+      KmsKeyId: !GetAtt QueryLogKey.Arn
+      RetentionInDays: 14
+      Tags: [{Key: Project, Value: !Ref DomainName}]
+  QueryLogPolicy:
+    Type: AWS::Logs::ResourcePolicy
+    Properties:
+      PolicyName: !Sub '${AWS::StackName}-route53-query'
+      PolicyDocument: !Sub |
+        {"Version":"2012-10-17","Statement":[{"Sid":"AllowThisZone","Effect":"Allow","Principal":{"Service":"route53.amazonaws.com"},"Action":["logs:CreateLogStream","logs:PutLogEvents"],"Resource":"arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/route53/${DomainName}:*","Condition":{"StringEquals":{"aws:SourceAccount":"${AWS::AccountId}"},"ArnEquals":{"aws:SourceArn":"arn:${AWS::Partition}:route53:::hostedzone/${PublicZone}"}}}]}
+  QueryLogging:
+    Type: AWS::Route53::QueryLoggingConfig
+    DependsOn: QueryLogPolicy
+    Properties:
+      HostedZoneId: !Ref PublicZone
+      CloudWatchLogsLogGroupArn: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/route53/${DomainName}'
+Outputs:
+  HostedZoneId: {Value: !Ref PublicZone}
+  NameServers: {Value: !Join [', ', !GetAtt PublicZone.NameServers]}
+  SigningKeyArn: {Value: !GetAtt DnsSigningKey.Arn}
+  DnssecRequested: {Value: !Ref EnableSigning}

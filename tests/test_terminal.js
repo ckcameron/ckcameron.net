@@ -1,0 +1,257 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {Shell,Simulation,LiveDemo,tokenize,resolvePath,kagiRequest,sameOriginApi,inspectConnectionIp,validConnectionIp}=require('../site/assets/terminal.js');
+
+test('strict parser, virtual paths and hidden cat assets',async()=>{
+  assert.deepEqual(tokenize('cat ".cats/byte.svg"'),['cat','.cats/byte.svg']);
+  assert.deepEqual(tokenize('echo a\\ b "c d"'),['echo','a b','c d']);
+  assert.throws(()=>tokenize('echo "unterminated'),/Unfinished/);
+  assert.throws(()=>tokenize('x'.repeat(513)),/too long/);
+  assert.equal(resolvePath('/home/ck','../../../../etc'),'/etc');
+  const shell=new Shell();
+  assert.match(await shell.execute('ls'),/projects/);
+  assert.doesNotMatch(await shell.execute('ls'),/\.cats/);
+  assert.match(await shell.execute('ls -a'),/\.cats/);
+  assert.equal((await shell.execute('cat .cats/byte.svg')).cats[0].name,'Ayka');
+  assert.equal((await shell.execute('cat .cats/packet.svg')).cats[0].name,'The Cattywampas');
+  assert.deepEqual((await shell.execute('cats')).cats.map(g=>[g.name,g.photos.map(p=>p.file)]),[['Ayka',['ayka-1.jpg','ayka-2.jpg']],['The Cattywampas',['cattywampas-1.jpg','cattywampas-2.jpg']],['Ayka & The Cattywampas',['together.jpg']]]);
+  assert.equal(await shell.execute('cd .cats'),'');
+  assert.equal(await shell.execute('pwd'),'/home/ck/.cats');
+  assert.match(await shell.execute('ls'),/packet.svg/);
+  await assert.rejects(shell.execute('cat /etc/passwd'),/not found/);
+  await assert.rejects(shell.execute('curl https://example.invalid'),/command not found/);
+  assert.equal(await shell.execute('echo <script>alert(1)</script>'),'<script>alert(1)</script>');
+});
+
+test('navigation, games, crypto and bounded local exercises',async()=>{
+  const shell=new Shell({random:()=>.4,now:()=>100000});
+  assert.deepEqual(await shell.execute('arch'),{link:'architecture.html',label:'Open architecture and system diagrams'});
+  assert.equal((await shell.execute('deploy')).link,'architecture.html#deploy');
+  assert.deepEqual(await shell.execute('go about'),{link:'about.html',label:'Open about',navigate:true});
+  assert.deepEqual(await shell.execute('sudo rm -rf /'),{sudo:true});
+  assert.equal(await shell.execute('base64 encode hello'),'aGVsbG8=');
+  assert.equal(await shell.execute('base64 decode aGVsbG8='),'hello');
+  assert.equal(await shell.execute('hex decode 6869'),'hi');
+  assert.equal(await shell.execute('rot13 Hello'),'Uryyb');
+  await assert.rejects(shell.execute('base64 decode !!!'),/Invalid/);
+  assert.match(await shell.execute('hash abc'),/ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad/);
+  assert.match(await shell.execute('guess start'),/1 to 20/);
+  assert.equal(await shell.execute('guess 1'),'Higher.');
+  assert.match(await shell.execute('guess 9'),/Correct!/);
+  assert.match(await shell.execute('ports'),/no probes or network requests/);
+});
+
+test('simulation explicitly distinguishes synthetic quorum and object state',async()=>{
+  const shell=new Shell();
+  assert.match(await shell.execute('kagi live start'),/API unavailable/);
+  assert.match(await shell.execute('kagi sim start'),/SIMULATION ONLY/);
+  assert.match(await shell.execute('kagi sim put demo/hello "hello world"'),/commit 1/);
+  assert.equal(await shell.execute('kagi sim get demo/hello'),'SIMULATION: hello world');
+  for(let i=0;i<4;i++) await shell.execute('kagi sim failover');
+  await assert.rejects(shell.execute('kagi sim get demo/hello'),/no metadata quorum/);
+  await shell.execute('kagi sim restore');
+  assert.match(await shell.execute('kagi sim delete demo/hello'),/commit 2/);
+  assert.match(await shell.execute('kagi sim get demo/hello'),/404/);
+  assert.match(await shell.execute('kagi sim stop'),/cleared all in-memory/);
+  await assert.rejects(shell.execute('kagi sim status'),/start/i);
+  assert.throws(()=>kagiRequest('put',['/etc/passwd','oops']),/key like/);
+  assert.throws(()=>kagiRequest('put',['demo/x','x'.repeat(513)]),/512/);
+  assert.throws(()=>kagiRequest('status',['anything']),/Usage/);
+});
+
+const res=(status,data)=>({ok:status>=200&&status<300,status,json:async()=>data});
+test('disabled live API does not launch session or use external origins',async()=>{
+  assert.equal(sameOriginApi('https://other.invalid/api/demo'),null);
+  assert.equal(sameOriginApi('//other.invalid/api/demo'),null);
+  const calls=[];
+  const client=new LiveDemo('/api/demo',()=>{},{fetch:async(path,opts)=>{calls.push([path,opts]);return res(404,{});}});
+  assert.match(await client.start(),/unavailable or disabled/);
+  assert.deepEqual(calls.map(x=>x[0]),['/api/demo/health']);
+  assert.equal(calls[0][1].redirect,'error');
+  assert.equal(calls[0][1].credentials,'same-origin');
+});
+
+test('live session exact allowlist, command result, lease and close contract',async()=>{
+  const calls=[],messages=[];let current='starting',commandState=null;
+  const expiresAt=2000,token='private-token-that-must-not-be-displayed';
+  const fetch=async(path,opts)=>{
+    calls.push([path,opts]);
+    if(path==='/api/demo/health')return res(200,{enabled:true,maxSeconds:1800});
+    if(path==='/api/demo/sessions')return res(202,{sessionId:'abc123',token,state:'starting',expiresAt});
+    if(path.endsWith('/commands'))return res(202,{commandId:'cmd1'});
+    if(path.endsWith('/heartbeat'))return res(200,{state:current,expiresAt});
+    if(path.endsWith('/close'))return res(202,{state:'closing'});
+    if(path==='/api/demo/sessions/abc123')return res(200,{state:current,expiresAt,commandId:commandState?'cmd1':null,commandState,output:'worker actual result '+token,remainingCommands:23});
+    throw Error('unexpected path '+path);
+  };
+  const client=new LiveDemo('/api/demo',m=>messages.push(m),{fetch,now:()=>1000});
+  try{
+    assert.match(await client.start(),/session starting/);
+    await assert.rejects(client.command('status',[]),/not ready/);
+    current='ready';await client.poll();
+    assert.match(client.summary(),/ready/);
+    assert.match(messages.join('\n'),/LIVE KAGI SETUP:/);
+    assert.match(await client.command('put',['demo/hello','actual text']),/accepted/);
+    assert.deepEqual(JSON.parse(calls.at(-1)[1].body),{command:'put',key:'demo/hello',value:'actual text'});
+    assert.equal(calls.at(-1)[1].headers.Authorization,'Bearer '+token);
+    await assert.rejects(client.command('delete',['demo/hello']),/in progress/);
+    commandState='completed';await client.poll();
+    assert.match(messages.join('\n'),/worker actual result \[redacted\]/);
+    assert.doesNotMatch(messages.join('\n'),new RegExp(token));
+    await client.heartbeat();
+    assert.match(await client.stop(),/close requested/);
+    assert.equal(client.session,null);
+  }finally{client.clearSession();}
+});
+
+test('ambiguous creation never automatically launches again and pagehide requests cleanup',async()=>{
+  let posts=0;
+  const client=new LiveDemo('/api/demo',()=>{},{now:()=>0,fetch:async(path,opts)=>{
+    if(path.endsWith('/health'))return res(200,{enabled:true});
+    if(path.endsWith('/sessions')){posts++;throw Error('connection lost');}
+    throw Error('unexpected request');
+  }});
+  await assert.rejects(client.start(),/connection lost/);
+  assert.match(await client.start(),/prior launch outcome is unknown/);
+  assert.equal(posts,1);
+  const requests=[];
+  const closer=new LiveDemo('/api/demo',()=>{},{fetch:async(path,opts)=>{requests.push([path,opts]);return res(202,{});}});
+  closer.session={id:'abc123',token:'secret-token',state:'ready',expiresAt:2000};
+  closer.closeOnPageHide();
+  assert.equal(requests[0][0],'/api/demo/sessions/abc123/close');
+  assert.equal(requests[0][1].keepalive,true);
+  assert.deepEqual(JSON.parse(requests[0][1].body),{token:'secret-token'});
+  assert.equal(closer.session,null);
+});
+
+test('inspect explicitly requests only connection IP and reports local capabilities without permission or credential reads',async()=>{
+  let geoCalls=0,permissionCalls=0,credentialCalls=0;
+  const calls=[],notices=[];
+  const inspectEnv={
+    isSecureContext:true,location:{protocol:'https:'},crypto:{subtle:{}},
+    PublicKeyCredential:function PublicKeyCredential(){},
+    Intl:{DateTimeFormat:()=>({resolvedOptions:()=>({timeZone:'America/Los_Angeles'})})},
+    navigator:{
+      userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/123.4.5678.99 TestFingerprint',
+      platform:'Win32',onLine:true,permissions:{query(){permissionCalls++;throw Error('unexpected');}},
+      credentials:{get(){credentialCalls++;throw Error('unexpected');}},
+      geolocation:{getCurrentPosition(success,_failure,options){geoCalls++;
+        assert.equal(options.enableHighAccuracy,false);assert.equal(options.timeout,10000);
+        success({coords:{latitude:34.16945371041566,longitude:-118.38171176773358,altitude:14,accuracy:3}});
+      }}
+    }
+  };
+  const shell=new Shell({inspectEnv,notify:n=>notices.push(n),inspectFetch:async(path,opts)=>{
+    assert.match(notices.at(-1),/credentialless request/);
+    calls.push([path,opts]);
+    return new Response(JSON.stringify({ip:'2001:db8::1'}),{status:200,headers:{'content-type':'application/json; charset=utf-8'}});
+  }});
+  assert.deepEqual(calls,[]);
+  const result=await shell.execute('inspect');
+  assert.match(result,/Public-facing connection IP.*2001:db8::1/);
+  assert.match(result,/Chromium-family.*Windows/);
+  assert.match(result,/Timezone: America\/Los_Angeles/);
+  assert.match(result,/Secure context: yes/);
+  assert.match(result,/WebCrypto.*available.*WebAuthn API: exposed/);
+  assert.match(result,/TLS version.*not observable/);
+  assert.match(result,/Open ports.*not observable/);
+  assert.match(result,/ordinary access and WAF handling applies/);
+  assert.match(result,/:-P/);
+  assert.doesNotMatch(result,/123\.4|TestFingerprint|Win64|34\.169|118\.381/);
+  assert.equal(geoCalls,0);assert.equal(permissionCalls,0);assert.equal(credentialCalls,0);
+  assert.equal(calls.length,1);assert.equal(calls[0][0],'/api/inspect');
+  const {signal,...opts}=calls[0][1];assert.ok(signal);
+  assert.deepEqual(opts,{method:'GET',mode:'same-origin',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/json'}});
+  const location=await shell.execute('inspect location');
+  assert.match(location,/34° latitude, -118° longitude/);
+  assert.match(location,/No location was transmitted or persisted/);
+  assert.doesNotMatch(location,/34\.169|118\.381|altitude|accuracy/);
+  assert.equal(geoCalls,1);assert.equal(permissionCalls,0);assert.equal(credentialCalls,0);
+  assert.equal(calls.length,1,'separate geolocation does not request IP');
+  assert.deepEqual(shell.history,['inspect','inspect location']);
+});
+
+test('inspect rejects malformed/oversized/non-JSON responses and has no third-party fallback',async()=>{
+  for(const ip of ['203.0.113.7','2001:db8::1','::ffff:192.0.2.1'])assert.equal(validConnectionIp(ip),true);
+  for(const ip of ['https://example.invalid','not-an-ip','999.1.1.1','2001:db8::oops','::1%eth0','1.2.3.4:443','<script>'])assert.equal(validConnectionIp(ip),false);
+  const env={isSecureContext:true};
+  for(const [status,type,data] of [
+    [404,'application/json','{"ip":"203.0.113.1"}'],
+    [200,'text/html','{"ip":"203.0.113.1"}'],
+    [200,'application/json','{"ip":"203.0.113.1","other":"unexpected"}'],
+    [200,'application/json','{"ip":"<script>"}'],
+    [200,'application/json','{"ip":"'+('x'.repeat(300))+'"}'],
+  ]){
+    let count=0;
+    assert.equal(await inspectConnectionIp(env,async()=>{count++;return new Response(data,{status,headers:{'content-type':type}});}),null);
+    assert.equal(count,1);
+  }
+  assert.equal(await inspectConnectionIp(env,async()=>{throw Error('offline')}),null);
+  assert.equal(await inspectConnectionIp({isSecureContext:false},async()=>{throw Error('must not request')}),null);
+});
+test('inspect location permission denial or unavailable context is not a fabricated location',async()=>{
+  let calls=0;
+  const shell=new Shell({inspectEnv:{isSecureContext:true,navigator:{geolocation:{
+    getCurrentPosition(_success,failure){calls++;failure({code:1,message:'private device details'});}
+  }}}});
+  const result=await shell.execute('inspect location');
+  assert.match(result,/permission denied/);
+  assert.doesNotMatch(result,/private device details|latitude/);
+  assert.equal(calls,1);
+  const unavailable=new Shell({inspectEnv:{isSecureContext:false,navigator:{geolocation:{
+    getCurrentPosition(){throw Error('must not request');}
+  }}}});
+  assert.match(await unavailable.execute('inspect location'),/unavailable/);
+  assert.match(await unavailable.execute('inspect'),/insecure browser context/);
+});
+test('live imports are command-scoped and downloads decode only matching bounded worker response',async()=>{
+  const messages=[],calls=[];let result=null,currentId=0;
+  const client=new LiveDemo('/api/demo',m=>messages.push(m),{now:()=>1000,fetch:async(path,opts)=>{
+    calls.push([path,opts]);
+    if(path.endsWith('/commands'))return res(202,{commandId:'cmd'+(++currentId)});
+    return res(200,{state:'ready',expiresAt:2000,commandId:'cmd'+currentId,commandState:'completed',output:result});
+  }});
+  client.session={id:'abc123',token:'secret-token',state:'ready',expiresAt:2000};
+  assert.deepEqual(kagiRequest('import',['demo/x','https://example.com/file']),{command:'import',key:'demo/x',url:'https://example.com/file'});
+  assert.throws(()=>kagiRequest('download',['https://example.com']),/key like/);
+  await client.command('import',['demo/x','https://example.com/file']);result='committed';await client.poll();
+  await client.command('download',['demo/x']);result=JSON.stringify({type:'kagi-download-v1',key:'demo/x',base64:'AP8B'});await client.poll();
+  assert.deepEqual(messages.at(-1),{download:Uint8Array.from([0,255,1]),label:'x.bin'});
+  await client.command('get',['demo/x']);await client.poll();assert.equal(typeof messages.at(-1),'string');
+  await client.command('download',['demo/x']);result=JSON.stringify({type:'kagi-download-v1',key:'demo/y',base64:'AP8B'});await client.poll();assert.match(messages.at(-1),/invalid download/);
+  await client.command('download',['demo/x']);result=JSON.stringify({type:'kagi-download-v1',key:'demo/x',base64:'A'.repeat(2736)});await client.poll();assert.match(messages.at(-1),/invalid download/);
+  client.clearSession();
+});
+
+
+test('CloudFront inspect reflection uses trusted viewer IP only, rejects non-GET/query and never caches',()=>{
+  const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+  const template=fs.readFileSync(path.join(__dirname,'../infrastructure/site.yaml'),'utf8');
+  const code=template.split('  ViewerInspect:'+String.fromCharCode(10))[1].split('  DemoOriginRequest:'+String.fromCharCode(10))[0].split('      FunctionCode: |'+String.fromCharCode(10))[1]
+    .split(String.fromCharCode(10)).map(line=>line.slice(8)).join(String.fromCharCode(10));
+  const handler=vm.runInNewContext(code+String.fromCharCode(10)+'handler');
+  const event=(ip,method='GET',uri='/api/inspect',querystring={})=>({
+    viewer:{ip},request:{method,uri,querystring,headers:{
+      'x-forwarded-for':{value:'198.51.100.9'},'true-client-ip':{value:'192.0.2.9'}
+    }}
+  });
+  for(const ip of ['203.0.113.7','2001:db8::4']){
+    const result=handler(event(ip));
+    assert.equal(result.statusCode,200);assert.deepEqual(JSON.parse(result.body.data),{ip});
+    assert.match(result.headers['cache-control'].value,/private.*no-store/);
+    assert.equal(result.headers['cross-origin-resource-policy'].value,'same-origin');
+    assert.equal(result.headers['access-control-allow-origin'],undefined);
+    assert.equal(result.headers['set-cookie'],undefined);
+  }
+  for(const method of ['HEAD','POST','OPTIONS','PUT']){
+    const denied=handler(event('203.0.113.7',method));
+    assert.equal(denied.statusCode,405);assert.equal(denied.headers.allow.value,'GET');
+    assert.doesNotMatch(denied.body.data,/203\.0\.113\.7/);
+  }
+  assert.equal(handler(event('203.0.113.7','GET','/api/inspect')).statusCode,200);
+  assert.equal(handler(event('203.0.113.7','GET','/api/inspect/')).statusCode,404);
+  assert.equal(handler(event('203.0.113.7','GET','/api/inspect',{secret:{value:'not-reflected'}})).statusCode,400);
+  assert.equal(handler(event(undefined)).statusCode,503);
+  assert.doesNotMatch(code,/console\.|request\.headers|fetch\(/);
+});

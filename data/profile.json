@@ -1,0 +1,958 @@
+{
+  "name": "CK Cameron",
+  "media_title": "Owner of CK Cameron Media, LLC",
+  "email": "chase@ckcameron.net",
+  "location": "Los Angeles, CA",
+  "hometown": "People's Republic of Portland, Oregon",
+  "github": "https://github.com/ckcameron",
+  "linkedin": "https://www.linkedin.com/in/ckcameron",
+  "substack": "https://substack.com/@ckcameron",
+  "patreon": null,
+  "discord": null,
+  "career": [
+    {
+      "id": "graymatter",
+      "company": "GrayMatter Robotics",
+      "url": "https://www.graymatter-robotics.com/",
+      "role": "Staff Engineer · Engineering and corporate infrastructure leadership",
+      "dates": "Nov 2022 – Jun 2024",
+      "logo": "graymatter.svg",
+      "summary": "Built the systems and internal organization behind robotic manufacturing: corporate IT, hybrid cloud, engineering and release infrastructure, software/ML development, customer interfaces, and cross-functional delivery.",
+      "responsibilities": [
+        "Oversaw the build-out of corporate infrastructure and served as IT manager, with responsibility for the hybrid AWS environment and internal engineering and release infrastructure.",
+        "Established engineering processes, quality-control systems, organizational structure, and CI/CD pipelines.",
+        "Oversaw hiring of directors and team managers who reported to me; hired the infrastructure and software/machine-learning development teams.",
+        "Architected machine-learning and manufacturing software and systems; wrote the customer-facing interfaces of the product.",
+        "Negotiated customer service-level agreements (SLAs), oversaw customer feedback and managed the relationship between customers and the engineering department.",
+        "Coordinated with cross-functional teams to translate product and customer requirements into engineering priorities."
+      ],
+      "outcomes": [
+        "Built the corporate and hybrid-cloud infrastructure enabling engineering, manufacturing and internal operations.",
+        "Created a repeatable release and quality-control system spanning engineering workflows, CI/CD and internal tooling.",
+        "Built the infrastructure and software/ML teams and developed the engineering department's operating structure.",
+        "Connected customer-facing product development, customer SLAs and feedback directly to engineering planning."
+      ],
+      "stack": [
+        "Robotics",
+        "Machine learning",
+        "AWS",
+        "Kubernetes",
+        "Jenkins",
+        "API architecture",
+        "Manufacturing systems",
+        "Corporate IT",
+        "Quality control",
+        "SLA negotiation",
+        "Organizational design",
+        "Technical recruiting"
+      ]
+    },
+    {
+      "id": "aws",
+      "company": "Amazon Web Services",
+      "url": "https://aws.amazon.com/",
+      "role": "Cloud Infrastructure Architect (L6) · Professional Services",
+      "dates": "Jul 2017 – Nov 2020",
+      "logo": "aws.svg",
+      "summary": "Managed teams of architects serving large Fortune 500 organizations across the United States; architected and led enterprise transformations, while personally leading complex global transportation and delivery systems for Amazon.com.",
+      "responsibilities": [
+        "Led teams of AWS Professional Services (ProServe) architects at large Fortune 500 customers nationwide, traveling approximately 80% of the time.",
+        "Led application modernization, data-center and workload migrations, greenfield systems development and infrastructure development.",
+        "Designed, architected, managed and built Amazon.com's global transportation risk and compliance systems, driver supervision and last-mile delivery telematics.",
+        "Project-managed and coordinated AWS Professional Services, Amazon.com Legal and HR, AWS service and feature development teams, vendors and compliance disciplines through launch.",
+        "Directed the migration of American Genetics from its data centers into AWS.",
+        "Mentored architects, managed practice responsibilities and developed CloudFormation-to-Terraform migration patterns with functional parity; represented customer needs to S3 and Redshift product engineering."
+      ],
+      "outcomes": [
+        "Delivered global transportation risk/compliance and driver supervision/last-mile telematics systems.",
+        "Managed complex multi-stakeholder delivery, including vendors, legal, HR, service teams and compliance requirements.",
+        "Led nationwide enterprise modernization and migration engagements at large Fortune 500 organizations.",
+        "Enabled repeatable infrastructure-as-code migrations and represented customer requirements to AWS product teams."
+      ],
+      "stack": [
+        "AWS",
+        "S3",
+        "Redshift",
+        "Terraform",
+        "CloudFormation",
+        "Distributed telemetry",
+        "Compliance",
+        "Project management",
+        "Driver telematics",
+        "Last-mile delivery",
+        "Risk and compliance",
+        "Vendor management",
+        "Application modernization"
+      ]
+    },
+    {
+      "id": "scality",
+      "company": "Scality",
+      "url": "https://www.scality.com/",
+      "role": "Senior Systems Reliability Engineer · Global engineering leadership",
+      "dates": "May 2012 – Jul 2017",
+      "logo": "scality.svg",
+      "summary": "Distributed object storage at exabyte scale, reliability engineering and operational leadership. At Scality I led and built storage and archival systems for national research laboratories, NASA’s Jet Propulsion Laboratory (JPL) and the University of Alaska Fairbanks (UAF) archive partnership, and the Vatican’s email archive.",
+      "responsibilities": [
+        "Lead eight global systems support and customer-solutions engineering groups.",
+        "Architect distributed exabyte-scale storage for enterprise, research, and public-sector customers.",
+        "Design metadata management and supervisory control for Scality RING deployments in GCP and AWS.",
+        "Build infrastructure replication, data-integrity tooling, recovery automation and performance engineering; direct identity, security and disaster recovery operations.",
+        "Led the design and construction of multi-exabyte storage systems for Oak Ridge National Laboratory, Lawrence Livermore National Laboratory and Los Alamos National Laboratory.",
+        "Built scientific storage for NASA/JPL and associated archival infrastructure at its University of Alaska Fairbanks archive partner; built the Vatican’s email storage and archiving system."
+      ],
+      "outcomes": [
+        "20% increase in surveyed customer satisfaction.",
+        "65% reduction in support issue resolution time through infrastructure replication and operational automation.",
+        "Created hybrid infrastructure for Scality products across AWS and GCP."
+      ],
+      "stack": [
+        "Object storage",
+        "RING",
+        "Python",
+        "C/C++",
+        "SaltStack",
+        "Puppet",
+        "VMware",
+        "AWS",
+        "GCP",
+        "Data integrity"
+      ]
+    },
+    {
+      "id": "cloudmark",
+      "company": "Cloudmark",
+      "url": "https://www.cloudmark.com/",
+      "role": "Senior Linux Systems Engineer",
+      "dates": "Jun 2009 – May 2012",
+      "logo": "cloudmark.png",
+      "summary": "Operate and modernize the infrastructure underpinning what was then the world's largest spam-filtering service, serving telecommunications providers and ISPs worldwide.",
+      "responsibilities": [
+        "Maintain high-throughput messaging-security and network infrastructure.",
+        "Automate infrastructure through Git-driven Puppet, Ruby and Python; contribute to AWS SQS, EC2 and RDS migrations.",
+        "Engineer centralized monitoring, storage and network maintenance; design distributed storage and SAN systems."
+      ],
+      "outcomes": [
+        "Supported infrastructure handling 20 million signatures per second.",
+        "Directed zero-downtime border-network hardware replacements and reduced maintenance interruptions.",
+        "Improved SAN throughput by 21%."
+      ],
+      "stack": [
+        "Linux",
+        "Puppet",
+        "Ruby",
+        "Python",
+        "AWS",
+        "GlusterFS",
+        "HDFS",
+        "Lustre",
+        "ZFS",
+        "SAN"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "kagi",
+      "name": "Kagi Object Store",
+      "url": "https://github.com/ckcameron/kagi-object-store",
+      "status": "Experimental",
+      "language": "Rust",
+      "summary": "A distributed, S3-compatible object storage system with failure-domain-aware placement, Raft metadata consensus, erasure coding, lifecycle and WORM retention, object and block interfaces, and an embedded operations console.",
+      "details": "The accompanying Monte Carlo planner explores durability, failure domains and protection geometries. Actual disposable-cluster tests and demo GIFs are linked in the README; neither those labs nor this portfolio assert production-scale performance.",
+      "tags": [
+        "Distributed systems",
+        "Erasure coding",
+        "Raft",
+        "PQ crypto",
+        "CUDA",
+        "Rust"
+      ]
+    },
+    {
+      "id": "xnubsd",
+      "name": "XNUBSD",
+      "url": "https://github.com/ckcameron/XNUBSD",
+      "status": "Research / work in progress",
+      "language": "C",
+      "summary": "Exploring the feasibility of running XNU compatibility components within FreeBSD on ARM64.",
+      "details": "The project investigates kernel integration, memory-management and Darwin compatibility boundaries inspired by XNU-Linux. It is an experimental port, not a claim of complete macOS compatibility.",
+      "tags": [
+        "Kernel",
+        "FreeBSD",
+        "XNU",
+        "ARM64"
+      ]
+    },
+    {
+      "id": "linuxulator",
+      "name": "FreeBSD Linuxulator",
+      "url": "https://github.com/ckcameron/freebsd-src",
+      "status": "Upstream fork / research",
+      "language": "C",
+      "summary": "A fork of the FreeBSD source tree used to investigate newer Linux syscall support in the Linuxulator.",
+      "details": "It is an upstream FreeBSD fork, not an original FreeBSD distribution; changes focus on compatibility work and must be reviewed against upstream.",
+      "tags": [
+        "FreeBSD",
+        "Linux ABI",
+        "Kernel"
+      ]
+    },
+    {
+      "id": "blocklists",
+      "name": "Python Blocklists",
+      "url": "https://github.com/ckcameron/python-blocklists",
+      "status": "Open source",
+      "language": "Python",
+      "summary": "Parse domain and IP blocklists, resolve associations and produce consolidated lists for local filtering.",
+      "details": "The project focuses on repeatable, efficient network policy generation and documented integration with filtering tools.",
+      "tags": [
+        "DNS",
+        "Networking",
+        "Python",
+        "Automation"
+      ]
+    },
+    {
+      "id": "spamalot",
+      "name": "Spamalot",
+      "url": "https://github.com/ckcameron/spamalot",
+      "status": "Personal utility",
+      "language": "Python",
+      "summary": "A postal-mail management utility for consensual, self-directed use, with source documentation and unsubscribe-management capabilities.",
+      "details": "Read project scope and disclaimers before use. No automated outreach or third-party enrollment is initiated from this site.",
+      "tags": [
+        "CLI",
+        "Python",
+        "Documentation"
+      ]
+    },
+    {
+      "id": "commonwealth",
+      "name": "CommonWealth Collective",
+      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective",
+      "site": "https://commonwealthcollective.website/",
+      "status": "Founding / test site",
+      "language": "TypeScript",
+      "summary": "A community volunteer platform and collective organized around mutual aid, service documentation, transparent governance and skills exchange.",
+      "details": "The software supports public organizational information, schedules, volunteer workflows and administrative tools. The current site is a test environment, not a claim of established tax-exempt status.",
+      "tags": [
+        "Mutual aid",
+        "Web platform",
+        "AWS",
+        "Privacy",
+        "Community"
+      ]
+    }
+  ],
+  "advocacy": [
+    {
+      "id": "commonwealth",
+      "name": "CommonWealth Collective",
+      "url": "https://commonwealthcollective.website/",
+      "logo": "commonwealth.svg",
+      "role": "Founder & Executive Director",
+      "body": "Building a community-centered volunteer organization that connects people, records volunteer work, promotes skills exchange and mutual aid, and makes organizational governance and finances transparent. I oppose punitive work requirements that make poverty more difficult without addressing its causes."
+    },
+    {
+      "id": "freegeek",
+      "name": "Free Geek",
+      "url": "https://www.freegeek.org/",
+      "logo": "freegeek.svg",
+      "role": "Co-founder · community technology",
+      "body": "My time with Free Geek connected community organizing, technology reuse, open source and access to computing. It helped shape my conviction that technology should be something people can understand, repair and share."
+    },
+    {
+      "id": "rnw",
+      "name": "Resolutions Northwest",
+      "url": "https://resolutionsnorthwest.org/",
+      "logo": "rnw.jpg",
+      "role": "Community mediator",
+      "body": "I worked in community mediation, developing skills in listening, conflict resolution, facilitation and building consensus across different perspectives."
+    },
+    {
+      "id": "smyrc",
+      "name": "Sexual & Gender Minority Youth Resource Center (SMYRC)",
+      "url": "https://newavenues.org/smyrc/",
+      "logo": "smyrc.png",
+      "role": "Queer activist · Portland",
+      "body": "I was involved in queer community activism at SMYRC in Portland. Supporting queer and trans people and creating spaces where people can be themselves remain central to my politics."
+    },
+    {
+      "id": "qrc",
+      "name": "PSU Queer Resource Center",
+      "url": "https://www.pdx.edu/queer-resource-center/",
+      "logo": "psu.svg",
+      "role": "Founding work · campus advocacy",
+      "body": "I helped found the Queer Resource Center at Portland State University, working toward a lasting campus resource for queer students, community, advocacy and inclusion."
+    },
+    {
+      "id": "noisebridge",
+      "name": "Noisebridge",
+      "url": "https://www.noisebridge.net/",
+      "logo": "noisebridge.png",
+      "role": "Member and instructor",
+      "body": "My time at the San Francisco hackerspace shaped my view of collaborative learning and open governance: be excellent to each other."
+    },
+    {
+      "id": "opensource",
+      "name": "Open-source development",
+      "url": "https://github.com/ckcameron",
+      "logo": null,
+      "role": "Developer · long-time contributor",
+      "body": "I believe in open tooling, peer review, reproducibility, sharing knowledge and giving credit to the people whose work makes other projects possible."
+    },
+    {
+      "id": "antifascism",
+      "name": "Anti-fascist organizing",
+      "url": null,
+      "logo": null,
+      "role": "Community activism",
+      "body": "My past anti-fascist activism included undercover work against the white supremacist movement. I oppose racist and authoritarian organizing, and support the safety and autonomy of the communities it targets. I do not publish operational details or identify others involved."
+    }
+  ],
+  "skills": {
+    "Systems and distributed storage": [
+      "Linux",
+      "FreeBSD",
+      "Unix",
+      "Distributed object storage",
+      "Raft",
+      "Erasure coding",
+      "GlusterFS",
+      "Ceph",
+      "HDFS",
+      "Lustre",
+      "OpenZFS",
+      "NVMe",
+      "SCSI-3 persistent reservations",
+      "Disaster recovery"
+    ],
+    "Cloud and platform": [
+      "AWS S3, Redshift, EC2, RDS, EKS, Lambda, Aurora",
+      "GCP",
+      "Azure",
+      "Kubernetes",
+      "Anthos",
+      "VMware",
+      "Terraform",
+      "CloudFormation",
+      "Puppet",
+      "SaltStack",
+      "Jenkins",
+      "CI/CD architecture"
+    ],
+    "Programming and interfaces": [
+      "Rust",
+      "C",
+      "C++",
+      "Python",
+      "Ruby",
+      "Shell",
+      "TypeScript",
+      "Ada",
+      "Zig",
+      "API architecture",
+      "SysML / MBSE"
+    ],
+    "Security and observability": [
+      "Zero trust",
+      "Identity/SSO",
+      "eBPF",
+      "Post-quantum cryptography",
+      "WORM",
+      "Data integrity",
+      "Prometheus",
+      "Icinga",
+      "Elasticsearch",
+      "Logstash",
+      "Kibana",
+      "Splunk",
+      "SOC 2",
+      "FedRAMP",
+      "PCI",
+      "SEC",
+      "FINRA",
+      "GDPR"
+    ],
+    "Leadership and nontechnical": [
+      "Manager-of-managers leadership",
+      "Organizational development",
+      "Mentorship",
+      "Inclusive recruiting",
+      "Consensus building",
+      "Mediation",
+      "Communication",
+      "Enterprise SLA and vendor management",
+      "Customer advocacy",
+      "Technical writing",
+      "Project and stakeholder management",
+      "Risk management",
+      "Sociological analysis",
+      "Team leadership at scales from 5 to over 150 people",
+      "Cross-organizational facilitation and career development",
+      "Navigating adverse circumstances and evolving stakeholders",
+      "Complex, long-term initiative leadership",
+      "Organizational power dynamics"
+    ]
+  },
+  "languages": [
+    [
+      "English",
+      "Native"
+    ],
+    [
+      "Japanese",
+      "Professional proficiency"
+    ],
+    [
+      "German",
+      "Conversational"
+    ],
+    [
+      "Spanish",
+      "Conversational"
+    ]
+  ],
+  "fascinations": [
+    "Distributed consensus and data durability",
+    "Operating-system kernels and low-level systems",
+    "Post-quantum cryptography and privacy",
+    "GPU acceleration and high-performance computing",
+    "Machine learning and robotics",
+    "Open hardware, networks and resilient communities"
+  ],
+  "values": [
+    "Anti-capitalist",
+    "Anti-racist",
+    "Punk",
+    "Anarchist",
+    "Collectivist",
+    "Romantic",
+    "Anti-fascist",
+    "Anti-theist",
+    "Decolonizing",
+    "Anti-ableist",
+    "Autistic",
+    "Humanist",
+    "Utilitarian",
+    "Scientist",
+    "Engineer",
+    "Pro-trans",
+    "Radically queer",
+    "Materialist atheist",
+    "Non-theistic Satanist"
+  ],
+  "interests": [
+    [
+      "cats",
+      "Cat dad"
+    ],
+    [
+      "goth",
+      "Goth"
+    ],
+    [
+      "synth",
+      "Synthpop"
+    ],
+    [
+      "punk",
+      "Punk"
+    ],
+    [
+      "indie",
+      "Indie hipster shit"
+    ],
+    [
+      "carnivorous",
+      "Carnivorous plants"
+    ],
+    [
+      "cacti",
+      "Cacti"
+    ],
+    [
+      "food",
+      "Growing food"
+    ],
+    [
+      "leather",
+      "Leatherworking"
+    ],
+    [
+      "martial",
+      "Martial arts"
+    ],
+    [
+      "motorcycle",
+      "Motorcycles"
+    ],
+    [
+      "euc",
+      "Electric unicycles"
+    ],
+    [
+      "whiskey",
+      "Good whiskey"
+    ],
+    [
+      "travel",
+      "Travel"
+    ],
+    [
+      "hikes",
+      "Trail hikes"
+    ],
+    [
+      "resist",
+      "Sticking it to the man"
+    ]
+  ],
+  "case_studies": [
+    {
+      "id": "dlr",
+      "title": "Object storage for space telescopes",
+      "orgs": [
+        "dlr"
+      ],
+      "domain": "Space science / object storage",
+      "scale": "Space-telescope data infrastructure",
+      "lead": "Technical lead · storage design and build",
+      "intro": "I built the object storage systems for space telescopes at DLR, the German Aerospace Center (Germany's space agency).",
+      "work": [
+        "Led the storage-systems work for space-telescope data infrastructure.",
+        "Built object storage for the mission's scientific data requirements."
+      ],
+      "takeaway": "The work placed scientific data storage, system reliability and long-term operational responsibilities at the center of the engineering problem.",
+      "tags": [
+        "Distributed object storage",
+        "Scientific data",
+        "Storage architecture",
+        "Aerospace"
+      ]
+    },
+    {
+      "id": "national-labs",
+      "title": "Multi-exabyte national laboratory storage",
+      "orgs": [
+        "ornl",
+        "llnl",
+        "lanl"
+      ],
+      "domain": "High-performance research / distributed storage",
+      "scale": "Multi-exabyte systems",
+      "lead": "Scality · Technical lead · architecture and build",
+      "intro": "While working at Scality, I built multi-exabyte storage systems for Oak Ridge National Laboratory, Lawrence Livermore National Laboratory and Los Alamos National Laboratory.",
+      "work": [
+        "Led the design and build of large distributed storage systems for national research laboratories.",
+        "Worked at multi-exabyte scale across the laboratory deployments."
+      ],
+      "takeaway": "At this scale the challenge is not just nominal capacity; systems design, availability, data integrity, recovery and operability become inseparable. Specific implementation details and operational configurations are not disclosed here.",
+      "tags": [
+        "Exabyte-scale architecture",
+        "Distributed storage",
+        "Research infrastructure",
+        "Data integrity"
+      ],
+      "related": "scality"
+    },
+    {
+      "id": "vatican",
+      "title": "Vatican email storage and archiving",
+      "orgs": [
+        "vatican"
+      ],
+      "domain": "Institutional messaging / storage",
+      "scale": "Institutional email and archive",
+      "lead": "Scality · Technical lead · storage and archiving build",
+      "intro": "While working at Scality, I built the Vatican's email storage and archiving system.",
+      "work": [
+        "Led the storage and archiving implementation for institutional email.",
+        "Delivered an infrastructure system intended to support retention and access to archived messaging data."
+      ],
+      "takeaway": "The project combined the operational demands of messaging storage and long-term archival, rather than treating the archive as an afterthought. No private communications or architecture details are disclosed.",
+      "tags": [
+        "Messaging infrastructure",
+        "Email storage",
+        "Archival",
+        "Operations"
+      ],
+      "related": "scality"
+    },
+    {
+      "id": "nasa",
+      "title": "NASA Jet Propulsion Laboratory (JPL) · scientific data storage and archive",
+      "orgs": [
+        "nasa",
+        "uaf"
+      ],
+      "domain": "Aerospace / research storage",
+      "scale": "Pasadena, California · Fairbanks, Alaska",
+      "lead": "Scality · Technical lead · storage and archive system build",
+      "intro": "While working at Scality, I built storage systems for NASA’s Jet Propulsion Laboratory (JPL) in Pasadena, California, including archival infrastructure in partnership with the University of Alaska Fairbanks (UAF).",
+      "work": [
+        "Built storage infrastructure for NASA/JPL in Pasadena.",
+        "Built archival storage in Fairbanks, with the University of Alaska Fairbanks serving as NASA/JPL’s archive partner."
+      ],
+      "takeaway": "This engagement brought together scientific storage and archival infrastructure across two research locations. Mission-specific operational and configuration details are intentionally omitted.",
+      "tags": [
+        "Aerospace research",
+        "Distributed storage",
+        "Scientific infrastructure",
+        "Systems delivery"
+      ],
+      "related": "scality"
+    },
+    {
+      "id": "amazon-risk",
+      "title": "Amazon.com global transportation risk & compliance",
+      "orgs": [
+        "amazon",
+        "aws"
+      ],
+      "domain": "Global transportation / enterprise compliance",
+      "scale": "Global transportation operations",
+      "lead": "Lead architect · project manager · hands-on engineering",
+      "intro": "I designed, architected, managed and built Amazon.com's global transportation risk and compliance systems, bringing together the organization's transportation operations and the service teams and vendors needed to deliver them.",
+      "work": [
+        "Personally led system architecture, project management and implementation.",
+        "Coordinated AWS Professional Services, Amazon.com Legal, Amazon.com HR, AWS service engineering and feature development.",
+        "Oversaw vendor relationships and the compliance disciplines required to bring the systems into operation.",
+        "Aligned risk, legal and operational requirements across a worldwide transportation organization."
+      ],
+      "takeaway": "This was a cross-organizational program, not merely a cloud migration. My responsibility spanned technical architecture, hands-on development, stakeholder alignment, vendors and launch readiness.",
+      "tags": [
+        "Enterprise architecture",
+        "Risk management",
+        "Compliance",
+        "Global operations",
+        "Program leadership"
+      ],
+      "related": "aws"
+    },
+    {
+      "id": "amazon-telematics",
+      "title": "Amazon.com driver supervision and last-mile delivery telematics",
+      "orgs": [
+        "amazon",
+        "aws"
+      ],
+      "domain": "Last-mile logistics / telemetry",
+      "scale": "Global last-mile delivery",
+      "lead": "Lead architect · project manager · engineering coordination",
+      "intro": "I designed, architected, managed and built Amazon.com's driver supervision and last-mile delivery telematics system as part of my broader global transportation work.",
+      "work": [
+        "Led architecture, implementation and cross-functional delivery.",
+        "Coordinated AWS ProServe, Amazon.com Legal and HR, AWS services and feature-development teams, and external vendors.",
+        "Managed relationships and compliance workstreams necessary to bring the system live."
+      ],
+      "takeaway": "Telematics is as much a problem of distributed data, integration and operational accountability as it is a software problem. The scope of my work included both the technical system and the organizational interfaces around it.",
+      "tags": [
+        "Telematics",
+        "Distributed telemetry",
+        "Delivery systems",
+        "AWS",
+        "Program delivery"
+      ],
+      "related": "aws"
+    },
+    {
+      "id": "american-genetics",
+      "title": "American Genetics data-center migration",
+      "orgs": [
+        "american-genetics",
+        "aws"
+      ],
+      "domain": "Enterprise cloud migration",
+      "scale": "Data-center to AWS migration",
+      "lead": "Migration lead",
+      "intro": "I led the migration of American Genetics out of its data centers into AWS.",
+      "work": [
+        "Directed the transition from on-premises data-center infrastructure into AWS.",
+        "Led the architectural and implementation work needed to deliver the migration."
+      ],
+      "takeaway": "The engagement reflects my hands-on enterprise cloud transformation work. Client data types and migration metrics are not disclosed here.",
+      "tags": [
+        "AWS",
+        "Cloud migration",
+        "Data-center modernization",
+        "Infrastructure architecture"
+      ],
+      "related": "aws"
+    },
+    {
+      "id": "aws-enterprise",
+      "title": "Fortune 500 enterprise modernization nationwide",
+      "orgs": [
+        "aws"
+      ],
+      "domain": "Professional Services / enterprise architecture",
+      "scale": "Nationwide · ~80% travel",
+      "lead": "Practice and architecture team leadership",
+      "intro": "At AWS Professional Services, I managed teams of other architects at large Fortune 500 companies across the United States, traveling approximately 80% of the time to lead work alongside enterprise customers.",
+      "work": [
+        "Managed teams responsible for application modernization, migration, greenfield systems and infrastructure development.",
+        "Led technical strategy and execution across varied enterprise environments.",
+        "Coordinated architecture teams and customer stakeholders throughout engagements."
+      ],
+      "takeaway": "The role required deep technical competence and consistent leadership across different organizations, business demands and technical domains, not just expertise in one AWS service.",
+      "tags": [
+        "Fortune 500",
+        "Application modernization",
+        "Migration",
+        "Greenfield systems",
+        "Technical leadership"
+      ],
+      "related": "aws"
+    },
+    {
+      "id": "graymatter-infrastructure",
+      "title": "GrayMatter corporate and engineering infrastructure",
+      "orgs": [
+        "graymatter"
+      ],
+      "domain": "Robotics / developer platform / corporate IT",
+      "scale": "Corporate-wide build-out",
+      "lead": "Infrastructure and engineering lead · IT manager",
+      "intro": "I oversaw the build-out of GrayMatter Robotics' corporate infrastructure, built the internal engineering and release infrastructure and our hybrid AWS environment, and served as IT manager.",
+      "work": [
+        "Built corporate IT and hybrid AWS infrastructure.",
+        "Created internal engineering and release systems, CI/CD and quality-control systems.",
+        "Developed the engineering department's processes and structure.",
+        "Hired the infrastructure and software/ML development teams and oversaw hiring of directors and team managers reporting to me."
+      ],
+      "takeaway": "I was responsible for building both the technical foundation and the organization that operated it. The work combined infrastructure architecture, software delivery, quality systems and management-of-managers responsibilities.",
+      "tags": [
+        "Robotics",
+        "AWS",
+        "CI/CD",
+        "Quality control",
+        "Engineering management",
+        "IT operations"
+      ],
+      "related": "graymatter"
+    },
+    {
+      "id": "graymatter-product",
+      "title": "GrayMatter product interfaces and customer engineering",
+      "orgs": [
+        "graymatter"
+      ],
+      "domain": "Product software / customer relationship",
+      "scale": "Customer-facing product and SLAs",
+      "lead": "Hands-on developer · customer and engineering lead",
+      "intro": "At GrayMatter Robotics, I wrote the customer-facing interfaces of the product, negotiated SLAs with customers, and oversaw customer feedback and the customer relationship to our engineering department.",
+      "work": [
+        "Developed customer-facing product interfaces for robotic manufacturing.",
+        "Negotiated customer SLAs and aligned service commitments with engineering responsibilities.",
+        "Oversaw customer feedback and the relationship between customers and engineers."
+      ],
+      "takeaway": "My role crossed the product, infrastructure and people boundaries: hands-on implementation, customer accountability, engineering planning and operational expectations.",
+      "tags": [
+        "Product interfaces",
+        "Robotics",
+        "SLA negotiation",
+        "Customer feedback",
+        "Engineering leadership"
+      ],
+      "related": "graymatter"
+    }
+  ],
+  "clients": [
+    {
+      "id": "dlr",
+      "name": "German Aerospace Center (DLR)",
+      "url": "https://www.dlr.de/en",
+      "logo": "dlr.svg"
+    },
+    {
+      "id": "ornl",
+      "name": "Oak Ridge National Laboratory",
+      "url": "https://www.ornl.gov/",
+      "logo": null
+    },
+    {
+      "id": "llnl",
+      "name": "Lawrence Livermore National Laboratory",
+      "url": "https://www.llnl.gov/",
+      "logo": "llnl.png"
+    },
+    {
+      "id": "lanl",
+      "name": "Los Alamos National Laboratory",
+      "url": "https://www.lanl.gov/",
+      "logo": null
+    },
+    {
+      "id": "vatican",
+      "name": "The Vatican",
+      "url": "https://www.vatican.va/",
+      "logo": null
+    },
+    {
+      "id": "nasa",
+      "name": "NASA Jet Propulsion Laboratory (JPL)",
+      "url": "https://www.jpl.nasa.gov/",
+      "logo": null
+    },
+    {
+      "id": "uaf",
+      "name": "University of Alaska Fairbanks",
+      "url": "https://www.uaf.edu/",
+      "logo": "uaf.png"
+    },
+    {
+      "id": "amazon",
+      "name": "Amazon.com",
+      "url": "https://www.aboutamazon.com/",
+      "logo": "amazon.svg"
+    },
+    {
+      "id": "aws",
+      "name": "Amazon Web Services / ProServe",
+      "url": "https://aws.amazon.com/",
+      "logo": "aws.svg"
+    },
+    {
+      "id": "american-genetics",
+      "name": "American Genetics",
+      "url": null,
+      "logo": null
+    },
+    {
+      "id": "graymatter",
+      "name": "GrayMatter Robotics",
+      "url": "https://www.graymatter-robotics.com/",
+      "logo": "graymatter.svg"
+    },
+    {
+      "id": "duke-energy",
+      "name": "Duke Energy",
+      "url": null,
+      "logo": null,
+      "additional_customer": true
+    },
+    {
+      "id": "us-army",
+      "name": "U.S. Army",
+      "url": null,
+      "logo": null,
+      "additional_customer": true
+    },
+    {
+      "id": "seagate",
+      "name": "Seagate",
+      "url": null,
+      "logo": null,
+      "additional_customer": true
+    },
+    {
+      "id": "ge-aerospace",
+      "name": "GE Aerospace",
+      "url": null,
+      "logo": null,
+      "additional_customer": true
+    },
+    {
+      "id": "ge-medical-imaging",
+      "name": "GE Medical Imaging",
+      "url": null,
+      "logo": null,
+      "additional_customer": true
+    },
+    {
+      "id": "hhmi",
+      "name": "Howard Hughes Medical Institute",
+      "url": null,
+      "logo": null,
+      "additional_customer": true
+    },
+    {
+      "id": "american-family-insurance",
+      "name": "American Family Insurance",
+      "url": null,
+      "logo": null,
+      "additional_customer": true
+    },
+    {
+      "id": "salesforce",
+      "name": "Salesforce",
+      "url": null,
+      "logo": null,
+      "additional_customer": true
+    },
+    {
+      "id": "autodesk",
+      "name": "Autodesk",
+      "url": null,
+      "logo": null,
+      "additional_customer": true
+    },
+    {
+      "id": "nike",
+      "name": "Nike",
+      "url": null,
+      "logo": null,
+      "additional_customer": true
+    },
+    {
+      "id": "puppet",
+      "name": "Puppet",
+      "url": null,
+      "logo": null,
+      "additional_customer": true
+    },
+    {
+      "id": "smarsh",
+      "name": "Smarsh",
+      "url": null,
+      "logo": null,
+      "additional_customer": true
+    },
+    {
+      "id": "new-relic",
+      "name": "New Relic",
+      "url": null,
+      "logo": null,
+      "additional_customer": true
+    },
+    {
+      "id": "technicolor",
+      "name": "Technicolor",
+      "url": null,
+      "logo": null,
+      "additional_customer": true
+    },
+    {
+      "id": "ntt",
+      "name": "NTT",
+      "url": null,
+      "logo": null,
+      "additional_customer": true
+    },
+    {
+      "id": "proofpoint",
+      "name": "Proofpoint",
+      "url": null,
+      "logo": null,
+      "additional_customer": true
+    }
+  ],
+  "gpg": {
+    "fingerprint": "3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB",
+    "algorithm": "Ed25519 signing · Curve25519 encryption subkey",
+    "created": "2025-12-21",
+    "expires": "2035-12-23",
+    "url": "assets/ck-cameron-public.asc",
+    "source": "https://github.com/ckcameron.gpg"
+  },
+  "media_logo": "ck-cameron-media.png",
+  "leadership": {
+    "team_scope": "5–150+",
+    "direct_manager_reports": "3–5",
+    "summary": "I have managed teams of five people through organizations of more than 150 people at a time. In a manager-of-managers role, I had three to five engineering managers reporting directly to me. I view management as facilitating each team member’s relationship to the wider organization, helping people make the most of their skills and find satisfaction in their roles.",
+    "philosophy": "I approach management as a facilitative role: understand the strengths and aspirations of each person, help them build meaningful relationships with the rest of the organization, and create conditions in which they can develop their skills and take satisfaction in their work.",
+    "complexity": "I have extensive experience navigating adverse circumstances, continually evolving stakeholder groups and volatile organizational power dynamics, while leading complex and long-term initiatives. I work to make the tradeoffs legible, sustain alignment as priorities and relationships shift, and keep teams focused on outcomes."
+  }
+}

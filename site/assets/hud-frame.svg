@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="line" x1="0" y1="0" x2="1" y2=".08"><stop stop-color="#28b0ff"/><stop offset=".6" stop-color="#3298e4"/><stop offset="1" stop-color="#7861db"/></linearGradient>
+  <pattern id="ticks" width="11" height="12" patternUnits="userSpaceOnUse" patternTransform="skewX(-20)"><path d="M1 0v12h3V0Z" fill="#3298e4" opacity=".75"/></pattern>
+ </defs>
+ <g fill="#092338" fill-opacity=".18" stroke="url(#line)" stroke-width="1.15">
+  <path d="M2 25 330 2H830L1198 25V396L831 418H330L2 396Z"/>
+  <path d="M9 31 333 10H827L1191 31V391L827 410H333L9 391Z"/>
+  <path d="M330 2v416M830 2v416M2 25l7 6m-7 365 7-5m1189-366-7 6m7 365-7-5" fill="none"/>
+ </g>
+ <path d="M12 23 318 2M840 2l346 21M15 397l307 21M846 418l339-21" fill="none" stroke="#2cb6ff" stroke-opacity=".9" stroke-width="2.5"/>
+ <path d="M414 3h116v5H414zM670 414h116v5H670z" fill="url(#ticks)"/>
+</svg>
