@@ -6,13 +6,6 @@
     "sha256": "ce7c42a5ae3fdc5fc5942e2eb5cd6934c8263932bd0ce7ea56058285c5faa721",
     "license": "MIT"
   },
-  "spaceship.tar.gz": {
-    "repository": "https://github.com/spaceship-prompt/spaceship-prompt",
-    "commit": "ef7f71da63075ac5f842babfe11d9d8a5184feb4",
-    "sha256": "efa2317104651b3422fe151d5a13f58444cdc8bcb83e53bd4d4902ee4cd986b3",
-    "license": "MIT",
-    "url": "https://codeload.github.com/spaceship-prompt/spaceship-prompt/tar.gz/ef7f71da63075ac5f842babfe11d9d8a5184feb4"
-  },
   "fast-syntax-highlighting.tar.gz": {
     "repository": "https://github.com/zdharma-continuum/fast-syntax-highlighting",
     "commit": "4672ad5dd9ad68a7effc1476d65afb7c584ce2b3",
@@ -33,5 +26,12 @@
     "sha256": "b9edc11a4a04d2a5cc23bb7bafd8f02935240a45efe8a2fa61605b7636ecb22f",
     "license": "BSD-3-Clause",
     "url": "https://codeload.github.com/zsh-users/zsh-history-substring-search/tar.gz/a0bdb0d47dbaba31dba2db7af8c48a5d9c74049a"
+  },
+  "powerlevel10k.tar.gz": {
+    "repository": "https://github.com/romkatv/powerlevel10k",
+    "commit": "00919c410b0b831044202028b0d77caa1a3a2f5a",
+    "url": "https://codeload.github.com/romkatv/powerlevel10k/tar.gz/00919c410b0b831044202028b0d77caa1a3a2f5a",
+    "sha256": "19ec0ad363071d37941ae25b5800dc210d0abcfe8643e97c27aec17cf15e789f",
+    "license": "MIT"
   }
 }

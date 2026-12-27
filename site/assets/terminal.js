@@ -601,7 +601,7 @@
   function keyboardHint(state,active){
     if(state==='ready'){
       return active?'Keyboard active · native Tab and arrows · Shift+Esc releases focus · Ctrl-C interrupts · exit discards':
-        'Click or tap the terminal to type · Oh My Zsh + Spaceship · native Tab and arrows · Shift+Esc releases focus';
+        'Click or tap the terminal to type · Oh My Zsh + Powerlevel10k · native Tab and arrows · Shift+Esc releases focus';
     }
     if(state==='booting')return 'Booting Linux locally (about 26 MiB downloads). No server shell or visitor uploads.';
     return 'Start Zsh to launch a new offline Linux guest. No remote shell or persistent state.';

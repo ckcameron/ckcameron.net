@@ -77,6 +77,7 @@ def build(cache):
     for n,body in {"readme.txt":"CK Cameron | operations engineering, architecture and distributed systems.\nReal offline Zsh guest. Type help.\n","skills.txt":"Rust · Python · shell · cloud architecture · observability · SRE · distributed storage\n","projects/kagi.txt":"Kagi is an open-source distributed object store. Try kagi help or open kagi.\nThe in-page simulation is explicitly not a real storage cluster.\n","projects/commonwealth.txt":"CommonWealth Collective — community engagement and volunteer coordination. Open commonwealth for details.\n",".cats/readme.txt":"Cat directory found! Try cat ~/.cats/byte.svg or cat ~/.cats/packet.svg.\n"}.items():fs.file("home/guest/"+n,body,uid=1000,gid=1000)
     for n in ("byte.svg","packet.svg"):fs.file("home/guest/.cats/"+n,(ROOT/"site/assets/terminal"/n).read_bytes(),uid=1000,gid=1000)
     add_themes(fs,files)
+    fs.file("home/guest/.p10k.zsh",(CONFIG/"p10k.zsh").read_bytes(),uid=1000,gid=1000)
     add_python_apps(fs,files)
     write_ramdisk(gzip.compress(fs.newc(),mtime=0),OUTPUT)
     for n in ("vmlinuz-lts","seabios.bin","vgabios.bin"):shutil.copyfile(files[n],OUTPUT/("kernel.bin" if n=="vmlinuz-lts" else n))

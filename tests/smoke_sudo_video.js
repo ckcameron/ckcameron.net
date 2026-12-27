@@ -42,7 +42,7 @@ const server=http.createServer((req,res)=>{
   await page.goto(base+'/terminal.html');
   await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
   const prank=page.locator('.pt-prank'),input=page.locator('#portfolio-command'),video=prank.locator('video');
-  const ready=()=>page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.trim().endsWith('❯'),{},{timeout:60000});
+  const ready=()=>page.waitForFunction(()=>{const caret=document.querySelector('.pt-native-row .pt-native-caret');if(!caret)return false;let prefix='';for(let n=caret.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
     const run=async()=>{const echoes=page.getByText('Permission denied. One tiny rebellion authorized.',{exact:true});const before=await echoes.count();await ready();await input.fill('sudo');await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('sudo'),{},{timeout:60000});await page.locator('#portfolio-command').press('Enter');await prank.waitFor({state:'visible'});await echoes.nth(before).waitFor({state:'attached'});};
   const attempts=()=>page.evaluate(()=>window.mediaTest.attempts);
   const close=async()=>{await prank.getByRole('button',{name:'Close',exact:true}).click();assert.equal(await prank.isVisible(),false);assert.equal(await video.evaluate(el=>el.src),'');assert.equal(await input.evaluate(el=>el===document.activeElement),true);};

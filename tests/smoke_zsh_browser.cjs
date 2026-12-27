@@ -16,12 +16,12 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  assert.doesNotMatch(await log.innerText(),/diagnostics|inspect/i);
  const boot=async()=>{await page.getByRole('button',{name:'Start Zsh'}).click();await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});};
  const input=page.locator('#portfolio-command');
- const ready=()=>page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.trim().endsWith('❯'),{},{timeout:60000});
+ const ready=()=>page.waitForFunction(()=>{const caret=document.querySelector('.pt-native-row .pt-native-caret');if(!caret)return false;let prefix='';for(let n=caret.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
  const send=async(line,pattern,timeout=60000)=>{
   await ready();
   await input.fill(line);
   // Native ZLE must consume paste/text before the next physical key.
-  await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].slice(-4).map(el=>el.textContent).join('').trimEnd().endsWith(v.trimEnd().slice(-20)),line,{timeout:60000}).catch(async e=>{console.log(await log.innerText());throw e});
+  await page.waitForFunction(v=>{const caret=document.querySelector('.pt-native-row .pt-native-caret');if(!caret)return false;let prefix='';for(let n=caret.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;const rows=[...document.querySelectorAll('.pt-native-row')],i=rows.indexOf(caret.closest('.pt-native-row'));return (rows.slice(Math.max(0,i-3),i).map(el=>el.textContent).join('')+prefix).trimEnd().endsWith(v.trimEnd().slice(-20))},line,{timeout:60000}).catch(async e=>{console.log(await log.innerText());throw e});
   await input.press('Enter');
   if(pattern)try{await page.waitForFunction(p=>Array.from(document.querySelectorAll('#portfolio-terminal-log .pt-output')).some(el=>!el.textContent.includes('❯')&&new RegExp(p).test(el.textContent.trim())),pattern,{timeout});}catch(e){console.log(await log.innerText());throw e;}
   console.log('Zsh:',line);
@@ -33,7 +33,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
   await ready();
   assert.equal(await input.evaluate(e=>e===document.activeElement),true,'physical keys must target native keyboard');
   await page.keyboard.type(line,{delay:20});
-  await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].slice(-3).map(el=>el.textContent).join('').trimEnd().endsWith(v),line,{timeout:60000});
+  await page.waitForFunction(v=>{const caret=document.querySelector('.pt-native-row .pt-native-caret');if(!caret)return false;let prefix='';for(let n=caret.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;const rows=[...document.querySelectorAll('.pt-native-row')],i=rows.indexOf(caret.closest('.pt-native-row'));return (rows.slice(Math.max(0,i-3),i).map(el=>el.textContent).join('')+prefix).trimEnd().endsWith(v.trimEnd().slice(-20))},line,{timeout:60000});
   await page.keyboard.press('Enter');
   await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].some(el=>el.textContent.trim()===v),result,{timeout:60000});
  };
@@ -49,13 +49,13 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  await page.keyboard.type('echo KEYBOARD_EDITx',{delay:20});
  await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('KEYBOARD_EDITx'),{},{timeout:60000});
  await page.keyboard.press('Backspace');
- await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.trimEnd().endsWith('KEYBOARD_EDIT'),{},{timeout:60000});
+ await page.waitForFunction(v=>{const caret=document.querySelector('.pt-native-row .pt-native-caret');if(!caret)return false;let prefix='';for(let n=caret.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;const rows=[...document.querySelectorAll('.pt-native-row')],i=rows.indexOf(caret.closest('.pt-native-row'));return (rows.slice(Math.max(0,i-3),i).map(el=>el.textContent).join('')+prefix).trimEnd().endsWith(v.trimEnd().slice(-20))},'KEYBOARD_EDIT',{timeout:60000});
  await page.keyboard.press('Enter');
  await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].some(el=>el.textContent.trim()==='KEYBOARD_EDIT'),{},{timeout:60000});
  console.log('Native physical keyboard auto focus, click, release and editing passed');
  await send('help','exit \\(discard local VM\\)');assert.doesNotMatch(await log.innerText(),/opt-in local diagnostics|inspect location/);
  for(const [line,pattern] of [
- ['echo "VERSION=$ZSH_VERSION"','VERSION=5\\.9'],['whence -w fuck','fuck: function'],['whence -w _zsh_autosuggest_start history-substring-search-up','history-substring-search-up: function'],['whence -w omz spaceship::prompt','spaceship::prompt: function'],['print -r -- "$ZSH_THEME"','spaceship/spaceship'],['id','uid=1000\\(guest\\)'],['pwd','/home/guest'],
+ ['echo "VERSION=$ZSH_VERSION"','VERSION=5\\.9'],['whence -w fuck','fuck: function'],['whence -w _zsh_autosuggest_start history-substring-search-up','history-substring-search-up: function'],['whence -w omz p10k','p10k: function'],['print -r -- "$ZSH_THEME"','powerlevel10k/powerlevel10k'],['print -r -- "$COMPLETION_WAITING_DOTS|$HIST_STAMPS"','true\\|dd/mm/yyyy'],['id','uid=1000\\(guest\\)'],['pwd','/home/guest'],
  ['a=hello; print -r -- ${a:u}','HELLO'],['printf "a\\nb\\n" | wc -l','2$'],
  ['cd projects && ls','commonwealth\\.txt.*kagi\\.txt'],['print -r -- "$PWD"','/home/guest/projects'],
  ['cat kagi.txt','Kagi is an open-source'],['printf "GUEST_NICS="; /bin/ls /sys/class/net | tr "\\n" ","; echo','GUEST_NICS=lo,$'],
