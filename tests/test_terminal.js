@@ -288,3 +288,111 @@ test('native browser bridge never pretends simulated maintenance touched real fr
   assert.match(await shell.execute('kagi sim smoke'),/no real smoke test was run/);
   await shell.execute('kagi sim stop');
 });
+
+test('startup stage history rejects forged/reordered/regressive data',()=>{
+  const {validatedStages,verifiedProvenance,STARTUP_IDS}=require('../site/assets/terminal.js');
+  const stages=STARTUP_IDS.map((id,i)=>({id,elapsedSeconds:i}));
+  assert.deepEqual(validatedStages(stages),stages);
+  assert.equal(validatedStages(stages.slice(0,1),stages),null);
+  assert.equal(validatedStages([{id:'ready',elapsedSeconds:0}]),null);
+  assert.equal(validatedStages([{id:'admitted',elapsedSeconds:0,raw:'secret'}]),null);
+  assert.equal(validatedStages([...stages,{id:'ready',elapsedSeconds:9}]),null);
+  assert.equal(verifiedProvenance({mode:'prebuilt',sourceRevision:'a'.repeat(40),imageDigest:'sha256:'+'b'.repeat(64)}).sourceRevision,'a'.repeat(40));
+  assert.equal(verifiedProvenance({mode:'build',sourceRevision:'a'.repeat(40),imageDigest:'sha256:'+'b'.repeat(64)}),null);
+});
+test('live startup retains observed stages through skipped polls and stops animation on close',async()=>{
+  const {STARTUP_IDS}=require('../site/assets/terminal.js');
+  let count=1;
+  const messages=[];
+  const fetch=async(path,opts)=>{
+    if(path.endsWith('/health'))return res(200,{enabled:true});
+    const fields={sessionId:'abc123',token:'test-token',state:'starting',expiresAt:2000,startupStages:STARTUP_IDS.slice(0,count).map((id,i)=>({id,elapsedSeconds:i}))};
+    if(path.endsWith('/sessions'))return res(202,fields);
+    if(path.endsWith('/close'))return res(202,{state:'closing'});
+    return res(200,fields);
+  };
+  const client=new LiveDemo('/api/demo',x=>messages.push(x),{fetch,now:()=>1000});
+  try{
+    await client.start();count=5;await client.poll();await client.poll();
+    assert.equal(messages.filter(m=>m.startupProgress).length,2);
+    assert.equal(messages.at(-1).startupProgress.stages.length,5);
+    await client.stop();assert.equal(messages.at(-1).startupProgress.state,'ended');
+  }finally{client.clearSession();}
+});
+
+test('Kagi stage updates validate elapsed times and preserve the exact observed prefix',async()=>{
+  const {validatedStages,LiveDemo,STARTUP_IDS}=require('../site/assets/terminal.js');
+  const first={id:'admitted',elapsedSeconds:0};
+  for(const malformed of [null,{},[null],[{id:'admitted',elapsedSeconds:-1}],
+      [{id:'admitted',elapsedSeconds:1801}],[{id:'admitted',elapsedSeconds:0.5}],
+      [{id:'admitted',elapsedSeconds:2},{id:'worker-started',elapsedSeconds:1}]])
+    assert.equal(validatedStages(malformed),null);
+  assert.equal(validatedStages([{id:'admitted',elapsedSeconds:1}],[first]),null);
+  const out=[],client=new LiveDemo('/api/demo',value=>out.push(value),{now:()=>1000});
+  client.updateStartup({startupStages:[first]});
+  assert.equal(out.length,0);
+  client.session={id:'abc123',state:'starting',expiresAt:2000};
+  client.updateStartup({startupStages:[]});
+  assert.equal(out.length,0);
+  client.updateStartup({startupStages:[first],provenance:{mode:'prebuilt',sourceRevision:'a'.repeat(40),imageDigest:'sha256:'+'b'.repeat(64)}});
+  assert.equal(out.at(-1).startupProgress.provenance.imageDigest,'sha256:'+'b'.repeat(64));
+  client.updateStartup({startupStages:[{id:'worker-started',elapsedSeconds:0}]});
+  assert.equal(out.length,1);
+  client.session.state='ready';
+  client.updateStartup({startupStages:STARTUP_IDS.map((id,i)=>({id,elapsedSeconds:i}))});
+  assert.equal(out.at(-1).startupProgress.state,'ready');
+  assert.equal(out.at(-1).startupProgress.stages.length,9);
+  client.clearSession();
+  assert.equal(out.length,2);
+});
+
+test('expired startup stops the progress indicator; temporary poll errors are not repeated',async()=>{
+  const {LiveDemo}=require('../site/assets/terminal.js');
+  let status=500;
+  const notices=[];
+  const client=new LiveDemo('/api/demo',x=>notices.push(x),{now:()=>1000,fetch:async()=>res(status,{})});
+  client.session={id:'abc123',token:'test-token',state:'starting',expiresAt:2000,startupStages:[{id:'admitted',elapsedSeconds:0}]};
+  await client.poll();await client.poll();
+  assert.equal(notices.filter(x=>typeof x==='string'&&x.includes('status unavailable')).length,1);
+  status=410;await client.poll();
+  assert.equal(client.session,null);
+  assert.equal(notices.at(-2).startupProgress.state,'ended');
+  assert.match(notices.at(-1),/session expired/);
+  client.session={id:'abc123',state:'starting',expiresAt:2000,startupStages:[{id:'admitted',elapsedSeconds:0}]};
+  assert.match(await client.stop(),/already expired/);
+  assert.equal(client.session,null);
+});
+
+test('educational build walkthrough is always simulated and shows only validated cached provenance',()=>{
+  const {buildWalkthrough}=require('../site/assets/terminal.js');
+  const valid=buildWalkthrough({mode:'prebuilt',sourceRevision:'a'.repeat(40),imageDigest:'sha256:'+'b'.repeat(64)});
+  assert.match(valid.label,/SIMULATION ONLY/);
+  assert.match(valid.lines.at(-1),/No source checkout, compilation, scan or new image build/);
+  assert.match(valid.evidence,/Actual cached release: source a{40}/);
+  const invalid=buildWalkthrough({mode:'prebuilt',sourceRevision:'<script>',imageDigest:'invalid'});
+  assert.match(invalid.evidence,/not reported/);
+  // Reject the whole malformed provenance value, not selected HTML tags.
+  assert.deepEqual(invalid,buildWalkthrough(null));
+  const mixedCase=buildWalkthrough({mode:'prebuilt',sourceRevision:'<ScRiPt>',imageDigest:'sha256:'+'b'.repeat(64)});
+  const badDigest=buildWalkthrough({mode:'prebuilt',sourceRevision:'a'.repeat(40),imageDigest:'<SCRIPT>'});
+  assert.deepEqual(mixedCase,buildWalkthrough(null));
+  assert.deepEqual(badDigest,buildWalkthrough(null));
+});
+test('walkthrough is emitted once for accepted live launch and independent of actual readiness',async()=>{
+  const {LiveDemo}=require('../site/assets/terminal.js');
+  let state='starting',posts=0;const notifications=[];
+  const client=new LiveDemo('/api/demo',x=>notifications.push(x),{now:()=>1000,fetch:async(path,opts)=>{
+    if(path.endsWith('/health'))return res(200,{enabled:true});
+    if(path.endsWith('/sessions')){posts++;return res(202,{sessionId:'abc123',token:'secret',state:'starting',expiresAt:2000});}
+    return res(200,{state,expiresAt:2000});
+  }});
+  try{
+    await client.start();await client.start();
+    assert.equal(posts,1);
+    assert.equal(notifications.filter(x=>x.buildWalkthrough).length,1);
+    assert.match(client.summary(),/starting/);
+    await assert.rejects(client.command('status',[]),/not ready/);
+    state='ready';await client.poll();
+    assert.match(client.summary(),/ready/);
+  }finally{client.clearSession();}
+});

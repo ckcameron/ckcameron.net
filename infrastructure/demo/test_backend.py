@@ -296,7 +296,8 @@ class BackendTests(unittest.TestCase):
         calls=[]
         class FakeRuntime:
             def start(self,notice):
-                notice("startup notice")
+                for stage in STARTUP_STAGES[2:-1]: notice(stage)
+                notice("object-smoke-verified")
                 return "test runtime initialized"
             def command(self,cmd): calls.append(cmd); return "test runtime result"
             def close(self): calls.append("closed")
@@ -307,6 +308,7 @@ class BackendTests(unittest.TestCase):
             deadline=time.monotonic()+5
             while self.row(s)["state"]!="ready" and time.monotonic()<deadline: time.sleep(.05)
             self.assertEqual(self.row(s)["state"],"ready")
+            self.assertEqual([v["id"] for v in body(self.call(s,method="GET"))["startupStages"]],list(STARTUP_STAGES))
             r=self.call(s,"commands",data={"command":"get","key":"demo/test"})
             self.assertEqual(r["statusCode"],202,r)
             deadline=time.monotonic()+5
@@ -321,6 +323,37 @@ class BackendTests(unittest.TestCase):
             w.stop.set();thread.join(timeout=5)
         self.assertFalse(thread.is_alive())
         self.assertEqual(calls[-1],"closed")
+
+    def test_startup_cancel_does_not_publish_late_stage(self):
+        from worker import Worker
+        s=self.start()
+        calls=[]
+        class Runtime:
+            def start(inner,notice):
+                notice("plan-loaded")
+                self.assertEqual(self.call(s,"close")["statusCode"],202)
+                notice("identities-created") # denied after closing CAS
+                calls.append("unexpected")
+            def close(inner): calls.append("closed")
+        worker=Worker(self.store,slot_for(s["sessionId"]),s["sessionId"],Runtime(),clock=lambda:self.now)
+        with self.assertRaises(RuntimeError):
+            worker.run()
+        row=self.row(s)
+        self.assertEqual(row["state"],"closing")
+        self.assertEqual([entry["id"] for entry in row["startupStages"]],list(STARTUP_STAGES[:3]))
+        self.assertEqual(calls,["closed"])
+
+class StartupStageTests(unittest.TestCase):
+    def test_order_duplicate_and_bound(self):
+        h=[]
+        for i,stage in enumerate(STARTUP_STAGES):
+            h=extend_startup(h,stage,i)
+        self.assertEqual(len(h),9)
+        self.assertIs(extend_startup(h,"ready",999),h)
+        self.assertRaises(ValueError,extend_startup,[], "ready",0)
+        self.assertRaises(ValueError,extend_startup,h,"unexpected",1)
+        self.assertRaises(ValueError,extend_startup,h+h,"ready",1)
+        self.assertEqual(extend_startup([], "admitted", 9999)[0]["elapsedSeconds"],1800)
 
 class InfrastructureTests(unittest.TestCase):
     def test_demo_template_capacity_isolation_and_regional_waf(self):

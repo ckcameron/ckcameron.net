@@ -488,3 +488,26 @@
 .portfolio-terminal .pt-key-capture[hidden],.portfolio-terminal .pt-native-keys[hidden] {display:none!important}
 .portfolio-terminal .pt-native-keys {display:flex;gap:4px;flex-wrap:wrap;padding:6px 10px;border-top:1px solid var(--pt-line);background:var(--pt-bg);flex-shrink:0}
 .portfolio-terminal .pt-native-keys .pt-chip {min-height:30px;padding:3px 9px}
+
+/* Fixed accessible palette; progress counts verified observations. */
+.pt-kagi-progress { border-inline-start:2px solid #38c8ff; padding:.4rem .65rem; }
+.pt-kagi-progress-title {color:#38c8ff;font-weight:700;display:flex;align-items:center;gap:.5rem;}
+.pt-kagi-progress-meter {width:min(24rem,100%);accent-color:#b9f542;height:.7rem;}
+.pt-kagi-stage {color:#e0f5ff;overflow-wrap:anywhere;}
+.pt-kagi-ok {color:#b9f542;font-weight:700;}
+.pt-kagi-elapsed {color:#b5c8dd;}
+.pt-kagi-pending {color:#ffce73;}
+.pt-kagi-provenance {color:#cfb7ff;overflow-wrap:anywhere;}
+.pt-kagi-spinner {width:.8rem;height:.8rem;border:2px solid #38c8ff;border-right-color:transparent;border-radius:50%;animation:pt-kagi-spin 1s linear infinite;flex:none;}
+@keyframes pt-kagi-spin {to {transform:rotate(360deg);}}
+@media (prefers-reduced-motion:reduce) {.pt-kagi-spinner {animation:none;border-right-color:#38c8ff;}}
+
+/* Educational, non-blocking simulated build steps; independent of real setup. */
+.pt-kagi-walkthrough {border-inline-start:2px dashed #c79aff;padding:.3rem .65rem;color:#e3d5ff;}
+.pt-kagi-walkthrough-title {color:#e6a6ff;font-weight:700;cursor:pointer;}
+.pt-kagi-walkthrough-step {padding:.14rem 0;overflow-wrap:anywhere;animation:pt-kagi-explain .25s ease both;}
+.pt-kagi-walkthrough-step:nth-child(3) {animation-delay:.12s;}
+.pt-kagi-walkthrough-step:nth-child(4) {animation-delay:.24s;}
+.pt-kagi-walkthrough-step:nth-child(5) {animation-delay:.36s;}
+@keyframes pt-kagi-explain {from{opacity:.3;transform:translateX(-.2rem);}to{opacity:1;transform:translateX(0);}}
+@media(prefers-reduced-motion:reduce) {.pt-kagi-walkthrough-step {animation:none;}}

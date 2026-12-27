@@ -425,6 +425,7 @@ Resources:
             - !Join [',', [!Ref Subnet, !Ref SubnetB, !Ref SubnetC]]
             - !Join [',', [!Ref Subnet, !Ref SubnetB]]
           TASK_SG: !Ref TaskSg
+          IMAGE_DIGEST: !Select [1, !Split ['@', !Ref TaskImage]]
           ORIGIN_TOKEN: !Sub '{{resolve:secretsmanager:${DemoOriginSecretArn}:SecretString}}'
   Sweeper:
     Type: AWS::Lambda::Function
