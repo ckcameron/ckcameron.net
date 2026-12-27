@@ -28,3 +28,19 @@ The browser checks cover desktop/mobile layout, controls, actual deep links and
 history, terminal entry, reduced motion and guest persistence across faces.
 The actual Zsh smoke boots the real VM and verifies native commands, helpers,
 RAM reset, explicit stop and exit.
+
+The masthead uses the complete horizontal interrobang/brain wordmark, with no
+separately rendered text. The PNG art is displayed in its original aspect
+ratio; negative block margins absorb transparent padding without clipping the
+artwork. Four original company artwork variants are in `site/assets/brands/`:
+
+- `ck-cameron-media-horizontal-outline.png`: transparent, chartreuse/electric-blue outline; live masthead.
+- `ck-cameron-media-horizontal-black-text.png`: transparent, solid black lettering for light surfaces.
+- `ck-cameron-media-horizontal-black-background.png`: black background, gradient outline lettering.
+- `ck-cameron-media-horizontal-white-text.png`: black background, solid white lettering.
+
+Motion follows the operating system's reduced-motion preference; the header no
+longer has a manual motion switch. Zsh launches automatically once when the
+Home/terminal face opens in a visible document. A direct non-terminal deep
+link does not boot an unseen VM. Automatic startup does not steal keyboard
+focus. After Stop Zsh or exit, manually Start Zsh to launch a fresh session.

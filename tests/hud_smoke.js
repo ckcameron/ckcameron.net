@@ -20,10 +20,14 @@ const server=http.createServer((req,res)=>{
    await page.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());
    await page.goto(base+'/index.html');await page.waitForSelector('.cube-ready');await page.waitForSelector('#portfolio-terminal[data-terminal-mounted=true]');
    assert.equal(await page.title(),'CK Cameron Media, LLC');
-   assert.equal(await page.locator('.company-brand').innerText(),'CK Cameron Media, LLC');
-   assert.equal(await page.locator('#portfolio-terminal').count(),1);assert.equal(await page.locator('.pt-form').isVisible(),false);
+   assert.equal(await page.locator('.company-brand img').getAttribute('alt'),'CK Cameron Media, LLC');
+   assert.equal(await page.locator('.company-brand').innerText(),'');
+   assert.equal(await page.locator('#motion-toggle').count(),0);
+   const logo=await page.locator('.company-brand img').evaluate(img=>({loaded:img.complete&&img.naturalWidth>0,fit:getComputedStyle(img).objectFit,rect:img.getBoundingClientRect().toJSON(),parent:img.closest('.company-header').getBoundingClientRect().toJSON()}));
+   assert.ok(logo.loaded&&logo.fit==='contain'&&logo.rect.left>=logo.parent.left&&logo.rect.right<=logo.parent.right&&logo.rect.top+logo.rect.height*201/724>=logo.parent.top&&logo.rect.top+logo.rect.height*528/724<=logo.parent.bottom,'complete logo fits header');
+   assert.equal(await page.locator('#portfolio-terminal').count(),1);
    assert.doesNotMatch(await page.locator('#portfolio-terminal').innerText(),/inspect|diagnostics|simulated shell/i);
-   await page.getByRole('button',{name:'Start Zsh',exact:true}).waitFor();
+   await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),viewport.width,'horizontal overflow');
    if(viewport.width===1440)await page.waitForTimeout(750);
    const initial=await page.locator('.cube-object').evaluate(e=>getComputedStyle(e).transform);
@@ -35,6 +39,10 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('#cube-face-home').evaluate(e=>e.inert),true);
    assert.equal(await page.locator('#cube-face-profile').evaluate(e=>e.inert),false);
    assert.match(await page.locator('#cube-face-profile').innerText(),/CK Cameron/);
+   assert.equal(await page.locator('.cube-select[data-face-target=profile]').innerText(),'CK Cameron');
+   const portrait=await page.locator('#cube-face-profile .profile-json .portrait').evaluate(img=>({width:img.offsetWidth,height:img.offsetHeight,natural:img.naturalWidth}));
+   assert.equal(portrait.natural,460);assert.equal(portrait.width,portrait.height);assert.ok(portrait.width<=460);if(viewport.width>=760)assert.equal(portrait.width,460);
+   assert.equal(await page.locator('.brand-ascii').getAttribute('aria-hidden'),'true');
    if(out)await page.screenshot({path:path.join(out,'cube-profile-'+viewport.width+'.png')});
    await select('calendar');assert.match(await page.locator('#cube-face-calendar').innerText(),/personal public calendar/i);assert.doesNotMatch(await page.locator('#cube-face-calendar').innerText(),/CommonWealth|Collective/i);
    await select('career');
@@ -43,12 +51,15 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('#portfolio-terminal').count(),1);
    await page.goBack();await page.waitForURL('**/index.html#face=career');await page.locator('#cube-face-career .cube-overview').waitFor();
    await select('software');await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'career');
-   await select('home');await page.getByRole('button',{name:'Start Zsh',exact:true}).waitFor();
-   // A legitimate direct deep link renders its content on its correct face.
-   await page.goto(base+'/about.html#connect');await page.waitForSelector('.cube-ready');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'profile');await page.locator('#cube-face-profile #connect').waitFor();
-   await page.goto(base+'/terminal.html');await page.waitForSelector('.cube-ready');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'home');
+   await select('home');await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();
+   await page.getByRole('button',{name:'Stop Zsh',exact:true}).click();await select('profile');await select('home');
    await page.getByRole('button',{name:'Start Zsh',exact:true}).waitFor();
-   if(viewport.width===1440){await page.locator('#motion-toggle').click();assert.equal(await page.locator('.cube-object').evaluate(e=>getComputedStyle(e).transform),'none');}
+   // A legitimate direct deep link renders its content on its correct face.
+   await page.goto(base+'/about.html#connect');await page.waitForSelector('.cube-ready');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'profile');await page.locator('#cube-face-profile #connect').waitFor();assert.equal(await page.locator('.pt-badge').textContent(),'ZSH / DISCONNECTED');
+   await select('home');await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();
+   await page.goto(base+'/terminal.html');await page.waitForSelector('.cube-ready');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'home');
+   await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();
+   if(viewport.width===1440){await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.locator('.cube-object').evaluate(e=>getComputedStyle(e).transform),'none');}
    assert.deepEqual(errors,[],'browser errors');
    if(out){
     const coverage=(await page.coverage.stopJSCoverage()).filter(entry=>entry.url.startsWith(base+'/assets/'));

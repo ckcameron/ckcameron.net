@@ -3,10 +3,12 @@
 import argparse,gzip,hashlib,io,json,shutil,stat,tarfile,urllib.request
 from pathlib import Path,PurePosixPath
 from zsh_theme import add_themes, THEMES
+from zsh_python import add_python_apps, APPS
 ROOT=Path(__file__).resolve().parents[1]
 CONFIG=ROOT/"scripts/zsh";OUTPUT=ROOT/"site/assets/zsh"
 MANIFEST=json.loads((CONFIG/"manifest.json").read_text())["files"]
 MANIFEST.update(THEMES)
+MANIFEST.update(APPS)
 def download(cache,name):
     info=MANIFEST[name];p=cache/name
     if not p.is_file():
@@ -31,7 +33,7 @@ class Ramdisk:
         with tarfile.open(archive,"r:gz",ignore_zeros=True) as source:
             for item in source:
                 path=item.name
-                if not(path in ("bin","lib","usr","usr/lib","usr/share","etc","etc/terminfo") or path.startswith(("bin/","lib/","usr/lib/","usr/share/zsh/","etc/terminfo/"))):continue
+                if not(path in ("bin","lib","usr","usr/lib","usr/share","etc","etc/terminfo") or path.startswith(("bin/","lib/","usr/lib/","usr/bin/","usr/share/zsh/","etc/terminfo/"))):continue
                 if item.isdir():self.directory(path,item.mode&0o777)
                 elif item.issym():self.symlink(path,item.linkname)
                 elif item.isfile() or item.islnk():self.file(path,source.extractfile(item).read(),item.mode)
@@ -44,6 +46,21 @@ class Ramdisk:
             fields=(n,mode,uid,gid,2 if stat.S_ISDIR(mode) else 1,0,len(data),0,0,major,minor,len(path),0)
             out.write(("070701"+"".join(f"{x:08x}" for x in fields)).encode()+path);align();out.write(data);align()
         return out.getvalue()
+RAMDISK_PART_BYTES=1536*1024
+def write_ramdisk(data,output):
+    """Fixed deterministic content-addressed pieces smaller than CI MD5 limit."""
+    output.mkdir(parents=True,exist_ok=True)
+    for path in output.glob("ramdisk-*.bin"):path.unlink()
+    parts=[]
+    for index,start in enumerate(range(0,len(data),RAMDISK_PART_BYTES)):
+        part=data[start:start+RAMDISK_PART_BYTES]; sha=hashlib.sha256(part).hexdigest()
+        name=f"ramdisk-{index:03d}-{sha[:16]}.bin"
+        (output/name).write_bytes(part)
+        parts.append({"name":name,"size_bytes":len(part),"sha256":sha})
+    plan={"version":1,"size_bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),"parts":parts}
+    (output/"ramdisk-parts.json").write_text(json.dumps(plan,indent=2)+"\n")
+    (output/"initrd.cpio.gz").unlink(missing_ok=True)
+    return plan
 def build(cache):
     files={name:download(cache,name) for name in MANIFEST};fs=Ramdisk()
     for name,p in files.items():
@@ -60,7 +77,8 @@ def build(cache):
     for n,body in {"readme.txt":"CK Cameron | operations engineering, architecture and distributed systems.\nReal offline Zsh guest. Type help.\n","skills.txt":"Rust · Python · shell · cloud architecture · observability · SRE · distributed storage\n","projects/kagi.txt":"Kagi is an open-source distributed object store. Try kagi help or open kagi.\nThe in-page simulation is explicitly not a real storage cluster.\n","projects/commonwealth.txt":"CommonWealth Collective — community engagement and volunteer coordination. Open commonwealth for details.\n",".cats/readme.txt":"Cat directory found! Try cat ~/.cats/byte.svg or cat ~/.cats/packet.svg.\n"}.items():fs.file("home/guest/"+n,body,uid=1000,gid=1000)
     for n in ("byte.svg","packet.svg"):fs.file("home/guest/.cats/"+n,(ROOT/"site/assets/terminal"/n).read_bytes(),uid=1000,gid=1000)
     add_themes(fs,files)
-    OUTPUT.mkdir(parents=True,exist_ok=True);(OUTPUT/"initrd.cpio.gz").write_bytes(gzip.compress(fs.newc(),mtime=0))
+    add_python_apps(fs,files)
+    write_ramdisk(gzip.compress(fs.newc(),mtime=0),OUTPUT)
     for n in ("vmlinuz-lts","seabios.bin","vgabios.bin"):shutil.copyfile(files[n],OUTPUT/("kernel.bin" if n=="vmlinuz-lts" else n))
     with tarfile.open(files["v86-0.5.530.tgz"],"r:gz") as v86:
         for name,dest in (("build/libv86.mjs","v86.js"),("build/v86.wasm","v86.wasm"),("build/v86-fallback.wasm","v86-fallback.wasm"),("LICENSE","V86-LICENSE.txt")):(OUTPUT/dest).write_bytes(v86.extractfile("package/"+name).read())

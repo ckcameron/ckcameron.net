@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 output=ROOT/"site/downloads/portfolio-deployment.zip"
 output.parent.mkdir(parents=True,exist_ok=True)
 folders=["data","scripts","infrastructure","site","tests","docs",".github"]
-allow={".json",".py",".sh",".yaml",".yml",".tf",".md",".html",".css",".js",".mjs",".cjs",".svg",".png",".jpg",".jpeg",".txt",".dockerignore",".asc",".lock"}
+allow={".json",".py",".sh",".yaml",".yml",".tf",".md",".html",".css",".js",".mjs",".cjs",".svg",".png",".jpg",".jpeg",".txt",".dockerignore",".asc",".lock",".otf"}
 def add(z,path):
     rel=path.relative_to(ROOT)
     info=ZipInfo("portfolio/"+rel.as_posix(),(2020,1,1,0,0,0))

@@ -1,19 +1,147 @@
 {
+  "AUTOSUGGESTIONS-LICENSE.txt": {
+    "size_bytes": 1096,
+    "sha256": "4598a6be0b8d7f2b708da5259d2a30d4e15e59b3c66781bab9e27744a9f859d8"
+  },
+  "FAST-SYNTAX-HIGHLIGHTING-LICENSE.txt": {
+    "size_bytes": 1544,
+    "sha256": "d93613ab64193aec4a48bc946c9f7408fcba44c6ea44af825ae7ae312264c0fe"
+  },
+  "GPL-2.txt": {
+    "size_bytes": 17984,
+    "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+  },
+  "GPL-3.txt": {
+    "size_bytes": 35149,
+    "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+  },
+  "HISTORY-SUBSTRING-SEARCH-LICENSE.txt": {
+    "size_bytes": 1680,
+    "sha256": "846b15fde702e55c9d579c687611f116b90d2074c516633b202d485c12269902"
+  },
+  "LGPL-3.txt": {
+    "size_bytes": 7639,
+    "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c"
+  },
+  "LIBCAP-LICENSE.txt": {
+    "size_bytes": 20318,
+    "sha256": "68467e731f4744bd6e0bb69e8df9c3a994e09cd6b203d0c41327ac6d079c581d"
+  },
+  "MUSL-COPYRIGHT.txt": {
+    "size_bytes": 6204,
+    "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+  },
+  "NCURSES-LICENSE.txt": {
+    "size_bytes": 1447,
+    "sha256": "708999f95527e1ffa670c6fce288c6c600cb477dd04afcc1171422b3dd4ee226"
+  },
+  "OMZ-LICENSE.txt": {
+    "size_bytes": 1142,
+    "sha256": "6772e603fd19666902ab7541f49f3d9e92637539fb0840605615d8c6d18fc3f6"
+  },
+  "PYTE-LICENSE.txt": {
+    "size_bytes": 7651,
+    "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+  },
+  "PYTHON-RUNTIME-NOTICES.txt": {
+    "size_bytes": 301065,
+    "sha256": "f492cb2a69bb702fd20b1e34a86906e811c756b8bcb9e33fdd8f3150b451313a"
+  },
+  "SPACESHIP-LICENSE.txt": {
+    "size_bytes": 1101,
+    "sha256": "de1d310989b47a02f27cc501775ced3d26c8f7d4118be248d29ef2efabf1b39f"
+  },
+  "THEFUCK-LICENSE.txt": {
+    "size_bytes": 1111,
+    "sha256": "79c5121a816be0d8a5efada23a1b858de7394291bc668ed6c830c8861bb14749"
+  },
+  "V86-LICENSE.txt": {
+    "size_bytes": 1306,
+    "sha256": "3f61ba65e3215b09ef264ba8d777d73c19644309fbb705967634eb5147e500a0"
+  },
+  "WCWIDTH-LICENSE.txt": {
+    "size_bytes": 1322,
+    "sha256": "70b98a95a2144eb70af8017fa8c6d95ce247e40867436e8bc649e137fe13d21a"
+  },
+  "ZSH-LICENCE.txt": {
+    "size_bytes": 1963,
+    "sha256": "d06fdf3ef9b1ec69d6b9e170b0a9516fbad3523261ff1668bde3bfea6e0ef5f5"
+  },
+  "client.js": {
+    "size_bytes": 10687,
+    "sha256": "f45d4c4b7f0c0f62a9c5b09c88b0a417ceb6ec61aa10e0dafd1c378e9cf0130e"
+  },
+  "display.js": {
+    "size_bytes": 6920,
+    "sha256": "c517ff5a21f8a3cfccb7852520b339ca542cbe5dc14ac05ad94b76ebdf9b2626"
+  },
   "kernel.bin": {
     "size_bytes": 8237568,
     "sha256": "90b1bf42ca7d1ff28c6a32962747a1e3083294629607ce62e7a1734de04af13e"
   },
-  "initrd.cpio.gz": {
-    "size_bytes": 3190705,
-    "sha256": "5202ba8b7d227f7c0c8f6d7923d62fc92d30f7c8fb8135117e0d3d7041c057fb"
+  "ramdisk-000-325cb25680496f5b.bin": {
+    "size_bytes": 1572864,
+    "sha256": "325cb25680496f5b448e5867dc6a26ebf13e839def330725f5de4278180220e0"
+  },
+  "ramdisk-001-784082a54235475f.bin": {
+    "size_bytes": 1572864,
+    "sha256": "784082a54235475fdb2087cb6199ba543c3c5b25d61cc3bd63e66d833f8ea507"
+  },
+  "ramdisk-002-3afb528a359af43a.bin": {
+    "size_bytes": 1572864,
+    "sha256": "3afb528a359af43aa03f808b9a268df9dbfdd1dd54b14631da2abe543dfd0038"
+  },
+  "ramdisk-003-f657bc8994a5ade6.bin": {
+    "size_bytes": 1572864,
+    "sha256": "f657bc8994a5ade69674b95257db2cc775304e308c43edfce9aa194961f36401"
+  },
+  "ramdisk-004-a499c09b82ca59b4.bin": {
+    "size_bytes": 1572864,
+    "sha256": "a499c09b82ca59b404190eb10f81202b7d7286b42e276ba4219fbc5c9cd9f211"
+  },
+  "ramdisk-005-d023bdc031721aef.bin": {
+    "size_bytes": 1572864,
+    "sha256": "d023bdc031721aef6e35245749b8f5226b518e1e74d93cf445002512cdf55db9"
+  },
+  "ramdisk-006-8fa0de201012f620.bin": {
+    "size_bytes": 1572864,
+    "sha256": "8fa0de201012f620ca4a525d35c4fec44fc79ef7277657e30cf19e432274a259"
+  },
+  "ramdisk-007-d4b51fefca17e0d3.bin": {
+    "size_bytes": 1572864,
+    "sha256": "d4b51fefca17e0d398407f4dc08714e71b98df886cb356ebd119bd3fcf64f921"
+  },
+  "ramdisk-008-714980ac528567f0.bin": {
+    "size_bytes": 1572864,
+    "sha256": "714980ac528567f067d6f93c7494bc0fc73d3c9d819127c534ce665aeb2488a2"
+  },
+  "ramdisk-009-b674fafc13b39c0a.bin": {
+    "size_bytes": 1572864,
+    "sha256": "b674fafc13b39c0aaf58f908b1be660a5b067e6afb6fefd6d40f3ffba9cc7667"
+  },
+  "ramdisk-010-768415b744302630.bin": {
+    "size_bytes": 633469,
+    "sha256": "768415b7443026300f7cb2a577c96bd1effb6d7c1adbb6ce4ab08e2821ad3c3e"
+  },
+  "ramdisk-parts.json": {
+    "size_bytes": 2066,
+    "sha256": "1205a12e6462b23241db40bc1eabb76cd4bed46ee6e1aa85c22a2f694042c897"
   },
   "seabios.bin": {
     "size_bytes": 131072,
     "sha256": "73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98"
   },
-  "vgabios.bin": {
-    "size_bytes": 36352,
-    "sha256": "a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880"
+  "theme-sources.json": {
+    "size_bytes": 1987,
+    "sha256": "23b43ce66a24c30d76e04fd34eab799fb0f88eabc06a6366c26192bfb0ebe1e3"
+  },
+  "upstream.json": {
+    "size_bytes": 10558,
+    "sha256": "7387cdf19424d5ab9640fd38b04f04b6986e859714d05fedbe105038fa3521ea"
+  },
+  "v86-fallback.wasm": {
+    "size_bytes": 1999734,
+    "sha256": "b88cac3e968766e2d40c25817af846e0ef41a337e51c4013a47c436d0fcc63ea"
   },
   "v86.js": {
     "size_bytes": 359919,
@@ -23,28 +151,16 @@
     "size_bytes": 1966879,
     "sha256": "ce4f791fba7b428ea4b1c695f0ea064d97a8c2eb4e15ecc41cfd07ac510f5a16"
   },
-  "v86-fallback.wasm": {
-    "size_bytes": 1999734,
-    "sha256": "b88cac3e968766e2d40c25817af846e0ef41a337e51c4013a47c436d0fcc63ea"
+  "vgabios.bin": {
+    "size_bytes": 36352,
+    "sha256": "a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880"
+  },
+  "width.js": {
+    "size_bytes": 6568,
+    "sha256": "dc9aa5c4e5649c6494f526d00e15e01958c2cf68e75235444c1063e05f112650"
   },
   "worker.js": {
-    "size_bytes": 2375,
-    "sha256": "0496289b8adf9b4bb5603bacf82f9f4b2a0d8e1f747d79b42bc472d393bd3abd"
-  },
-  "client.js": {
-    "size_bytes": 8602,
-    "sha256": "6bee87aab54171d516516111aadf16e77bcc4a5a82b52b614b57855954a48807"
-  },
-  "theme-sources.json": {
-    "size_bytes": 721,
-    "sha256": "af8cef4304de03ec5741010f6626febe0fe5dc4a56c2cb6db5cc78d827bd69e4"
-  },
-  "OMZ-LICENSE.txt": {
-    "size_bytes": 1142,
-    "sha256": "6772e603fd19666902ab7541f49f3d9e92637539fb0840605615d8c6d18fc3f6"
-  },
-  "P10K-LICENSE.txt": {
-    "size_bytes": 1354,
-    "sha256": "4fb6c63d7d7ece6d4a68c9a8cc42d3c6a5c7e1303f0b501f68aa6b470270aec6"
+    "size_bytes": 4591,
+    "sha256": "acb612faefc674b577ede14a7ffff68726e27c98e9abda67b3579c9aec41b821"
   }
 }

@@ -13,19 +13,44 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  await page.route(origin+'/api/inspect',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ip:'203.0.113.7'}),headers:{'Cache-Control':'private, no-store'}}));
  await page.goto(url,{waitUntil:'domcontentloaded'});
  const log=page.locator('#portfolio-terminal-log');
- assert.equal(await page.locator('.pt-form').isVisible(),false);assert.doesNotMatch(await log.innerText(),/diagnostics|inspect/i);
- const boot=async()=>{await page.getByRole('button',{name:'Start Zsh'}).click();await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:95000});};
- const send=async(line,pattern)=>{await page.locator('#portfolio-command').fill(line);await page.locator('.pt-form .pt-run').click();if(pattern)try{await page.waitForFunction(p=>Array.from(document.querySelectorAll('#portfolio-terminal-log .pt-output')).some(el=>new RegExp(p).test(el.textContent)),pattern,{timeout:25000});}catch(e){console.log(await log.innerText());throw e;}console.log('Zsh:',line);};
- await boot();await page.locator('.pt-log .pt-bg-33').first().waitFor({timeout:25000});
+ assert.doesNotMatch(await log.innerText(),/diagnostics|inspect/i);
+ const boot=async()=>{await page.getByRole('button',{name:'Start Zsh'}).click();await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});};
+ const input=page.locator('#portfolio-command');
+ const ready=()=>page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.trim().endsWith('❯'),{},{timeout:60000});
+ const send=async(line,pattern,timeout=60000)=>{
+  await ready();
+  await input.fill(line);
+  // Native ZLE must consume paste/text before the next physical key.
+  await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes(v),line,{timeout:60000});
+  await input.press('Enter');
+  if(pattern)try{await page.waitForFunction(p=>Array.from(document.querySelectorAll('#portfolio-terminal-log .pt-output')).some(el=>!el.textContent.includes('❯')&&new RegExp(p).test(el.textContent.trim())),pattern,{timeout});}catch(e){console.log(await log.innerText());throw e;}
+  console.log('Zsh:',line);
+ };
+ await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
+ assert.notEqual(await input.evaluate(e=>e===document.activeElement),true,'automatic boot must not steal focus');
+ await ready();
  await send('help','exit \\(discard local VM\\)');assert.doesNotMatch(await log.innerText(),/opt-in local diagnostics|inspect location/);
  for(const [line,pattern] of [
- ['echo "VERSION=$ZSH_VERSION"','VERSION=5\\.9'],['whence -w omz p10k','p10k: function'],['print -r -- "$ZSH_THEME"','powerlevel10k/powerlevel10k'],['id','uid=1000\\(guest\\)'],['pwd','/home/guest'],
+ ['echo "VERSION=$ZSH_VERSION"','VERSION=5\\.9'],['whence -w fuck','fuck: function'],['whence -w _zsh_autosuggest_start history-substring-search-up','history-substring-search-up: function'],['whence -w omz spaceship::prompt','spaceship::prompt: function'],['print -r -- "$ZSH_THEME"','spaceship/spaceship'],['id','uid=1000\\(guest\\)'],['pwd','/home/guest'],
  ['a=hello; print -r -- ${a:u}','HELLO'],['printf "a\\nb\\n" | wc -l','2$'],
  ['cd projects && ls','commonwealth\\.txt.*kagi\\.txt'],['print -r -- "$PWD"','/home/guest/projects'],
  ['cat kagi.txt','Kagi is an open-source'],['printf "GUEST_NICS="; /bin/ls /sys/class/net | tr "\\n" ","; echo','GUEST_NICS=lo,$'],
  ['fc -l','echo "VERSION=\\$ZSH_VERSION"'],['hash sha256 abc','ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'],
  ['base64 encode hi','aGk=$'],['base64 decode aGk=','hi$'],['hex encode hello','68656c6c6f$'],['hex decode 68656c6c6f','hello$'],['rot13 hello','uryyb$']
  ])await send(line,pattern);
+ await send('thefuck --version','The Fuck 3\\.32',180000);
+ // Native ZLE owns completion and history, not a browser-side history list.
+ await send('[[ -o zle ]] && echo NATIVE_ZLE_READY','NATIVE_ZLE_READY$');
+ await send('cd ~');await ready();
+ await page.locator('#portfolio-command').fill('cd proj');
+ await page.locator('#portfolio-command').press('Tab');await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('cd projects'),{},{timeout:60000});
+ await page.locator('#portfolio-command').press('Enter');
+ await send('pwd','/home/guest/projects$');
+ await send('echo NATIVE_HISTORY_MARKER','NATIVE_HISTORY_MARKER$');
+ const count=await log.locator('.pt-native-row').filter({hasText:/^NATIVE_HISTORY_MARKER$/}).count();
+ await ready();await page.locator('#portfolio-command').press('ArrowUp');await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('echo NATIVE_HISTORY_MARKER'),{},{timeout:60000});
+ await page.locator('#portfolio-command').press('Enter');
+ await page.waitForFunction(n=>Array.from(document.querySelectorAll('.pt-native-row')).filter(el=>el.textContent==='NATIVE_HISTORY_MARKER').length>n,count,{timeout:25000});
  await send('open about');await page.getByRole('link',{name:'Open about ↗'}).waitFor();
  await send('cats');await page.getByText('The Cattywampas',{exact:true}).waitFor();await send('cat ~/.cats/byte.svg');await page.locator('.pt-cat-caption').filter({hasText:'Ayka'}).last().waitFor();
  await send('kagi sim start');await page.getByRole('button',{name:'Run browser action: kagi sim start',exact:true}).click();
@@ -41,7 +66,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  await send('if [[ -f ~/ephemeral.txt ]]; then echo PERSISTED_ACROSS_FACES; fi','PERSISTED_ACROSS_FACES$');
  await page.getByRole('button',{name:'Stop Zsh'}).click();await page.getByText('ZSH / DISCONNECTED',{exact:true}).waitFor();
  await boot();await send('if [[ -e ~/ephemeral.txt ]]; then echo FAILED_PERSIST; else echo RAM_CLEAN; fi','RAM_CLEAN$');
- await send('exit');await page.getByText('ZSH / DISCONNECTED',{exact:true}).waitFor();assert.equal(await page.locator('.pt-form').isVisible(),false);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ await send('exit');await page.getByText('ZSH / DISCONNECTED',{exact:true}).waitFor();assert.equal(await page.locator('#portfolio-command').isVisible(),false);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  console.log('Verified real Zsh, non-root, native commands, loopback-only, constrained bridges, restart and exit.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

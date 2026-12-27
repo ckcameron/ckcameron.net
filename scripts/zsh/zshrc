@@ -2,54 +2,65 @@
 # install plugins or gitstatus from the web.
 export TERM=xterm-256color
 export ZSH=/opt/oh-my-zsh ZSH_CUSTOM=/opt/oh-my-zsh/custom ZSH_CACHE_DIR=$HOME/.cache/oh-my-zsh
-ZSH_THEME=powerlevel10k/powerlevel10k
+ZSH_THEME=spaceship/spaceship
 plugins=()
 zstyle ':omz:update' mode disabled
 DISABLE_AUTO_UPDATE=true
 DISABLE_AUTO_TITLE=true
 DISABLE_MAGIC_FUNCTIONS=true
 ZSH_DISABLE_COMPFIX=true
-GITSTATUS_AUTO_INSTALL=0
-typeset -g POWERLEVEL9K_DISABLE_GITSTATUS=true
-typeset -g POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true
-typeset -g POWERLEVEL9K_INSTANT_PROMPT=off
-typeset -g POWERLEVEL9K_MODE=ascii
-typeset -g POWERLEVEL9K_PROMPT_ADD_NEWLINE=false
-typeset -g POWERLEVEL9K_TRANSIENT_PROMPT=off
-typeset -g POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(context dir status prompt_char)
-typeset -g POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=()
-typeset -g POWERLEVEL9K_CONTEXT_ALWAYS_SHOW=true
-typeset -g POWERLEVEL9K_CONTEXT_DEFAULT_TEMPLATE='%n@%m'
-typeset -g POWERLEVEL9K_CONTEXT_DEFAULT_FOREGROUND=0
-typeset -g POWERLEVEL9K_CONTEXT_DEFAULT_BACKGROUND=33
-typeset -g POWERLEVEL9K_DIR_FOREGROUND=0
-typeset -g POWERLEVEL9K_DIR_BACKGROUND=118
-typeset -g POWERLEVEL9K_DIR_ANCHOR_FOREGROUND=0
-typeset -g POWERLEVEL9K_DIR_SHORTENED_FOREGROUND=0
-typeset -g POWERLEVEL9K_STATUS_OK=false
-typeset -g POWERLEVEL9K_STATUS_ERROR=true
-typeset -g POWERLEVEL9K_STATUS_ERROR_FOREGROUND=0
-typeset -g POWERLEVEL9K_STATUS_ERROR_BACKGROUND=201
-typeset -g POWERLEVEL9K_PROMPT_CHAR_OK_VIINS_CONTENT_EXPANSION='>'
-typeset -g POWERLEVEL9K_PROMPT_CHAR_ERROR_VIINS_CONTENT_EXPANSION='>'
-typeset -g POWERLEVEL9K_PROMPT_CHAR_OK_VIINS_FOREGROUND=118
-typeset -g POWERLEVEL9K_PROMPT_CHAR_ERROR_VIINS_FOREGROUND=201
-typeset -g POWERLEVEL9K_LEFT_SEGMENT_SEPARATOR=''
-typeset -g POWERLEVEL9K_LEFT_SUBSEGMENT_SEPARATOR='|'
-typeset -g POWERLEVEL9K_MULTILINE_FIRST_PROMPT_PREFIX=''
-typeset -g POWERLEVEL9K_MULTILINE_LAST_PROMPT_PREFIX=''
+# Native ZLE: use the upstream theme and plugins, no network or updater.
+export LANG=C.UTF-8 LC_ALL=C.UTF-8
+SPACESHIP_PROMPT_ORDER=(user dir host exit_code char)
+SPACESHIP_PROMPT_ADD_NEWLINE=false
+SPACESHIP_PROMPT_ASYNC=false
+SPACESHIP_USER_SHOW=always
+SPACESHIP_HOST_SHOW=always
+SPACESHIP_CHAR_SYMBOL='❯'
+SPACESHIP_CHAR_COLOR_SUCCESS=green
+SPACESHIP_CHAR_COLOR_FAILURE=red
 source "$ZSH/oh-my-zsh.sh"
-# Browser supplies line entry. Keep Zsh's native line-reader and real prompt,
-# not a pretend shell or an unsupported full-screen terminal UI.
-unsetopt zle prompt_cr prompt_sp
+setopt zle
+unsetopt prompt_sp
 PROMPT_EOL_MARK=''
-# Do not emit host/path OSC metadata into the serial display.
-autoload -Uz add-zsh-hook
+bindkey -e
+autoload -Uz add-zsh-hook compinit
 add-zsh-hook -d precmd omz_termsupport_cwd
+zmodload zsh/complist
+zstyle ':completion:*' menu select
+bindkey -M menuselect '^[[A' up-line-or-history
+bindkey -M menuselect '^[[B' down-line-or-history
+bindkey -M menuselect '^[[C' forward-char
+bindkey -M menuselect '^[[D' backward-char
+source "$ZSH_CUSTOM/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
+source "$ZSH_CUSTOM/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
+source "$ZSH_CUSTOM/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh"
+bindkey '^[[A' history-substring-search-up
+bindkey '^[[B' history-substring-search-down
+bindkey '^[OA' history-substring-search-up
+bindkey '^[OB' history-substring-search-down
+bindkey '^[[C' forward-char
+bindkey '^[[D' backward-char
+bindkey '^[[H' beginning-of-line
+bindkey '^[[F' end-of-line
+bindkey '^[[3~' delete-char
+bindkey '^I' expand-or-complete
 HISTFILE=$HOME/.zsh_history
 HISTSIZE=200
 SAVEHIST=200
 setopt append_history
+# Real upstream command-correction utility (offline Python runtime).
+export TF_SHELL=zsh
+# Lazily ask upstream The Fuck to generate its real alias on first invocation,
+# so browser VM boot does not need to start the Python interpreter.
+fuck() {
+  local alias_definition
+  alias_definition="$(thefuck --alias fuck)" || return 1
+  [[ -n "$alias_definition" ]] || { print -u2 "The Fuck alias unavailable"; return 1; }
+  unfunction fuck
+  eval "$alias_definition"
+  (( $+functions[fuck] )) && fuck "$@"
+}
 __portfolio() {
   local payload
   payload=$(printf '%s\0' "$@" | /bin/base64 | /bin/tr -d '\n')
@@ -57,14 +68,15 @@ __portfolio() {
 }
 help() {
   cat <<'EOF'
-REAL ZSH 5.9 / Oh My Zsh + Powerlevel10k / Alpine Linux in a private, temporary browser VM.
+REAL ZSH 5.9 / Oh My Zsh + Spaceship / Alpine Linux in a private, temporary browser VM.
 Native shell: echo $ZSH_VERSION, whoami, pwd, cd, ls, cat, variables,
 pipelines, grep, printf, history (fc -l). No NIC or host filesystem.
+Tab / arrow menu selection, history substring search, autosuggestions and
+fast syntax highlighting. The Fuck suggests corrections: fuck (confirm before running).
 open <page> / go <page> / arch / architecture / deploy (click generated links)
 cats / cat ~/.cats/byte.svg / cat ~/.cats/packet.svg
 hash sha256 <text> / base64 encode|decode <text> / hex encode|decode <text>
 rot13 <text> / ports (fictional example, not a scan)
-inspect (opt-in local diagnostics) / inspect location (browser permission)
 guess start|<1-20> / dice / coin / rps rock|paper|scissors
 sudo (harmless visual joke, not escalation)
 kagi help / kagi sim start / kagi sim put demo/key "text" / kagi sim get demo/key
@@ -92,7 +104,7 @@ kagi() {
     *) __portfolio kagi "$@";;
   esac
 }
-cats() { print -r -- 'Hidden illustrations:'; /bin/ls -l "$HOME/.cats"; print -r -- 'Use cat ~/.cats/byte.svg or cat ~/.cats/packet.svg.'; }
+cats() { __portfolio cats; print -r -- 'Use cat ~/.cats/byte.svg or cat ~/.cats/packet.svg.'; }
 cat() {
   if [[ $# == 1 ]]; then
     case "${1:A}" in
@@ -124,10 +136,10 @@ hex() {
   esac
 }
 rot13() { printf '%s\n' "$*" | /bin/tr 'A-Za-z' 'N-ZA-Mn-za-m'; }
-stty -echo
+stty -echo cols 80 rows 24
 printf 'PORTFOLIO_ZSH_READY\n'
-if (( $+functions[omz] && $+functions[p10k] )); then
-  printf 'Real Zsh %s · Oh My Zsh + Powerlevel10k · offline Linux guest. Type help.\n' "$ZSH_VERSION"
+if (( $+functions[omz] && $+functions[spaceship::prompt] )); then
+  printf 'Real Zsh %s · Oh My Zsh + Spaceship · offline Linux guest. Type help.\n' "$ZSH_VERSION"
 else
   printf 'Theme initialization unavailable; native Zsh remains available. Type help.\n'
 fi

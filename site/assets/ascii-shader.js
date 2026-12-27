@@ -6,7 +6,6 @@
   const canvas = document.querySelector('#ascii-field');
   if (!canvas) return;
   const media = matchMedia('(prefers-reduced-motion: reduce)');
-  const button = document.querySelector('#motion-toggle');
   let paused = media.matches, raf = 0, last = 0;
   const gl = canvas.getContext('webgl', {alpha:true, premultipliedAlpha:false, antialias:false, preserveDrawingBuffer:true, powerPreference:'low-power'});
   if (!gl) {
@@ -22,8 +21,7 @@
       }
     }
     if(ctx){addEventListener('resize',paint,{passive:true});paint();}
-    function syncFallback(){document.documentElement.classList.toggle('motion-off',paused);if(button){button.setAttribute('aria-pressed',String(paused));button.textContent=paused?'Motion: off':'Motion: on';}}
-    button?.addEventListener('click',()=>{paused=!paused;syncFallback();});
+    function syncFallback(){document.documentElement.classList.toggle('motion-off',paused);}
     media.addEventListener('change',e=>{paused=e.matches;syncFallback();});
     syncFallback();return;
   }
@@ -50,7 +48,7 @@
    float i=floor(level*12.);float a=texture2D(glyphs,vec2((i+inner.x)/12.,1.-inner.y)).a;
    vec3 c=mix(vec3(.09,.16,.46),vec3(.13,.58,1.),level);c=mix(c,vec3(.68,.18,1.),.45*wave);
    gl_FragColor=vec4(c,a*(.17+.66*level));}`);
-  if(!vertex||!fragment){canvas.hidden=true;if(button)button.hidden=true;return;}
+  if(!vertex||!fragment){canvas.hidden=true;return;}
   const pr=gl.createProgram();gl.attachShader(pr,vertex);gl.attachShader(pr,fragment);gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr,gl.LINK_STATUS)){canvas.hidden=true;return;}
   gl.useProgram(pr);
@@ -66,8 +64,7 @@
   const draw = (s) => { gl.uniform2f(resolution,canvas.width,canvas.height);gl.uniform1f(time,s);gl.drawArrays(gl.TRIANGLE_STRIP,0,4); };
   function resize(){const scale=Math.min(1,1360/innerWidth);canvas.width=Math.max(1,Math.floor(innerWidth*scale));canvas.height=Math.max(1,Math.floor(innerHeight*scale));gl.viewport(0,0,canvas.width,canvas.height);draw(paused?0:performance.now()/1000);}
   function frame(now){if(paused||document.hidden){raf=0;return;}if(now-last>83){draw(now/1000);last=now;}raf=requestAnimationFrame(frame);}
-  function sync(){document.documentElement.classList.toggle('motion-off',paused);if(button){button.setAttribute('aria-pressed',String(paused));button.textContent=paused?'Motion: off':'Motion: on';}if(raf){cancelAnimationFrame(raf);raf=0;}draw(0);if(!paused&&!document.hidden)raf=requestAnimationFrame(frame);}
-  button?.addEventListener('click',()=>{paused=!paused;sync();});
+  function sync(){document.documentElement.classList.toggle('motion-off',paused);if(raf){cancelAnimationFrame(raf);raf=0;}draw(0);if(!paused&&!document.hidden)raf=requestAnimationFrame(frame);}
   media.addEventListener('change',e=>{paused=e.matches;sync();});
   document.addEventListener('visibilitychange',sync);
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(raf)cancelAnimationFrame(raf);canvas.hidden=true;});

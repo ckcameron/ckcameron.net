@@ -58,3 +58,57 @@ test('native guest remains ready past former idle and wall-clock limits',t=>{
  assert.ok(guest.send('echo still alive'));assert.deepEqual(sent.at(-1),{type:'line',line:'echo still alive'});
  serial('PORTFOLIO_ZSH_EXIT\n');assert.equal(guest.state,'idle');assert.equal(terminated,1);
 });
+
+test('terminal input transports bounded printable text and explicit native editing keys',()=>{
+ let sent=[];const worker={postMessage:m=>sent.push(m),terminate(){}};
+ const guest=new BrowserZsh({createWorker:()=>worker});guest.start();
+ worker.onmessage({data:{type:'serial',bytes:new TextEncoder().encode('PORTFOLIO_ZSH_READY\n')}});
+ for(const key of ['Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','Escape','Ctrl+R','Shift+Tab','Backspace']){
+  assert.equal(guest.key(key),true);assert.deepEqual(sent.at(-1),{type:'key',name:key});
+ }
+ assert.ok(guest.text('echo test'));assert.deepEqual(sent.at(-1),{type:'text',value:'echo test'});
+ assert.ok(guest.paste('echo pasted'));assert.deepEqual(sent.at(-1),{type:'paste',value:'echo pasted'});assert.equal(guest.paste('a\nb'),false);
+ for(const text of ['', '\x1b]52;clipboard\x07','echo x\necho y','\u0080','é'.repeat(300)])assert.equal(guest.text(text),false);
+ for(const key of ['\x1b[A','toString','__proto__','Unknown'])assert.equal(guest.key(key),false);
+ guest.close();
+});
+
+test('raw serial display retains CR and CSI for native editing, but never bridge or hidden help',()=>{
+ const output=[],bridge=[],worker={postMessage(){},terminate(){}};
+ const guest=new BrowserZsh({createWorker:()=>worker,onTerminal:v=>output.push(v),onBridge:r=>bridge.push(r)});
+ guest.start();const serial=s=>worker.onmessage({data:{type:'serial',bytes:new TextEncoder().encode(s)}});
+ serial('PORTFOLIO_ZSH_');serial('READY\n');serial('my prompt> ');serial('a');serial('\r\x1b[2Kmy prompt> b\r\n');
+ serial('PORTFOLIO_BR');serial('IDGE '+Buffer.from('cats\0').toString('base64')+'\r\n');
+ serial('inspect (opt-in local diagnostics) / inspect location (browser permission)\r\n');
+ assert.equal(output.join(''),'my prompt> a\r\x1b[2Kmy prompt> b\r\n');
+ assert.deepEqual(bridge[0].args,['cats']);guest.close();
+});
+
+test('bounded VT display redraws cursor, tab alignment, erasure, reverse color and completion rows',async()=>{
+ const {TerminalScreen}=await import('../site/assets/zsh/display.js');
+ const painted=new Map(),removed=[];
+ const screen=new TerminalScreen({columns:80,rows:24,render:(id,cells,cursor)=>painted.set(id,{text:cells.map(c=>c.text).join(''),cursor,cells:cells.map(c=>({...c}))}),remove:id=>{removed.push(id);painted.delete(id)},clear:()=>painted.clear()});
+ screen.write('\x1b[?2004h');assert.equal(screen.bracketedPaste,true);screen.write('\x1b[?2004l');assert.equal(screen.bracketedPaste,false);
+ screen.write('prompt> cd al');screen.write('\r\x1b[2Kprompt> cd alpha');
+ assert.equal(painted.get(0).text,'prompt> cd alpha');
+ screen.write('\n\x1b[7malpha\x1b[0m  alpine\n');
+ screen.write('\x1b[A\r\x1b[2Kalpha  \x1b[7malpine\x1b[0m');
+ assert.equal(painted.get(1).text,'alpha  alpine');
+ assert.ok(painted.get(1).cells[7].classes.includes('pt-ansi-reverse'));
+ screen.write('\r\x1b[6C\x1b[P');assert.equal(painted.get(1).text,'alpha alpine');
+ screen.write('\r\x1b[2Kx\ty');assert.equal(painted.get(1).text,'x       y');
+ screen.write('\x1b]52;forbidden\x07');assert.equal(painted.get(1).text,'x       y');
+ screen.write('\x1b[2J');assert.equal(painted.get(0).text,'');
+ for(let i=0;i<100;i++)screen.write('bounded\n');
+ assert.ok(screen.lines.length<=24&&removed.length>0);
+});
+
+test('Unicode wide and combining characters preserve terminal columns and cursor overwrite',async()=>{
+ const {TerminalScreen}=await import('../site/assets/zsh/display.js');
+ const {columnWidth}=await import('../site/assets/zsh/width.js');
+ assert.equal(columnWidth('猫'),2);assert.equal(columnWidth('😺'),2);assert.equal(columnWidth('\u0301'),0);assert.equal(columnWidth('x'),1);
+ const screen=new TerminalScreen();
+ screen.write('猫😺e\u0301');assert.equal(screen.col,5);
+ assert.equal(screen.lines[0].cells.map(c=>c.text).join(''),'猫😺e\u0301');
+ screen.write('\r\x1b[4Cz');assert.equal(screen.lines[0].cells.map(c=>c.text).join(''),'猫😺z');
+});
