@@ -72,6 +72,7 @@ resource "aws_cloudformation_stack" "portfolio" {
     DemoOriginSecretArn = var.demo_origin_secret_arn
     AnycastIpListId     = var.anycast_ip_list_id
     EnableIPv6          = tostring(var.enable_ipv6)
+    HstsMode            = var.hsts_mode
   }
   lifecycle {
     precondition {

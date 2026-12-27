@@ -62,3 +62,13 @@ variable "enable_ipv6" {
   description = "Disable only for a pre-approved IPv4-only Anycast list."
   default     = true
 }
+
+variable "hsts_mode" {
+  type = string
+  default = "host-only"
+  description = "Only advance after all public/internal subdomains pass HTTPS audit; preload-ready does not submit to browser preload lists."
+  validation {
+    condition = contains(["host-only", "subdomains-5m", "subdomains-1w", "subdomains-1m", "preload-ready"], var.hsts_mode)
+    error_message = "Choose a reviewed HSTS rollout stage."
+  }
+}

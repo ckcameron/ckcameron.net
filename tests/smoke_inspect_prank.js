@@ -4,8 +4,8 @@ const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),http=require('node:http');
 const root=path.resolve(__dirname,'../site');
 const template=fs.readFileSync(path.join(__dirname,'../infrastructure/site.yaml'),'utf8');
-const code=template.split('  ViewerInspect:'+String.fromCharCode(10))[1].split('  DemoOriginRequest:'+String.fromCharCode(10))[0].split('      FunctionCode: |'+String.fromCharCode(10))[1]
- .split(String.fromCharCode(10)).map(line=>line.slice(8)).join(String.fromCharCode(10));
+const code=template.split('  ViewerInspect:'+String.fromCharCode(10))[1].split('  DemoOriginRequest:'+String.fromCharCode(10))[0].split('        - |'+String.fromCharCode(10))[1].split('        - HstsHeader:')[0]
+ .split(String.fromCharCode(10)).map(line=>line.slice(10)).join(String.fromCharCode(10)).replace('${HstsHeader}','max-age=31536000');
 const handler=vm.runInNewContext(code+String.fromCharCode(10)+'handler');
 const calls=[];
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.json':'application/json','.wasm':'application/wasm'};

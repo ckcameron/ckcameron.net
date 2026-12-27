@@ -1,0 +1,25 @@
+name: verify public portfolio transport
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - infrastructure/site.yaml
+      - infrastructure/verify-tls.sh
+      - .github/workflows/transport.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Direct public TLS handshake and headers for production www
+        shell: bash
+        run: |
+          openssl version
+          curl -V
+          infrastructure/verify-tls.sh www.ckcameron.net

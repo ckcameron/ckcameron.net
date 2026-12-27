@@ -46,7 +46,7 @@ aws cloudformation deploy --region "$edge_region" --stack-name "$stack" --templa
   --parameter-overrides "PrimaryBucketName=$primary_bucket" "PrimaryBucketDomain=$primary_domain" "BackupBucketName=$backup_bucket" "BackupBucketDomain=$backup_domain" \
     "DomainName=${PORTFOLIO_DOMAIN:-example.com}" "WwwAlias=www.${PORTFOLIO_DOMAIN:-example.com}" \
     "CertificateArn=${PORTFOLIO_CERT_ARN:-}" "Environment=$environment" \
-    "AnycastIpListId=${PORTFOLIO_ANYCAST_LIST_ID:-}" "EnableIPv6=${PORTFOLIO_IPV6:-true}" \
+    "AnycastIpListId=${PORTFOLIO_ANYCAST_LIST_ID:-}" "EnableIPv6=${PORTFOLIO_IPV6:-true}" "HstsMode=${PORTFOLIO_HSTS_MODE:-host-only}" \
     "DemoApiDomainName=${DEMO_API_HOST:-}" "DemoOriginSecretArn=${DEMO_ORIGIN_SECRET_ARN:-}" --no-fail-on-empty-changeset
 id=$(stack_output "$edge_region" "$stack" CloudFrontId)
 # Policy stacks avoid a cross-region dependency cycle and constrain both private origins to this distribution.
