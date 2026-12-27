@@ -15,6 +15,17 @@ class GuestTests(unittest.TestCase):
  def test_isolated_guest(self):
   s=(ASSETS/"worker.js").read_text();self.assertIn("net_device:{type:'none'}",s);self.assertNotIn("network_relay_url:",s);self.assertNotIn("filesystem:",s)
   self.assertIn("memory_size:128*1024*1024",s);self.assertIn("MAX_OUTPUT=512*1024",s);self.assertIn("su -s /bin/zsh guest",(ROOT/"scripts/zsh/init.sh").read_text())
+ def test_real_guest_only_and_no_idle_timer(self):
+  terminal=(ROOT/"site/assets/terminal.js").read_text()
+  client=(ASSETS/"client.js").read_text();worker=(ASSETS/"worker.js").read_text()
+  self.assertIn("form.hidden=state!=='ready'",terminal)
+  self.assertNotIn("SIMULATED SHELL",terminal)
+  self.assertNotIn("shell.execute(line)",terminal)
+  for forbidden in ("IDLE_TIMEOUT","LIFE_TIMEOUT","Guest idle for two minutes"):
+   self.assertNotIn(forbidden,client)
+  self.assertNotIn("MAX_LIFETIME_MS",worker)
+  self.assertIn("BOOT_TIMEOUT=90000",client)
+  self.assertIn("MAX_OUTPUT=512*1024",worker)
  def test_source_gate_and_bundle(self):
   self.assertIn("verify_zsh_release.py",(ROOT/"infrastructure/publish.sh").read_text())
   self.assertIn("../../downloads/portfolio-zsh-corresponding-source.tar",(ASSETS/"SOURCES.html").read_text())

@@ -1,7 +1,9 @@
 /* Untrusted guest serial bridge; only bounded, fixed arguments are translated
  * to the existing portfolio interpreter. No eval, arbitrary URLs or HTML. */
 const MAX_FRAME=700,MAX_PARTIAL=4096,MAX_BYTES=512,MAX_BRIDGES=32;
-const BOOT_TIMEOUT=90000,IDLE_TIMEOUT=120000,LIFE_TIMEOUT=600000;
+const BOOT_TIMEOUT=90000;
+// Exact old guest help line is an undisclosed Easter egg; preserve all other guest output.
+const HIDDEN_HELP="inspect (opt-in local diagnostics) / inspect location (browser permission)";
 const PREFIX='PORTFOLIO_BRIDGE ',READY='PORTFOLIO_ZSH_READY',EXIT='PORTFOLIO_ZSH_EXIT';
 const PAGES=new Set(['home','about','experience','career','skills','education','leadership','achievements','software','kagi','architecture','arch','deploy','commonwealth','advocacy','privacy','terminal']);
 const BRIDGE=new Set(['open','go','arch','architecture','deploy','cat','sudo','inspect','ports','guess','dice','coin','rps','kagi']);
@@ -85,37 +87,36 @@ export class BrowserZsh{
  }
  start(){
   if(this.worker)return;this.state='booting';this.bridges=0;this.onState(this.state);
-  this.decoder=new SerialDecoder({line:l=>this.line(l),partial:this.onPartial});let worker;
-  try{worker=this.createWorker(this.workerUrl);}catch(_){this.close('Real Zsh could not start in this browser. The simulator is still available.');return;}
+  this.decoder=new SerialDecoder({line:l=>this.line(l),partial:(value,segments)=>{if(value&&HIDDEN_HELP.startsWith(value))this.onPartial('',[]);else this.onPartial(value,segments);}});let worker;
+  try{worker=this.createWorker(this.workerUrl);}catch(_){this.close('Zsh could not start in this browser. Check WebAssembly support and retry.');return;}
   this.worker=worker;worker.onmessage=({data})=>{
    if(this.worker!==worker||!data)return;
    if(data.type==='serial'&&data.bytes instanceof Uint8Array&&data.bytes.length<=4096)this.decoder.push(data.bytes);
    else if(data.type==='error')this.close(String(data.message||'Guest error').slice(0,200));
   };
   worker.onerror=()=>{if(this.worker===worker)this.close('Guest emulator failed to load. Check asset availability and browser WebAssembly support.');};
-  this.timers.push(setTimeout(()=>{if(this.worker===worker&&this.state!=='ready')this.close('Real Zsh boot timed out; session discarded.');},BOOT_TIMEOUT),
-   setTimeout(()=>{if(this.worker===worker)this.close('Guest session reached its ten-minute limit; session discarded.');},LIFE_TIMEOUT));
+  this.timers.push(setTimeout(()=>{if(this.worker===worker&&this.state!=='ready')this.close('Zsh boot timed out; session discarded. Retry Start Zsh.');},BOOT_TIMEOUT));
  }
  line(line){
-  if(line===READY&&this.state==='booting'){this.state='ready';this.onState(this.state);this.noteInput();return;}
+  if(line===READY&&this.state==='booting'){this.state='ready';this.timers.forEach(clearTimeout);this.timers.length=0;this.onState(this.state);return;}
   if(line===EXIT&&this.worker){this.close('Guest exited; RAM session discarded.');return;}
   if(line.startsWith(PREFIX)){
    const request=decodeBridgeLine(line);
    if(request&&this.state==='ready'){if(++this.bridges<=MAX_BRIDGES)this.onBridge(request);else if(this.bridges===MAX_BRIDGES+1)this.onOutput('Browser-action quota exhausted. Native shell is still available.');}
    else this.onOutput('[ignored invalid browser-action request]');return;
   }
+  if(clean(line)===HIDDEN_HELP)return;
   this.onOutput(clean(line),ansiSegments(line));
  }
- noteInput(){clearTimeout(this.idle);this.idle=setTimeout(()=>this.close('Guest idle for two minutes; RAM session discarded.'),IDLE_TIMEOUT);}
  send(line){
   if(this.state!=='ready'||!this.worker||typeof line!=='string'||/[\x00-\x1f\x7f]/.test(line)||new TextEncoder().encode(line).length>MAX_BYTES)return false;
-  this.noteInput();this.worker.postMessage({type:'line',line});return true;
+  this.worker.postMessage({type:'line',line});return true;
  }
- interrupt(){if(this.state==='ready'&&this.worker){this.noteInput();this.worker.postMessage({type:'interrupt'});}}
+ interrupt(){if(this.state==='ready'&&this.worker){this.worker.postMessage({type:'interrupt'});}}
  pause(hidden){if(this.worker)this.worker.postMessage({type:hidden?'pause':'resume'});}
  close(reason='Guest stopped; RAM session discarded.'){
   const active=Boolean(this.worker||this.state!=='idle');this.worker?.terminate();this.worker=null;
-  this.timers.forEach(clearTimeout);this.timers.length=0;clearTimeout(this.idle);
+  this.timers.forEach(clearTimeout);this.timers.length=0;
   this.state='idle';this.decoder=null;this.onPartial('');if(active){this.onState('idle');this.onClose(reason);}
  }
 }

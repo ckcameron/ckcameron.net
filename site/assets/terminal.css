@@ -68,6 +68,7 @@
 .portfolio-terminal .pt-command { color: var(--pt-accent); font-weight: 650; margin-top: 10px !important; }
 .portfolio-terminal .pt-error { color: var(--pt-error); }
 .portfolio-terminal .pt-hint-output { color: var(--pt-muted); }
+.portfolio-terminal .pt-form[hidden] {display:none!important}
 .portfolio-terminal .pt-form {
   display: flex;
   align-items: center;

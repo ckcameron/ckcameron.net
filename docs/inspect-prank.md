@@ -1,4 +1,4 @@
-# Explicit visitor inspect and terminal prank
+# Visitor-invoked browser privacy and terminal media
 
 Type **inspect** in either terminal. In the real offline Zsh guest, the existing
 browser-action confirmation remains required: guest serial output cannot

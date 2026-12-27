@@ -13,9 +13,11 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await page.route(origin+'/api/inspect',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ip:'203.0.113.7'}),headers:{'Cache-Control':'private, no-store'}}));
  await page.goto(url,{waitUntil:'domcontentloaded'});
  const log=page.locator('#portfolio-terminal-log');
- const boot=async()=>{await page.getByRole('button',{name:'Start real Zsh'}).click();await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:95000});};
+ assert.equal(await page.locator('.pt-form').isVisible(),false);assert.doesNotMatch(await log.innerText(),/diagnostics|inspect/i);
+ const boot=async()=>{await page.getByRole('button',{name:'Start Zsh'}).click();await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:95000});};
  const send=async(line,pattern)=>{await page.locator('#portfolio-command').fill(line);await page.locator('.pt-form .pt-run').click();if(pattern)try{await page.waitForFunction(p=>Array.from(document.querySelectorAll('#portfolio-terminal-log .pt-output')).some(el=>new RegExp(p).test(el.textContent)),pattern,{timeout:25000});}catch(e){console.log(await log.innerText());throw e;}console.log('Zsh:',line);};
  await boot();await page.locator('.pt-log .pt-bg-33').first().waitFor({timeout:25000});
+ await send('help','exit \\(discard local VM\\)');assert.doesNotMatch(await log.innerText(),/opt-in local diagnostics|inspect location/);
  for(const [line,pattern] of [
  ['echo "VERSION=$ZSH_VERSION"','VERSION=5\\.9'],['whence -w omz p10k','p10k: function'],['print -r -- "$ZSH_THEME"','powerlevel10k/powerlevel10k'],['id','uid=1000\\(guest\\)'],['pwd','/home/guest'],
  ['a=hello; print -r -- ${a:u}','HELLO'],['printf "a\\nb\\n" | wc -l','2$'],
@@ -31,9 +33,9 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await send('inspect');await page.getByRole('button',{name:'Run browser action: inspect',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('Public-facing connection IP (CloudFront edge): 203.0.113.7'));
  await send('sudo');await page.locator('.pt-prank:not([hidden])').waitFor();assert.equal(await page.getByRole('button',{name:'Run browser action: sudo',exact:true}).count(),0);assert.equal(await page.locator('.pt-prank a, .pt-prank audio, .pt-prank iframe, dialog.pt-sudo').count(),0);await page.getByRole('button',{name:'Close',exact:true}).click();assert.equal(await page.locator('.pt-prank').isVisible(),false);assert.equal(await page.locator('#portfolio-command').evaluate(e=>e===document.activeElement),true);
  await send('echo ephemeral > ~/ephemeral.txt; cat ~/ephemeral.txt','ephemeral$');
- await page.getByRole('button',{name:'Stop real Zsh'}).click();await page.getByText('SIMULATED SHELL',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Stop Zsh'}).click();await page.getByText('ZSH / DISCONNECTED',{exact:true}).waitFor();
  await boot();await send('if [[ -e ~/ephemeral.txt ]]; then echo FAILED_PERSIST; else echo RAM_CLEAN; fi','RAM_CLEAN$');
- await send('exit');await page.getByText('SIMULATED SHELL',{exact:true}).waitFor();assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ await send('exit');await page.getByText('ZSH / DISCONNECTED',{exact:true}).waitFor();assert.equal(await page.locator('.pt-form').isVisible(),false);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  console.log('Verified real Zsh, non-root, native commands, loopback-only, constrained bridges, restart and exit.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

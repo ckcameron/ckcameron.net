@@ -58,13 +58,9 @@ const server=http.createServer((req,res)=>{
     await page.waitForURL('**/career.html');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),viewport.width);
     await page.goto(base+'/index.html');await page.waitForSelector('#portfolio-terminal[data-terminal-mounted=true]');
-    await page.locator('#portfolio-command').fill('whoami');
-    await page.getByRole('button',{name:'Run',exact:true}).click();
-    await page.waitForFunction(()=>Array.from(document.querySelectorAll('#portfolio-terminal-log .pt-output')).some(row=>row.textContent.includes('guest (public portfolio visitor)')));
-    await page.locator('#portfolio-command').fill('ls -a');await page.getByRole('button',{name:'Run',exact:true}).click();
-    await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('.cats'));
-    await page.locator('#portfolio-command').fill('cat .cats/byte.svg');await page.getByRole('button',{name:'Run',exact:true}).click();
-    await page.locator('.pt-cat-caption').filter({hasText:'Ayka'}).waitFor();
+    assert.equal(await page.locator('.pt-form').isVisible(),false);
+    await page.getByRole('button',{name:'Start Zsh',exact:true}).waitFor();
+    assert.doesNotMatch(await page.locator('#portfolio-terminal').innerText(),/inspect|diagnostics|simulated shell/i);
     if(viewport.width<1024)await page.getByRole('button',{name:'MENU +'}).click();
     const career=page.locator('button[data-cube-preview=career]');
     await career.focus();await page.keyboard.press('Enter');
