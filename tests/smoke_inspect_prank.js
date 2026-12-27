@@ -47,8 +47,20 @@ const server=http.createServer((req,res)=>{
     await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
     if(viewport.width<500){
       // Model the soft keyboard reducing the content viewport.
+      assert.notEqual(await input.evaluate(e=>e===document.activeElement),true,'mobile boot does not summon IME asynchronously');
+      await log.tap({position:{x:20,y:35}});
+      assert.equal(await input.evaluate(e=>e===document.activeElement),true,'trusted mobile tap focuses native keyboard');
+      await ready();
+      // insertText simulates soft keyboard/browser IME text input, not direct guest I/O.
+      await page.keyboard.insertText('echo MOBILE_KEYBOARD_OK');
+      await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('echo MOBILE_KEYBOARD_OK'),{},{timeout:60000});
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].some(el=>el.textContent.trim()==='MOBILE_KEYBOARD_OK'),{},{timeout:60000});
+      await ready();
       await page.setViewportSize({width:viewport.width,height:510});
-      await input.focus();await page.waitForTimeout(120);
+      await page.getByRole('button',{name:'Focus terminal keyboard',exact:true}).tap();
+      assert.equal(await input.evaluate(e=>e===document.activeElement),true,'explicit mobile keyboard fallback');
+      await page.waitForTimeout(120);
       const bounds=await input.boundingBox();assert.ok(bounds&&bounds.y>=0&&bounds.y+bounds.height<=510,'native prompt must fit reduced mobile viewport');
       await page.setViewportSize(viewport);
     }

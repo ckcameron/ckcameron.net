@@ -255,3 +255,36 @@ test('CloudFront inspect reflection uses trusted viewer IP only, rejects non-GET
   assert.equal(handler(event(undefined)).statusCode,503);
   assert.doesNotMatch(code,/console\.|request\.headers|fetch\(/);
 });
+
+
+test('terminal keyboard focus policy preserves desktop typing, touch gesture and unrelated controls',()=>{
+  const {keyboardEligible,keyboardFocusDecision,keyboardHint}=require('../site/assets/terminal.js');
+  const ready={state:'ready',visible:true,prank:false,hidden:false,coarse:false,target:'document',manual:false};
+  assert.equal(keyboardEligible(ready),true);
+  for(const change of [{state:'booting'},{visible:false},{prank:true},{hidden:true}]){
+    assert.equal(keyboardEligible({...ready,...change}),false);
+    assert.equal(keyboardFocusDecision({...ready,...change}),null);
+  }
+  assert.equal(keyboardFocusDecision(ready),'input');
+  assert.equal(keyboardFocusDecision({...ready,target:'log'}),'input');
+  assert.equal(keyboardFocusDecision({...ready,target:'start',manual:true}),'input');
+  assert.equal(keyboardFocusDecision({...ready,target:'start',manual:false}),null);
+  assert.equal(keyboardFocusDecision({...ready,target:'other',manual:true}),null);
+  assert.equal(keyboardFocusDecision({...ready,coarse:true}),null);
+  assert.equal(keyboardFocusDecision({...ready,state:'idle',target:'input',manual:true}),'start');
+  assert.equal(keyboardFocusDecision({...ready,state:'idle',target:'other',manual:true}),null);
+  assert.match(keyboardHint('ready',true),/Keyboard active/);
+  assert.match(keyboardHint('ready',false),/Click or tap/);
+  assert.match(keyboardHint('booting',false),/Booting/);
+  assert.match(keyboardHint('idle',false),/Start Zsh/);
+});
+
+test('native browser bridge never pretends simulated maintenance touched real fragments',async()=>{
+  const shell=new Shell();
+  await shell.execute('kagi sim start');
+  assert.match(await shell.execute('kagi sim scrub demo/missing'),/404 object not found/);
+  await shell.execute('kagi sim put demo/keyboard "ok"');
+  assert.match(await shell.execute('kagi sim repair demo/keyboard'),/no physical fragments or IO exist/);
+  assert.match(await shell.execute('kagi sim smoke'),/no real smoke test was run/);
+  await shell.execute('kagi sim stop');
+});

@@ -583,6 +583,29 @@
     }
   }
 
+  // Focus policy is evaluated independently of DOM event timing so both
+  // automatic and explicit focus paths have one auditable set of rules.
+  function keyboardEligible({state,visible,prank,hidden}){
+    if(state!=='ready')return false;
+    if(!visible||prank||hidden)return false;
+    return true;
+  }
+  function keyboardFocusDecision({state,visible,prank,hidden,coarse,target,manual}){
+    if(!visible||prank||hidden)return null;
+    if(state==='idle'&&manual&&['input','log','start'].includes(target))return 'start';
+    if(state!=='ready'||coarse)return null;
+    if(['document','log'].includes(target))return 'input';
+    if(manual&&target==='start')return 'input';
+    return null;
+  }
+  function keyboardHint(state,active){
+    if(state==='ready'){
+      return active?'Keyboard active · native Tab and arrows · Shift+Esc releases focus · Ctrl-C interrupts · exit discards':
+        'Click or tap the terminal to type · Oh My Zsh + Spaceship · native Tab and arrows · Shift+Esc releases focus';
+    }
+    if(state==='booting')return 'Booting Linux locally (about 26 MiB downloads). No server shell or visitor uploads.';
+    return 'Start Zsh to launch a new offline Linux guest. No remote shell or persistent state.';
+  }
   function mount(root, scriptUrl){
     if(!root||root.dataset.terminalMounted==='true')return;
     root.dataset.terminalMounted='true';
@@ -608,12 +631,16 @@
     // inside the serial display, never a separate visible command form.
     const input=make('textarea','pt-key-capture');input.id='portfolio-command';input.rows=1;
     input.autocomplete='off';input.autocapitalize='off';input.spellcheck=false;input.disabled=true;input.hidden=true;
+    input.setAttribute('autocorrect','off');input.setAttribute('inputmode','text');input.setAttribute('enterkeyhint','enter');
     input.setAttribute('aria-label','Zsh terminal keyboard');input.setAttribute('aria-describedby','portfolio-terminal-hint');
     log.append(input);
     const keybar=make('div','pt-native-keys');keybar.hidden=true;
     keybar.setAttribute('aria-label','Terminal keys');
+    const keyboardButton=make('button','pt-chip pt-keyboard-focus','Type');
+    keyboardButton.type='button';keyboardButton.setAttribute('aria-label','Focus terminal keyboard');
+    keyboardButton.addEventListener('click',()=>focusInput());keybar.append(keyboardButton);
     for(const [key,text,label] of [['Tab','Tab','Complete command'],['ArrowUp','↑','Up / history'],['ArrowDown','↓','Down / history'],['ArrowLeft','←','Left'],['ArrowRight','→','Right'],['Escape','Esc','Escape'],['Backspace','⌫','Backspace'],['Enter','↵','Enter']]){
-      const button=make('button','pt-chip',text);button.type='button';button.setAttribute('aria-label',label);button.addEventListener('click',()=>{sendKey(key);if(!prankOpen)input.focus();});keybar.append(button);
+      const button=make('button','pt-chip',text);button.type='button';button.setAttribute('aria-label',label);button.addEventListener('click',()=>{sendKey(key);focusInput();});keybar.append(button);
     }
     const hint=make('p','pt-hint','The local Zsh guest boots automatically when the terminal face opens. No remote shell or persistent state.');
     hint.id='portfolio-terminal-hint';
@@ -737,7 +764,7 @@
       if(!prankOpen)return;
       prankOpen=false;prank.hidden=true;resetPrankMedia();
       for(const [el,inert] of savedInert)el.inert=inert;savedInert.clear();
-      input.focus();
+      focusInput();
     }
     function showSudo(){
       if(prankOpen)return;
@@ -761,6 +788,23 @@
     let autoAttempted=false,focusAfterBoot=false;
     const cube=root.closest('#portfolio-cube');
     const terminalVisible=()=>!cube||cube.dataset.activeFace==='home';
+    const coarsePointer=()=>matchMedia('(pointer:coarse)').matches||matchMedia('(hover:none)').matches;
+    function focusInput(){
+      if(!keyboardEligible({state:zshState,visible:terminalVisible(),prank:prankOpen,hidden:document.hidden}))return false;
+      // The capture stays in the real terminal viewport. Desktop pointer focus
+      // must happen after the click's default action, not only on pointerdown.
+      // Touch uses a synchronous trusted click so mobile browsers can open the IME.
+      input.focus({preventScroll:true});
+      return document.activeElement===input;
+    }
+    function showKeyboardFocus(){
+      const active=document.activeElement===input&&zshState==='ready';
+      root.classList.toggle('pt-keyboard-focused',active);
+      keyboardButton.textContent=active?'Typing':'Type';
+      hint.textContent=keyboardHint(zshState,active);
+    }
+    input.addEventListener('focus',showKeyboardFocus);
+    input.addEventListener('blur',showKeyboardFocus);
     const rows=new Map();
     function clearNativeRows(){for(const row of rows.values())row.remove();rows.clear();}
     function renderRow(id,cells,cursor){
@@ -803,11 +847,16 @@
       startZsh.textContent=active?'Stop Zsh':'Start Zsh';
       startZsh.setAttribute('aria-pressed',String(active));interruptZsh.hidden=state!=='ready';
       input.hidden=state!=='ready';input.disabled=state!=='ready';keybar.hidden=state!=='ready';
-      hint.textContent=state==='ready'?'Oh My Zsh + Spaceship · 256 MiB guest · native Tab and arrows · Shift+Esc leaves keyboard focus · Ctrl-C interrupts · exit discards':
-        active?'Booting Linux locally (about 26 MiB downloads). No server shell or visitor uploads.':
-        'Start Zsh to launch a new offline Linux guest. No remote shell or persistent state.';
-      draft='';draftKnown=true;
-      if(!prankOpen&&terminalVisible()&&focusAfterBoot){if(state==='ready')input.focus();else if(state==='idle')startZsh.focus();}
+      draft='';draftKnown=true;showKeyboardFocus();
+      const focused=document.activeElement;
+      // On a directly opened desktop Home face, the terminal is the primary
+      // interaction. Do not steal focus from navigation links or other buttons,
+      // and never summon the mobile keyboard asynchronously during VM boot.
+      const target=focused===document.body||focused===document.documentElement?'document':
+        focused===log?'log':focused===startZsh?'start':focused===input?'input':'other';
+      const decision=keyboardFocusDecision({state,visible:terminalVisible(),prank:prankOpen,hidden:document.hidden,coarse:coarsePointer(),target,manual:focusAfterBoot});
+      if(decision==='input')focusInput();
+      else if(decision==='start')startZsh.focus();
     }
     function discardGuestBrowserState(){
       if(guestShell){guestShell.sim.stop();guestShell.live.closeOnPageHide();guestShell=null;}
@@ -862,7 +911,7 @@
       if(zshState!=='idle')return stopZsh();
       void launchZsh(true);
     });
-    interruptZsh.addEventListener('click',()=>{if(sendKey('Ctrl+C'))input.focus();});
+    interruptZsh.addEventListener('click',()=>{if(sendKey('Ctrl+C'))focusInput();});
 
     // Direct keyboard input is delivered as actual serial text/keys, not
     // local command history or browser-side completion.
@@ -892,8 +941,18 @@
       else if(event.shiftKey&&key==='Tab')key='Shift+Tab';
       if(sendKey(key)){event.preventDefault();event.stopPropagation();}
     });
-    log.addEventListener('pointerdown',event=>{
-      if(zshState==='ready'&&!prankOpen&&!event.target.closest('button,a,textarea'))input.focus();
+    log.addEventListener('focus',()=>{
+      // Tab focus entering the output should lead to the inline keyboard.
+      // On touch, wait for the trusted click to open the virtual keyboard.
+      if(!coarsePointer())focusInput();
+    });
+    log.addEventListener('click',event=>{
+      if(event.target.closest('button,a,textarea,video'))return;
+      if(zshState==='booting'){focusAfterBoot=true;return;}
+      const selection=window.getSelection();
+      // Preserve normal native text selection in the output.
+      if(selection&&!selection.isCollapsed&&log.contains(selection.anchorNode))return;
+      focusInput();
     });
     root.replaceChildren(header,log,keybar,hint,sourceNotice,prank);
     append(BANNER,'pt-banner');
@@ -911,7 +970,7 @@
     document.addEventListener('visibilitychange',()=>{zsh?.pause(document.hidden);maybeAutoStart();});
 
   }
-  const exported={Shell,Simulation,LiveDemo,tokenize,resolvePath,kagiRequest,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,COMMANDS,PAGES};
+  const exported={Shell,Simulation,LiveDemo,tokenize,resolvePath,kagiRequest,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,keyboardEligible,keyboardFocusDecision,keyboardHint,COMMANDS,PAGES};
   if(typeof module!=='undefined'&&module.exports)module.exports=exported;
   if(typeof document!=='undefined'){
     const scriptUrl=document.currentScript?.src;
