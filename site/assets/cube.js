@@ -17,13 +17,19 @@
     const page=filename(url),hash=url.hash;
     if(url.origin!==location.origin||!url.pathname.startsWith(base.pathname)||!/^[a-z0-9-]+\.html$/.test(page))return null;
     const key=hash.startsWith('#face=')?hash.slice(6):null;
+    if(page==='index.html'&&key==='calendar')return {face:'profile',page:'calendar.html',anchor:''};
     if(page==='index.html'&&keys.includes(key))return {face:key,page:null,anchor:''};
-    if(page==='index.html'||page==='terminal.html')return {face:'home',page:null,anchor:''};
-    if(page==='calendar.html')return {face:'calendar',page:null,anchor:''};
-    if(page==='about.html'||page==='privacy.html')return {face:'profile',page,anchor:hash};
-    if(page==='advocacy.html')return {face:'community',page,anchor:hash};
+    if(page==='index.html')return {face:'profile',page:null,anchor:hash};
+    if(page==='terminal.html')return {face:'home',page:null,anchor:hash};
+    if(page==='calendar.html')return {face:'profile',page,anchor:hash};
+    if(page==='about.html')return {face:'personal',page:null,anchor:hash};
+    if(page==='privacy.html')return {face:'profile',page,anchor:hash};
+    if(page==='advocacy.html')return {face:'community',page:null,anchor:hash};
+    if(page==='commonwealth.html')return {face:'community',page,anchor:hash};
+    if(page==='software.html')return {face:'software',page:null,anchor:hash};
+    if(page==='career.html')return {face:'career',page:null,anchor:hash};
     if(page==='architecture.html'||/^software(?:-[a-z0-9-]+)?\.html$/.test(page))return {face:'software',page,anchor:hash};
-    if(/^(career(?:-[a-z0-9-]+)?|case-[a-z0-9-]+|leadership|education|achievements|skills)\.html$/.test(page))return {face:'career',page,anchor:hash};
+    if(/^(career(?:-[a-z0-9-]+)?|case-[a-z0-9-]+|leadership|education|achievements|skills|services)\.html$/.test(page))return {face:'career',page,anchor:hash};
     return null;
   }
   function select(key,focus=false){
@@ -54,7 +60,7 @@
     if(element)requestAnimationFrame(()=>element.scrollIntoView({block:'start',behavior:'instant'}));
   }
   function faceURL(key){
-    return new URL(key==='home'?'index.html':'index.html#face='+key,base);
+    return new URL(key==='home'?'terminal.html':key==='profile'?'index.html':'index.html#face='+key,base);
   }
   async function navigate(url,{push=true,focus=false}={}){
     const target=route(url);if(!target)return false;
@@ -62,6 +68,7 @@
     const face=faceMap.get(target.face);
     if(!target.page){
       showOverview(target.face);
+      anchorTo(face,target.anchor);
       if(push)history.pushState({},'',url.href);
       document.title='CK Cameron Media, LLC';
       if(focus)controls[keys.indexOf(target.face)].focus();

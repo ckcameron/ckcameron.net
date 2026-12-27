@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-26T22:28:07.107732+00:00",
+  "checked_at": "2026-12-27T18:56:39.431056+00:00",
   "statuses": {
     "GitHub": "current",
     "CommonWealth": "current",
@@ -10,10 +10,108 @@
   "entries": [
     {
       "source": "GitHub",
+      "title": "Pull request opened",
+      "date": "2026-12-27T18:42:23+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/11",
+      "detail": "ckcameron/ckcameron.net \u00b7 opened"
+    },
+    {
+      "source": "GitHub",
       "title": "Pull request merged",
-      "date": "2026-12-26T21:56:16+00:00",
-      "url": "https://github.com/ckcameron/kagi-object-store/pull/40",
-      "detail": "ckcameron/kagi-object-store \u00b7 merged"
+      "date": "2026-12-27T18:37:54+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/10",
+      "detail": "ckcameron/ckcameron.net \u00b7 merged"
+    },
+    {
+      "source": "GitHub",
+      "title": "Fix actual physical keyboard and touch focus in native Zsh (#10)",
+      "date": "2026-12-27T18:37:54+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/commit/49f0da319b8abe551dbd519fd7c52ca2c19cd132",
+      "detail": "ckcameron/ckcameron.net \u00b7 latest commit"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request merged",
+      "date": "2026-12-27T17:45:06+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/9",
+      "detail": "ckcameron/ckcameron.net \u00b7 merged"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request closed",
+      "date": "2026-12-27T17:12:03+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/8",
+      "detail": "ckcameron/ckcameron.net \u00b7 closed"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request merged",
+      "date": "2026-12-27T16:08:12+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/7",
+      "detail": "ckcameron/ckcameron.net \u00b7 merged"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request merged",
+      "date": "2026-12-27T15:55:32+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/6",
+      "detail": "ckcameron/ckcameron.net \u00b7 merged"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request merged",
+      "date": "2026-12-27T15:36:43+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/5",
+      "detail": "ckcameron/ckcameron.net \u00b7 merged"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request merged",
+      "date": "2026-12-27T15:36:00+00:00",
+      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/pull/101",
+      "detail": "CommonWealth-Collective/CommonWealth-Collective \u00b7 merged"
+    },
+    {
+      "source": "GitHub",
+      "title": "Observe QUIC, hybrid TLS, and session-ID resumption (#101)",
+      "date": "2026-12-27T15:36:00+00:00",
+      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commit/bb70fcc3ef8ee097bb6e34ef039b55a612bcdbf3625f654ead92509dd23f4da6",
+      "detail": "CommonWealth-Collective/CommonWealth-Collective \u00b7 latest commit"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request merged",
+      "date": "2026-12-27T15:17:18+00:00",
+      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/pull/100",
+      "detail": "CommonWealth-Collective/CommonWealth-Collective \u00b7 merged"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request merged",
+      "date": "2026-12-27T15:14:12+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/4",
+      "detail": "ckcameron/ckcameron.net \u00b7 merged"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request closed",
+      "date": "2026-12-27T15:10:31+00:00",
+      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/pull/99",
+      "detail": "CommonWealth-Collective/CommonWealth-Collective \u00b7 closed"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request merged",
+      "date": "2026-12-27T15:08:39+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/3",
+      "detail": "ckcameron/ckcameron.net \u00b7 merged"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request merged",
+      "date": "2026-12-27T14:32:44+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/1",
+      "detail": "ckcameron/ckcameron.net \u00b7 merged"
     },
     {
       "source": "GitHub",
@@ -24,199 +122,87 @@
     },
     {
       "source": "GitHub",
-      "title": "Pull request merged",
-      "date": "2026-12-26T21:36:56+00:00",
-      "url": "https://github.com/ckcameron/kagi-object-store/pull/39",
-      "detail": "ckcameron/kagi-object-store \u00b7 merged"
-    },
-    {
-      "source": "GitHub",
-      "title": "Pull request merged",
-      "date": "2026-12-26T18:44:10+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/pull/97",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective \u00b7 merged"
-    },
-    {
-      "source": "GitHub",
-      "title": "Consolidate navigation, restore founder headshot and enforce privacy-first profiles (#97)",
-      "date": "2026-12-26T18:44:10+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commit/7c534318d8102c0678a454a946c9c1c8abd9a2ab47aa3c2d905bf1469fb06f55",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective \u00b7 latest commit"
-    },
-    {
-      "source": "GitHub",
-      "title": "Pull request merged",
-      "date": "2026-12-26T15:24:49+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/pull/96",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective \u00b7 merged"
-    },
-    {
-      "source": "GitHub",
-      "title": "Pull request merged",
-      "date": "2026-12-26T13:52:06+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/pull/95",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective \u00b7 merged"
-    },
-    {
-      "source": "GitHub",
-      "title": "Pull request merged",
-      "date": "2026-12-26T13:17:38+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/pull/94",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective \u00b7 merged"
-    },
-    {
-      "source": "GitHub",
-      "title": "Pull request merged",
-      "date": "2026-12-26T13:17:25+00:00",
-      "url": "https://github.com/ckcameron/kagi-object-store/pull/38",
-      "detail": "ckcameron/kagi-object-store \u00b7 merged"
-    },
-    {
-      "source": "GitHub",
-      "title": "Pull request closed",
-      "date": "2026-12-26T09:56:24+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/pull/93",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective \u00b7 closed"
-    },
-    {
-      "source": "GitHub",
-      "title": "Pull request closed",
-      "date": "2026-12-26T09:45:17+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/pull/92",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective \u00b7 closed"
-    },
-    {
-      "source": "GitHub",
       "title": "Repository update \u00b7 CommonWealth-Collective",
-      "date": "2026-12-26T08:45:38+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/fb51fa2c9dbb087a09f2011bc53bc43e3ed2461788d742c43ff3c6c6b5ab4ac8",
+      "date": "2026-12-26T13:17:39+00:00",
+      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/344da4faf517f0e801e6c6de192e150a813d6409c4ca27589b5ae32493379f61",
       "detail": "CommonWealth-Collective/CommonWealth-Collective"
     },
     {
       "source": "GitHub",
       "title": "Repository update \u00b7 CommonWealth-Collective",
-      "date": "2026-12-26T08:45:13+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/3384475ffc95d69c8dc18de99e874466770900f017b7dc93af507111a071cd59",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective"
-    },
-    {
-      "source": "GitHub",
-      "title": "Repository update \u00b7 CommonWealth-Collective",
-      "date": "2026-12-26T08:44:57+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/b74ab7505207b97dbcf0bc162c7b1985a1cb39372e3f79147347c3acbe9cf0e0",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective"
-    },
-    {
-      "source": "GitHub",
-      "title": "Repository update \u00b7 CommonWealth-Collective",
-      "date": "2026-12-26T08:44:38+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/e8fe1d67d56b077dfc744ded1d9b7fb384c948017f86e3503edafcf1e06a01ac",
+      "date": "2026-12-26T08:44:18+00:00",
+      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/96ddc8aad5d356c38d04568481becfb1de93ccce803e44f9de8448442cb14629",
       "detail": "CommonWealth-Collective/CommonWealth-Collective"
     },
     {
       "source": "GitHub",
       "title": "Repository update \u00b7 kagi-object-store",
-      "date": "2026-12-26T06:46:31+00:00",
-      "url": "https://github.com/ckcameron/kagi-object-store/commits/2449e4b6a0f78124bae1354e804a722ac6804010",
+      "date": "2026-12-26T07:33:10+00:00",
+      "url": "https://github.com/ckcameron/kagi-object-store/commits/9bb3d87f3e2a1b33cbb2b4bd9925c4359731b02d",
       "detail": "ckcameron/kagi-object-store"
     },
     {
       "source": "GitHub",
       "title": "Repository update \u00b7 kagi-object-store",
-      "date": "2026-12-26T06:42:44+00:00",
-      "url": "https://github.com/ckcameron/kagi-object-store/commits/ecaca9baaccacadeac7bdf4e83e77e3397eef8a4",
-      "detail": "ckcameron/kagi-object-store"
-    },
-    {
-      "source": "GitHub",
-      "title": "Repository update \u00b7 kagi-object-store",
-      "date": "2026-12-26T06:40:16+00:00",
-      "url": "https://github.com/ckcameron/kagi-object-store/commits/b5ae296ec4774daa7a95add3387dc5a09f11c933",
+      "date": "2026-12-26T07:03:58+00:00",
+      "url": "https://github.com/ckcameron/kagi-object-store/commits/568d19f8ac5d8dca9a0f0e54a9f60f3a0f709369",
       "detail": "ckcameron/kagi-object-store"
     },
     {
       "source": "GitHub",
       "title": "Repository update \u00b7 CommonWealth-Collective",
-      "date": "2026-12-26T06:20:59+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/d5a188d73e4c4e850a61d4d67adc4f425ff786e34b2e58429422ac333a206ccd",
+      "date": "2026-12-26T06:44:28+00:00",
+      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/25a816c7f41da2a094b2a0a67439ad1990051f9dd9e01d683e62de61ef31ae62",
       "detail": "CommonWealth-Collective/CommonWealth-Collective"
     },
     {
       "source": "GitHub",
       "title": "Repository update \u00b7 CommonWealth-Collective",
-      "date": "2026-12-26T06:16:01+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/bacbe30d55300e6e4801c6ac231e53ace9067c5e333179cac6b325cee21415ea",
+      "date": "2026-12-26T06:37:31+00:00",
+      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/ce5d6f0eede05cc7df753e1a8ff0900ac3b6855edac94060d0c3e1c34f26db77",
       "detail": "CommonWealth-Collective/CommonWealth-Collective"
     },
     {
       "source": "GitHub",
       "title": "Repository update \u00b7 CommonWealth-Collective",
-      "date": "2026-12-26T05:50:40+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/1ce7d1ffc8253119b981aa56676dd16e71dcef128e216da49c350ace79a98a4f",
+      "date": "2026-12-26T06:11:03+00:00",
+      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/0cff1a10933ccbd434491e0222e3d64b401003f912b3b2b6c1db71d1b6b72461",
       "detail": "CommonWealth-Collective/CommonWealth-Collective"
     },
     {
       "source": "GitHub",
       "title": "Repository update \u00b7 CommonWealth-Collective",
-      "date": "2026-12-26T04:03:57+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/89a27b60a7968370c22031887f1dfca40d190d88fdd72c318e18056612bc99a6",
+      "date": "2026-12-26T03:57:38+00:00",
+      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/c28603653c92051cd78b68e1a7686c0a82d467ec12a28bc0719d4a76a0d77edf",
       "detail": "CommonWealth-Collective/CommonWealth-Collective"
     },
     {
       "source": "GitHub",
-      "title": "Repository update \u00b7 CommonWealth-Collective",
-      "date": "2026-12-26T03:43:51+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/8a3ea269986783f7ced1b0e6db3c5d04ec4bad478e998c14342ad517752c2f9a",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective"
+      "title": "Consolidate prototype into XNU runtime and FKI provider KLDs (#2)",
+      "date": "2026-12-07T01:11:48+00:00",
+      "url": "https://github.com/ckcameron/XNUBSD/commit/4aa11bc99bc961c3fea099dde4066517cd45a96fc8e2c2dcd66623adff970999",
+      "detail": "ckcameron/XNUBSD \u00b7 latest commit"
     },
     {
       "source": "GitHub",
-      "title": "Repository update \u00b7 kagi-object-store",
-      "date": "2026-12-26T02:33:55+00:00",
-      "url": "https://github.com/ckcameron/kagi-object-store/commits/638593a517694482ce684a2bdfb09dc0c9db97e6",
-      "detail": "ckcameron/kagi-object-store"
+      "title": "linuxulator: implement Linux futex2 wake, wait, waitv, and requeue syscalls (#1)",
+      "date": "2026-12-07T01:10:06+00:00",
+      "url": "https://github.com/ckcameron/freebsd-src/commit/f65a1b3fdad35647c6bacedbb0ab6dc6cf4dfdf9",
+      "detail": "ckcameron/freebsd-src \u00b7 latest commit"
     },
     {
       "source": "GitHub",
-      "title": "Repository update \u00b7 CommonWealth-Collective",
-      "date": "2026-12-25T22:24:45+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/6f0a976be724998e44cde8f4a4ce5398ea1a12813857b7486d808e92e3015be9",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective"
+      "title": "Use the GitHub social preview in the README (#7)",
+      "date": "2026-11-13T20:25:17+00:00",
+      "url": "https://github.com/ckcameron/spamalot/commit/f7378718613046b6467bc4466c492dd66ca633d5",
+      "detail": "ckcameron/spamalot \u00b7 latest commit"
     },
     {
       "source": "GitHub",
-      "title": "Repository update \u00b7 CommonWealth-Collective",
-      "date": "2026-12-25T22:11:56+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/8d9a048515890ee81ca2a4e98724c14c49e1d573986844d03708788f400b052c",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective"
-    },
-    {
-      "source": "GitHub",
-      "title": "Repository update \u00b7 CommonWealth-Collective",
-      "date": "2026-12-25T22:09:51+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/f1bd70449c5d2e976a9982452e308bc933d7bf7e8abdc8491b859f80223f0c64",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective"
-    },
-    {
-      "source": "GitHub",
-      "title": "Repository update \u00b7 kagi-object-store",
-      "date": "2026-12-25T21:52:34+00:00",
-      "url": "https://github.com/ckcameron/kagi-object-store/commits/5423539019d338baabe2007d2367cda013ce41b5",
-      "detail": "ckcameron/kagi-object-store"
-    },
-    {
-      "source": "GitHub",
-      "title": "Repository update \u00b7 kagi-object-store",
-      "date": "2026-12-25T15:26:07+00:00",
-      "url": "https://github.com/ckcameron/kagi-object-store/commits/b783ab2a75d7dc5194b8e77e183adb77d10f61bc",
-      "detail": "ckcameron/kagi-object-store"
-    },
-    {
-      "source": "GitHub",
-      "title": "Repository update \u00b7 CommonWealth-Collective",
-      "date": "2026-12-25T04:53:27+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/71b2186f1bd9bf197189018ff3de010b664dd301d0fa5313f09d6fb8bc18b991",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective"
+      "title": "Ignore received PTR and local DNS records (#12)",
+      "date": "2026-11-13T18:47:01+00:00",
+      "url": "https://github.com/ckcameron/python-blocklists/commit/545667c4d489ff81141fe53faa88b256698c63ff",
+      "detail": "ckcameron/python-blocklists \u00b7 latest commit"
     }
   ],
   "events": []
