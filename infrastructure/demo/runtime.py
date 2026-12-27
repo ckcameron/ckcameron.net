@@ -66,16 +66,15 @@ class NativeRuntime:
         self.leader=None
 
     def start(self,notice=lambda _message:None):
-        notice("Loading the validated seven-node CPU placement plan (42 directory-backed disks).")
         if any(STATE.iterdir()):
             raise RuntimeError("Demo task state directory must be new and empty")
-        notice("Generating fresh private cluster admission, metadata, TLS and ML-DSA identity keys.")
+        notice("plan-loaded")
         subprocess.run(["/bin/sh","/usr/local/bin/kagi-demo-bootstrap",*self.hosts],
                        check=True,timeout=30,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         join=self.module.read_text(STATE/"join.b64")
         join_hash=self.module.read_text(STATE/"join.hash")
         metadata=self.module.read_text(STATE/"metadata.b64")
-        notice("Creating isolated per-node configurations and directory-backed storage; no physical disks.")
+        notice("identities-created")
         for node,host in self.hosts.items():
             directory=STATE/node
             for disk in host["disks"]:
@@ -85,7 +84,7 @@ class NativeRuntime:
             (directory/"password").unlink(missing_ok=True)
         for name in ("join.b64","join.hash","metadata.b64","password"):
             (STATE/name).unlink(missing_ok=True)
-        notice("Launching seven real Kagi daemon processes on distinct loopback HTTPS ports.")
+        notice("storage-configured")
         for node in self.hosts:
             # Never expose config, credentials or untrusted error output to
             # visitors or persistent CloudWatch Logs. Daemon stderr is local.
@@ -93,12 +92,12 @@ class NativeRuntime:
                 proc=subprocess.Popen([KAGI,"--config",str(STATE/node/"node.yaml"),"serve"],
                     stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
                 self.processes.append(proc)
-        notice("Waiting for stable Raft leader, all seven voters and validated metadata failure budget.")
+        notice("daemons-launched")
         self.leader,self.endpoints=self.demo.ready(timeout=55)
         # Readiness requires both stable agreement and a real object round trip.
-        notice("Testing a real committed PUT, byte-identical GET and logical DELETE/404.")
+        notice("quorum-verified")
         self.smoke()
-        notice("Verified smoke and quorum; collecting live status.")
+        notice("object-smoke-verified")
         return self.status()
 
     def ensure_live(self):

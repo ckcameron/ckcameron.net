@@ -288,3 +288,34 @@ test('native browser bridge never pretends simulated maintenance touched real fr
   assert.match(await shell.execute('kagi sim smoke'),/no real smoke test was run/);
   await shell.execute('kagi sim stop');
 });
+
+test('startup stage history rejects forged/reordered/regressive data',()=>{
+  const {validatedStages,verifiedProvenance,STARTUP_IDS}=require('../site/assets/terminal.js');
+  const stages=STARTUP_IDS.map((id,i)=>({id,elapsedSeconds:i}));
+  assert.deepEqual(validatedStages(stages),stages);
+  assert.equal(validatedStages(stages.slice(0,1),stages),null);
+  assert.equal(validatedStages([{id:'ready',elapsedSeconds:0}]),null);
+  assert.equal(validatedStages([{id:'admitted',elapsedSeconds:0,raw:'secret'}]),null);
+  assert.equal(validatedStages([...stages,{id:'ready',elapsedSeconds:9}]),null);
+  assert.equal(verifiedProvenance({mode:'prebuilt',sourceRevision:'a'.repeat(40),imageDigest:'sha256:'+'b'.repeat(64)}).sourceRevision,'a'.repeat(40));
+  assert.equal(verifiedProvenance({mode:'build',sourceRevision:'a'.repeat(40),imageDigest:'sha256:'+'b'.repeat(64)}),null);
+});
+test('live startup retains observed stages through skipped polls and stops animation on close',async()=>{
+  const {STARTUP_IDS}=require('../site/assets/terminal.js');
+  let count=1;
+  const messages=[];
+  const fetch=async(path,opts)=>{
+    if(path.endsWith('/health'))return res(200,{enabled:true});
+    const fields={sessionId:'abc123',token:'test-token',state:'starting',expiresAt:2000,startupStages:STARTUP_IDS.slice(0,count).map((id,i)=>({id,elapsedSeconds:i}))};
+    if(path.endsWith('/sessions'))return res(202,fields);
+    if(path.endsWith('/close'))return res(202,{state:'closing'});
+    return res(200,fields);
+  };
+  const client=new LiveDemo('/api/demo',x=>messages.push(x),{fetch,now:()=>1000});
+  try{
+    await client.start();count=5;await client.poll();await client.poll();
+    assert.equal(messages.filter(m=>m.startupProgress).length,2);
+    assert.equal(messages.at(-1).startupProgress.stages.length,5);
+    await client.stop();assert.equal(messages.at(-1).startupProgress.state,'ended');
+  }finally{client.clearSession();}
+});

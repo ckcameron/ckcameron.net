@@ -49,15 +49,31 @@ class Worker:
         self.expires=int(row["expiresAt"])
         threading.Thread(target=self.watch,daemon=True).start()
         try:
-            def notice(message):
-                if not self.store.change(row,{"output":safe_output(message)},
-                    "#state = :starting AND expiresAt > :now AND idleUntil > :now",
+            # Every write is guarded by the exact session, state, previous history
+            # and both leases. A rolling upgrade can temporarily pair old broker/new worker.
+            history=row.get("startupStages")
+            if history is None:
+                history=extend_startup([], "admitted", 0)
+                if not self.store.change(row,{"startupStages":history},
+                    "#state = :starting AND attribute_not_exists(#stages) AND expiresAt > :now AND idleUntil > :now",
                     {":starting":"starting",":now":int(self.clock())}):
-                    raise RuntimeError("Startup lease ended")
+                    return
+            def notice(stage):
+                nonlocal history
+                updated=extend_startup(history,stage,self.clock()-int(row["createdAt"]))
+                if updated==history:
+                    return
+                if not self.store.change(row,{"startupStages":updated,"output":STAGE_LABELS[stage]},
+                    "#state = :starting AND #stages = :previous AND expiresAt > :now AND idleUntil > :now",
+                    {":starting":"starting",":previous":history,":now":int(self.clock())}):
+                    raise RuntimeError("Startup lease or history changed")
+                history=updated
+            notice("worker-started")
             result=self.runtime.start(notice)
-            if not self.store.change(row,{"state":"ready","output":safe_output(result)},
-                        "#state = :starting AND expiresAt > :now AND idleUntil > :now",
-                        {":starting":"starting",":now":int(self.clock())}):
+            ready=extend_startup(history,"ready",self.clock()-int(row["createdAt"]))
+            if not self.store.change(row,{"state":"ready","output":safe_output(result),"startupStages":ready},
+                        "#state = :starting AND #stages = :previous AND expiresAt > :now AND idleUntil > :now",
+                        {":starting":"starting",":previous":history,":now":int(self.clock())}):
                 return
             while not self.stop.wait(1):
                 row=self.row()
@@ -97,7 +113,7 @@ def main():
         timer=threading.Timer(100,lambda:os._exit(1))
         timer.daemon=True
         timer.start()
-        try: print(runtime.start(lambda message: print(message,flush=True))); print(runtime.smoke())
+        try: print(runtime.start(lambda stage: print(STAGE_LABELS[stage],flush=True))); print(runtime.smoke())
         finally: runtime.close(); timer.cancel()
         return
     if len(sys.argv)!=1: raise SystemExit("Invalid worker invocation")

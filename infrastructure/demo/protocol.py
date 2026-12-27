@@ -19,6 +19,43 @@ KEY_RE = re.compile(r"^demo/[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{43}$")
 COMMANDS = {"status", "put", "get", "delete", "scrub", "repair", "smoke", "import", "download"}
 TERMINAL = {"closing", "closed", "failed"}
+# Fixed stage IDs only; no user values or arbitrary build output.
+STARTUP_STAGES = (
+    "admitted", "worker-started", "plan-loaded", "identities-created",
+    "storage-configured", "daemons-launched", "quorum-verified",
+    "object-smoke-verified", "ready",
+)
+UPSTREAM_REVISION = "b8fb4f80b402bfe36dc30b27957579fb7c04dc17"
+STAGE_LABELS = {
+    "admitted": "Session admitted within daily and concurrency budget.",
+    "worker-started": "Native worker started from the prebuilt pinned container image.",
+    "plan-loaded": "Validated seven-node CPU placement plan loaded (42 directory-backed disks).",
+    "identities-created": "Fresh private cluster admission, metadata, TLS and ML-DSA identities generated.",
+    "storage-configured": "Seven isolated node configurations and 42 storage directories created.",
+    "daemons-launched": "Seven native Kagi daemon processes launched on separate loopback HTTPS ports.",
+    "quorum-verified": "Stable Raft leader, seven voters and modeled metadata protection verified.",
+    "object-smoke-verified": "Committed PUT, exact GET and download, DELETE/404 verified.",
+    "ready": "Live status collected; cluster ready.",
+}
+
+def extend_startup(history, stage, elapsed):
+    """Return a bounded, ordered completion history; duplicate is idempotent."""
+    if not isinstance(history, list) or len(history) > len(STARTUP_STAGES):
+        raise ValueError("Invalid startup history")
+    for i, item in enumerate(history):
+        if (not isinstance(item, dict) or set(item) != {"id","elapsedSeconds"}
+                or item["id"] != STARTUP_STAGES[i]
+                or not 0 <= int(item["elapsedSeconds"]) <= MAX_SECONDS
+                or (i and int(item["elapsedSeconds"]) < int(history[i-1]["elapsedSeconds"]))):
+            raise ValueError("Invalid startup history")
+    if stage in [item["id"] for item in history]:
+        return history
+    if len(history) == len(STARTUP_STAGES) or stage != STARTUP_STAGES[len(history)]:
+        raise ValueError("Unexpected startup stage")
+    elapsed = max(int(history[-1]["elapsedSeconds"]) if history else 0,
+                  min(MAX_SECONDS, max(0, int(elapsed))))
+    return history + [{"id": stage, "elapsedSeconds": elapsed}]
+
 
 def slot_for(session):
     match = SESSION_RE.fullmatch(session)

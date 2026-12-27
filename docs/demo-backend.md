@@ -1,6 +1,6 @@
 # Disposable live Kagi visitor lab
 
-**Deployment candidate, not live yet.** This is the real remote-demo backend,
+**Live as of 27 December 2026**, after native build, security scan, TLS and end-to-end browser verification. This is the real remote-demo backend,
 separate from the static portfolio. It is not a simulator or prerecorded
 terminal transcript. Do not turn on the portfolio's live API until a real
 container smoke, isolated-account deployment, TLS verification and cleanup
@@ -18,11 +18,10 @@ Oregon (us-west-2), dedicated governed workload account
    │
 Regional WAF ── Regional REST API Gateway (stage/route throttles)
    │
-Broker Lambda (on-demand, 0–4 reserved concurrency)
+Broker Lambda (on-demand, 8 reserved concurrency)
    │  conditional regional DynamoDB mailbox + budget counters
    │  on demand, max 100 read / 50 write request units per second*
-   ├── ECS RunTask slot 0 ──┐
-   └── ECS RunTask slot 1 ──┴─ Fargate selects an eligible AZ subnet
+   └── ECS RunTask slots 0–3 ── Fargate selects an eligible AZ subnet
                               ├─ AZ A (required, /26)
                               ├─ AZ B (required, /26)
                               └─ AZ C (preferred, optional /26)
@@ -43,6 +42,39 @@ separate **loopback-only** ports inside the same task. It requires seven
 agreeing voters, quorum four, the upstream modeled metadata-budget check,
 and a real committed PUT/readback/delete/404 before marking ready. Startup
 output reports actual stages, never configurations, passwords or keys.
+The nine observed completion milestones are stored in exact order with
+elapsed seconds, and retained across skipped polls. An accessible spinner
+means that another observation is awaited. The meter counts verified
+milestones, not percentage of time. Closing/expired sessions cannot publish
+late stages. Reduced-motion disables spinner animation. The source SHA and
+configured ECR digest provide immutable release provenance without exposing
+credentials or claiming that the visitor is compiling the image.
+
+### Source-to-container release
+
+Operators run `infrastructure/demo/build.sh /new/output/directory`.
+The script fetches and verifies the exact Kagi source revision, actually
+builds the portable CPU-only release and visitor wrapper, runs a native
+offline smoke, and packages the broker. Interactive output has five
+color-annotated stages and a quiet-operation spinner; BuildKit's native
+progress remains visible. Noninteractive or NO_COLOR operation is plain.
+The generated local-provenance.json contains the real source SHA,
+local image ID, broker checksum, UTC build completion and successful smoke.
+A local image ID is not an ECR registry digest. The separate deployment
+gate must verify the registry digest's scan before publication.
+Visitors use the immutable reviewed release, not a new compilation.
+Fargate deliberately has no privileged Docker runtime and browser Zsh
+has no NIC. No visitor repository, build arguments or shell input reach
+the release builder.
+
+For upgrades, build a private child image from the verified digest with
+only changed trusted worker/protocol/runtime source; run native smoke and
+fresh ECR scan, package the compatible broker, and deploy the exact digest
+and code key to the existing dedicated stack after approval. Old/new
+worker/broker transitions retain the reservation/lease guards and legacy
+text output. Publish the terminal changes only after server checks and
+verify an actual one-session public round trip and teardown.
+
 Sites/racks/disks are modeled; one task does **not** provide seven independent
 physical fault domains. Regional API Gateway, Lambda, DynamoDB and the ECS
 control plane are managed regional services; two or three distinct standard

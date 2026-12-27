@@ -25,3 +25,5 @@ The exact upstream The Fuck 3.32 source and Python 3.12.16 Alpine runtime are bu
 The terminal ships the pinned Commit Mono Nerd Font Mono v3.4.0 under OFL 1.1; its source URL/hash and license are in site/assets/fonts. UTF-8 text crosses as bytes; the renderer uses glyphs available in that font and system Unicode/color emoji fallback. No font contains all Unicode glyphs, and emoji appearance depends on browser/platform.
 
 The deterministic compressed ramdisk is stored in content-addressed 1.5 MiB-or-smaller segments. The worker fetches only the same-origin manifest-defined names, checks the per-segment length and SHA-256, checks the combined length/ SHA-256, then boots v86. CI also validates all runtime hashes, corresponding source, and primary/replica single-part object checksums.
+
+The live Kagi session reports fixed-palette, verified milestone completions and elapsed seconds in the native shell interface, with a reduced-motion-aware waiting spinner. Builds and smoke tests occur separately; visitors use the prebuilt immutable release. Milestone counts are not estimates of remaining time.

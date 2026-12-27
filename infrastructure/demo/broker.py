@@ -69,6 +69,7 @@ class Store:
         values.update(condition_values or {})
         if "#state" in condition: names["#state"]="state"
         if "#cmd" in condition: names["#cmd"]="commandState"
+        if "#stages" in condition: names["#stages"]="startupStages"
         try:
             return self.table.update_item(Key={"pk":row["pk"]},
                 UpdateExpression="SET "+", ".join(f"{k} = :a{i}" for i,k in enumerate(names) if k.startswith("#a")),
@@ -87,6 +88,10 @@ class Store:
 def public(row):
     result={k:row[k] for k in ("sessionId","state","expiresAt","commandId","commandState","output",
                               "remainingCommands") if k in row}
+    if "startupStages" in row:
+        result["startupStages"]=[{"id":item["id"],"elapsedSeconds":int(item["elapsedSeconds"])} for item in row["startupStages"]]
+    if "provenance" in row:
+        result["provenance"]=row["provenance"]
     for k in ("expiresAt","remainingCommands"):
         if k in result: result[k]=int(result[k])
     return result
@@ -114,7 +119,11 @@ class Broker:
             row={"pk":slot,"sessionId":sid,"tokenHash":token_hash(token),
                  "state":"starting","expiresAt":now+MAX_SECONDS,
                  "idleUntil":now+IDLE_SECONDS,"remainingCommands":MAX_COMMANDS,
-                 "createdAt":now,"launchIssued":False}
+                 "createdAt":now,"launchIssued":False,
+                 "startupStages":extend_startup([], "admitted", 0)}
+            digest=self.cfg.get("imageDigest", "")
+            if re.fullmatch(r"sha256:[a-f0-9]{64}",digest):
+                row["provenance"]={"sourceRevision":UPSTREAM_REVISION,"imageDigest":digest,"mode":"prebuilt"}
             if self.store.reserve(slot,row): break
         else:
             return error(429,"All demo sessions are occupied; try again later.")
@@ -301,7 +310,7 @@ def sweeper_handler(event,context):
 def lambda_handler(event,context):
     cfg={"cluster":os.environ["CLUSTER"],"tasks":[os.getenv(f"TASK_DEFINITION_{i}","") for i in range(MAX_CONCURRENT)],
          "subnets":os.environ["SUBNETS"].split(","),"sg":os.environ["TASK_SG"],
-         "origin":os.environ["ORIGIN_TOKEN"]}
+         "origin":os.environ["ORIGIN_TOKEN"],"imageDigest":os.getenv("IMAGE_DIGEST","")}
     if not re.fullmatch(r"[A-Za-z0-9_-]{32,128}",cfg["origin"]):
         return error(503,"Demo origin configuration is invalid.")
     if not valid_subnets(cfg["subnets"]):
