@@ -37,13 +37,20 @@ const server=http.createServer((req,res)=>{
     page.on('request',request=>{if(!request.url().startsWith(base+'/')&&!request.url().startsWith('blob:'+base+'/'))external.push(request.url())});
     page.on('pageerror',error=>errors.push(String(error)));
     await context.addCookies([{name:'test_fixture',value:'must-not-be-sent',url:base}]);
-    await page.goto(base+'/terminal.html');await page.waitForSelector('#portfolio-terminal[data-terminal-mounted=true]');
+    await page.goto(base+(viewport.width<500?'/index.html':'/terminal.html'));await page.waitForSelector('#portfolio-terminal[data-terminal-mounted=true]');
     const input=page.locator('#portfolio-command'),log=page.locator('#portfolio-terminal-log'),prank=page.locator('.pt-prank');
     const run=async cmd=>{const echoes=page.getByText('Permission denied. One tiny rebellion authorized.',{exact:true});const before=await echoes.count();await input.fill(cmd);await page.locator('.pt-form .pt-run').click();if(cmd==='sudo')await echoes.nth(before).waitFor({state:'attached'});};
     const before=calls.length;
     assert.equal(await page.locator('.pt-form').isVisible(),false);
     assert.doesNotMatch(await page.locator('#portfolio-terminal').innerText(),/inspect|diagnostics|simulated shell/i);
     await page.getByRole('button',{name:'Start Zsh',exact:true}).click();await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:95000});
+    if(viewport.width<500){
+      // Model the soft keyboard reducing the content viewport.
+      await page.setViewportSize({width:viewport.width,height:510});
+      await input.focus();await page.waitForTimeout(120);
+      const bounds=await input.boundingBox();assert.ok(bounds&&bounds.y>=0&&bounds.y+bounds.height<=510,'native prompt must fit reduced mobile viewport');
+      await page.setViewportSize(viewport);
+    }
     await run('cats');await log.getByText('Ayka',{exact:true}).waitFor();await log.getByText('The Cattywampas',{exact:true}).waitFor();
     await log.getByText('Ayka & The Cattywampas',{exact:true}).waitFor();
     assert.equal(await log.locator('.pt-cat-caption').count(),3);

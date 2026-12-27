@@ -102,17 +102,14 @@ def github(c):
 
 def commonwealth(c):
     base=c["commonwealth_api"].rstrip("/");hosts={"commonwealthcollective.website","www.commonwealthcollective.website"};root="https://commonwealthcollective.website"
-    a=get_json(base+"/announcements",hosts);ev=get_json(base+"/events",hosts)
-    entries=[];events=[]
+    a=get_json(base+"/announcements",hosts)
+    entries=[]
     for row in a.get("announcements",[]):
         if row.get("is_test") is True: continue
         x=entry("CommonWealth",row.get("title"),row.get("publish_at") or row.get("created_at") or row.get("published_at"),root+"/", "Published public notice · test-site source")
         if x: entries.append(x)
-    for row in ev.get("upcoming",[]):
-        if row.get("is_test") is True: continue
-        x=entry("CommonWealth",row.get("title"),row.get("starts_at") or row.get("start"),root+"/calendar","Public event · verify on the Collective calendar")
-        if x: events.append(x)
-    return entries,events
+    # Collective news belongs in the activity stream only, never CK's personal calendar.
+    return entries,[]
 
 def substack(c):
     url=c["substack_rss"]
@@ -137,13 +134,17 @@ def linkedin(c):
     return [x for p in c["linkedin_public_posts"] if (x:=entry("LinkedIn",p.get("title"),p.get("date"),p.get("url"),"Public post")) and safe_url(x["url"],{"www.linkedin.com","linkedin.com"})],[]
 
 def calendar(c):
-    # This file is an explicit allowlist of public appearances, never a private Google Calendar.
-    rows=list(c["personal_public_events"])
-    if c.get("public_calendar_json"):
-        url=c["public_calendar_json"]
-        hostname=urlparse.urlsplit(url).hostname
+    # Only owner-curated appearances and an explicitly confirmed public personal
+    # feed. No private account, authentication, secret link, or Collective event feed.
+    rows=list(c.get("personal_public_events",[]))
+    url=c.get("public_calendar_json")
+    if url and c.get("public_calendar_verified_public") is True:
+        parsed=urlparse.urlsplit(url)
+        hostname=parsed.hostname
+        if not safe_url(url,{hostname}) or parsed.query or parsed.fragment or hostname in {"commonwealthcollective.website","www.commonwealthcollective.website"}:
+            raise ValueError("Expected an explicitly verified public personal calendar URL")
         rows.extend(get_json(url,{hostname}).get("events",[]))
-    return [],[x for r in rows if (x:=entry("Public calendar",r.get("title"),r.get("date"),r.get("url"),"Public appearance"))]
+    return [],[x for r in rows if isinstance(r,dict) and (x:=entry("Public calendar",r.get("title"),r.get("date"),r.get("url"),"Public appearance"))]
 
 def snapshot():
     c=json.loads(CONFIG.read_text());old=json.loads(OUT.read_text()) if OUT.exists() else {"entries":[],"events":[]}
@@ -155,17 +156,29 @@ def snapshot():
             e,v=f(c)
             status="current"
             if name=="LinkedIn" and not e:status="public links needed"
-            if name=="Public calendar" and not v:status="public entries needed"
+            if name=="Public calendar" and not v:
+                configured=bool(c.get("personal_public_events") or (c.get("public_calendar_json") and c.get("public_calendar_verified_public") is True))
+                status="no public events" if configured else "not configured · personal public calendar only"
             return name,e,v,status
         except Exception:
-            # A failed fetch must not silently turn stale posts into a fresh empty feed.
-            return name,[x for x in old.get("entries",[]) if x["source"]==name],[x for x in old.get("events",[]) if x["source"]==name],"unavailable · last snapshot"
+            # Never republish stale calendar records from an unavailable or removed
+            # feed; their current public visibility cannot be verified. Retain only
+            # curated manual entries and keep the failure status explicit.
+            if name=="Public calendar":
+                _,manual=calendar({"personal_public_events":c.get("personal_public_events",[])})
+                return name,[],manual,"unavailable · feed not published"
+            # Ordinary public activity may retain a stale snapshot, but not events.
+            return name,[x for x in old.get("entries",[]) if x["source"]==name],[],"unavailable · last snapshot"
     with futures.ThreadPoolExecutor(max_workers=5) as pool:
         for name,e,v,status in pool.map(run,handlers.items()):
-            entries.extend(e);events.extend(v);statuses[name]=status
+            entries.extend(e)
+            if name=="Public calendar":events.extend(x for x in v if x.get("source")=="Public calendar")
+            statuses[name]=status
     unique={}
     for x in sorted(entries,key=lambda y:y["date"],reverse=True):unique.setdefault(x["url"],x)
     upcoming={x["url"]+"|"+x["date"]+"|"+x["title"]:x for x in events if dt.datetime.fromisoformat(x["date"])>=now}
+    if statuses.get("Public calendar")=="current" and not upcoming:
+        statuses["Public calendar"]="no public events"
     out={"checked_at":now.isoformat(),"statuses":statuses,"entries":list(unique.values())[:30],"events":sorted(upcoming.values(),key=lambda x:x["date"])[:14]}
     tmp=OUT.with_suffix(".tmp");tmp.write_text(json.dumps(out,indent=2)+"\n");tmp.replace(OUT)
     print(json.dumps({"entries":len(out["entries"]),"events":len(out["events"]),"statuses":statuses}))

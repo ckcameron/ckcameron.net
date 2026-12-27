@@ -2,7 +2,7 @@
  * Never invokes a live Kagi operation or location request. */
 const assert=require('node:assert/strict');
 let pw;try{pw=require('playwright');}catch(_){pw=require('playwright-core');}
-const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
+const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
 (async()=>{
  const launch={headless:true};if(process.env.CHROMIUM_EXECUTABLE)launch.executablePath=process.env.CHROMIUM_EXECUTABLE;
  if(process.env.CHROMIUM_NO_SANDBOX==='1')launch.args=['--no-sandbox','--disable-dev-shm-usage','--single-process'];
@@ -33,6 +33,12 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await send('inspect');await page.getByRole('button',{name:'Run browser action: inspect',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('Public-facing connection IP (CloudFront edge): 203.0.113.7'));
  await send('sudo');await page.locator('.pt-prank:not([hidden])').waitFor();assert.equal(await page.getByRole('button',{name:'Run browser action: sudo',exact:true}).count(),0);assert.equal(await page.locator('.pt-prank a, .pt-prank audio, .pt-prank iframe, dialog.pt-sudo').count(),0);await page.getByRole('button',{name:'Close',exact:true}).click();assert.equal(await page.locator('.pt-prank').isVisible(),false);assert.equal(await page.locator('#portfolio-command').evaluate(e=>e===document.activeElement),true);
  await send('echo ephemeral > ~/ephemeral.txt; cat ~/ephemeral.txt','ephemeral$');
+ // Face navigation and a real deep-link must not recreate the native VM.
+ await page.locator('.cube-select[data-face-target=profile]').click();
+ await page.locator('#cube-face-profile').getByRole('link',{name:'About me',exact:true}).click();
+ await page.waitForURL('**/about.html');await page.locator('.cube-select[data-face-target=home]').click();
+ await page.waitForURL('**/index.html');
+ await send('if [[ -f ~/ephemeral.txt ]]; then echo PERSISTED_ACROSS_FACES; fi','PERSISTED_ACROSS_FACES$');
  await page.getByRole('button',{name:'Stop Zsh'}).click();await page.getByText('ZSH / DISCONNECTED',{exact:true}).waitFor();
  await boot();await send('if [[ -e ~/ephemeral.txt ]]; then echo FAILED_PERSIST; else echo RAM_CLEAN; fi','RAM_CLEAN$');
  await send('exit');await page.getByText('ZSH / DISCONNECTED',{exact:true}).waitFor();assert.equal(await page.locator('.pt-form').isVisible(),false);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);

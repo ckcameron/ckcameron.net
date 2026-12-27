@@ -13,7 +13,7 @@ class Parser(html.parser.HTMLParser):
   if tag=='img' and 'src' in a:self.images.append(a['src'])
 class TestSite(unittest.TestCase):
  def test_all_routes_and_assets(self):
-  profile=json.loads((ROOT/"data/profile.json").read_text());pages=list(SITE.glob('*.html'));self.assertEqual(len(pages),12+len(profile["career"])+len(profile["projects"])+len(profile.get("case_studies",[])))
+  profile=json.loads((ROOT/"data/profile.json").read_text());pages=list(SITE.glob('*.html'));self.assertEqual(len(pages),13+len(profile["career"])+len(profile["projects"])+len(profile.get("case_studies",[])))
   for p in pages:
    q=Parser();q.feed(p.read_text());self.assertIn('main',q.ids,p)
    for u in q.links+q.images:
@@ -23,7 +23,7 @@ class TestSite(unittest.TestCase):
     # source package by design, and must be staged separately on deployment.
     optional_photos={f'assets/cats/{name}-{n}.jpg' for name in ('ayka','cattywampas') for n in (1,2)}|{'assets/cats/together.jpg'}
     if target not in optional_photos: self.assertTrue((SITE/target).is_file(),(p.name,u))
-    if target.endswith('.html') and anchor:
+    if target.endswith('.html') and anchor and not anchor.startswith('face='):
      a=Parser();a.feed((SITE/target).read_text());self.assertIn(anchor,a.ids,(p.name,u))
  def test_case_studies_and_organizations(self):
   data=json.loads((ROOT/'data/profile.json').read_text())

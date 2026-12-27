@@ -63,11 +63,10 @@ filter?.addEventListener('change', () => {
   document.querySelector('#feed-empty').classList.toggle('hidden', count !== 0);
   document.querySelector('#feed-count').textContent = count + ' updates shown';
 });
-for (const link of document.querySelectorAll('.interest-link')) {
-  link.addEventListener('click', event => {
-    if (!matchMedia('(hover:none)').matches || link.classList.contains('is-open')) return;
-    event.preventDefault();
-    document.querySelectorAll('.interest-link.is-open').forEach(x => x.classList.remove('is-open'));
-    link.classList.add('is-open');
-  });
-}
+document.addEventListener('click',event=>{
+ const link=event.target.closest('.interest-link');
+ if(!link||!matchMedia('(hover:none)').matches||link.classList.contains('is-open'))return;
+ event.preventDefault();
+ document.querySelectorAll('.interest-link.is-open').forEach(x=>x.classList.remove('is-open'));
+ link.classList.add('is-open');
+});

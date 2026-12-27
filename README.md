@@ -28,7 +28,7 @@ Public profile fields are self-reported and based on CK’s current CV and suppl
 
 ## Interactive terminal and visual architecture
 
-The original compact HUD uses a desktop navigation rail and a true six-face rotating cube integrated beside the guest console and profile dossier. See [HUD layout and browser checks](docs/hud-redesign.md).
+The entire portfolio uses six rotating content-bearing cube faces, led by the real Zsh home face, with profile, career, software, personal public calendar and community faces. See [HUD layout and browser checks](docs/hud-redesign.md).
 
 The redesigned black-glass cyberpunk UI uses an original WebGL ASCII glyph shader (procedural wave, ring and noise fields), electric-blue framing, chartreuse/lime status accents, hot pink and neon purple. It respects reduced-motion settings, pauses rendering while hidden, and has a motion control; the content works without WebGL. The visual reference is [AzamSEC's cyberpunk 3D portfolio](https://ko-fi.com/s/6da7b7d78a); this implementation is original.
 
@@ -56,7 +56,7 @@ References: [CloudFront security policies and quantum-safe key exchanges](https:
 
 The demo stack's regional REST API selects the documented `SecurityPolicy_TLS13_1_2_FIPS_PFS_PQ_2025_09`, with CloudFront-to-API restricted to TLS 1.3. AWS does not currently expose a regional policy that both mandates TLS 1.3 and selects the named PQ/PFS configuration; the underlying managed endpoint still has its documented TLS 1.2 compatibility fallback. The independent published test must confirm actual hybrid key establishment where observable. Do not upload confidential material to an experimental visitor session.
 
-Validation CI runs the Python site checks, Node terminal tests, CloudFormation lints, and isolated backend tests (Moto DynamoDB and a fake ECS service plus real pinned upstream configuration generation). The manually triggered `real Kagi visitor container smoke` workflow is a separate real-image build and seven-process loopback quorum/object round trip; it must pass before cloud enablement. Neither a mock test nor a visual terminal simulation proves that the OCI image works.
+Validation CI runs the Python site checks, Node terminal tests, CloudFormation lints, and isolated backend tests (Moto DynamoDB and a fake ECS service plus real pinned upstream configuration generation). The manually triggered `real Kagi visitor container smoke` workflow is a separate real-image build and seven-process loopback quorum/object round trip; it must pass before cloud enablement. Neither a mocked test nor a terminal display alone proves that the OCI image works.
 
 ### Real browser-local Zsh
 
