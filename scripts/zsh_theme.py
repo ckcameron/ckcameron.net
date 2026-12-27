@@ -8,7 +8,7 @@ def add_themes(fs, inputs):
         source=pathlib.Path(inputs[name])
         if hashlib.sha256(source.read_bytes()).hexdigest()!=info['sha256']:
             raise ValueError('Theme hash mismatch '+name)
-        base={'ohmyzsh.tar.gz':'opt/oh-my-zsh','spaceship.tar.gz':'opt/oh-my-zsh/custom/themes/spaceship'}.get(name,'opt/oh-my-zsh/custom/plugins/'+name.removesuffix('.tar.gz'))
+        base={'ohmyzsh.tar.gz':'opt/oh-my-zsh','powerlevel10k.tar.gz':'opt/oh-my-zsh/custom/themes/powerlevel10k'}.get(name,'opt/oh-my-zsh/custom/plugins/'+name.removesuffix('.tar.gz'))
         with tarfile.open(source,'r:gz') as tar:
             for item in tar:
                 parts=pathlib.PurePosixPath(item.name).parts
@@ -19,8 +19,8 @@ def add_themes(fs, inputs):
                 # bundle unused third-party plugins or updater/install scripts.
                 if name=='ohmyzsh.tar.gz':
                     keep=rel in ('oh-my-zsh.sh','LICENSE.txt','tools/check_for_upgrade.sh','tools/compaudit.zsh') or rel.startswith(('lib/','functions/','completions/'))
-                elif name=='spaceship.tar.gz':
-                    keep=rel in ('LICENSE.md','spaceship.zsh','spaceship.zsh-theme','async.zsh','async','prompt_spaceship_setup') or rel.startswith(('lib/','sections/'))
+                elif name=='powerlevel10k.tar.gz':
+                    keep=rel in ('LICENSE','powerlevel10k.zsh-theme','prompt_powerlevel10k_setup','powerlevel9k.zsh-theme') or rel.startswith(('internal/','config/'))
                 elif name=='fast-syntax-highlighting.tar.gz':
                     keep=rel.startswith(('.fast-','fast-','_fast-','share/','themes/','→chroma/')) or rel=='LICENSE'
                 else:
@@ -29,7 +29,7 @@ def add_themes(fs, inputs):
                 path=base+'/'+rel
                 if item.isdir():fs.directory(path)
                 elif item.isfile():fs.file(path,tar.extractfile(item).read(),item.mode&0o777)
-                elif name=='spaceship.tar.gz' and item.issym() and (rel,item.linkname) in {('spaceship.zsh-theme','spaceship.zsh'),('prompt_spaceship_setup','spaceship.zsh'),('async','async.zsh')}:fs.symlink(path,item.linkname)
+                elif name=='powerlevel10k.tar.gz' and item.issym() and (rel,item.linkname) in {('powerlevel9k.zsh-theme','powerlevel10k.zsh-theme'),('prompt_powerlevel10k_setup','powerlevel10k.zsh-theme')}:fs.symlink(path,item.linkname)
                 else:raise ValueError('Unexpected theme entry '+item.name)
     fs.directory('home/guest/.cache',uid=1000,gid=1000)
 def existing_ramdisk(fs, data):

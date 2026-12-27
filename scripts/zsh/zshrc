@@ -2,23 +2,20 @@
 # install plugins or gitstatus from the web.
 export TERM=xterm-256color
 export ZSH=/opt/oh-my-zsh ZSH_CUSTOM=/opt/oh-my-zsh/custom ZSH_CACHE_DIR=$HOME/.cache/oh-my-zsh
-ZSH_THEME=spaceship/spaceship
+ZSH_THEME=powerlevel10k/powerlevel10k
 plugins=()
 zstyle ':omz:update' mode disabled
 DISABLE_AUTO_UPDATE=true
 DISABLE_AUTO_TITLE=true
 DISABLE_MAGIC_FUNCTIONS=true
 ZSH_DISABLE_COMPFIX=true
-# Native ZLE: use the upstream theme and plugins, no network or updater.
+# The offline guest inherits only reviewed, applicable shell/prompt preferences.
 export LANG=C.UTF-8 LC_ALL=C.UTF-8
-SPACESHIP_PROMPT_ORDER=(user dir host exit_code char)
-SPACESHIP_PROMPT_ADD_NEWLINE=false
-SPACESHIP_PROMPT_ASYNC=false
-SPACESHIP_USER_SHOW=always
-SPACESHIP_HOST_SHOW=always
-SPACESHIP_CHAR_SYMBOL='❯'
-SPACESHIP_CHAR_COLOR_SUCCESS=green
-SPACESHIP_CHAR_COLOR_FAILURE=red
+COMPLETION_WAITING_DOTS=true
+HIST_STAMPS='dd/mm/yyyy'
+setopt autocd extendedglob notify
+# No host identity, auto-fetch, instant cache or external gitstatus helper.
+source "$HOME/.p10k.zsh"
 source "$ZSH/oh-my-zsh.sh"
 setopt zle
 unsetopt prompt_sp
@@ -28,6 +25,8 @@ autoload -Uz add-zsh-hook compinit
 add-zsh-hook -d precmd omz_termsupport_cwd
 zmodload zsh/complist
 zstyle ':completion:*' menu select
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 bindkey -M menuselect '^[[A' up-line-or-history
 bindkey -M menuselect '^[[B' down-line-or-history
 bindkey -M menuselect '^[[C' forward-char
@@ -48,7 +47,7 @@ bindkey '^I' expand-or-complete
 HISTFILE=$HOME/.zsh_history
 HISTSIZE=200
 SAVEHIST=200
-setopt append_history
+setopt append_history extended_history
 # Real upstream command-correction utility (offline Python runtime).
 export TF_SHELL=zsh
 # Lazily ask upstream The Fuck to generate its real alias on first invocation,
@@ -68,7 +67,7 @@ __portfolio() {
 }
 help() {
   cat <<'EOF'
-REAL ZSH 5.9 / Oh My Zsh + Spaceship / Alpine Linux in a private, temporary browser VM.
+REAL ZSH 5.9 / Oh My Zsh + Powerlevel10k / Alpine Linux in a private, temporary browser VM.
 Native shell: echo $ZSH_VERSION, whoami, pwd, cd, ls, cat, variables,
 pipelines, grep, printf, history (fc -l). No NIC or host filesystem.
 Tab / arrow menu selection, history substring search, autosuggestions and
@@ -138,8 +137,8 @@ hex() {
 rot13() { printf '%s\n' "$*" | /bin/tr 'A-Za-z' 'N-ZA-Mn-za-m'; }
 stty -echo cols 80 rows 24
 printf 'PORTFOLIO_ZSH_READY\n'
-if (( $+functions[omz] && $+functions[spaceship::prompt] )); then
-  printf 'Real Zsh %s · Oh My Zsh + Spaceship · offline Linux guest. Type help.\n' "$ZSH_VERSION"
+if (( $+functions[omz] && $+functions[p10k] )); then
+  printf 'Real Zsh %s · Oh My Zsh + Powerlevel10k · offline Linux guest. Type help.\n' "$ZSH_VERSION"
 else
   printf 'Theme initialization unavailable; native Zsh remains available. Type help.\n'
 fi

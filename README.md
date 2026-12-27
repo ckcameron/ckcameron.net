@@ -60,7 +60,7 @@ Validation CI runs the Python site checks, Node terminal tests, CloudFormation l
 
 ### Real browser-local Zsh
 
-The console automatically boots genuine Zsh 5.9 with Oh My Zsh, Spaceship, fast-syntax-highlighting, autosuggestions and history substring search in an offline ephemeral Alpine Linux VM. [Guest architecture, tests and corresponding-source release](docs/browser-zsh.md). No visitor shell runs on AWS.
+The console automatically boots genuine Zsh 5.9 with Oh My Zsh, Powerlevel10k, fast-syntax-highlighting, autosuggestions and history substring search in an offline ephemeral Alpine Linux VM. [Guest architecture, tests and corresponding-source release](docs/browser-zsh.md). No visitor shell runs on AWS.
 
 The `cats` helper shows Ayka and The Cattywampas; legacy hidden SVG aliases remain compatible in the native guest. The five operator-supplied sanitized JPEGs are deployed separately, excluded from the public code archive; see [browser Zsh](docs/browser-zsh.md).
 

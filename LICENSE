@@ -12,7 +12,7 @@ Third-party materials are not claimed under this reservation. Their copyrights,
 licenses, notices, and applicable permissions remain with their respective
 rights holders. In particular, the browser guest incorporates independently
 licensed v86, Linux, BusyBox, Zsh, musl, SeaBIOS, SeaVGABIOS, libcap, ncurses,
-Oh My Zsh, Spaceship, fast-syntax-highlighting, autosuggestions and history substring search , The Fuck and Python runtime/dependencies, and the OFL Commit Mono Nerd Font components; their licenses and notices remain in
+Oh My Zsh, Powerlevel10k, fast-syntax-highlighting, autosuggestions and history substring search , The Fuck and Python runtime/dependencies, and the OFL Commit Mono Nerd Font components; their licenses and notices remain in
 site/assets/zsh/ and scripts/zsh/, and their corresponding-source access and
 redistribution rights are not restricted by this notice. Logos, marks and
 other third-party materials retain their respective legal status. This notice

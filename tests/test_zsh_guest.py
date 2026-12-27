@@ -18,6 +18,32 @@ class GuestTests(unittest.TestCase):
   self.assertEqual(total,plan["size_bytes"]);self.assertEqual(sha.hexdigest(),plan["sha256"])
   self.assertFalse((ASSETS/"initrd.cpio.gz").exists())
   self.assertIn("sha256(joined)",(ASSETS/"worker.js").read_text())
+ def test_powerlevel10k_pinned_config(self):
+  from gzip import decompress
+  lock=json.loads((ROOT/"scripts/zsh/themes.json").read_text())
+  self.assertEqual(lock["powerlevel10k.tar.gz"]["commit"],"00919c410b0b831044202028b0d77caa1a3a2f5a")
+  self.assertNotIn("spaceship.tar.gz",lock)
+  self.assertEqual(lock,json.loads((ASSETS/"theme-sources.json").read_text()))
+  plan=json.loads((ASSETS/"ramdisk-parts.json").read_text())
+  raw=decompress(b"".join((ASSETS/x["name"]).read_bytes() for x in plan["parts"]))
+  entries={};i=0
+  while i<len(raw):
+   self.assertEqual(raw[i:i+6],b"070701")
+   f=[int(raw[i+6+j*8:i+14+j*8],16) for j in range(13)]; i+=110
+   name=raw[i:i+f[11]-1].decode();i=(i+f[11]+3)&~3
+   if name=="TRAILER!!!":break
+   if name in ("home/guest/.p10k.zsh","home/guest/.zshrc"):entries[name]=raw[i:i+f[6]]
+   self.assertNotIn("/gitstatus/install",name)
+   self.assertNotIn("/themes/spaceship/",name)
+   i=(i+f[6]+3)&~3
+  for guest,source in [("home/guest/.p10k.zsh","p10k.zsh"),("home/guest/.zshrc","zshrc")]:
+   self.assertEqual(entries[guest],(ROOT/"scripts/zsh"/source).read_bytes())
+  rc=entries["home/guest/.zshrc"]
+  for v in (b"COMPLETION_WAITING_DOTS=true",b"HIST_STAMPS='dd/mm/yyyy'",b"extended_history",b"ZSH_THEME=powerlevel10k/powerlevel10k"):
+   self.assertIn(v,rc)
+  p10k=entries["home/guest/.p10k.zsh"]
+  for v in (b"POWERLEVEL9K_INSTANT_PROMPT=off",b"POWERLEVEL9K_DISABLE_GITSTATUS=true",b"POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true"):
+   self.assertIn(v,p10k)
  def test_worker_only_csp(self):
   s=(ROOT/"infrastructure/site.yaml").read_text();v=re.findall(r'ContentSecurityPolicy: "([^"]+)"',s)
   self.assertEqual(len(v),2);self.assertIn("worker-src 'self'",v[0]);self.assertNotIn("wasm-unsafe-eval",v[0]);self.assertNotIn("blob:",v[0])
