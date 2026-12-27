@@ -45,6 +45,11 @@ Parameters:
     Default: 'true'
     AllowedValues: ['true', 'false']
     Description: Use false only for an approved IPv4-only Anycast list; dualstack is the default.
+  HstsMode:
+    Type: String
+    Default: host-only
+    AllowedValues: [host-only, subdomains-5m, subdomains-1w, subdomains-1m, preload-ready]
+    Description: Keep host-only until apex delegation and every public/internal subdomain are audited. Ramp subdomain max-age before explicitly selecting preload-ready; this does not submit a preload request.
   Environment:
     Type: String
     Default: preview
@@ -58,8 +63,22 @@ Rules:
     RuleCondition: !Or [!Equals [!Ref Environment, production], !Not [!Equals [!Ref DemoApiDomainName, ""]]]
     Assertions:
       - Assert: !Not [!Equals [!Ref CertificateArn, ""]]
-        AssertDescription: Production and live visitor demo require owned-domain ACM certificate and TLS 1.3-only policy.
+        AssertDescription: Production and live visitor demo require owned-domain ACM certificate and TLS 1.2 minimum policy with TLS 1.3 hybrid support.
+  HstsSubdomainsRequireCustomCertificate:
+    RuleCondition: !Not [!Equals [!Ref HstsMode, host-only]]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref CertificateArn, '']]
+        AssertDescription: Subdomain HSTS rollout requires an owned-domain certificate and prior operator audit.
+Mappings:
+  HstsSettings:
+    host-only: {MaxAge: '31536000', Header: 'max-age=31536000'}
+    subdomains-5m: {MaxAge: '300', Header: 'max-age=300; includeSubDomains'}
+    subdomains-1w: {MaxAge: '604800', Header: 'max-age=604800; includeSubDomains'}
+    subdomains-1m: {MaxAge: '2592000', Header: 'max-age=2592000; includeSubDomains'}
+    preload-ready: {MaxAge: '31536000', Header: 'max-age=31536000; includeSubDomains; preload'}
 Conditions:
+  HstsSubdomains: !Not [!Equals [!Ref HstsMode, host-only]]
+  HstsPreload: !Equals [!Ref HstsMode, preload-ready]
   DemoEnabled: !Not [!Equals [!Ref DemoApiDomainName, ""]]
   CustomDomain: !Not [!Equals [!Ref CertificateArn, '']]
   StaticIpList: !Not [!Equals [!Ref AnycastIpListId, '']]
@@ -91,9 +110,9 @@ Resources:
           FrameOptions: {FrameOption: DENY, Override: true}
           ReferrerPolicy: {ReferrerPolicy: no-referrer, Override: true}
           StrictTransportSecurity:
-            AccessControlMaxAgeSec: 31536000
-            IncludeSubdomains: false
-            Preload: false
+            AccessControlMaxAgeSec: !FindInMap [HstsSettings, !Ref HstsMode, MaxAge]
+            IncludeSubdomains: !If [HstsSubdomains, true, false]
+            Preload: !If [HstsPreload, true, false]
             Override: true
           XSSProtection: {Protection: true, ModeBlock: true, Override: true}
         CustomHeadersConfig:
@@ -116,9 +135,9 @@ Resources:
           FrameOptions: {FrameOption: DENY, Override: true}
           ReferrerPolicy: {ReferrerPolicy: no-referrer, Override: true}
           StrictTransportSecurity:
-            AccessControlMaxAgeSec: 31536000
-            IncludeSubdomains: false
-            Preload: false
+            AccessControlMaxAgeSec: !FindInMap [HstsSettings, !Ref HstsMode, MaxAge]
+            IncludeSubdomains: !If [HstsSubdomains, true, false]
+            Preload: !If [HstsPreload, true, false]
             Override: true
         CustomHeadersConfig:
           Items:
@@ -149,38 +168,40 @@ Resources:
       FunctionConfig:
         Comment: Opt-in visitor connection IP echo
         Runtime: cloudfront-js-2.0
-      FunctionCode: |
-        function response(code, description, value, allow) {
-          var headers = {
-            'content-type': {value: 'application/json; charset=utf-8'},
-            'cache-control': {value: 'private, no-store, max-age=0, must-revalidate'},
-            'pragma': {value: 'no-cache'},
-            'expires': {value: '0'},
-            'x-content-type-options': {value: 'nosniff'},
-            'content-security-policy': {value: "default-src 'none'; base-uri 'none'; frame-ancestors 'none'"},
-            'referrer-policy': {value: 'no-referrer'},
-            'cross-origin-resource-policy': {value: 'same-origin'},
-            'strict-transport-security': {value: 'max-age=31536000'}
-          };
-          if (allow) headers.allow = {value: 'GET'};
-          return {statusCode: code, statusDescription: description, headers: headers,
-            body: {encoding: 'text', data: JSON.stringify(value)}};
-        }
-        function handler(event) {
-          var request = event.request;
-          if (request.uri !== '/api/inspect')
-            return response(404, 'Not Found', {error: 'not_found'}, false);
-          if (request.method !== 'GET')
-            return response(405, 'Method Not Allowed', {error: 'method_not_allowed'}, true);
-          if (Object.keys(request.querystring || {}).length)
-            return response(400, 'Bad Request', {error: 'query_not_allowed'}, false);
-          // This is CloudFront's observed connection IP, not a viewer-supplied
-          // forwarding header. VPN/proxy/NAT egress is intentionally unaltered.
-          var ip = event.viewer && event.viewer.ip;
-          if (typeof ip !== 'string' || !/^[0-9a-fA-F:.]{2,45}$/.test(ip))
-            return response(503, 'Service Unavailable', {error: 'connection_ip_unavailable'}, false);
-          return response(200, 'OK', {ip: ip}, false);
-        }
+      FunctionCode: !Sub
+        - |
+          function response(code, description, value, allow) {
+            var headers = {
+              'content-type': {value: 'application/json; charset=utf-8'},
+              'cache-control': {value: 'private, no-store, max-age=0, must-revalidate'},
+              'pragma': {value: 'no-cache'},
+              'expires': {value: '0'},
+              'x-content-type-options': {value: 'nosniff'},
+              'content-security-policy': {value: "default-src 'none'; base-uri 'none'; frame-ancestors 'none'"},
+              'referrer-policy': {value: 'no-referrer'},
+              'cross-origin-resource-policy': {value: 'same-origin'},
+              'strict-transport-security': {value: '${HstsHeader}'}
+            };
+            if (allow) headers.allow = {value: 'GET'};
+            return {statusCode: code, statusDescription: description, headers: headers,
+              body: {encoding: 'text', data: JSON.stringify(value)}};
+          }
+          function handler(event) {
+            var request = event.request;
+            if (request.uri !== '/api/inspect')
+              return response(404, 'Not Found', {error: 'not_found'}, false);
+            if (request.method !== 'GET')
+              return response(405, 'Method Not Allowed', {error: 'method_not_allowed'}, true);
+            if (Object.keys(request.querystring || {}).length)
+              return response(400, 'Bad Request', {error: 'query_not_allowed'}, false);
+            // This is CloudFront's observed connection IP, not a viewer-supplied
+            // forwarding header. VPN/proxy/NAT egress is intentionally unaltered.
+            var ip = event.viewer && event.viewer.ip;
+            if (typeof ip !== 'string' || !/^[0-9a-fA-F:.]{2,45}$/.test(ip))
+              return response(503, 'Service Unavailable', {error: 'connection_ip_unavailable'}, false);
+            return response(200, 'OK', {ip: ip}, false);
+          }
+        - HstsHeader: !FindInMap [HstsSettings, !Ref HstsMode, Header]
   DemoOriginRequest:
     Type: AWS::CloudFront::OriginRequestPolicy
     Condition: DemoEnabled
@@ -282,7 +303,7 @@ Resources:
     Metadata:
       com.aws.cloudformation.Context:
         why: Globally distributed, automatically scaling edge delivery backed by regional multi-AZ S3 with no persistent web servers.
-        must: No public bucket or DNS changes. TLS 1.3-only custom certificate; demo unavailable on default-certificate preview.
+        must: No public bucket or DNS changes. TLS 1.2/1.3 custom certificate; demo unavailable on default-certificate preview.
     Properties:
       DistributionConfig:
         Enabled: true
@@ -373,7 +394,7 @@ Resources:
           ResponseHeadersPolicyId: !Ref Headers
         ViewerCertificate: !If
           - CustomDomain
-          - {AcmCertificateArn: !Ref CertificateArn, SslSupportMethod: sni-only, MinimumProtocolVersion: TLSv1.3_2025}
+          - {AcmCertificateArn: !Ref CertificateArn, SslSupportMethod: sni-only, MinimumProtocolVersion: TLSv1.2_2025}
           - {CloudFrontDefaultCertificate: true}
       Tags:
         - {Key: Project, Value: ckcameron.net}

@@ -78,12 +78,22 @@ class DeploymentTests(unittest.TestCase):
         self.assertNotIn("OriginRequestPolicyId",behavior)
         terraform=(INFRA/"terraform/main.tf").read_text()
         self.assertIn('template_body = file("${path.module}/../site.yaml")',terraform.replace(chr(92)+"$","$"))
+    def test_hsts_preload_requires_explicit_opt_in(self):
+        site=(INFRA/"site.yaml").read_text()
+        self.assertIn("Default: host-only",site)
+        self.assertIn("HstsPreload: !Equals [!Ref HstsMode, preload-ready]",site)
+        self.assertIn("HstsSubdomainsRequireCustomCertificate",site)
+        self.assertEqual(site.count("IncludeSubdomains: !If [HstsSubdomains, true, false]"),2)
+        self.assertEqual(site.count("Preload: !If [HstsPreload, true, false]"),2)
+        self.assertIn("max-age=31536000; includeSubDomains; preload",site)
+        self.assertIn("'strict-transport-security': {value: '${HstsHeader}'}",site)
+        self.assertIn("HstsHeader: !FindInMap [HstsSettings, !Ref HstsMode, Header]",site)
     def test_regional_and_edge_contract(self):
         deploy=(INFRA/"deploy-site.sh").read_text()
         for region in ("us-west-2","us-east-2","us-east-1"):
             self.assertIn(region,deploy)
         site=(INFRA/"site.yaml").read_text()
-        for value in ("PriceClass_All","AWS::WAFv2::WebACL","CLOUDFRONT","portfolio-ha","portfolio-replica","TLSv1.3_2025","AnycastIpListId"):
+        for value in ("PriceClass_All","AWS::WAFv2::WebACL","CLOUDFRONT","portfolio-ha","portfolio-replica","TLSv1.2_2025","SslSupportMethod: sni-only","AnycastIpListId"):
             self.assertIn(value,site)
         storage=(INFRA/"storage.yaml").read_text()
         for value in ("StorageClass: STANDARD","DeleteMarkerReplication: {Status: Disabled}","BucketOwnerEnforced","SSEAlgorithm: AES256","Status: Enabled"):
