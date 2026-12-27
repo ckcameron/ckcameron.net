@@ -16,6 +16,12 @@ cd "$(dirname "$0")"
 if [[ "$environment" == production || -n "${DEMO_API_HOST:-}" ]]; then
   : "${PORTFOLIO_CERT_ARN:?Production or a live demo requires a validated ACM certificate}"
 fi
+if [[ -n "${DEMO_API_HOST:-}" || -n "${DEMO_ORIGIN_SECRET_ARN:-}" ]]; then
+  : "${DEMO_API_HOST:?Specify the regional demo API hostname}"
+  : "${DEMO_ORIGIN_SECRET_ARN:?Specify the us-east-1 secret replica ARN}"
+  [[ "$DEMO_ORIGIN_SECRET_ARN" == arn:aws:secretsmanager:us-east-1:"$account":secret:* ]] || { echo 'Demo origin secret must be in us-east-1 and the dedicated account; replicate the regional primary first.' >&2; exit 1; }
+  aws secretsmanager describe-secret --region "$edge_region" --secret-id "$DEMO_ORIGIN_SECRET_ARN" >/dev/null
+fi
 if [[ -n "${PORTFOLIO_CERT_ARN:-}" ]]; then
   cert_status=$(aws acm describe-certificate --region "$edge_region" --certificate-arn "$PORTFOLIO_CERT_ARN" --query 'Certificate.Status' --output text)
   [[ "$cert_status" == ISSUED ]] || { echo "ACM certificate is $cert_status, not ISSUED" >&2; exit 1; }

@@ -42,8 +42,12 @@ variable "demo_api_domain_name" {
 }
 variable "demo_origin_secret_arn" {
   type        = string
-  description = "Shared Secrets Manager secret ARN, never its value."
+  description = "us-east-1 replica ARN of the regional broker secret, never its value."
   default     = ""
+  validation {
+    condition     = var.demo_origin_secret_arn == "" || can(regex("^arn:aws:secretsmanager:us-east-1:[0-9]{12}:secret:", var.demo_origin_secret_arn))
+    error_message = "Use the us-east-1 replica ARN, or leave demo disabled."
+  }
 }
 
 variable "region" {
