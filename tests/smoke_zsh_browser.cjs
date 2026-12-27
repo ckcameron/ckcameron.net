@@ -2,7 +2,7 @@
  * Never invokes a live Kagi operation or location request. */
 const assert=require('node:assert/strict');
 let pw;try{pw=require('playwright');}catch(_){pw=require('playwright-core');}
-const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
+const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
 (async()=>{
  const launch={headless:true};if(process.env.CHROMIUM_EXECUTABLE)launch.executablePath=process.env.CHROMIUM_EXECUTABLE;
  if(process.env.CHROMIUM_NO_SANDBOX==='1')launch.args=['--no-sandbox','--disable-dev-shm-usage','--single-process'];
@@ -76,7 +76,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  await page.keyboard.press('Enter');
  await page.waitForFunction(n=>Array.from(document.querySelectorAll('.pt-native-row')).filter(el=>el.textContent==='NATIVE_HISTORY_MARKER').length>n,count,{timeout:25000});
  await send('open about');await page.getByRole('link',{name:'Open about ↗'}).waitFor();
- await send('cats');await page.getByText('The Cattywampas',{exact:true}).waitFor();await send('cat ~/.cats/byte.svg');await page.locator('.pt-cat-caption').filter({hasText:'Ayka'}).last().waitFor();
+ await send('cats');await log.getByText('The Cattywampas',{exact:true}).waitFor();await send('cat ~/.cats/byte.svg');await page.locator('.pt-cat-caption').filter({hasText:'Ayka'}).last().waitFor();
  await send('kagi sim start');await page.getByRole('button',{name:'Run browser action: kagi sim start',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('SIMULATION ONLY'));
  await send('inspect');await page.getByRole('button',{name:'Run browser action: inspect',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('Public-facing connection IP (CloudFront edge): 203.0.113.7'));
@@ -86,7 +86,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  await page.locator('.cube-select[data-face-target=profile]').click();
  await page.locator('#cube-face-profile').getByRole('link',{name:'About me',exact:true}).click();
  await page.waitForURL('**/about.html');await page.locator('.cube-select[data-face-target=home]').click();
- await page.waitForURL('**/index.html');
+ await page.waitForURL('**/terminal.html');
  await send('if [[ -f ~/ephemeral.txt ]]; then echo PERSISTED_ACROSS_FACES; fi','PERSISTED_ACROSS_FACES$');
  await page.getByRole('button',{name:'Stop Zsh'}).click();await page.getByText('ZSH / DISCONNECTED',{exact:true}).waitFor();
  await boot();await send('if [[ -e ~/ephemeral.txt ]]; then echo FAILED_PERSIST; else echo RAM_CLEAN; fi','RAM_CLEAN$');

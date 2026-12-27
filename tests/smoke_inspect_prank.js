@@ -37,7 +37,7 @@ const server=http.createServer((req,res)=>{
     page.on('request',request=>{if(!request.url().startsWith(base+'/')&&!request.url().startsWith('blob:'+base+'/'))external.push(request.url())});
     page.on('pageerror',error=>errors.push(String(error)));
     await context.addCookies([{name:'test_fixture',value:'must-not-be-sent',url:base}]);
-    await page.goto(base+(viewport.width<500?'/index.html':'/terminal.html'));await page.waitForSelector('#portfolio-terminal[data-terminal-mounted=true]');
+    await page.goto(base+'/terminal.html');await page.waitForSelector('#portfolio-terminal[data-terminal-mounted=true]');
     const input=page.locator('#portfolio-command'),log=page.locator('#portfolio-terminal-log'),prank=page.locator('.pt-prank');
     const ready=()=>page.waitForFunction(()=>{const caret=document.querySelector('.pt-native-row .pt-native-caret');if(!caret)return false;let prefix='';for(let n=caret.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
     const run=async cmd=>{const echoes=page.getByText('Permission denied. One tiny rebellion authorized.',{exact:true});const before=await echoes.count();await ready();await input.fill(cmd);await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes(v),cmd,{timeout:60000});await page.locator('#portfolio-command').press('Enter');if(cmd==='sudo')await echoes.nth(before).waitFor({state:'attached'});};
