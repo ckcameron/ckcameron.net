@@ -371,7 +371,12 @@ test('educational build walkthrough is always simulated and shows only validated
   assert.match(valid.evidence,/Actual cached release: source a{40}/);
   const invalid=buildWalkthrough({mode:'prebuilt',sourceRevision:'<script>',imageDigest:'invalid'});
   assert.match(invalid.evidence,/not reported/);
-  assert.doesNotMatch(JSON.stringify(invalid),/<script>/);
+  // Reject the whole malformed provenance value, not selected HTML tags.
+  assert.deepEqual(invalid,buildWalkthrough(null));
+  const mixedCase=buildWalkthrough({mode:'prebuilt',sourceRevision:'<ScRiPt>',imageDigest:'sha256:'+'b'.repeat(64)});
+  const badDigest=buildWalkthrough({mode:'prebuilt',sourceRevision:'a'.repeat(40),imageDigest:'<SCRIPT>'});
+  assert.deepEqual(mixedCase,buildWalkthrough(null));
+  assert.deepEqual(badDigest,buildWalkthrough(null));
 });
 test('walkthrough is emitted once for accepted live launch and independent of actual readiness',async()=>{
   const {LiveDemo}=require('../site/assets/terminal.js');
