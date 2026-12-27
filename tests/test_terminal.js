@@ -319,3 +319,29 @@ test('live startup retains observed stages through skipped polls and stops anima
     await client.stop();assert.equal(messages.at(-1).startupProgress.state,'ended');
   }finally{client.clearSession();}
 });
+
+test('Kagi stage updates validate elapsed times and preserve the exact observed prefix',async()=>{
+  const {validatedStages,LiveDemo,STARTUP_IDS}=require('../site/assets/terminal.js');
+  const first={id:'admitted',elapsedSeconds:0};
+  for(const malformed of [null,{},[null],[{id:'admitted',elapsedSeconds:-1}],
+      [{id:'admitted',elapsedSeconds:1801}],[{id:'admitted',elapsedSeconds:0.5}],
+      [{id:'admitted',elapsedSeconds:2},{id:'worker-started',elapsedSeconds:1}]])
+    assert.equal(validatedStages(malformed),null);
+  assert.equal(validatedStages([{id:'admitted',elapsedSeconds:1}],[first]),null);
+  const out=[],client=new LiveDemo('/api/demo',value=>out.push(value),{now:()=>1000});
+  client.updateStartup({startupStages:[first]});
+  assert.equal(out.length,0);
+  client.session={id:'abc123',state:'starting',expiresAt:2000};
+  client.updateStartup({startupStages:[]});
+  assert.equal(out.length,0);
+  client.updateStartup({startupStages:[first],provenance:{mode:'prebuilt',sourceRevision:'a'.repeat(40),imageDigest:'sha256:'+'b'.repeat(64)}});
+  assert.equal(out.at(-1).startupProgress.provenance.imageDigest,'sha256:'+'b'.repeat(64));
+  client.updateStartup({startupStages:[{id:'worker-started',elapsedSeconds:0}]});
+  assert.equal(out.length,1);
+  client.session.state='ready';
+  client.updateStartup({startupStages:STARTUP_IDS.map((id,i)=>({id,elapsedSeconds:i}))});
+  assert.equal(out.at(-1).startupProgress.state,'ready');
+  assert.equal(out.at(-1).startupProgress.stages.length,9);
+  client.clearSession();
+  assert.equal(out.length,2);
+});
