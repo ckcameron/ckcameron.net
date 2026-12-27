@@ -2,7 +2,7 @@
  * or filesystem, no credentials. Only bounded serial bytes cross the boundary. */
 import {V86} from './v86.js';
 const BASE=new URL('./',self.location.href),encoder=new TextEncoder();
-const MAX_INPUT=512,MAX_OUTPUT=512*1024,MAX_LIFETIME_MS=10*60*1000;
+const MAX_INPUT=512,MAX_OUTPUT=512*1024;
 const pending=[];let vm=null,dead=false,count=0,timer=null;
 function flush(){
  clearTimeout(timer);timer=null;if(dead||!pending.length)return;
@@ -29,7 +29,7 @@ async function start(){
    if(dead)return;if(++count>MAX_OUTPUT)return fatal('Guest output quota exhausted; session discarded.');
    pending.push(byte);if(pending.length>=4096)flush();else if(!timer)timer=setTimeout(flush,35);
  });
- self.postMessage({type:'booting'});setTimeout(()=>fatal('Guest session time limit reached; session discarded.'),MAX_LIFETIME_MS);
+ self.postMessage({type:'booting'});
 }
 self.addEventListener('message',({data})=>{
  if(!vm||dead||!data||typeof data!=='object')return;

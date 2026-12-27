@@ -40,3 +40,21 @@ test('native Zsh bridge permits only explicit bounded live object import/downloa
  for(const args of [['kagi','import','demo/key','https://example.com/file'],['kagi','live','import','demo/key','https://example.com/file'],['kagi','download','demo/key'],['kagi','live','download','demo/key']])assert.equal(decodeBridgeLine(frame(args)).confirmation,true);
  for(const args of [['kagi','sim','import','demo/key','https://example.com/file'],['kagi','sim','download','demo/key'],['kagi','import','demo/key','http://example.com/file'],['kagi','download','https://example.com'],['kagi','import','demo/key','https://example.com/file','header'],['kagi','import','demo/key','https://example.com/file?secret=x']])assert.equal(decodeBridgeLine(frame(args)),false);
 });
+
+
+test('native guest remains ready past former idle and wall-clock limits',t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ let terminated=0;const sent=[],output=[],partial=[],worker={postMessage:d=>sent.push(d),terminate:()=>terminated++};
+ const guest=new BrowserZsh({createWorker:()=>worker,onOutput:s=>output.push(s),onPartial:s=>partial.push(s)});
+ const serial=s=>worker.onmessage({data:{type:'serial',bytes:new TextEncoder().encode(s)}});
+ guest.start();serial('PORTFOLIO_ZSH_READY\n');
+ t.mock.timers.tick(121000);assert.equal(guest.state,'ready');
+ t.mock.timers.tick(600000);assert.equal(guest.state,'ready');assert.equal(terminated,0);
+ serial('inspect (opt-in local diagnostics) / inspect location (browser permission)\n');
+ assert.equal(output.some(s=>s.includes('opt-in local diagnostics')),false);
+ serial('inspect (opt-in local diagnostics)');
+ assert.equal(partial.at(-1),'');
+ serial(' / inspect location (browser permission)\n');
+ assert.ok(guest.send('echo still alive'));assert.deepEqual(sent.at(-1),{type:'line',line:'echo still alive'});
+ serial('PORTFOLIO_ZSH_EXIT\n');assert.equal(guest.state,'idle');assert.equal(terminated,1);
+});

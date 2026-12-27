@@ -1,4 +1,4 @@
-/* Lightweight browser simulator and optional real Zsh in a disposable offline VM. No host shell; Kagi API separately gated. */
+/* Real Zsh in a disposable offline VM. Browser helpers are allowlisted; Kagi API separately gated. */
 (() => {
   'use strict';
 
@@ -500,8 +500,7 @@
             'whoami  pwd  ls [-a]  cd [path]  cat <file>  cats  echo <text>\n'+
             'open <page>  go <page>  architecture / arch  deploy  history  clear  date  uptime\n'+
             'hash [sha256] <text>  base64 encode|decode <text>  hex encode|decode <text>  rot13 <text>\n'+
-            'ports (toy example)  inspect [location]  guess start|<1–20>  dice  coin  rps rock|paper|scissors  sudo\n'+
-            INSPECT_NOTICE+' inspect location separately requests browser permission.\n'+
+            'ports (toy example)  guess start|<1–20>  dice  coin  rps rock|paper|scissors  sudo\n'+
             'kagi help  — bounded live API + separately labelled local simulation\n'+
             '↑/↓ command history; Tab completes command names. Try ls -a.';
         case 'whoami':return 'guest (public portfolio visitor)\nHost: ckcameron.net | Owner: CK Cameron\nPrivileges: browser simulation only.';
@@ -596,8 +595,8 @@
     const lights=make('span','pt-lights');lights.setAttribute('aria-hidden','true');
     for(let i=0;i<3;i++)lights.append(make('i'));
     const title=make('span','pt-title','ckcameron.net / interactive terminal');
-    const badge=make('span','pt-badge','SIMULATED SHELL');
-    const startZsh=make('button','pt-run pt-zsh-control','Start real Zsh');
+    const badge=make('span','pt-badge','ZSH / DISCONNECTED');
+    const startZsh=make('button','pt-run pt-zsh-control','Start Zsh');
     startZsh.type='button';startZsh.setAttribute('aria-pressed','false');
     const interruptZsh=make('button','pt-run pt-zsh-interrupt','Ctrl-C');
     interruptZsh.type='button';interruptZsh.hidden=true;
@@ -606,19 +605,17 @@
     log.id='portfolio-terminal-log';log.setAttribute('role','log');log.setAttribute('aria-live','polite');
     log.setAttribute('aria-label','Terminal output');log.tabIndex=0;
     const form=make('form','pt-form');
-    const label=make('label','pt-prompt','guest@ckcameron.net:~$');label.htmlFor='portfolio-command';
+    const label=make('label','pt-prompt','zsh ›');label.htmlFor='portfolio-command';
     const input=make('input','pt-input');input.id='portfolio-command';input.type='text';input.maxLength=MAX_LINE;
     input.autocomplete='off';input.autocapitalize='off';input.spellcheck=false;
     input.setAttribute('aria-label','Terminal command');input.setAttribute('aria-describedby','portfolio-terminal-hint');
-    input.placeholder='help';
+    input.placeholder='echo $ZSH_VERSION';form.hidden=true;input.disabled=true;
     const submit=make('button','pt-run','Run');submit.type='submit';
     form.append(label,input,submit);
-    const hint=make('p','pt-hint','Lightweight simulation: type help. Start real Zsh to boot an offline Linux VM in this browser. Inspect is opt-in and requests your connection IP from this site.');
+    const hint=make('p','pt-hint','Start Zsh to boot an offline Linux VM in this browser. No remote shell or persistent state.');
     hint.id='portfolio-terminal-hint';
     const sourceNotice=make('a','pt-link pt-zsh-source','Zsh guest source & licenses ↗');
     sourceNotice.href=new URL('zsh/SOURCES.html',scriptUrl).href;
-    const shortcuts=make('div','pt-shortcuts');
-    const shell=new Shell({api:root.dataset.kagiApi||'',notify:message=>append(message,'pt-output')});
     let partialRow=null;
     function appendAnsi(row,segments){
       // Guest-controlled text and bounded numeric CSS classes only. No innerHTML.
@@ -755,25 +752,21 @@
     document.addEventListener('keydown',event=>{
       if(prankOpen&&event.key==='Escape'){event.preventDefault();event.stopPropagation();closeSudo();}
     });
-    for(const command of ['help','whoami','ls -a','inspect','arch','kagi help','kagi sim start']){
-      const button=make('button','pt-chip',command==='inspect'?'inspect (IP + browser)':command);button.type='button';
-      button.addEventListener('click',()=>{input.value=command;run();});shortcuts.append(button);
-    }
-    let pending=false, historyIndex=0, draft='';
+    let historyIndex=0, draft='';
     let zsh=null,guestShell=null,zshState='idle',generation=0,guestHistory=[];
     function updateZsh(state){
       zshState=state;const active=state!=='idle';
-      badge.textContent=state==='ready'?'REAL ZSH / OFFLINE VM':active?'BOOTING REAL ZSH':'SIMULATED SHELL';
-      startZsh.textContent=active?'Stop real Zsh':'Start real Zsh';
+      badge.textContent=state==='ready'?'REAL ZSH / OFFLINE VM':active?'BOOTING ZSH':'ZSH / DISCONNECTED';
+      startZsh.textContent=active?'Stop Zsh':'Start Zsh';
       startZsh.setAttribute('aria-pressed',String(active));interruptZsh.hidden=state!=='ready';
-      form.hidden=active&&state!=='ready';shortcuts.hidden=active&&state!=='ready';
-      label.textContent=state==='ready'?'zsh ›':shell.prompt();
-      input.placeholder=state==='ready'?'echo $ZSH_VERSION':'help';
+      form.hidden=state!=='ready';input.disabled=state!=='ready';submit.disabled=state!=='ready';
+      label.textContent='zsh ›';
+      input.placeholder='echo $ZSH_VERSION';
       hint.textContent=state==='ready'?'Oh My Zsh + Powerlevel10k · 128 MiB guest · no network or host filesystem · Ctrl-C interrupts · exit discards':
         active?'Booting Linux locally (~13.4 MiB downloads). No server shell or visitor uploads.':
-        'Lightweight simulation: type help. Start real Zsh to boot an offline Linux VM in this browser. Inspect is opt-in and requests your connection IP from this site.';
-      historyIndex=state==='ready'?guestHistory.length:shell.history.length;draft='';
-      if((!active||state==='ready')&&!prankOpen)input.focus();
+        'Start Zsh to launch a new offline Linux guest. No remote shell or persistent state.';
+      historyIndex=guestHistory.length;draft='';
+      if(!prankOpen){if(state==='ready')input.focus();else if(state==='idle')startZsh.focus();}
     }
     function discardGuestBrowserState(){
       if(guestShell){guestShell.sim.stop();guestShell.live.closeOnPageHide();guestShell=null;}
@@ -808,7 +801,7 @@
     }
     startZsh.addEventListener('click',async()=>{
       if(zshState!=='idle')return stopZsh();
-      const launch=++generation;guestHistory=[];updateZsh('booting');
+      const launch=++generation;guestHistory=[];log.replaceChildren();partialRow=null;updateZsh('booting');
       append('Starting a real local Linux/Zsh guest. Resources are discarded on stop or exit; no persistent data.');
       try{
         const {BrowserZsh}=await import(new URL('zsh/client.js',scriptUrl).href);
@@ -818,13 +811,13 @@
           onBridge:request=>handleBridge(request,launch),
           onClose:message=>{zsh=null;generation++;discardGuestBrowserState();append(message,'pt-hint-output');}});
         zsh.start();
-      }catch(_){if(launch===generation)stopZsh('Real Zsh module unavailable. The lightweight simulation is still available.');}
+      }catch(_){if(launch===generation)stopZsh('Zsh unavailable in this browser. Check WebAssembly support and retry Start Zsh.');}
     });
     interruptZsh.addEventListener('click',()=>zsh?.interrupt());
 
     async function run(){
-      if(pending||prankOpen||zshState==='booting')return;
-      if(zshState==='ready'){
+      if(prankOpen||zshState!=='ready')return;
+      {
         const line=input.value;
         if(!zsh?.send(line)){append('Native command exceeds 512-byte limit or contains a control character.','pt-error');return;}
         input.value='';if(line.trim()){guestHistory.push(line);if(guestHistory.length>100)guestHistory.shift();}
@@ -840,16 +833,10 @@
         if(/^\s*sudo(?:\s|$)/.test(line)){pendingSudoEchoUntil=performance.now()+2500;showSudo();}
         if(!prankOpen)input.focus();return;
       }
-      const line=input.value.trim();if(!line)return;
-      input.value='';append(shell.prompt()+' '+line,'pt-command');
-      pending=true;submit.disabled=true;
-      try{append(await shell.execute(line));}
-      catch(error){append(error instanceof Error?error.message:'Command failed.','pt-error');}
-      finally{pending=false;submit.disabled=false;label.textContent=shell.prompt();historyIndex=shell.history.length;draft='';if(!prankOpen)input.focus();}
     }
     form.addEventListener('submit',event=>{event.preventDefault();run();});
     input.addEventListener('keydown',event=>{
-      const history=zshState==='ready'?guestHistory:shell.history;
+      const history=guestHistory;
       if(zshState==='ready'&&event.ctrlKey&&event.key.toLowerCase()==='c'&&!input.value){event.preventDefault();zsh?.interrupt();}
       else if(event.key==='ArrowUp'){
         event.preventDefault();if(!history.length)return;
@@ -858,20 +845,15 @@
       }else if(event.key==='ArrowDown'){
         event.preventDefault();historyIndex=Math.min(history.length,historyIndex+1);
         input.value=historyIndex===history.length?draft:history[historyIndex];
-      }else if(zshState==='idle'&&event.key==='Tab'&&!event.shiftKey&&input.value&&!/\s/.test(input.value)){
-        const matches=COMMANDS.filter(c=>c.startsWith(input.value.toLowerCase()));
-        if(matches.length===1){event.preventDefault();input.value=matches[0]+' ';}
       }
     });
-    root.replaceChildren(header,log,form,hint,sourceNotice,shortcuts,prank);
+    root.replaceChildren(header,log,form,hint,sourceNotice,prank);
     append(BANNER,'pt-banner');
     append('CK Cameron | systems architecture · reliable infrastructure · open source');
-    append('Welcome, guest. Type help or start real Zsh for Oh My Zsh + Powerlevel10k, hidden cats, sudo, and opt-in inspect connection-IP/browser diagnostics.');
-    append(shell.live.summary(),'pt-hint-output');
-    if(shell.live.base)shell.live.checkHealth().then(message=>append(message,'pt-hint-output'));
-    window.addEventListener('pagehide',()=>{stopZsh('Page closed; guest discarded.');shell.live.closeOnPageHide();});
+    append('Zsh guest offline. Select Start Zsh to begin an isolated Linux session.','pt-hint-output');
+    window.addEventListener('pagehide',()=>stopZsh('Page closed; guest discarded.'));
     document.addEventListener('visibilitychange',()=>zsh?.pause(document.visibilityState==='hidden'));
-    window.addEventListener('pageshow',()=>{shell.live.pageHidden=false;});
+
   }
   const exported={Shell,Simulation,LiveDemo,tokenize,resolvePath,kagiRequest,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,COMMANDS,PAGES};
   if(typeof module!=='undefined'&&module.exports)module.exports=exported;

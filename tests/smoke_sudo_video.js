@@ -5,12 +5,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {chromium}=require('playwright-core');
 const root=path.resolve(__dirname,'../site');
 const csp="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none';";
-const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.json':'application/json'};
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.json':'application/json','.wasm':'application/wasm'};
 const server=http.createServer((req,res)=>{
  const url=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+url.pathname);
  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}
  res.setHeader('Content-Type',types[path.extname(file)]||'application/octet-stream');
- res.setHeader('Content-Security-Policy',csp);fs.createReadStream(file).pipe(res);
+ res.setHeader('Content-Security-Policy',url.pathname==='/assets/zsh/worker.js'?"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none';":csp);fs.createReadStream(file).pipe(res);
 });
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -18,7 +18,7 @@ const server=http.createServer((req,res)=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:JSON.parse(process.env.CHROMIUM_ARGS||'[]')});
  try{
   const page=await browser.newPage({viewport:{width:1280,height:800}}),external=[];
-  page.on('request',r=>{if(!r.url().startsWith(base+'/'))external.push(r.url());});
+  page.on('request',r=>{if(!r.url().startsWith(base+'/')&&!r.url().startsWith('blob:'+base+'/'))external.push(r.url());});
   // Prevent a real request to the optional owner-supplied file while modeling
   // browser autoplay outcomes independently of any audiovisual payload.
   await page.addInitScript(()=>{
@@ -40,8 +40,9 @@ const server=http.createServer((req,res)=>{
     media.load=function(){};
   });
   await page.goto(base+'/terminal.html');
+  await page.getByRole('button',{name:'Start Zsh',exact:true}).click();await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:95000});
   const prank=page.locator('.pt-prank'),input=page.locator('#portfolio-command'),video=prank.locator('video');
-  const run=async()=>{await input.fill('sudo');await page.locator('.pt-form .pt-run').click();await prank.waitFor({state:'visible'});};
+  const run=async()=>{const echoes=page.getByText('Permission denied. One tiny rebellion authorized.',{exact:true});const before=await echoes.count();await input.fill('sudo');await page.locator('.pt-form .pt-run').click();await prank.waitFor({state:'visible'});await echoes.nth(before).waitFor({state:'attached'});};
   const attempts=()=>page.evaluate(()=>window.mediaTest.attempts);
   const close=async()=>{await prank.getByRole('button',{name:'Close',exact:true}).click();assert.equal(await prank.isVisible(),false);assert.equal(await video.evaluate(el=>el.src),'');assert.equal(await input.evaluate(el=>el===document.activeElement),true);};
   await run();await prank.locator('.pt-prank-media-active').waitFor();

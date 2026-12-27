@@ -1,4 +1,4 @@
-/* Browser smoke for the actual simulation/overlay code with the exact edge
+/* Browser smoke for the actual Zsh/overlay code with the exact edge
  * function evaluated locally against documentation-range fixture IPs. */
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),http=require('node:http');
@@ -20,7 +20,7 @@ const server=http.createServer((req,res)=>{
  const file=path.resolve(root,'.'+target.pathname);
  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.statusCode=404;return res.end();}
  res.setHeader('Content-Type',types[path.extname(file)]||'application/octet-stream');
- res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none';");
+ res.setHeader('Content-Security-Policy',target.pathname==='/assets/zsh/worker.js'?"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none';":"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none';");
  fs.createReadStream(file).pipe(res);
 });
 (async()=>{
@@ -34,18 +34,22 @@ const server=http.createServer((req,res)=>{
    try{
     const context=await browser.newContext({viewport,reducedMotion:viewport.width===390?'reduce':'no-preference',hasTouch:viewport.width===390,isMobile:viewport.width===390});
     const page=await context.newPage(),external=[],errors=[];
-    page.on('request',request=>{if(!request.url().startsWith(base+'/'))external.push(request.url())});
+    page.on('request',request=>{if(!request.url().startsWith(base+'/')&&!request.url().startsWith('blob:'+base+'/'))external.push(request.url())});
     page.on('pageerror',error=>errors.push(String(error)));
     await context.addCookies([{name:'test_fixture',value:'must-not-be-sent',url:base}]);
     await page.goto(base+'/terminal.html');await page.waitForSelector('#portfolio-terminal[data-terminal-mounted=true]');
     const input=page.locator('#portfolio-command'),log=page.locator('#portfolio-terminal-log'),prank=page.locator('.pt-prank');
-    const run=async cmd=>{await input.fill(cmd);await page.locator('.pt-form .pt-run').click()};
+    const run=async cmd=>{const echoes=page.getByText('Permission denied. One tiny rebellion authorized.',{exact:true});const before=await echoes.count();await input.fill(cmd);await page.locator('.pt-form .pt-run').click();if(cmd==='sudo')await echoes.nth(before).waitFor({state:'attached'});};
     const before=calls.length;
+    assert.equal(await page.locator('.pt-form').isVisible(),false);
+    assert.doesNotMatch(await page.locator('#portfolio-terminal').innerText(),/inspect|diagnostics|simulated shell/i);
+    await page.getByRole('button',{name:'Start Zsh',exact:true}).click();await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:95000});
     await run('cats');await log.getByText('Ayka',{exact:true}).waitFor();await log.getByText('The Cattywampas',{exact:true}).waitFor();
     await log.getByText('Ayka & The Cattywampas',{exact:true}).waitFor();
     assert.equal(await log.locator('.pt-cat-caption').count(),3);
     await run('whoami');assert.equal(calls.length,before,'not automatic');
     await run('inspect');
+    await page.getByRole('button',{name:'Run browser action: inspect',exact:true}).waitFor();assert.equal(calls.length,before);await page.getByRole('button',{name:'Run browser action: inspect',exact:true}).click();
     await log.getByText(/Public-facing connection IP \(CloudFront edge\): 203.0.113.77/).waitFor();
     assert.equal(calls.length,before+1);
     const request=calls.at(-1);

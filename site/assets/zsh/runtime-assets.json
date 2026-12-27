@@ -28,12 +28,12 @@
     "sha256": "b88cac3e968766e2d40c25817af846e0ef41a337e51c4013a47c436d0fcc63ea"
   },
   "worker.js": {
-    "size_bytes": 2496,
-    "sha256": "bd2caec0e7c4ac91a2b91ff661d23bcbca8d6132b8d1d03e0098fa5b5450cefc"
+    "size_bytes": 2375,
+    "sha256": "0496289b8adf9b4bb5603bacf82f9f4b2a0d8e1f747d79b42bc472d393bd3abd"
   },
   "client.js": {
-    "size_bytes": 8601,
-    "sha256": "23c99ce7679db850f4ff8268347218f41420c01a9d76b9095f6ef2a01c02e0cf"
+    "size_bytes": 8602,
+    "sha256": "6bee87aab54171d516516111aadf16e77bcc4a5a82b52b614b57855954a48807"
   },
   "theme-sources.json": {
     "size_bytes": 721,
