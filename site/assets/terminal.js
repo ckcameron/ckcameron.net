@@ -316,6 +316,23 @@
       /^sha256:[a-f0-9]{64}$/.test(raw.imageDigest||'')?
       {sourceRevision:raw.sourceRevision,imageDigest:raw.imageDigest}:null;
   }
+  // The educational build sequence is fixed, explicitly simulated, and never
+  // executes guest commands. Evidence from the backend is separate.
+  function buildWalkthrough(raw){
+    const provenance=verifiedProvenance(raw);
+    return {
+      label:'BUILD WALKTHROUGH · SIMULATION ONLY (collapse to skip)',
+      lines:[
+        '01 / SOURCE: a release builder checks out and verifies the pinned Kagi revision.',
+        '02 / COMPILE: a builder compiles the portable Rust/native components and packages the worker.',
+        '03 / VALIDATE: a builder generates the placement plan and runs real quorum and object smoke tests.',
+        '04 / PUBLISH: the operator reviews the image scan and publishes an immutable digest.',
+        'No source checkout, compilation, scan or new image build is occurring for this guest.'
+      ],
+      evidence:provenance?'Actual cached release: source '+provenance.sourceRevision+' • image '+provenance.imageDigest:
+        'Actual cached release digest is not reported by this backend version.'
+    };
+  }
   class LiveDemo {
     constructor(api, notify, deps={}){
       this.base=sameOriginApi(api);this.notify=notify;
@@ -392,6 +409,7 @@
         }
         this.session={id:data.sessionId,token:data.token,state:data.state,expiresAt:data.expiresAt};
         if(this.pageHidden){this.closeOnPageHide();return 'Live launch interrupted by page navigation; close requested.';}
+        this.notify({buildWalkthrough:buildWalkthrough(data.provenance)});
         this.updateStartup(data,true);
         this.pollTimer=setInterval(()=>this.poll(),2500);
         this.heartbeatTimer=setInterval(()=>this.heartbeat(),20000);
@@ -740,6 +758,11 @@
       setPartial('');
       const row=make('div',cls+' pt-bridge-row');
       if(typeof value==='string'){if(segments)appendAnsi(row,segments);else row.textContent=value;}
+      else if(value.buildWalkthrough){
+        const details=make('details','pt-kagi-walkthrough');details.open=true;details.append(make('summary','pt-kagi-walkthrough-title',value.buildWalkthrough.label));
+        for(const line of value.buildWalkthrough.lines)details.append(make('div','pt-kagi-walkthrough-step',line));
+        details.append(make('div','pt-kagi-provenance',value.buildWalkthrough.evidence));row.append(details);
+      }
       else if(value.download instanceof Uint8Array && value.download.length<=2048){
         const button=make('button','pt-run','Save '+value.label+' ('+value.download.length+' bytes)');
         button.type='button';
@@ -1043,7 +1066,7 @@
     document.addEventListener('visibilitychange',()=>{zsh?.pause(document.hidden);maybeAutoStart();});
 
   }
-  const exported={Shell,Simulation,LiveDemo,validatedStages,verifiedProvenance,STARTUP_IDS,tokenize,resolvePath,kagiRequest,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,keyboardEligible,keyboardFocusDecision,keyboardHint,COMMANDS,PAGES};
+  const exported={Shell,Simulation,LiveDemo,validatedStages,verifiedProvenance,buildWalkthrough,STARTUP_IDS,tokenize,resolvePath,kagiRequest,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,keyboardEligible,keyboardFocusDecision,keyboardHint,COMMANDS,PAGES};
   if(typeof module!=='undefined'&&module.exports)module.exports=exported;
   if(typeof document!=='undefined'){
     const scriptUrl=document.currentScript?.src;

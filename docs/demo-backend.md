@@ -386,3 +386,5 @@ provider initialization (signed AWS provider 6.75.0) passed. Full
 in this environment (`operation not permitted`); repeat validation on the
 operator's host before deployment. No AWS resource was created; live TLS
 validation remains untested.
+
+The terminal includes an explicitly labeled, collapsible educational build walkthrough beside the actual startup journal. Its four explanatory source/compile/validate/publish stages are simulated; no source checkout, compile, image scan or new image is triggered for the visitor. When available the separately displayed source commit and image digest are the actual cached release identity, not simulated values. The walkthrough is informational and neither delays nor advances actual session readiness. Visitors can collapse it and reduced-motion preferences disable the illustration animation.

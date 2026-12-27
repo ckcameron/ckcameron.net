@@ -362,3 +362,32 @@ test('expired startup stops the progress indicator; temporary poll errors are no
   assert.match(await client.stop(),/already expired/);
   assert.equal(client.session,null);
 });
+
+test('educational build walkthrough is always simulated and shows only validated cached provenance',()=>{
+  const {buildWalkthrough}=require('../site/assets/terminal.js');
+  const valid=buildWalkthrough({mode:'prebuilt',sourceRevision:'a'.repeat(40),imageDigest:'sha256:'+'b'.repeat(64)});
+  assert.match(valid.label,/SIMULATION ONLY/);
+  assert.match(valid.lines.at(-1),/No source checkout, compilation, scan or new image build/);
+  assert.match(valid.evidence,/Actual cached release: source a{40}/);
+  const invalid=buildWalkthrough({mode:'prebuilt',sourceRevision:'<script>',imageDigest:'invalid'});
+  assert.match(invalid.evidence,/not reported/);
+  assert.doesNotMatch(JSON.stringify(invalid),/<script>/);
+});
+test('walkthrough is emitted once for accepted live launch and independent of actual readiness',async()=>{
+  const {LiveDemo}=require('../site/assets/terminal.js');
+  let state='starting',posts=0;const notifications=[];
+  const client=new LiveDemo('/api/demo',x=>notifications.push(x),{now:()=>1000,fetch:async(path,opts)=>{
+    if(path.endsWith('/health'))return res(200,{enabled:true});
+    if(path.endsWith('/sessions')){posts++;return res(202,{sessionId:'abc123',token:'secret',state:'starting',expiresAt:2000});}
+    return res(200,{state,expiresAt:2000});
+  }});
+  try{
+    await client.start();await client.start();
+    assert.equal(posts,1);
+    assert.equal(notifications.filter(x=>x.buildWalkthrough).length,1);
+    assert.match(client.summary(),/starting/);
+    await assert.rejects(client.command('status',[]),/not ready/);
+    state='ready';await client.poll();
+    assert.match(client.summary(),/ready/);
+  }finally{client.clearSession();}
+});
