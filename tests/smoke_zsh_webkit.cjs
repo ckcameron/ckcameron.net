@@ -80,7 +80,17 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    if(key==='profile'){
     await desktop.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
     await desktop.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('CK Cameron (he/him/his)')&&document.querySelector('#portfolio-terminal-log .pt-native-portrait img')?.naturalWidth===460);
-    await desktop.locator('#portfolio-terminal-log').evaluate(e=>e.scrollTop=0);
+    const desktopLog=desktop.locator('#portfolio-terminal-log'),desktopInput=desktop.locator('#portfolio-command');
+    let inspections=0;await desktop.route(new URL('/api/inspect',current).href,route=>{inspections++;return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ip:'203.0.113.7'})})});
+    const desktopReady=()=>desktop.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let p='';for(let n=c.previousSibling;n;n=n.previousSibling)p=n.textContent+p;return p.trimEnd().endsWith('❯')},{},{timeout:60000});
+    const desktopRun=async(line)=>{await desktopReady();await desktopInput.fill(line);await desktop.waitForFunction(v=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let p='';for(let n=c.previousSibling;n;n=n.previousSibling)p=n.textContent+p;return p.trimEnd().endsWith(v)},line,{timeout:60000});await desktopInput.press('Enter')};
+    await desktopRun('seq 1 400');await desktopLog.locator('.pt-native-row').filter({hasText:/^400$/}).waitFor({timeout:60000});
+    await desktopRun('inspect');await desktopReady();const approval=desktop.getByRole('button',{name:'Run browser action: inspect',exact:true});await approval.waitFor();assert.equal(inspections,0);await approval.scrollIntoViewIfNeeded();
+    const point=await approval.evaluate(el=>{const r=el.getBoundingClientRect(),y=(r.top+r.bottom)/2;return {x:(r.left+r.right)/2,y,hits:[.25,.5,.75].map(f=>el.contains(document.elementFromPoint(r.left+r.width*f,y)))}});
+    assert.deepEqual(point.hits,[true,true,true],'WebKit genuine projected consent surface center and sides');
+    await desktop.mouse.click(point.x,point.y);await desktopLog.getByText(/Public-facing connection IP \(CloudFront edge\): 203\.0\.113\.7/).waitFor();assert.equal(inspections,1);
+    await desktopRun('clear');await desktop.waitForFunction(()=>document.querySelector('#portfolio-terminal-log .pt-native-portrait img')?.naturalWidth===460&&!document.querySelector('#portfolio-terminal-log').textContent.includes('LOCAL BROWSER DIAGNOSTICS'),{},{timeout:60000});
+    await desktopLog.evaluate(e=>e.scrollTop=0);
    }
    if(process.env.HUD_SCREENSHOTS)await desktop.screenshot({path:process.env.HUD_SCREENSHOTS+'/webkit-cube-'+key+'.png'});
   }

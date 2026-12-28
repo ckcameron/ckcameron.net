@@ -143,10 +143,14 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('SIMULATION ONLY'));
  await send('inspect');await ready();
  const approveInspect=page.getByRole('button',{name:'Run browser action: inspect',exact:true});
- await approveInspect.waitFor();
- const inspectResponse=page.waitForResponse(r=>r.url()===origin+'/api/inspect'&&r.request().method()==='GET');
- await approveInspect.click();
- try{await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('Public-facing connection IP (CloudFront edge): 203.0.113.7'));assert.equal((await inspectResponse).status(),200);}catch(e){console.log('Inspect approval state:',await approveInspect.count()?await approveInspect.isDisabled():'removed', 'Recent terminal output:',(await log.innerText()).slice(-5000));throw e;}
+ await approveInspect.waitFor();await approveInspect.scrollIntoViewIfNeeded();
+ // The transparent cube carrier must never intercept the visible center of
+ // a projected confirmation. Verify actual hit testing, not a synthetic click.
+ const point=await approveInspect.evaluate(el=>{const r=el.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;return {x,y,hit:el.contains(document.elementFromPoint(x,y))}});
+ assert.equal(point.hit,true,'actual consent button center is hit-testable after native scrollback');
+ const inspectResponse=page.waitForResponse(r=>r.url()===origin+'/api/inspect'&&r.request().method()==='GET').catch(e=>({error:e.message}));
+ await page.mouse.click(point.x,point.y);
+ try{await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('Public-facing connection IP (CloudFront edge): 203.0.113.7'));const response=await inspectResponse;assert.equal(response.error,undefined);assert.equal(response.status(),200);}catch(e){console.log('Inspect approval state:',await approveInspect.count()?await approveInspect.isDisabled():'removed','Recent terminal output:',(await log.innerText()).slice(-5000));throw e;}
  await send('sudo');await page.locator('.pt-prank:not([hidden])').waitFor();assert.equal(await page.getByRole('button',{name:'Run browser action: sudo',exact:true}).count(),0);assert.equal(await page.locator('.pt-prank a, .pt-prank audio, .pt-prank iframe, dialog.pt-sudo').count(),0);await page.getByRole('button',{name:'Close',exact:true}).click();assert.equal(await page.locator('.pt-prank').isVisible(),false);assert.equal(await page.locator('#portfolio-command').evaluate(e=>e===document.activeElement),true);
  await send('echo ephemeral > ~/ephemeral.txt; cat ~/ephemeral.txt','ephemeral$');
  await send('cd ~ && clear','Public profile');await motd();assert.ok(!(await log.innerText()).includes('ephemeral >')); 
