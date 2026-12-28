@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "archive": {
+    "name": "guest-repositories.tar.gz",
+    "size_bytes": 9401463,
+    "sha256": "9119c526a884c419c876d994fd35646709b44e59df1398c954417105363bbaf4"
+  },
+  "repositories": [
+    {
+      "name": "python-blocklists",
+      "remote": "https://github.com/ckcameron/python-blocklists.git",
+      "revision": "545667c4d489ff81141fe53faa88b256698c63ff",
+      "sparse": false,
+      "patterns": []
+    },
+    {
+      "name": "spamalot",
+      "remote": "https://github.com/ckcameron/spamalot.git",
+      "revision": "f7378718613046b6467bc4466c492dd66ca633d5",
+      "sparse": false,
+      "patterns": []
+    },
+    {
+      "name": "XNUBSD",
+      "remote": "https://github.com/ckcameron/XNUBSD.git",
+      "revision": "4aa11bc99bc961c3fea099dde4066517cd45a96fc8e2c2dcd66623adff970999",
+      "sparse": false,
+      "patterns": []
+    },
+    {
+      "name": "freebsd-src",
+      "remote": "https://github.com/ckcameron/freebsd-src.git",
+      "revision": "f65a1b3fdad35647c6bacedbb0ab6dc6cf4dfdf9",
+      "sparse": true,
+      "patterns": [
+        "/*",
+        "!/*/",
+        "/sys/",
+        "!/sys/*/",
+        "/sys/amd64/",
+        "!/sys/amd64/*/",
+        "/sys/arm64/",
+        "!/sys/arm64/*/",
+        "/sys/compat/",
+        "!/sys/compat/*/",
+        "/sys/i386/",
+        "!/sys/i386/*/",
+        "/tests/",
+        "!/tests/*/",
+        "/tests/sys/",
+        "!/tests/sys/*/",
+        "/tests/sys/compat/",
+        "!/tests/sys/compat/*/",
+        "/sys/amd64/linux/",
+        "/sys/amd64/linux32/",
+        "/sys/arm64/linux/",
+        "/sys/compat/linux/",
+        "/sys/i386/linux/",
+        "/tests/sys/compat/linux/"
+      ]
+    },
+    {
+      "name": "kagi-object-store",
+      "remote": "https://github.com/ckcameron/kagi-object-store.git",
+      "revision": "b8fb4f80b402bfe36dc30b27957579fb7c04dc17",
+      "sparse": true,
+      "patterns": [
+        "/*",
+        "!**/target/",
+        "!/docs/media/"
+      ]
+    },
+    {
+      "name": "ckcameron.net",
+      "remote": "https://github.com/ckcameron/ckcameron.net.git",
+      "revision": "1d632b793ece2380cf674e4fb44d717782e35cbb",
+      "sparse": true,
+      "patterns": [
+        "/*",
+        "!/site/assets/**/*.png",
+        "!/site/assets/**/*.jpg",
+        "!/site/assets/**/*.jpeg",
+        "!/site/assets/**/*.otf",
+        "!/site/assets/**/*.woff*",
+        "!/site/assets/zsh/ramdisk-*.bin",
+        "!/site/assets/zsh/kernel.bin",
+        "!/site/assets/zsh/v86*.wasm",
+        "!/site/assets/zsh/seabios.bin",
+        "!/site/assets/zsh/vgabios.bin",
+        "!/site/assets/media/",
+        "!/site/assets/cats/",
+        "!/site/assets/resumes/"
+      ]
+    }
+  ]
+}

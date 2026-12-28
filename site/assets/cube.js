@@ -19,8 +19,10 @@
     const key=hash.startsWith('#face=')?hash.slice(6):null;
     if(page==='index.html'&&key==='calendar')return {face:'profile',page:'calendar.html',anchor:''};
     if(page==='index.html'&&keys.includes(key))return {face:key,page:null,anchor:''};
-    if(page==='index.html')return {face:'profile',page:null,anchor:hash};
-    if(page==='terminal.html')return {face:'home',page:null,anchor:hash};
+    if(page==='index.html')return {face:'profile',page:hash.startsWith('#profile-')?'profile.html':null,anchor:hash};
+    if(page==='profile.html'||page==='blog.html')return {face:'profile',page,anchor:hash};
+    if(page==='terminal.html')return {face:'profile',page:null,anchor:hash};
+    if(page==='services.html')return {face:'home',page:null,anchor:hash};
     if(page==='calendar.html')return {face:'profile',page,anchor:hash};
     if(page==='about.html')return {face:'personal',page:null,anchor:hash};
     if(page==='privacy.html')return {face:'profile',page,anchor:hash};
@@ -60,7 +62,7 @@
     if(element)requestAnimationFrame(()=>element.scrollIntoView({block:'start',behavior:'instant'}));
   }
   function faceURL(key){
-    return new URL(key==='home'?'terminal.html':key==='profile'?'index.html':'index.html#face='+key,base);
+    return new URL(key==='home'?'services.html':key==='profile'?'index.html':'index.html#face='+key,base);
   }
   async function navigate(url,{push=true,focus=false}={}){
     const target=route(url);if(!target)return false;
@@ -119,13 +121,15 @@
     event.preventDefault();void navigate(href);
   });
   hub.querySelector('.cube-controls').addEventListener('keydown',event=>{
-    let n=keys.indexOf(cube.dataset.activeFace);
+    const navControls=controls;
+    let n=navControls.indexOf(document.activeElement);if(n<0)n=keys.indexOf(cube.dataset.activeFace);
     if(event.key==='ArrowRight'||event.key==='ArrowDown')n++;
     else if(event.key==='ArrowLeft'||event.key==='ArrowUp')n--;
     else if(event.key==='Home')n=0;
-    else if(event.key==='End')n=keys.length-1;
+    else if(event.key==='End')n=navControls.length-1;
     else return;
-    event.preventDefault();selectControl(keys[(n+keys.length)%keys.length],true);
+    event.preventDefault();const next=navControls[(n+navControls.length)%navControls.length];
+    selectControl(next.dataset.faceTarget,true);
   });
   let gesture=null;
   scene.addEventListener('pointerdown',event=>{

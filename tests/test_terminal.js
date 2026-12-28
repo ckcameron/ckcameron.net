@@ -365,12 +365,14 @@ test('expired startup stops the progress indicator; temporary poll errors are no
 
 test('educational build walkthrough is always simulated and shows only validated cached provenance',()=>{
   const {buildWalkthrough}=require('../site/assets/terminal.js');
-  const valid=buildWalkthrough({mode:'prebuilt',sourceRevision:'a'.repeat(40),imageDigest:'sha256:'+'b'.repeat(64)});
+  const valid=buildWalkthrough({mode:'prebuilt',sourceRevision:'a'.repeat(40),imageDigest:'sha256:'+'b'.repeat(64)},[{id:'admitted',elapsedSeconds:0}]);
   assert.match(valid.label,/SIMULATION ONLY/);
   assert.match(valid.lines.at(-1),/No source checkout, compilation, scan or new image build/);
   assert.match(valid.evidence,/Actual cached release: source a{40}/);
+  assert.match(valid.telemetry,/real observations separately/);
   const invalid=buildWalkthrough({mode:'prebuilt',sourceRevision:'<script>',imageDigest:'invalid'});
   assert.match(invalid.evidence,/not reported/);
+  assert.match(invalid.telemetry,/Structured startup milestones are not reported/);
   // Reject the whole malformed provenance value, not selected HTML tags.
   assert.deepEqual(invalid,buildWalkthrough(null));
   const mixedCase=buildWalkthrough({mode:'prebuilt',sourceRevision:'<ScRiPt>',imageDigest:'sha256:'+'b'.repeat(64)});
@@ -390,6 +392,8 @@ test('walkthrough is emitted once for accepted live launch and independent of ac
     await client.start();await client.start();
     assert.equal(posts,1);
     assert.equal(notifications.filter(x=>x.buildWalkthrough).length,1);
+    assert.match(notifications[0].buildWalkthrough.telemetry,/not reported/);
+    assert.match(notifications[0].buildWalkthrough.evidence,/not reported/);
     assert.match(client.summary(),/starting/);
     await assert.rejects(client.command('status',[]),/not ready/);
     state='ready';await client.poll();

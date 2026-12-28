@@ -13,7 +13,7 @@ class Parser(html.parser.HTMLParser):
   if tag=='img' and 'src' in a:self.images.append(a['src'])
 class TestSite(unittest.TestCase):
  def test_all_routes_and_assets(self):
-  profile=json.loads((ROOT/"data/profile.json").read_text());pages=list(SITE.glob('*.html'));self.assertEqual(len(pages),15+len(profile["career"])+len(profile["projects"])+len(profile.get("case_studies",[])))
+  profile=json.loads((ROOT/"data/profile.json").read_text());pages=list(SITE.glob('*.html'));self.assertEqual(len(pages),17+len(profile["career"])+len(profile["projects"])+len(profile.get("case_studies",[])))
   for p in pages:
    q=Parser();q.feed(p.read_text());self.assertIn('main',q.ids,p)
    for u in q.links+q.images:
@@ -53,7 +53,7 @@ class TestSite(unittest.TestCase):
   self.assertEqual(profile['name'],'CK Cameron')
   self.assertEqual(profile['email'],'chase@ckcameron.net')
   self.assertEqual(profile['media_title'],'Owner of CK Cameron Media, LLC')
-  for page in ('index.html','about.html'):
+  for page in ('profile.html','about.html'):
    self.assertIn(profile['media_title'],(SITE/page).read_text())
   for page in SITE.glob('*.html'):
    source=page.read_text()
