@@ -260,3 +260,21 @@
 
 .identity-social{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.identity-social .button{display:grid;place-items:center;min-height:26px;padding:4px 2px;text-align:center;font-size:10px;color:#b5e8ff;background:#0b293d;border-color:#3f82a4}.identity-social .button:hover,.identity-social .button:focus-visible{color:#e4ff7b;border-color:#c5ff29}.identity-key{margin-top:4px!important}
 @media(max-width:759px){.identity-social{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.identity-social .button{min-height:28px;font-size:9px;overflow-wrap:anywhere}}
+
+/* The profile MOTD is native serial output; maximize its console surface. */
+.cube-ready #cube-face-profile .cube-overview .portfolio-terminal{margin:0;flex:1;min-height:0}
+.cube-ready #cube-face-profile .cube-face-body{padding:0}
+.cube-site #cube-face-profile .pt-window{padding:3px 5px;gap:5px}
+.cube-site #cube-face-profile .pt-log{padding:5px 7px}
+.cube-site #cube-face-profile .pt-zsh-source{font:10px var(--mono);padding:0;margin:0;color:#b4e9ff}
+.portfolio-terminal .pt-sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cube-site #cube-face-profile .pt-native-keys{padding:3px 5px;gap:3px}
+.cube-site #cube-face-profile .pt-title{display:none}
+.cube-site #cube-face-profile .pt-native-row{line-height:1.32;min-height:1.32em}
+@media(min-width:760px){.cube-scene{--cube-size:min(90vw,calc(100svh - 150px),1100px)}}
+@media(max-width:759px){.cube-ready #cube-face-profile{height:calc(100dvh - 165px);max-height:calc(100dvh - 165px)}.cube-ready #cube-face-profile .cube-face-heading{min-height:19px;margin-bottom:3px;padding:1px 2px 3px}.cube-site #cube-face-profile .pt-window .pt-run{min-height:28px;padding:3px 5px}.cube-site #cube-face-profile .pt-native-keys{flex-wrap:nowrap;overflow-x:auto}.cube-site #cube-face-profile .pt-native-keys .pt-chip{flex:none;min-height:36px;padding:3px 6px}.terminal-brand-ascii{inset:8% 0 auto auto}}
+
+.portfolio-terminal .pt-native-public-link{color:#8ce9ff;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+
+/* Mobile retains readable native text while maximizing the MOTD and prompt. */
+@media(max-width:759px){.cube-site #cube-face-profile .portfolio-terminal{font-size:11px;line-height:1.3}.cube-site #cube-face-profile .pt-native-row{line-height:1.2;min-height:1.2em}.cube-site #cube-face-profile .pt-native-keys .pt-chip{min-height:34px}.cube-site #cube-face-profile .pt-lights{display:none}.cube-site #cube-face-profile .pt-profile-link{font-size:10px}.cube-site #cube-face-profile .pt-zsh-source{font-size:9px}}
