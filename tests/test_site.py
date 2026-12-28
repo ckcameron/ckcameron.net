@@ -13,7 +13,7 @@ class Parser(html.parser.HTMLParser):
   if tag=='img' and 'src' in a:self.images.append(a['src'])
 class TestSite(unittest.TestCase):
  def test_all_routes_and_assets(self):
-  profile=json.loads((ROOT/"data/profile.json").read_text());pages=list(SITE.glob('*.html'));self.assertEqual(len(pages),17+len(profile["career"])+len(profile["projects"])+len(profile.get("case_studies",[])))
+  profile=json.loads((ROOT/"data/profile.json").read_text());pages=list(SITE.glob('*.html'));self.assertEqual(len(pages),19+len(profile["career"])+len(profile["projects"])+len(profile.get("case_studies",[])))
   for p in pages:
    q=Parser();q.feed(p.read_text());self.assertIn('main',q.ids,p)
    for u in q.links+q.images:
@@ -54,7 +54,7 @@ class TestSite(unittest.TestCase):
   self.assertEqual(profile['email'],'chase@ckcameron.net')
   self.assertEqual(profile['media_title'],'Owner of CK Cameron Media, LLC')
   for page in ('profile.html','about.html'):
-   self.assertIn(profile['media_title'],(SITE/page).read_text())
+   self.assertIn(html.escape(profile['public_identity_roles']),(SITE/page).read_text())
   for page in SITE.glob('*.html'):
    source=page.read_text()
    self.assertIn('mailto:chase@ckcameron.net',source,page.name)
@@ -71,6 +71,15 @@ class TestSite(unittest.TestCase):
   self.assertTrue((SITE/'downloads/portfolio-deployment.zip').is_file())
   for page in ('index.html','terminal.html'):
    self.assertIn('data-kagi-api="/api/demo"',(SITE/page).read_text())
+ def test_curated_repository_and_activism_content(self):
+  p=json.loads((ROOT/'data/profile.json').read_text());pages={k:html.unescape((SITE/k).read_text()) for k in ('software.html','software-repositories.html','software-linuxulator.html','advocacy.html','career.html','profile.html')}
+  self.assertNotIn('FreeBSD Linuxulator',pages['software-repositories.html']);self.assertNotIn('github.com/ckcameron/freebsd-src',pages['software-repositories.html']);self.assertNotIn('Latest GitHub activity',pages['software.html'])
+  self.assertIn('Development / Repositories',pages['software-repositories.html']);self.assertIn('Development / Repositories',pages['software-linuxulator.html']);self.assertIn('Recent Activity',pages['profile.html'])
+  for title in ('Court-appointed family mediator','Youth leader','Coordinator and Founder','wrote its constitution','Senior Volunteer and Community Educator','Pride Northwest','Q Center','Cascade AIDS Project','Board member'):
+   self.assertIn(title,pages['advocacy.html'])
+  career=pages['career.html'];menu=career.split('id="nav-menu-career"',1)[1].split('</div>',1)[0]
+  self.assertTrue(menu.rfind('Tailored resumes')>menu.rfind('Technologies & skills'))
+  self.assertEqual([r['company'] for r in p['career']],['GrayMatter Robotics','Amazon Web Services','Scality','Cloudmark'])
  def test_public_url_boundary(self):
   for u in ['http://localhost','https://user:pass@github.com','https://github.com.evil.invalid/','javascript:alert(1)']:
    self.assertIsNone(refresh.safe_url(u,{'github.com'}))

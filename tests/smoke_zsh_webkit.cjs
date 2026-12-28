@@ -39,11 +39,17 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    await page.keyboard.press('Enter');
    await page.waitForFunction(()=>Array.from(document.querySelectorAll('.pt-native-row')).some(el=>el.textContent.trim()==='WEBKIT_NATIVE_OK'),{},{timeout:60000});
    assert.ok((await log.innerText()).includes('CK Cameron (he/him/his)'));
-   assert.ok(await log.locator('.pt-native-row span[class*="pt-bg-"]').count()>70);
+   await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')},{},{timeout:60000});
    assert.equal(await page.locator('.terminal-identity').count(),0);
+   const nativeReady=()=>page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
+   const nativeCommand=async(line,result)=>{await nativeReady();await page.keyboard.type(line,{delay:25});await page.waitForFunction(v=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith(v)},line,{timeout:60000});await page.keyboard.press('Enter');await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].some(e=>e.textContent.trim()===v),result,{timeout:60000});};
+   await nativeCommand('stty size','24 160');
+   await nativeCommand('printf "%0160d\\n" 0','0'.repeat(160));
+   assert.ok(await log.evaluate(e=>e.scrollWidth>e.clientWidth),'mobile preserves native wide lines in horizontal scrollback');
+   await nativeReady();
    await page.keyboard.type('clear',{delay:35});await page.keyboard.press('Enter');
    await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('CK Cameron (he/him/his)')&&!document.querySelector('#portfolio-terminal-log').textContent.includes('WEBKIT_NATIVE_OK'),{},{timeout:60000});
-   assert.ok(await log.locator('.pt-native-row span[class*="pt-bg-"]').count()>70);
+   await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')},{},{timeout:60000});
    await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
    assert.equal(await log.locator('a.pt-native-public-link').count(),7);
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
@@ -73,7 +79,7 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    assert.ok((await active.innerText()).includes(expected[key]));
    if(key==='profile'){
     await desktop.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
-    await desktop.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('CK Cameron (he/him/his)'));
+    await desktop.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('CK Cameron (he/him/his)')&&document.querySelector('#portfolio-terminal-log .pt-native-portrait img')?.naturalWidth===460);
     await desktop.locator('#portfolio-terminal-log').evaluate(e=>e.scrollTop=0);
    }
    if(process.env.HUD_SCREENSHOTS)await desktop.screenshot({path:process.env.HUD_SCREENSHOTS+'/webkit-cube-'+key+'.png'});

@@ -5,7 +5,7 @@ const MAX_COLUMNS=160, MAX_ROWS=300;
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
 const blank=()=>({text:' ',classes:[]});
 export class TerminalScreen{
- constructor({columns=80,rows=MAX_ROWS,render=()=>{},remove=()=>{},clear=()=>{}}={}){
+ constructor({columns=160,rows=MAX_ROWS,render=()=>{},remove=()=>{},clear=()=>{}}={}){
   this.columns=clamp(columns,20,MAX_COLUMNS);this.maxRows=clamp(rows,24,MAX_ROWS);
   Object.assign(this,{render,remove,clear});this.reset();
  }

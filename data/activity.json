@@ -206,13 +206,6 @@
     },
     {
       "source": "GitHub",
-      "title": "linuxulator: implement Linux futex2 wake, wait, waitv, and requeue syscalls (#1)",
-      "date": "2026-12-07T01:10:06+00:00",
-      "url": "https://github.com/ckcameron/freebsd-src/commit/f65a1b3fdad35647c6bacedbb0ab6dc6cf4dfdf9",
-      "detail": "ckcameron/freebsd-src \u00b7 latest commit"
-    },
-    {
-      "source": "GitHub",
       "title": "Use the GitHub social preview in the README (#7)",
       "date": "2026-11-13T20:25:17+00:00",
       "url": "https://github.com/ckcameron/spamalot/commit/f7378718613046b6467bc4466c492dd66ca633d5",

@@ -4,7 +4,7 @@ const MAX_FRAME=700,MAX_PARTIAL=4096,MAX_BYTES=512,MAX_BRIDGES=32;
 const BOOT_TIMEOUT=180000;
 // Exact old guest help line is an undisclosed Easter egg; preserve all other guest output.
 const HIDDEN_HELP="inspect (opt-in local diagnostics) / inspect location (browser permission)";
-const PREFIX='PORTFOLIO_BRIDGE ',READY='PORTFOLIO_ZSH_READY',EXIT='PORTFOLIO_ZSH_EXIT';
+const PREFIX='PORTFOLIO_BRIDGE ',READY='PORTFOLIO_ZSH_READY',EXIT='PORTFOLIO_ZSH_EXIT',PROFILE_PORTRAIT='PORTFOLIO_PROFILE_PORTRAIT';
 const PAGES=new Set(['home','about','experience','career','skills','education','leadership','achievements','software','kagi','architecture','arch','deploy','commonwealth','advocacy','privacy','terminal']);
 const BRIDGE=new Set(['open','go','arch','architecture','deploy','cat','cats','sudo','inspect','ports','guess','dice','coin','rps','kagi']);
 // Only SGR colors and bold are represented as fixed CSS classes. Drop OSC,
@@ -122,9 +122,9 @@ export class SerialDecoder{
  }
 }
 export class BrowserZsh{
- constructor({workerUrl=new URL('worker.js',import.meta.url),createWorker,onOutput=()=>{},onPartial=()=>{},onTerminal=null,onState=()=>{},onBridge=()=>{},onClose=()=>{}}={}){
+ constructor({workerUrl=new URL('worker.js',import.meta.url),createWorker,onOutput=()=>{},onPartial=()=>{},onTerminal=null,onState=()=>{},onBridge=()=>{},onPortrait=()=>{},onClose=()=>{}}={}){
   this.workerUrl=workerUrl;this.createWorker=createWorker||(url=>new Worker(url,{type:'module',name:'portfolio-zsh'}));
-  Object.assign(this,{onOutput,onPartial,onTerminal,onState,onBridge,onClose,state:'idle',worker:null,timers:[],bridges:0});
+  Object.assign(this,{onOutput,onPartial,onTerminal,onState,onBridge,onPortrait,onClose,state:'idle',worker:null,timers:[],bridges:0});
  }
  start(){
   if(this.worker)return;this.state='booting';this.bridges=0;this.onState(this.state);
@@ -140,6 +140,9 @@ export class BrowserZsh{
  }
  line(line){
   if(line===READY&&this.state==='booting'){this.state='ready';this.timers.forEach(clearTimeout);this.timers.length=0;this.onState(this.state);return;}
+  // Fixed local portrait signal: no arguments, external URL, general image
+  // protocol or remote/browser action quota. Exact line only, in ready state.
+  if(line===PROFILE_PORTRAIT){if(this.state==='ready')this.onPortrait();return;}
   if(line===EXIT&&this.worker){this.close('Guest exited; RAM session discarded.');return;}
   if(line.startsWith(PREFIX)){
    const request=decodeBridgeLine(line);

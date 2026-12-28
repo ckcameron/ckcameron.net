@@ -263,53 +263,6 @@
       ]
     },
     {
-      "id": "linuxulator",
-      "name": "FreeBSD Linuxulator",
-      "url": "https://github.com/ckcameron/freebsd-src",
-      "status": "Upstream fork / research",
-      "language": "C",
-      "summary": "A fork of the FreeBSD source tree used to investigate newer Linux syscall support in the Linuxulator.",
-      "details": "It is an upstream FreeBSD fork, not an original FreeBSD distribution; changes focus on compatibility work and must be reviewed against upstream.",
-      "tags": [
-        "FreeBSD",
-        "Linux ABI",
-        "Kernel"
-      ],
-      "languages": [
-        "C (kernel compatibility)",
-        "C++, Assembly, Shell, Makefile and other languages (upstream tree)"
-      ],
-      "technologies": [
-        "FreeBSD kernel, Linux ABI",
-        "Syscall compatibility, native build tooling",
-        "Upstream FreeBSD tests and release infrastructure"
-      ],
-      "architecture": "The upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.",
-      "flow": [
-        "Linux userland calls",
-        "FreeBSD Linuxulator",
-        "FreeBSD kernel services"
-      ],
-      "resources": [
-        [
-          "Source roadmap",
-          "README.md"
-        ],
-        [
-          "Kernel tree",
-          "sys/README.md"
-        ],
-        [
-          "Build instructions",
-          "Makefile"
-        ],
-        [
-          "Release tooling",
-          "release/"
-        ]
-      ]
-    },
-    {
       "id": "blocklists",
       "name": "Python Blocklists",
       "url": "https://github.com/ckcameron/python-blocklists",
@@ -539,32 +492,56 @@
       "name": "Resolutions Northwest",
       "url": "https://resolutionsnorthwest.org/",
       "logo": "rnw.jpg",
-      "role": "Community mediator",
-      "body": "I worked in community mediation, developing skills in listening, conflict resolution, facilitation and building consensus across different perspectives."
+      "role": "Court-appointed family mediator",
+      "body": "I served as a court-appointed family mediator at Resolutions Northwest, developing skills in listening, conflict resolution, facilitation and building consensus across different perspectives."
     },
     {
       "id": "smyrc",
       "name": "Sexual & Gender Minority Youth Resource Center (SMYRC)",
       "url": "https://newavenues.org/smyrc/",
       "logo": "smyrc.png",
-      "role": "Queer activist · Portland",
-      "body": "I was involved in queer community activism at SMYRC in Portland. Supporting queer and trans people and creating spaces where people can be themselves remain central to my politics."
+      "role": "Youth leader",
+      "body": "I served as a youth leader at SMYRC in Portland. Supporting queer and trans people and creating spaces where people can be themselves remain central to my politics."
     },
     {
       "id": "qrc",
       "name": "PSU Queer Resource Center",
       "url": "https://www.pdx.edu/queer-resource-center/",
       "logo": "psu.svg",
-      "role": "Founding work · campus advocacy",
-      "body": "I helped found the Queer Resource Center at Portland State University, working toward a lasting campus resource for queer students, community, advocacy and inclusion."
+      "role": "Coordinator and Founder",
+      "body": "I founded and coordinated the Queer Resource Center at Portland State University and wrote its constitution, working toward a lasting campus resource for queer students, community, advocacy and inclusion."
     },
     {
       "id": "noisebridge",
       "name": "Noisebridge",
       "url": "https://www.noisebridge.net/",
       "logo": "noisebridge.png",
-      "role": "Member and instructor",
-      "body": "My time at the San Francisco hackerspace shaped my view of collaborative learning and open governance: be excellent to each other."
+      "role": "Senior Volunteer and Community Educator",
+      "body": "As a member of the San Francisco hackerspace, I served as a senior volunteer and community educator. My time there shaped my view of collaborative learning and open governance: be excellent to each other."
+    },
+    {
+      "id": "pride-nw",
+      "name": "Pride Northwest",
+      "url": "https://www.pridenw.org/",
+      "logo": null,
+      "role": "Board member",
+      "body": "I served on the board of Pride Northwest."
+    },
+    {
+      "id": "q-center",
+      "name": "Q Center",
+      "url": "https://www.pdxqcenter.org/",
+      "logo": null,
+      "role": "Board member",
+      "body": "I served on the board of Portland’s Q Center."
+    },
+    {
+      "id": "cascade-aids-project",
+      "name": "Cascade AIDS Project",
+      "url": "https://www.capnw.org/",
+      "logo": null,
+      "role": "Board member",
+      "body": "I served on the board of Cascade AIDS Project, now known as CAP Northwest."
     },
     {
       "id": "opensource",

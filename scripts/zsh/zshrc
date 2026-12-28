@@ -53,7 +53,9 @@ _portfolio_directory_preview() {
 add-zsh-hook chpwd _portfolio_directory_preview
 _portfolio_render_current() {
   if [[ "$PWD" == "$HOME" || "${PWD:A}" == "/srv/CK Cameron" ]]; then
-    /bin/cat "/srv/CK Cameron/PORTRAIT.ans" "/srv/CK Cameron/STARTUP.txt"
+    # Fixed private marker for the exact public portrait; never a guest URL.
+    printf '\nPORTFOLIO_PROFILE_PORTRAIT\n'
+    /bin/cat "/srv/CK Cameron/STARTUP.txt"
   else
     _portfolio_directory_preview
   fi
@@ -193,7 +195,7 @@ hex() {
   esac
 }
 rot13() { printf '%s\n' "$*" | /bin/tr 'A-Za-z' 'N-ZA-Mn-za-m'; }
-stty -echo cols 80 rows 24
+stty -echo cols 160 rows 24
 printf 'PORTFOLIO_ZSH_READY\n'
 if (( $+functions[omz] && $+functions[p10k] )); then
   _portfolio_render_current
