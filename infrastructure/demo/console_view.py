@@ -8,7 +8,6 @@ import json
 import math
 import re
 import ssl
-import time
 import urllib.request
 from protocol import CONSOLE_NODES, CONSOLE_VIEWS, MAX_OUTPUT, KEY_RE
 
@@ -20,7 +19,10 @@ LABEL = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 PATHS = {
     "summary": "/ui/api/summary",
     "cluster": "/ui/api/cluster",
-    "telemetry": "/ui/api/telemetry",
+    # The summary already contains the selected node's latest sampled rates.
+    # Native history aggregates all peer disk/system samples and can exceed
+    # the private cap even with a short window. Do not fetch history at all.
+    "telemetry": "/ui/api/summary",
     "objects": "/ui/api/objects?prefix=demo%2F",
     "buckets": "/ui/api/buckets",
 }
@@ -29,14 +31,33 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
 
-def native_get(node, password, ca_file, view, *, get_time=time.time):
+class ConsoleReadError(ValueError):
+    """Fixed diagnostic category; never include headers, URLs or response data."""
+    def __init__(self, code):
+        self.code = code
+        super().__init__(code)
+
+def diagnostic_code(exc):
+    if isinstance(exc, ConsoleReadError):
+        return exc.code if exc.code in {"response-type", "response-limit", "html-marker", "invalid-json", "node-mismatch", "role-mismatch", "projection-limit"} else "console-read"
+    if isinstance(exc, urllib.error.HTTPError):
+        return f"http-{exc.code}" if type(exc.code) is int and 100 <= exc.code <= 599 else "http-error"
+    if isinstance(exc, (ssl.SSLError, ssl.CertificateError)):
+        return "tls-error"
+    if isinstance(exc, TimeoutError):
+        return "timeout"
+    if isinstance(exc, urllib.error.URLError):
+        return "transport-error"
+    if isinstance(exc, ValueError):
+        return "invalid-projection"
+    return "unexpected-error"
+
+def native_get(node, password, ca_file, view):
     """Fetch fixed native route, verified per-demo CA and no redirects."""
     if node not in CONSOLE_NODES or view not in (*CONSOLE_VIEWS, "probe"):
         raise ValueError("Unknown console node or view")
     port = 17401 + CONSOLE_NODES.index(node)
     path = "/ui" if view == "probe" else PATHS[view]
-    if view == "telemetry":
-        path += "?after_ms=" + str(max(0, int(get_time()*1000)-15000))
     context = ssl.create_default_context(cafile=str(ca_file))
     context.minimum_version = ssl.TLSVersion.TLSv1_3
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}),
@@ -52,18 +73,21 @@ def native_get(node, password, ca_file, view, *, get_time=time.time):
         expected = "text/html" if view == "probe" else "application/json"
         if (response.status != 200 or response.headers.get_content_type() != expected
                 or response.headers.get("Content-Encoding", "identity") != "identity"):
-            raise ValueError("Unexpected native console response")
+            raise ConsoleReadError("response-type")
         length = response.headers.get("Content-Length")
         if length is not None and (not length.isdecimal() or int(length) > cap):
-            raise ValueError("Native console response exceeds private read bound")
+            raise ConsoleReadError("response-limit")
         raw = response.read(cap+1)
         if len(raw) > cap:
-            raise ValueError("Native console response exceeds private read bound")
+            raise ConsoleReadError("response-limit")
     if view == "probe":
         if b"<title>Kagi Console</title>" not in raw:
-            raise ValueError("Native Kagi console HTML was not observed")
+            raise ConsoleReadError("html-marker")
         return True
-    return json.loads(raw)
+    try:
+        return json.loads(raw)
+    except (ValueError, UnicodeError, RecursionError):
+        raise ConsoleReadError("invalid-json") from None
 
 def dictionary(x):
     return x if isinstance(x, dict) else {}
@@ -123,7 +147,7 @@ def project(node, view, raw):
     if view == "summary":
         local=dictionary(obj.get("local"))
         if known_node(local.get("node_id")) != node:
-            raise ValueError("Native console returned a different local node")
+            raise ConsoleReadError("node-mismatch")
         data={"local":node_row(local),"metrics":metrics(local.get("telemetry")),
               "cluster":{k:natural(dictionary(obj.get("cluster")).get(k)) for k in
                          ("objects","logical_bytes","physical_bytes","capacity_bytes","fragments","healthy_resources")},
@@ -131,7 +155,7 @@ def project(node, view, raw):
     elif view == "cluster":
         raft=dictionary(obj.get("raft"))
         if known_node(raft.get("node_id")) != node or obj.get("can_admin") is not False:
-            raise ValueError("Native viewer role or node mismatch")
+            raise ConsoleReadError("role-mismatch")
         data={"viewer":True,"leader":known_node(raft.get("leader")),"term":natural(raft.get("term")),
               "quorum":natural(raft.get("quorum")),"commitIndex":natural(raft.get("commit_index")),
               "appliedIndex":natural(raft.get("last_applied")),
@@ -147,12 +171,15 @@ def project(node, view, raw):
                               for k in ("queued","running","recent")}
         data["taskCounts"]=tasks
     elif view == "telemetry":
-        local=next((dictionary(n) for n in sequence(obj.get("nodes"))
-                    if dictionary(n).get("node")==node),None)
-        if local is None:
-            raise ValueError("Native telemetry omitted requested node")
-        samples=sequence(local.get("samples"))
-        sample=dictionary(samples[-1]) if samples else {}
+        local=dictionary(obj.get("local"))
+        if known_node(local.get("node_id")) != node:
+            raise ConsoleReadError("node-mismatch")
+        # Upstream TelemetryStore.current() yields one latest sample, independent
+        # of the 30-minute session's accumulated history. A missing sample stays
+        # null; never use another node's sample to fill it in.
+        sample=dictionary(local.get("telemetry"))
+        if sample and known_node(sample.get("node")) != node:
+            raise ConsoleReadError("node-mismatch")
         data={"sampleUnixMs":natural(sample.get("unix_ms")),"metrics":metrics(sample)}
     elif view == "objects":
         if not isinstance(raw,list):
@@ -182,5 +209,5 @@ def project(node, view, raw):
     encoded=json.dumps({"type":"kagi-console-view-v1","node":node,"view":view,"data":data},
                        separators=(",",":"),allow_nan=False)
     if len(encoded.encode("ascii")) > MAX_OUTPUT:
-        raise ValueError("Console projection exceeds session response budget")
+        raise ConsoleReadError("projection-limit")
     return encoded
