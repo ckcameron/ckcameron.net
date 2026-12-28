@@ -84,13 +84,16 @@ export function validTerminalText(value){
  return typeof value==='string'&&value.length>0&&!/[\x00-\x1f\x7f-\x9f]/.test(value)&&new TextEncoder().encode(value).length<=MAX_BYTES;
 }
 export class SerialDecoder{
- constructor({line,partial,terminal}){Object.assign(this,{line,partial,terminal});this.decoder=new TextDecoder();this.buffer='';this.truncated=false;this.emitted=0;}
+ constructor({line,partial,terminal}){Object.assign(this,{line,partial,terminal});this.decoder=new TextDecoder();this.buffer='';this.truncated=false;this.emitted=0;this.ordinary=false;}
  privateLine(value){return value.startsWith('PORTFOLIO_')||'PORTFOLIO_'.startsWith(value)||HIDDEN_HELP.startsWith(value);}
  emit(final){
   if(!this.terminal)return;
   const value=clean(this.buffer);
   // Hold prefixes of hidden metadata until classification, including split UTF8/CSI frames.
-  if(this.truncated||this.privateLine(value)&&value!==''&&(!final||value.startsWith('PORTFOLIO_')||value===HIDDEN_HELP))return;
+  if(!this.ordinary){
+   if(this.truncated||this.privateLine(value)&&value!==''&&(!final||value.startsWith('PORTFOLIO_')||value===HIDDEN_HELP))return;
+   if(value!==''&&!this.privateLine(value))this.ordinary=true;
+  }
   const delta=this.buffer.slice(this.emitted);this.emitted=this.buffer.length;
   if(delta||final)this.terminal(delta+(final?'\n':''));
  }
@@ -99,11 +102,23 @@ export class SerialDecoder{
    if(c==='\n'){
     this.emit(true);
     this.line(this.truncated?'[guest line exceeded display limit]':this.buffer.replace(/\r/g,''));
-    this.buffer='';this.truncated=false;this.emitted=0;
-   }else if(!this.truncated){if(this.buffer.length<MAX_PARTIAL)this.buffer+=c;else{this.truncated=true;this.buffer='';this.emitted=0;}}
+    this.buffer='';this.truncated=false;this.emitted=0;this.ordinary=false;
+   }else if(!this.truncated||this.ordinary){
+    if(this.buffer.length<MAX_PARTIAL)this.buffer+=c;
+    else{
+     // Real interactive ZLE can redraw the same line thousands of times
+     // without a newline. Drain only classified ordinary screen bytes and
+     // keep the metadata line bounded. Never extend or revive a truncated
+     // private/unknown line as a bridge request.
+     this.emit(false);
+     this.truncated=true;
+     this.buffer=this.ordinary?c:'';
+     this.emitted=0;
+    }
+   }
   }
   this.emit(false);
-  const p=clean(this.buffer);this.partial(p.startsWith('PORTFOLIO_')?'':p,p.startsWith('PORTFOLIO_')?[]:ansiSegments(this.buffer));
+  const p=clean(this.buffer),hidden=this.truncated||p.startsWith('PORTFOLIO_');this.partial(hidden?'':p,hidden?[]:ansiSegments(this.buffer));
  }
 }
 export class BrowserZsh{
