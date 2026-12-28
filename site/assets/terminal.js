@@ -1113,6 +1113,16 @@
     input.addEventListener('blur',showKeyboardFocus);
     const rows=new Map();
     function clearNativeRows(){rows.clear();for(const child of Array.from(log.children))if(child!==input)child.remove();partialRow=null;}
+    // The guest may emit exactly one fixed portrait marker per display. It
+    // cannot supply URLs or pixels, and the image lives inside real scrollback.
+    function renderNativePortrait(){
+      if(log.querySelector('.pt-native-portrait'))return;
+      const row=make('div','pt-output pt-native-portrait');
+      const portrait=make('img','');portrait.src=new URL('assets/brands/ck.jpg',siteBase).href;
+      portrait.alt='CK Cameron, original full-color profile portrait';portrait.width=460;portrait.height=460;portrait.decoding='async';
+      row.append(portrait);log.insertBefore(row,input);log.scrollTop=log.scrollHeight;
+    }
+
     function renderRow(id,cells,cursor){
       let row=rows.get(id);
       if(!row){row=make('div','pt-output pt-native-row');rows.set(id,row);log.insertBefore(row,input);}
@@ -1208,8 +1218,9 @@
         if(launch!==generation)return;
         guestShell=new Shell({api:root.dataset.kagiApi||'',notify:message=>{if(generation===launch)append(message,'pt-output');}});
         screen=new TerminalScreen({render:renderRow,remove:id=>{rows.get(id)?.remove();rows.delete(id);},clear:clearNativeRows});
-        zsh=new BrowserZsh({onTerminal:raw=>{if(generation===launch){screen.write(raw);log.scrollTop=log.scrollHeight;}},onOutput:(value,segments)=>append(value,'pt-output',segments),onPartial:setPartial,onState:updateZsh,
+        zsh=new BrowserZsh({onTerminal:raw=>{if(generation===launch){const follow=log.scrollHeight-log.clientHeight-log.scrollTop<40||document.activeElement===input;screen.write(raw);if(follow)log.scrollTop=log.scrollHeight;}},onOutput:(value,segments)=>append(value,'pt-output',segments),onPartial:setPartial,onState:updateZsh,
           onBridge:request=>handleBridge(request,launch),
+          onPortrait:()=>{if(generation===launch&&zshState==='ready')renderNativePortrait();},
           onClose:message=>{zsh=null;generation++;discardGuestBrowserState();append(message,'pt-hint-output');}});
         zsh.start();
         if(document.hidden)zsh.pause(true);

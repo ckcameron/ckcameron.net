@@ -39,16 +39,54 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    await page.keyboard.press('Enter');
    await page.waitForFunction(()=>Array.from(document.querySelectorAll('.pt-native-row')).some(el=>el.textContent.trim()==='WEBKIT_NATIVE_OK'),{},{timeout:60000});
    assert.ok((await log.innerText()).includes('CK Cameron (he/him/his)'));
-   assert.ok(await log.locator('.pt-native-row span[class*="pt-bg-"]').count()>70);
+   await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')},{},{timeout:60000});
    assert.equal(await page.locator('.terminal-identity').count(),0);
+   const nativeReady=()=>page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
+   const nativeCommand=async(line,result)=>{await nativeReady();await page.keyboard.type(line,{delay:25});await page.waitForFunction(v=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith(v)},line,{timeout:60000});await page.keyboard.press('Enter');await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].some(e=>e.textContent.trim()===v),result,{timeout:60000});};
+   await nativeCommand('stty size','24 160');
+   await nativeCommand('printf "%0160d\\n" 0','0'.repeat(160));
+   assert.ok(await log.evaluate(e=>e.scrollWidth>e.clientWidth),'mobile preserves native wide lines in horizontal scrollback');
+   await nativeReady();
    await page.keyboard.type('clear',{delay:35});await page.keyboard.press('Enter');
    await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('CK Cameron (he/him/his)')&&!document.querySelector('#portfolio-terminal-log').textContent.includes('WEBKIT_NATIVE_OK'),{},{timeout:60000});
-   assert.ok(await log.locator('.pt-native-row span[class*="pt-bg-"]').count()>70);
+   await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')},{},{timeout:60000});
    await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
    assert.equal(await log.locator('a.pt-native-public-link').count(),7);
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
    if(process.env.HUD_SCREENSHOTS)await page.screenshot({path:process.env.HUD_SCREENSHOTS+'/webkit-native-mobile.png'});
    console.log('Real WebKit iPhone-emulated native Zsh boot, trusted touch and physical command passed');
   }catch(e){console.error('WebKit errors:',errors,'Guest:',await log.innerText());throw e;}
+  await page.close();
+  // Real desktop WebKit previously painted mirrored rear text or omitted side
+  // faces altogether. Compose each face matrix independently, keeping all six
+  // true geometric transforms and hiding only inactive surface contents.
+  const desktop=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+  await desktop.goto(new URL('/software.html',current).href,{waitUntil:'domcontentloaded'});
+  const expected={software:'Development',career:'Curriculum vitae',community:'Advocacy & activism',personal:'Values and worldview',home:'Services Offered',profile:'CK Cameron'};
+  for(const key of ['software','career','community','personal','home','profile']){
+   if(key!=='software')await desktop.locator('.cube-select[data-face-target="'+key+'"]').click();
+   await desktop.waitForFunction(k=>{const cube=document.querySelector('#portfolio-cube'),face=document.querySelector('#cube-face-'+k);return cube.dataset.activeFace===k&&face.getAnimations().every(a=>a.playState!=='running'&&a.playState!=='pending')&&face.getBoundingClientRect().width>=face.offsetWidth*.85&&face.getBoundingClientRect().height>=face.offsetHeight*.85},key,{timeout:15000});
+   const active=desktop.locator('#cube-face-'+key);
+   // Test the settled projected face, not a transient matrix or DOM flag.
+   assert.match(await active.evaluate(e=>getComputedStyle(e).transform),/matrix3d/);
+   assert.equal(await desktop.locator('.cube-object').evaluate(e=>getComputedStyle(e).transform),'none');
+   assert.equal(await active.locator('.cube-face-body').evaluate(e=>getComputedStyle(e).visibility),'visible');
+   assert.equal(await active.locator('.cube-face-heading').evaluate(e=>{const r=e.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return !!hit&&e.contains(hit)}),true,'active projected heading is actually hit-testable');
+   for(const inactive of await desktop.locator('.cube-face[aria-hidden="true"]').all()){
+    assert.match(await inactive.evaluate(e=>getComputedStyle(e).transform),/matrix3d/);
+    assert.equal(await inactive.locator('.cube-face-body').evaluate(e=>getComputedStyle(e).visibility),'hidden');
+   }
+   assert.ok((await active.innerText()).includes(expected[key]));
+   if(key==='profile'){
+    await desktop.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
+    await desktop.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('CK Cameron (he/him/his)')&&document.querySelector('#portfolio-terminal-log .pt-native-portrait img')?.naturalWidth===460);
+    await desktop.locator('#portfolio-terminal-log').evaluate(e=>e.scrollTop=0);
+   }
+   if(process.env.HUD_SCREENSHOTS)await desktop.screenshot({path:process.env.HUD_SCREENSHOTS+'/webkit-cube-'+key+'.png'});
+  }
+  await desktop.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await desktop.locator('#cube-face-profile').evaluate(e=>getComputedStyle(e).transform),'none');
+  assert.equal(await desktop.locator('#cube-face-career').evaluate(e=>getComputedStyle(e).display),'none');
+  await desktop.close();console.log('Real WebKit desktop all six composed 3D faces and reduced-motion fallback passed');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

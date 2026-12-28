@@ -2,8 +2,8 @@
   "version": 1,
   "archive": {
     "name": "guest-repositories.tar.gz",
-    "size_bytes": 9401463,
-    "sha256": "9119c526a884c419c876d994fd35646709b44e59df1398c954417105363bbaf4"
+    "size_bytes": 4274617,
+    "sha256": "273d51ad7e829c2fd02cee0db48b7c84078ba6868c407a8ab5cbbe80e1e9e3ff"
   },
   "repositories": [
     {
@@ -26,38 +26,6 @@
       "revision": "4aa11bc99bc961c3fea099dde4066517cd45a96fc8e2c2dcd66623adff970999",
       "sparse": false,
       "patterns": []
-    },
-    {
-      "name": "freebsd-src",
-      "remote": "https://github.com/ckcameron/freebsd-src.git",
-      "revision": "f65a1b3fdad35647c6bacedbb0ab6dc6cf4dfdf9",
-      "sparse": true,
-      "patterns": [
-        "/*",
-        "!/*/",
-        "/sys/",
-        "!/sys/*/",
-        "/sys/amd64/",
-        "!/sys/amd64/*/",
-        "/sys/arm64/",
-        "!/sys/arm64/*/",
-        "/sys/compat/",
-        "!/sys/compat/*/",
-        "/sys/i386/",
-        "!/sys/i386/*/",
-        "/tests/",
-        "!/tests/*/",
-        "/tests/sys/",
-        "!/tests/sys/*/",
-        "/tests/sys/compat/",
-        "!/tests/sys/compat/*/",
-        "/sys/amd64/linux/",
-        "/sys/amd64/linux32/",
-        "/sys/arm64/linux/",
-        "/sys/compat/linux/",
-        "/sys/i386/linux/",
-        "/tests/sys/compat/linux/"
-      ]
     },
     {
       "name": "kagi-object-store",

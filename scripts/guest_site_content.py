@@ -61,19 +61,7 @@ class TextBlocks(HTMLParser):
                 self.blocks.append((t,value))
 def read_sections(html):
     parser=TextBlocks();parser.feed(html);return parser.blocks
-def portrait_palette(path):
-    """Downsample the authorized original into native xterm-256 color cells.
-
-    Stored palette indices are inert data; the native builder emits only
-    fixed SGR numeric color sequences. No image transfer/overlay protocol.
-    """
-    from PIL import Image
-    palette=[(r,g,b) for r in (0,95,135,175,215,255) for g in (0,95,135,175,215,255) for b in (0,95,135,175,215,255)]
-    with Image.open(path) as original:
-        image=original.convert('RGB').resize((18,18),Image.Resampling.LANCZOS)
-    return [[16+min(range(216),key=lambda n:sum((a-b)**2 for a,b in zip(image.getpixel((x,y)),palette[n]))) for x in range(18)] for y in range(18)]
-
-def generate(overview,pages,faces,output,checked_at=None,social_links=(),projects=(),github=None,*,identity,portrait):
+def generate(overview,pages,faces,output,checked_at=None,social_links=(),projects=(),github=None,*,identity):
     dirs={}
     def ensure(path,origin):
         key='/'.join(path);dirs.setdefault(key,{'source':origin,'lines':[]});return dirs[key]
@@ -113,6 +101,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
     if 'CK Cameron/Calendar' in dirs:dirs['CK Cameron/Calendar']['source']=PUBLIC_ORIGIN+'calendar.html#profile-calendar'
     for page,(title,_,fragment) in pages.items():
         if page.startswith('career-'):root=['Career','Professional experience',dirname(title)]
+        elif page in {'software-repositories.html','software-linuxulator.html'}:continue
         elif page.startswith('software-'):root=['Development','Repositories','Project guides',dirname(title)]
         elif page.startswith('case-'):root=['Career','Major projects & accomplishments',dirname(title)]
         elif page in {'leadership.html','achievements.html','education.html','skills.html','architecture.html','blog.html'}:
@@ -129,18 +118,22 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
             record=dirs.setdefault(target,{'source':old['source'],'lines':[]})
             for line in old['lines']:
                 if line not in record['lines']:record['lines'].append(line)
-        ensure(['Development','Repositories'],PUBLIC_ORIGIN+'software.html#repositories')['lines']=[
+        repositories=ensure(['Development','Repositories'],PUBLIC_ORIGIN+'software-repositories.html')
+        repositories['source']=PUBLIC_ORIGIN+'software-repositories.html'
+        repositories['lines']=[
             'Real pinned repository checkout aliases are listed here. Use git status and git --no-pager log -1 locally; guest networking is disabled.',
-            'Project guides contains descriptive site pages, including CommonWealth Collective (external only).'
+            *[(project['url'].rstrip('/').split('/')[-1]+' — '+project['url']) for project in projects if project['id']!='commonwealth'],
+            'CommonWealth Collective — external organization repository (not a personal checkout).',
+            'Project guides contains descriptive site pages for each selected repository.'
         ]
-        ensure(['Development','Repositories','Project guides'],PUBLIC_ORIGIN+'software.html#repositories')['source']=PUBLIC_ORIGIN+'software.html#repositories'
+        ensure(['Development','Repositories','Project guides'],PUBLIC_ORIGIN+'software-repositories.html')['source']=PUBLIC_ORIGIN+'software-repositories.html'
         ensure(['Development','Diagrams'],PUBLIC_ORIGIN+'software.html#development-diagrams')['lines']=[
             'Project architecture diagrams and logical component relationships. Native text diagrams are generated from the same reviewed public project descriptions; exact upstream graphics are linked where shipped.'
         ]
         ensure(['Development','Templates'],PUBLIC_ORIGIN+'software.html#infrastructure-templates')['lines']=[
             'Each project directory explains infrastructure boundaries, build and deployment resources. Local utilities do not imply a cloud stack. No templates are executed in the offline guest.'
         ]
-        for section,anchor in [('Repositories','repositories'),('Diagrams','development-diagrams'),('Templates','infrastructure-templates')]:
+        for section,anchor in [('Diagrams','development-diagrams'),('Templates','infrastructure-templates')]:
             dirs['Development/'+section]['source']=PUBLIC_ORIGIN+'software.html#'+anchor
         root=ensure(['Development'],PUBLIC_ORIGIN+'software.html')
         root['lines']=[
@@ -168,6 +161,9 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
     result={}
     for key,record in sorted(dirs.items()):
         children=sorted(k.rsplit('/',1)[-1] for k in dirs if k.rsplit('/',1)[0]==key and '/' in k)
+        if key=='Career/Professional experience':
+            chronology=[dirname(row['company']) for row in identity['career']]
+            children.sort(key=lambda child:(chronology.index(child) if child in chronology else len(chronology),child))
         lines=record['lines']
         title=key.rsplit('/',1)[-1]
         header=title+'\n'+('='*min(60,len(title)))+'\nPublic site: '+record['source']+'\nOffline release snapshot; current site may have newer activity/calendar entries.\n'
@@ -188,4 +184,4 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
                    'Explore: ls /srv | cd /srv/Development | help']
     startup='\n'.join(startup_lines)+'\n'
     if len(startup)>18000:raise ValueError('Profile startup exceeds bounded output')
-    output.write_text(json.dumps({'version':1,'public_activity_checked_at':checked_at,'startup':startup,'portrait_palette':portrait_palette(portrait),'directories':result,'development_projects':list(projects)},ensure_ascii=False,indent=2)+'\n')
+    output.write_text(json.dumps({'version':1,'public_activity_checked_at':checked_at,'startup':startup,'directories':result,'development_projects':list(projects)},ensure_ascii=False,indent=2)+'\n')

@@ -278,3 +278,23 @@
 
 /* Mobile retains readable native text while maximizing the MOTD and prompt. */
 @media(max-width:759px){.cube-site #cube-face-profile .portfolio-terminal{font-size:11px;line-height:1.3}.cube-site #cube-face-profile .pt-native-row{line-height:1.2;min-height:1.2em}.cube-site #cube-face-profile .pt-native-keys .pt-chip{min-height:34px}.cube-site #cube-face-profile .pt-lights{display:none}.cube-site #cube-face-profile .pt-profile-link{font-size:10px}.cube-site #cube-face-profile .pt-zsh-source{font-size:9px}}
+/* Safari/WebKit may composite a translucent cube's far side over the active
+   face despite backface-visibility. Inactive surfaces are still wireframe
+   geometry, but never paint reversed page text or controls into that face. */
+@media(min-width:760px) and (min-height:600px) and (prefers-reduced-motion:no-preference){
+ html:not(.motion-off) .cube-ready .cube-face[aria-hidden="true"]{background:transparent;opacity:.28;box-shadow:none}
+ html:not(.motion-off) .cube-ready .cube-face[aria-hidden="true"] > *{visibility:hidden}
+}
+
+/* Compose the shared cube matrix into each face transform, rather than relying
+   on nested transformed compositor layers. All six faces rotate together. */
+@media(min-width:760px) and (min-height:600px) and (prefers-reduced-motion:no-preference){
+ html:not(.motion-off) .cube-ready .cube-object{transform:none;will-change:auto;transition:none;transform-style:preserve-3d}
+ html:not(.motion-off) .cube-ready .cube-object .cube-face{transform:translateZ(calc(-.38 * var(--cube-size))) rotateX(-5deg) rotateY(-13deg) var(--cube-turn) var(--face-transform);transition:transform 650ms cubic-bezier(.23,.82,.31,1)}
+ html:not(.motion-off) .cube-ready .cube-face[data-position="front"]{--face-transform:translateZ(var(--cube-half))}
+ html:not(.motion-off) .cube-ready .cube-face[data-position="right"]{--face-transform:rotateY(90deg) translateZ(var(--cube-half))}
+ html:not(.motion-off) .cube-ready .cube-face[data-position="back"]{--face-transform:rotateY(180deg) translateZ(var(--cube-half))}
+ html:not(.motion-off) .cube-ready .cube-face[data-position="left"]{--face-transform:rotateY(-90deg) translateZ(var(--cube-half))}
+ html:not(.motion-off) .cube-ready .cube-face[data-position="top"]{--face-transform:rotateX(90deg) translateZ(var(--cube-half))}
+ html:not(.motion-off) .cube-ready .cube-face[data-position="bottom"]{--face-transform:rotateX(-90deg) translateZ(var(--cube-half))}
+}

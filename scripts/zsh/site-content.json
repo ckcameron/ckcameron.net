@@ -2,379 +2,21 @@
   "version": 1,
   "public_activity_checked_at": "2026-12-27T20:04:19.547672+00:00",
   "startup": "CK Cameron (he/him/his)\nchase@ckcameron.net | +1(213)875-1186\nLos Angeles, California\nOwner @ CK Cameron Media, LLC | Founder & Executive Director @ CommonWealth Collective LA | Enterprise Systems Architect | Engineering Leader\n\nOpenPGP: 3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB\nPublic key: https://www.ckcameron.net/assets/ck-cameron-public.asc | Discord: ckcameron\n\nLinkedIn: https://www.linkedin.com/in/ckcameron\nGitHub: https://github.com/ckcameron\nCommonWealth Collective: https://commonwealthcollective.website/\nSubstack: https://substack.com/@ckcameron\nPatreon: https://patreon.com/CKCameron\n\nPublic profile / original portrait: https://www.ckcameron.net/profile.html\nExplore: ls /srv | cd /srv/Development | help\n",
-  "portrait_palette": [
-    [
-      23,
-      23,
-      16,
-      16,
-      17,
-      17,
-      23,
-      59,
-      59,
-      59,
-      23,
-      23,
-      23,
-      23,
-      95,
-      95,
-      96,
-      96
-    ],
-    [
-      23,
-      23,
-      16,
-      16,
-      16,
-      23,
-      59,
-      95,
-      95,
-      95,
-      60,
-      23,
-      23,
-      23,
-      95,
-      95,
-      59,
-      59
-    ],
-    [
-      16,
-      16,
-      16,
-      16,
-      17,
-      95,
-      131,
-      95,
-      95,
-      131,
-      131,
-      59,
-      23,
-      23,
-      59,
-      59,
-      59,
-      59
-    ],
-    [
-      16,
-      16,
-      52,
-      16,
-      59,
-      173,
-      173,
-      173,
-      173,
-      173,
-      173,
-      137,
-      23,
-      17,
-      23,
-      23,
-      23,
-      23
-    ],
-    [
-      16,
-      16,
-      58,
-      17,
-      138,
-      173,
-      209,
-      209,
-      173,
-      173,
-      210,
-      216,
-      66,
-      23,
-      23,
-      23,
-      23,
-      23
-    ],
-    [
-      23,
-      23,
-      16,
-      16,
-      131,
-      131,
-      95,
-      131,
-      173,
-      131,
-      95,
-      174,
-      138,
-      23,
-      23,
-      23,
-      23,
-      23
-    ],
-    [
-      23,
-      59,
-      16,
-      16,
-      59,
-      52,
-      52,
-      52,
-      52,
-      52,
-      52,
-      95,
-      59,
-      23,
-      23,
-      23,
-      23,
-      17
-    ],
-    [
-      16,
-      138,
-      59,
-      16,
-      59,
-      95,
-      131,
-      95,
-      95,
-      131,
-      131,
-      95,
-      59,
-      23,
-      17,
-      16,
-      17,
-      23
-    ],
-    [
-      16,
-      101,
-      59,
-      16,
-      131,
-      137,
-      173,
-      167,
-      216,
-      173,
-      173,
-      173,
-      131,
-      23,
-      16,
-      23,
-      23,
-      30
-    ],
-    [
-      16,
-      137,
-      59,
-      16,
-      95,
-      131,
-      173,
-      95,
-      95,
-      173,
-      173,
-      173,
-      95,
-      23,
-      16,
-      17,
-      23,
-      37
-    ],
-    [
-      16,
-      101,
-      59,
-      16,
-      59,
-      173,
-      95,
-      52,
-      59,
-      95,
-      173,
-      173,
-      59,
-      23,
-      17,
-      23,
-      23,
-      23
-    ],
-    [
-      23,
-      16,
-      58,
-      16,
-      16,
-      95,
-      131,
-      131,
-      131,
-      131,
-      173,
-      137,
-      23,
-      59,
-      17,
-      16,
-      16,
-      16
-    ],
-    [
-      16,
-      58,
-      95,
-      16,
-      17,
-      95,
-      131,
-      137,
-      59,
-      173,
-      173,
-      95,
-      16,
-      22,
-      24,
-      30,
-      23,
-      16
-    ],
-    [
-      59,
-      59,
-      16,
-      52,
-      16,
-      95,
-      58,
-      52,
-      52,
-      52,
-      137,
-      95,
-      16,
-      59,
-      59,
-      59,
-      59,
-      59
-    ],
-    [
-      16,
-      16,
-      16,
-      16,
-      16,
-      95,
-      131,
-      52,
-      52,
-      95,
-      209,
-      131,
-      16,
-      16,
-      16,
-      59,
-      16,
-      16
-    ],
-    [
-      16,
-      16,
-      16,
-      16,
-      52,
-      137,
-      131,
-      173,
-      131,
-      173,
-      173,
-      173,
-      16,
-      16,
-      16,
-      16,
-      16,
-      16
-    ],
-    [
-      16,
-      16,
-      16,
-      16,
-      16,
-      95,
-      167,
-      173,
-      131,
-      173,
-      173,
-      95,
-      16,
-      16,
-      16,
-      16,
-      16,
-      16
-    ],
-    [
-      16,
-      16,
-      16,
-      16,
-      16,
-      16,
-      137,
-      173,
-      173,
-      173,
-      95,
-      16,
-      16,
-      16,
-      16,
-      16,
-      16,
-      16
-    ]
-  ],
   "directories": {
     "Activism": {
-      "readme": "Activism\n========\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nVolunteering & activism — https://www.ckcameron.net/advocacy.html\n\nCommonWealth Collective — https://www.ckcameron.net/commonwealth.html\n\nAdvocacy & activism\n\nI care about community, open knowledge, queer and trans liberation, mutual aid, anti-racism and resisting oppression. Building systems for people is not separate from those values.\n\nFounder & Executive Director\n\nSubdirectories:\n  Anti-fascist organizing\n  CommonWealth Collective\n  Free Geek\n  Noisebridge\n  Open-source development\n  PSU Queer Resource Center\n  Resolutions Northwest\n  Sexual & Gender Minority Youth Resource Center SMYRC\n",
-      "preview": "Activism\n========\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI care about community, open knowledge, queer and trans liberation, mutual aid, anti-racism and resisting oppression. Building systems for people is not separate from those values.\n\nSubdirectories:\n  Anti-fascist organizing\n  CommonWealth Collective\n  Free Geek\n  Noisebridge\n  Open-source development\n  PSU Queer Resource Center\n  Resolutions Northwest\n  Sexual & Gender Minority Youth Resource Center SMYRC\n"
+      "readme": "Activism\n========\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nVolunteering & activism — https://www.ckcameron.net/advocacy.html\n\nCommonWealth Collective — https://www.ckcameron.net/commonwealth.html\n\nAdvocacy & activism\n\nI care about community, open knowledge, queer and trans liberation, mutual aid, anti-racism and resisting oppression. Building systems for people is not separate from those values.\n\nSubdirectories:\n  Anti-fascist organizing\n  Cascade AIDS Project\n  CommonWealth Collective\n  Free Geek\n  Noisebridge\n  Open-source development\n  PSU Queer Resource Center\n  Pride Northwest\n  Q Center\n  Resolutions Northwest\n  Sexual & Gender Minority Youth Resource Center SMYRC\n",
+      "preview": "Activism\n========\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI care about community, open knowledge, queer and trans liberation, mutual aid, anti-racism and resisting oppression. Building systems for people is not separate from those values.\n\nSubdirectories:\n  Anti-fascist organizing\n  Cascade AIDS Project\n  CommonWealth Collective\n  Free Geek\n  Noisebridge\n  Open-source development\n  PSU Queer Resource Center\n  Pride Northwest\n  Q Center\n  Resolutions Northwest\n  Sexual & Gender Minority Youth Resource Center SMYRC\n"
     },
     "Activism/Anti-fascist organizing": {
-      "readme": "Anti-fascist organizing\n=======================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy past anti-fascist activism included undercover work against the white supremacist movement. I oppose racist and authoritarian organizing, and support the safety and autonomy of the communities it targets. I do not publish operational details or identify others involved.\n",
+      "readme": "Anti-fascist organizing\n=======================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nCommunity activism\n\nMy past anti-fascist activism included undercover work against the white supremacist movement. I oppose racist and authoritarian organizing, and support the safety and autonomy of the communities it targets. I do not publish operational details or identify others involved.\n",
       "preview": "Anti-fascist organizing\n=======================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy past anti-fascist activism included undercover work against the white supremacist movement. I oppose racist and authoritarian organizing, and support the safety and autonomy of the communities it targets. I do not publish operational details or identify others involved.\n"
     },
+    "Activism/Cascade AIDS Project": {
+      "readme": "Cascade AIDS Project\n====================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nBoard member\n\nI served on the board of Cascade AIDS Project, now known as CAP Northwest.\n\nOrganization ↗ — https://www.capnw.org/\n\nOpen-source development — https://github.com/ckcameron\n",
+      "preview": "Cascade AIDS Project\n====================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI served on the board of Cascade AIDS Project, now known as CAP Northwest.\n"
+    },
     "Activism/CommonWealth Collective": {
-      "readme": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nBuilding a community-centered volunteer organization that connects people, records volunteer work, promotes skills exchange and mutual aid, and makes organizational governance and finances transparent. I oppose punitive work requirements that make poverty more difficult without addressing its causes.\n\nOrganization ↗ — https://commonwealthcollective.website/\n\nCo-founder · community technology\n\nVolunteering & activism — https://www.ckcameron.net/advocacy.html\n\nCommonWealth Collective — https://www.ckcameron.net/commonwealth.html\n\nCommonWealth Collective\n\nSubdirectories:\n  Community platform and founding work\n",
+      "readme": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nFounder & Executive Director\n\nBuilding a community-centered volunteer organization that connects people, records volunteer work, promotes skills exchange and mutual aid, and makes organizational governance and finances transparent. I oppose punitive work requirements that make poverty more difficult without addressing its causes.\n\nOrganization ↗ — https://commonwealthcollective.website/\n\nVolunteering & activism — https://www.ckcameron.net/advocacy.html\n\nCommonWealth Collective — https://www.ckcameron.net/commonwealth.html\n\nCommonWealth Collective\n\nSubdirectories:\n  Community platform and founding work\n",
       "preview": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nBuilding a community-centered volunteer organization that connects people, records volunteer work, promotes skills exchange and mutual aid, and makes organizational governance and finances transparent. I oppose punitive work requirements that make poverty more difficult without addressing its causes.\n\nSubdirectories:\n  Community platform and founding work\n"
     },
     "Activism/CommonWealth Collective/Community platform and founding work": {
@@ -382,31 +24,39 @@
       "preview": "Community platform and founding work\n====================================\nPublic site: https://www.ckcameron.net/commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe Collective is being built around mutual aid, transparent governance, volunteer service documentation and skill exchange. The public website is a test environment; do not submit real personal information.\n"
     },
     "Activism/Free Geek": {
-      "readme": "Free Geek\n=========\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy time with Free Geek connected community organizing, technology reuse, open source and access to computing. It helped shape my conviction that technology should be something people can understand, repair and share.\n\nOrganization ↗ — https://www.freegeek.org/\n\nCommunity mediator\n",
+      "readme": "Free Geek\n=========\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nCo-founder · community technology\n\nMy time with Free Geek connected community organizing, technology reuse, open source and access to computing. It helped shape my conviction that technology should be something people can understand, repair and share.\n\nOrganization ↗ — https://www.freegeek.org/\n",
       "preview": "Free Geek\n=========\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy time with Free Geek connected community organizing, technology reuse, open source and access to computing. It helped shape my conviction that technology should be something people can understand, repair and share.\n"
     },
     "Activism/Noisebridge": {
-      "readme": "Noisebridge\n===========\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy time at the San Francisco hackerspace shaped my view of collaborative learning and open governance: be excellent to each other.\n\nOrganization ↗ — https://www.noisebridge.net/\n\nOpen-source development — https://github.com/ckcameron\n\nDeveloper · long-time contributor\n",
-      "preview": "Noisebridge\n===========\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy time at the San Francisco hackerspace shaped my view of collaborative learning and open governance: be excellent to each other.\n"
+      "readme": "Noisebridge\n===========\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nSenior Volunteer and Community Educator\n\nAs a member of the San Francisco hackerspace, I served as a senior volunteer and community educator. My time there shaped my view of collaborative learning and open governance: be excellent to each other.\n\nOrganization ↗ — https://www.noisebridge.net/\n\nPride Northwest — https://www.pridenw.org/\n",
+      "preview": "Noisebridge\n===========\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nSenior Volunteer and Community Educator\nAs a member of the San Francisco hackerspace, I served as a senior volunteer and community educator. My time there shaped my view of collaborative learning and open governance: be excellent to each other.\n"
     },
     "Activism/Open-source development": {
-      "readme": "Open-source development\n=======================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI believe in open tooling, peer review, reproducibility, sharing knowledge and giving credit to the people whose work makes other projects possible.\n\nOrganization ↗ — https://github.com/ckcameron\n\nAnti-fascist organizing\n\nCommunity activism\n",
+      "readme": "Open-source development\n=======================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDeveloper · long-time contributor\n\nI believe in open tooling, peer review, reproducibility, sharing knowledge and giving credit to the people whose work makes other projects possible.\n\nOrganization ↗ — https://github.com/ckcameron\n\nAnti-fascist organizing\n",
       "preview": "Open-source development\n=======================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI believe in open tooling, peer review, reproducibility, sharing knowledge and giving credit to the people whose work makes other projects possible.\n"
     },
     "Activism/PSU Queer Resource Center": {
-      "readme": "PSU Queer Resource Center\n=========================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI helped found the Queer Resource Center at Portland State University, working toward a lasting campus resource for queer students, community, advocacy and inclusion.\n\nOrganization ↗ — https://www.pdx.edu/queer-resource-center/\n\nMember and instructor\n",
-      "preview": "PSU Queer Resource Center\n=========================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI helped found the Queer Resource Center at Portland State University, working toward a lasting campus resource for queer students, community, advocacy and inclusion.\n"
+      "readme": "PSU Queer Resource Center\n=========================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nCoordinator and Founder\n\nI founded and coordinated the Queer Resource Center at Portland State University and wrote its constitution, working toward a lasting campus resource for queer students, community, advocacy and inclusion.\n\nOrganization ↗ — https://www.pdx.edu/queer-resource-center/\n",
+      "preview": "PSU Queer Resource Center\n=========================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI founded and coordinated the Queer Resource Center at Portland State University and wrote its constitution, working toward a lasting campus resource for queer students, community, advocacy and inclusion.\n"
+    },
+    "Activism/Pride Northwest": {
+      "readme": "Pride Northwest\n===============\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nBoard member\n\nI served on the board of Pride Northwest.\n\nOrganization ↗ — https://www.pridenw.org/\n\nQ Center — https://www.pdxqcenter.org/\n",
+      "preview": "Pride Northwest\n===============\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI served on the board of Pride Northwest.\n"
+    },
+    "Activism/Q Center": {
+      "readme": "Q Center\n========\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nBoard member\n\nI served on the board of Portland’s Q Center.\n\nOrganization ↗ — https://www.pdxqcenter.org/\n\nCascade AIDS Project — https://www.capnw.org/\n",
+      "preview": "Q Center\n========\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI served on the board of Portland’s Q Center.\n"
     },
     "Activism/Resolutions Northwest": {
-      "readme": "Resolutions Northwest\n=====================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI worked in community mediation, developing skills in listening, conflict resolution, facilitation and building consensus across different perspectives.\n\nOrganization ↗ — https://resolutionsnorthwest.org/\n\nQueer activist · Portland\n",
-      "preview": "Resolutions Northwest\n=====================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI worked in community mediation, developing skills in listening, conflict resolution, facilitation and building consensus across different perspectives.\n"
+      "readme": "Resolutions Northwest\n=====================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nCourt-appointed family mediator\n\nI served as a court-appointed family mediator at Resolutions Northwest, developing skills in listening, conflict resolution, facilitation and building consensus across different perspectives.\n\nOrganization ↗ — https://resolutionsnorthwest.org/\n",
+      "preview": "Resolutions Northwest\n=====================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI served as a court-appointed family mediator at Resolutions Northwest, developing skills in listening, conflict resolution, facilitation and building consensus across different perspectives.\n"
     },
     "Activism/Sexual & Gender Minority Youth Resource Center SMYRC": {
-      "readme": "Sexual & Gender Minority Youth Resource Center SMYRC\n====================================================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI was involved in queer community activism at SMYRC in Portland. Supporting queer and trans people and creating spaces where people can be themselves remain central to my politics.\n\nOrganization ↗ — https://newavenues.org/smyrc/\n\nFounding work · campus advocacy\n",
-      "preview": "Sexual & Gender Minority Youth Resource Center SMYRC\n====================================================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI was involved in queer community activism at SMYRC in Portland. Supporting queer and trans people and creating spaces where people can be themselves remain central to my politics.\n"
+      "readme": "Sexual & Gender Minority Youth Resource Center SMYRC\n====================================================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nYouth leader\n\nI served as a youth leader at SMYRC in Portland. Supporting queer and trans people and creating spaces where people can be themselves remain central to my politics.\n\nOrganization ↗ — https://newavenues.org/smyrc/\n",
+      "preview": "Sexual & Gender Minority Youth Resource Center SMYRC\n====================================================\nPublic site: https://www.ckcameron.net/advocacy.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI served as a youth leader at SMYRC in Portland. Supporting queer and trans people and creating spaces where people can be themselves remain central to my politics.\n"
     },
     "CK Cameron": {
-      "readme": "CK Cameron\n==========\nPublic site: https://www.ckcameron.net/index.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nchase@ckcameron.net — mailto:chase@ckcameron.net\n\nchase@ckcameron.net | +1(213)875-1186\n\nLos Angeles, California\n\nOwner @ CK Cameron Media, LLC | Founder & Executive Director @ CommonWealth Collective LA | Enterprise Systems Architect | Engineering Leader\n\n3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB — https://www.ckcameron.net/assets/ck-cameron-public.asc\n\n(public key) — https://www.ckcameron.net/about.html#contact-key\n\nOpenPGP: 3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB (public key) | Discord: ckcameron\n\nLinkedIn — https://www.linkedin.com/in/ckcameron\n\nGitHub — https://github.com/ckcameron\n\nCommonWealth Collective — https://commonwealthcollective.website/\n\nSubstack — https://substack.com/@ckcameron\n\nPatreon — https://patreon.com/CKCameron\n\nLos Angeles, CA · People's Republic of Portland, OR\n\nrole\n\nEngineering leader · Enterprise systems architect Owner of CK Cameron Media, LLC\n\nfocus\n\nDistributed storage · cloud · reliability · security\n\nlanguages\n\nEN · JP · DE · ES\n\ninterests\n\nSystems · mutual aid · cats\n\nI design, build and lead complex distributed systems and community institutions.\n\nAbout me — https://www.ckcameron.net/about.html\n\nInterests — https://www.ckcameron.net/about.html#interests\n\nValues — https://www.ckcameron.net/about.html#values\n\nConnect — https://www.ckcameron.net/profile.html#profile-connect\n\nPublic key — https://www.ckcameron.net/about.html#contact-key\n\nEmail — mailto:chase@ckcameron.net\n\nSubdirectories:\n  Blog\n  CK Cameron Connect\n  Calendar\n  CommonWealth Collective\n  GitHub\n  Guest source and licenses\n  Kagi demo\n  LinkedIn\n  Patreon\n  Recent Activity\n  Substack\n  Terminal commands\n  Working with repositories\n",
+      "readme": "CK Cameron\n==========\nPublic site: https://www.ckcameron.net/index.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nchase@ckcameron.net — mailto:chase@ckcameron.net\n\nchase@ckcameron.net | +1(213)875-1186\n\nLos Angeles, California\n\nOwner @ CK Cameron Media, LLC | Founder & Executive Director @ CommonWealth Collective LA | Enterprise Systems Architect | Engineering Leader\n\n3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB — https://www.ckcameron.net/assets/ck-cameron-public.asc\n\n(public key) — https://www.ckcameron.net/about.html#contact-key\n\nOpenPGP: 3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB (public key) | Discord: ckcameron\n\nLinkedIn — https://www.linkedin.com/in/ckcameron\n\nGitHub — https://github.com/ckcameron\n\nCommonWealth Collective — https://commonwealthcollective.website/\n\nSubstack — https://substack.com/@ckcameron\n\nPatreon — https://patreon.com/CKCameron\n\nLos Angeles, CA · People's Republic of Portland, OR\n\nrole\n\nfocus\n\nDistributed storage · cloud · reliability · security\n\nlanguages\n\nEN · JP · DE · ES\n\ninterests\n\nSystems · mutual aid · cats\n\nI design, build and lead complex distributed systems and community institutions.\n\nAbout me — https://www.ckcameron.net/about.html\n\nInterests — https://www.ckcameron.net/about.html#interests\n\nValues — https://www.ckcameron.net/about.html#values\n\nConnect — https://www.ckcameron.net/profile.html#profile-connect\n\nPublic key — https://www.ckcameron.net/about.html#contact-key\n\nEmail — mailto:chase@ckcameron.net\n\nSubdirectories:\n  Blog\n  CK Cameron Connect\n  Calendar\n  CommonWealth Collective\n  GitHub\n  Guest source and licenses\n  Kagi demo\n  LinkedIn\n  Patreon\n  Recent Activity\n  Substack\n  Terminal commands\n  Working with repositories\n",
       "preview": "CK Cameron\n==========\nPublic site: https://www.ckcameron.net/index.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nchase@ckcameron.net — mailto:chase@ckcameron.net\nchase@ckcameron.net | +1(213)875-1186\nLos Angeles, California\nOwner @ CK Cameron Media, LLC | Founder & Executive Director @ CommonWealth Collective LA | Enterprise Systems Architect | Engineering Leader\n3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB — https://www.ckcameron.net/assets/ck-cameron-public.asc\n(public key) — https://www.ckcameron.net/about.html#contact-key\nOpenPGP: 3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB (public key) | Discord: ckcameron\nLinkedIn — https://www.linkedin.com/in/ckcameron\n\nSubdirectories:\n  Blog\n  CK Cameron Connect\n  Calendar\n  CommonWealth Collective\n  GitHub\n  Guest source and licenses\n  Kagi demo\n  LinkedIn\n  Patreon\n  Recent Activity\n  Substack\n  Terminal commands\n  Working with repositories\n"
     },
     "CK Cameron/Blog": {
@@ -434,7 +84,7 @@
       "preview": "Public Substack posts\n=====================\nPublic site: https://www.ckcameron.net/blog.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nNo public entries from this source in the latest snapshot.\nLast checked: 27 Dec 2026. Public sources only.\n"
     },
     "CK Cameron/CK Cameron Connect": {
-      "readme": "CK Cameron Connect\n==================\nPublic site: https://www.ckcameron.net/index.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nGitHub ↗ — https://github.com/ckcameron\n\nLinkedIn ↗ — https://www.linkedin.com/in/ckcameron\n\nPatreon ↗ — https://patreon.com/CKCameron\n\nchase@ckcameron.net — mailto:chase@ckcameron.net\n\nSubstack ↗ — https://substack.com/@ckcameron\n\nOpenPGP public key — https://www.ckcameron.net/about.html#contact-key\n\nDiscord handle: ckcameron (no public invite URL supplied).\n\nRecent Activity ↓ — https://www.ckcameron.net/profile.html#profile-activity\n\nGitHub activity → — https://www.ckcameron.net/software.html#development-activity\n\nCalendar ↓ — https://www.ckcameron.net/profile.html#profile-calendar\n\nBlog → — https://www.ckcameron.net/blog.html\n\nPortrait & profile ↓ — https://www.ckcameron.net/profile.html#profile-portrait\n\nDistributed systemsSoftware / infrastructure — https://www.ckcameron.net/software.html\n\nEngineering leadershipArchitecture / people — https://www.ckcameron.net/career.html\n\nCommunity & mutual aidAdvocacy / collective — https://www.ckcameron.net/advocacy.html\n",
+      "readme": "CK Cameron Connect\n==================\nPublic site: https://www.ckcameron.net/index.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nGitHub ↗ — https://github.com/ckcameron\n\nLinkedIn ↗ — https://www.linkedin.com/in/ckcameron\n\nPatreon ↗ — https://patreon.com/CKCameron\n\nchase@ckcameron.net — mailto:chase@ckcameron.net\n\nSubstack ↗ — https://substack.com/@ckcameron\n\nOpenPGP public key — https://www.ckcameron.net/about.html#contact-key\n\nDiscord handle: ckcameron (no public invite URL supplied).\n\nRecent Activity ↓ — https://www.ckcameron.net/profile.html#profile-activity\n\nCalendar ↓ — https://www.ckcameron.net/profile.html#profile-calendar\n\nBlog → — https://www.ckcameron.net/blog.html\n\nPortrait & profile ↓ — https://www.ckcameron.net/profile.html#profile-portrait\n\nDistributed systemsSoftware / infrastructure — https://www.ckcameron.net/software.html\n\nEngineering leadershipArchitecture / people — https://www.ckcameron.net/career.html\n\nCommunity & mutual aidAdvocacy / collective — https://www.ckcameron.net/advocacy.html\n",
       "preview": "CK Cameron Connect\n==================\nPublic site: https://www.ckcameron.net/index.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nchase@ckcameron.net — mailto:chase@ckcameron.net\nDiscord handle: ckcameron (no public invite URL supplied).\n"
     },
     "CK Cameron/Calendar": {
@@ -494,8 +144,8 @@
       "preview": "Working with repositories\n=========================\nPublic site: https://www.ckcameron.net/terminal.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic revision-pinned worktrees are under /srv/repos, with matching home shortcuts.\nUse git status, git --no-pager log -1, or git ls-files --sparse. Guest networking is disabled.\n"
     },
     "Career": {
-      "readme": "Career\n======\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMulti-EB\n\nNational laboratory storage\n\n3\n\nSmallest team led\n\nNearly 200\n\nDepartment built with CTO\n\n3–5\n\nEngineering managers reporting\n\n65%\n\nSupport resolution reduction\n\nCurriculum vitae\n\nEngineering leadership · Enterprise cloud architecture · Distributed systems. Select any position for responsibilities, results and systems.\n\nPortland State University\n\nBachelor of Arts, Sociology · 2003–2007 · Portland, Oregon\n\nSubdirectories:\n  A sociologist’s perspective on engineering\n  Campus and community\n  Education\n  Education and languages\n  Education details\n  International experience\n  Leadership philosophy\n  Major accomplishments\n  Major projects & accomplishments\n  Organizations I have worked with or for\n  Professional experience\n  Professional strengths\n  Tailored resumes\n  Technologies & skills\n",
-      "preview": "Career\n======\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEngineering leadership · Enterprise cloud architecture · Distributed systems. Select any position for responsibilities, results and systems.\nBachelor of Arts, Sociology · 2003–2007 · Portland, Oregon\n\nSubdirectories:\n  A sociologist’s perspective on engineering\n  Campus and community\n  Education\n  Education and languages\n  Education details\n  International experience\n  Leadership philosophy\n  Major accomplishments\n  Major projects & accomplishments\n  Organizations I have worked with or for\n  Professional experience\n  Professional strengths\n  Tailored resumes\n  Technologies & skills\n"
+      "readme": "Career\n======\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMulti-EB\n\nNational laboratory storage\n\n3\n\nSmallest team led\n\nNearly 200\n\nDepartment built with CTO\n\n3–5\n\nEngineering managers reporting\n\n65%\n\nSupport resolution reduction\n\nCurriculum vitae\n\nEngineering leadership · Enterprise cloud architecture · Distributed systems. Select any position for responsibilities, results and systems.\n\n18 years\n\nEngineering\n\n24 years\n\nSoftware development\n\n15 years\n\nProject management & consulting\n\n12 years\n\nEngineering leadership & management\n\nPortland State University\n\nBachelor of Arts, Sociology · 2003–2007 · Portland, Oregon\n\nSubdirectories:\n  A sociologist’s perspective on engineering\n  Campus and community\n  Education\n  Education and languages\n  Education details\n  International experience\n  Leadership philosophy\n  Leadership scope and approach\n  Major accomplishments\n  Major projects & accomplishments\n  Organizations I have worked with or for\n  Professional experience\n  Professional strengths\n  Tailored resumes\n  Technologies & skills\n",
+      "preview": "Career\n======\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEngineering leadership · Enterprise cloud architecture · Distributed systems. Select any position for responsibilities, results and systems.\nEngineering leadership & management\n\nSubdirectories:\n  A sociologist’s perspective on engineering\n  Campus and community\n  Education\n  Education and languages\n  Education details\n  International experience\n  Leadership philosophy\n  Leadership scope and approach\n  Major accomplishments\n  Major projects & accomplishments\n  Organizations I have worked with or for\n  Professional experience\n  Professional strengths\n  Tailored resumes\n  Technologies & skills\n"
     },
     "Career/A sociologist’s perspective on engineering": {
       "readme": "A sociologist’s perspective on engineering\n==========================================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy education in the social sciences gives me a distinctive perspective as an engineer. Sociology taught me to understand how institutions work, navigate interpersonal and organizational dynamics, and recognize the forces shaping how groups make decisions. These skills have been the bedrock of my engineering leadership. I approach problems a little differently from many engineers, which helps me turn the highly technical into the understandable, collaborate across functions, facilitate between stakeholders and connect engineering decisions to the needs of the wider organization.\n",
@@ -503,11 +153,11 @@
     },
     "Career/Campus and community": {
       "readme": "Campus and community\n====================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Queer Resource Center\n",
-      "preview": "Campus and community\n====================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy founding work at Portland State centered on creating resources, community and advocacy for queer students.\n\nSubdirectories:\n  Queer Resource Center\n"
+      "preview": "Campus and community\n====================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI founded and coordinated Portland State’s Queer Resource Center and wrote its constitution, creating resources, community and advocacy for queer students.\n\nSubdirectories:\n  Queer Resource Center\n"
     },
     "Career/Campus and community/Queer Resource Center": {
-      "readme": "Queer Resource Center\n=====================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy founding work at Portland State centered on creating resources, community and advocacy for queer students.\n\nQRC ↗ — https://www.pdx.edu/queer-resource-center/\n\nAdvocacy — https://www.ckcameron.net/advocacy.html#qrc\n",
-      "preview": "Queer Resource Center\n=====================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy founding work at Portland State centered on creating resources, community and advocacy for queer students.\n"
+      "readme": "Queer Resource Center\n=====================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI founded and coordinated Portland State’s Queer Resource Center and wrote its constitution, creating resources, community and advocacy for queer students.\n\nQRC ↗ — https://www.pdx.edu/queer-resource-center/\n\nAdvocacy — https://www.ckcameron.net/advocacy.html#qrc\n",
+      "preview": "Queer Resource Center\n=====================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI founded and coordinated Portland State’s Queer Resource Center and wrote its constitution, creating resources, community and advocacy for queer students.\n"
     },
     "Career/Education": {
       "readme": "Education\n=========\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n",
@@ -531,11 +181,11 @@
     },
     "Career/Education details/Campus and community": {
       "readme": "Campus and community\n====================\nPublic site: https://www.ckcameron.net/education.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Queer Resource Center\n",
-      "preview": "Campus and community\n====================\nPublic site: https://www.ckcameron.net/education.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy founding work at Portland State centered on creating resources, community and advocacy for queer students.\n\nSubdirectories:\n  Queer Resource Center\n"
+      "preview": "Campus and community\n====================\nPublic site: https://www.ckcameron.net/education.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI founded and coordinated Portland State’s Queer Resource Center and wrote its constitution, creating resources, community and advocacy for queer students.\n\nSubdirectories:\n  Queer Resource Center\n"
     },
     "Career/Education details/Campus and community/Queer Resource Center": {
-      "readme": "Queer Resource Center\n=====================\nPublic site: https://www.ckcameron.net/education.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy founding work at Portland State centered on creating resources, community and advocacy for queer students.\n\nQRC ↗ — https://www.pdx.edu/queer-resource-center/\n\nAdvocacy — https://www.ckcameron.net/advocacy.html#qrc\n",
-      "preview": "Queer Resource Center\n=====================\nPublic site: https://www.ckcameron.net/education.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy founding work at Portland State centered on creating resources, community and advocacy for queer students.\n"
+      "readme": "Queer Resource Center\n=====================\nPublic site: https://www.ckcameron.net/education.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI founded and coordinated Portland State’s Queer Resource Center and wrote its constitution, creating resources, community and advocacy for queer students.\n\nQRC ↗ — https://www.pdx.edu/queer-resource-center/\n\nAdvocacy — https://www.ckcameron.net/advocacy.html#qrc\n",
+      "preview": "Queer Resource Center\n=====================\nPublic site: https://www.ckcameron.net/education.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI founded and coordinated Portland State’s Queer Resource Center and wrote its constitution, creating resources, community and advocacy for queer students.\n"
     },
     "Career/Education details/International experience": {
       "readme": "International experience\n========================\nPublic site: https://www.ckcameron.net/education.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Japan\n",
@@ -628,6 +278,10 @@
     "Career/Leadership philosophy/Professional strengths/Integrity accountability & creative vision": {
       "readme": "Integrity accountability & creative vision\n==========================================\nPublic site: https://www.ckcameron.net/leadership.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nIntegrity and accountability guide my work. I bring deep technical judgment, mediation, creative vision and clear communication to difficult problems. I am compliance-aware and evidence-based, with experience developing organizations and driving enterprise-wide initiatives. Colleagues have repeatedly recognized me for solving problems previously thought impossible. I am always a student, pushing myself to grow and evolve.\n",
       "preview": "Integrity accountability & creative vision\n==========================================\nPublic site: https://www.ckcameron.net/leadership.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nIntegrity and accountability guide my work. I bring deep technical judgment, mediation, creative vision and clear communication to difficult problems. I am compliance-aware and evidence-based, with experience developing organizations and driving enterprise-wide initiatives. Colleagues have repeatedly recognized me for solving problems previously thought impossible. I am always a student, pushing myself to grow and evolve.\n"
+    },
+    "Career/Leadership scope and approach": {
+      "readme": "Leadership scope and approach\n=============================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI have led teams as small as three and, with the CTO, built and scaled an engineering department from the ground up to nearly 200 people. I have directly supervised individual contributors, teams and managers, including three to five engineering managers in a manager-of-managers role. I use coaching, mentoring and facilitation to help people develop, align stakeholders and deliver measurable results.\n\nLeadership philosophy — https://www.ckcameron.net/leadership.html\n\nLeadership — https://www.ckcameron.net/leadership.html\n\nMajor accomplishments — https://www.ckcameron.net/achievements.html\n\nEducation — https://www.ckcameron.net/education.html\n\nServices Offered — https://www.ckcameron.net/services.html\n",
+      "preview": "Leadership scope and approach\n=============================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI have led teams as small as three and, with the CTO, built and scaled an engineering department from the ground up to nearly 200 people. I have directly supervised individual contributors, teams and managers, including three to five engineering managers in a manager-of-managers role. I use coaching, mentoring and facilitation to help people develop, align stakeholders and deliver measurable results.\n"
     },
     "Career/Major accomplishments": {
       "readme": "Major accomplishments\n=====================\nPublic site: https://www.ckcameron.net/achievements.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMajor accomplishments & projects\n\nFirsthand accounts of projects I personally led or built, from multi-exabyte scientific storage to global Amazon.com transportation systems, enterprise transformation and engineering organization design.\n\nMulti-EB\n\nNational laboratory storage systems\n\nGlobal\n\nAmazon.com transportation systems\n\n~80%\n\nTravel for nationwide AWS engagements\n\n3–5\n\nEngineering-manager direct reports\n\nSubdirectories:\n  Additional consulting & architecture engagements\n  Additional experience\n  Engineering and systems accomplishments\n  Global transportation and enterprise cloud\n  Notable organizations\n  Other customers I’ve worked with\n  Robotics engineering leadership and product\n  Space science research and archives\n",
@@ -986,11 +640,11 @@
       "preview": "Organizations I have worked with or for\n=======================================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEmployers appear in the work history above. Organizations below include selected client, engineering consulting, systems architecture and project engagements. Roles varied; links do not imply endorsement.\nWashington Department of Public Health\n"
     },
     "Career/Professional experience": {
-      "readme": "Professional experience\n=======================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nNov 2022 – Jun 2024\n\nSubdirectories:\n  Amazon Web Services\n  Cloudmark\n  GrayMatter Robotics\n  Scality\n",
-      "preview": "Professional experience\n=======================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nCloud Infrastructure Architect (L6) · Professional Services\nManaged teams of architects serving large Fortune 500 organizations across the United States; architected and led enterprise transformations, while personally leading complex global transportation and delivery systems for Amazon.com.\n\nSubdirectories:\n  Amazon Web Services\n  Cloudmark\n  GrayMatter Robotics\n  Scality\n"
+      "readme": "Professional experience\n=======================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  GrayMatter Robotics\n  Amazon Web Services\n  Scality\n  Cloudmark\n",
+      "preview": "Professional experience\n=======================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nStaff Engineer · Engineering and corporate infrastructure leadership\nBuilt the systems and internal organization behind robotic manufacturing: corporate IT, hybrid cloud, engineering and release infrastructure, software/ML development, customer interfaces, and cross-functional delivery.\n\nSubdirectories:\n  GrayMatter Robotics\n  Amazon Web Services\n  Scality\n  Cloudmark\n"
     },
     "Career/Professional experience/Amazon Web Services": {
-      "readme": "Amazon Web Services\n===================\nPublic site: https://www.ckcameron.net/career-aws.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nCloud Infrastructure Architect (L6) · Professional Services\n\nManaged teams of architects serving large Fortune 500 organizations across the United States; architected and led enterprise transformations, while personally leading complex global transportation and delivery systems for Amazon.com.\n\nView role & accomplishments → — https://www.ckcameron.net/career-aws.html\n\nMay 2012 – Jul 2017\n\nCareer — https://www.ckcameron.net/career.html\n\nAmazon Web Services\n\nSubdirectories:\n  Responsibilities\n  Selected accomplishments\n  Selected engagements\n  Technology & practice\n",
+      "readme": "Amazon Web Services\n===================\nPublic site: https://www.ckcameron.net/career-aws.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nJul 2017 – Nov 2020\n\nCloud Infrastructure Architect (L6) · Professional Services\n\nManaged teams of architects serving large Fortune 500 organizations across the United States; architected and led enterprise transformations, while personally leading complex global transportation and delivery systems for Amazon.com.\n\nView role & accomplishments → — https://www.ckcameron.net/career-aws.html\n\nCareer — https://www.ckcameron.net/career.html\n\nAmazon Web Services\n\nSubdirectories:\n  Responsibilities\n  Selected accomplishments\n  Selected engagements\n  Technology & practice\n",
       "preview": "Amazon Web Services\n===================\nPublic site: https://www.ckcameron.net/career-aws.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nCloud Infrastructure Architect (L6) · Professional Services\nManaged teams of architects serving large Fortune 500 organizations across the United States; architected and led enterprise transformations, while personally leading complex global transportation and delivery systems for Amazon.com.\n\nSubdirectories:\n  Responsibilities\n  Selected accomplishments\n  Selected engagements\n  Technology & practice\n"
     },
     "Career/Professional experience/Amazon Web Services/Responsibilities": {
@@ -1026,7 +680,7 @@
       "preview": "Technology & practice\n=====================\nPublic site: https://www.ckcameron.net/career-aws.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nAWS\nS3\nRedshift\n"
     },
     "Career/Professional experience/Cloudmark": {
-      "readme": "Cloudmark\n=========\nPublic site: https://www.ckcameron.net/career-cloudmark.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nSenior Linux Systems Engineer\n\nOperate and modernize the infrastructure underpinning what was then the world's largest spam-filtering service, serving telecommunications providers and ISPs worldwide.\n\nView role & accomplishments → — https://www.ckcameron.net/career-cloudmark.html\n\nCareer — https://www.ckcameron.net/career.html\n\nCloudmark\n\nSubdirectories:\n  Responsibilities\n  Selected accomplishments\n  Technology & practice\n",
+      "readme": "Cloudmark\n=========\nPublic site: https://www.ckcameron.net/career-cloudmark.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nJun 2009 – May 2012\n\nSenior Linux Systems Engineer\n\nOperate and modernize the infrastructure underpinning what was then the world's largest spam-filtering service, serving telecommunications providers and ISPs worldwide.\n\nView role & accomplishments → — https://www.ckcameron.net/career-cloudmark.html\n\nCareer — https://www.ckcameron.net/career.html\n\nCloudmark\n\nSubdirectories:\n  Responsibilities\n  Selected accomplishments\n  Technology & practice\n",
       "preview": "Cloudmark\n=========\nPublic site: https://www.ckcameron.net/career-cloudmark.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nOperate and modernize the infrastructure underpinning what was then the world's largest spam-filtering service, serving telecommunications providers and ISPs worldwide.\n\nSubdirectories:\n  Responsibilities\n  Selected accomplishments\n  Technology & practice\n"
     },
     "Career/Professional experience/Cloudmark/Responsibilities": {
@@ -1042,7 +696,7 @@
       "preview": "Technology & practice\n=====================\nPublic site: https://www.ckcameron.net/career-cloudmark.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nLinux\nPuppet\nRuby\n"
     },
     "Career/Professional experience/GrayMatter Robotics": {
-      "readme": "GrayMatter Robotics\n===================\nPublic site: https://www.ckcameron.net/career-graymatter.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nStaff Engineer · Engineering and corporate infrastructure leadership\n\nBuilt the systems and internal organization behind robotic manufacturing: corporate IT, hybrid cloud, engineering and release infrastructure, software/ML development, customer interfaces, and cross-functional delivery.\n\nView role & accomplishments → — https://www.ckcameron.net/career-graymatter.html\n\nJul 2017 – Nov 2020\n\nCareer — https://www.ckcameron.net/career.html\n\nGrayMatter Robotics\n\nSubdirectories:\n  Responsibilities\n  Selected accomplishments\n  Selected engagements\n  Technology & practice\n",
+      "readme": "GrayMatter Robotics\n===================\nPublic site: https://www.ckcameron.net/career-graymatter.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nNov 2022 – Jun 2024\n\nStaff Engineer · Engineering and corporate infrastructure leadership\n\nBuilt the systems and internal organization behind robotic manufacturing: corporate IT, hybrid cloud, engineering and release infrastructure, software/ML development, customer interfaces, and cross-functional delivery.\n\nView role & accomplishments → — https://www.ckcameron.net/career-graymatter.html\n\nCareer — https://www.ckcameron.net/career.html\n\nGrayMatter Robotics\n\nSubdirectories:\n  Responsibilities\n  Selected accomplishments\n  Selected engagements\n  Technology & practice\n",
       "preview": "GrayMatter Robotics\n===================\nPublic site: https://www.ckcameron.net/career-graymatter.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nStaff Engineer · Engineering and corporate infrastructure leadership\nBuilt the systems and internal organization behind robotic manufacturing: corporate IT, hybrid cloud, engineering and release infrastructure, software/ML development, customer interfaces, and cross-functional delivery.\n\nSubdirectories:\n  Responsibilities\n  Selected accomplishments\n  Selected engagements\n  Technology & practice\n"
     },
     "Career/Professional experience/GrayMatter Robotics/Responsibilities": {
@@ -1070,7 +724,7 @@
       "preview": "Technology & practice\n=====================\nPublic site: https://www.ckcameron.net/career-graymatter.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nRobotics\nMachine learning\nAWS\n"
     },
     "Career/Professional experience/Scality": {
-      "readme": "Scality\n=======\nPublic site: https://www.ckcameron.net/career-scality.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nSenior Systems Reliability Engineer · Global engineering leadership\n\nDistributed object storage at exabyte scale, reliability engineering and operational leadership. At Scality I led and built storage and archival systems for national research laboratories, NASA’s Jet Propulsion Laboratory (JPL) and the University of Alaska Fairbanks (UAF) archive partnership, and the Vatican’s email archive.\n\nView role & accomplishments → — https://www.ckcameron.net/career-scality.html\n\nJun 2009 – May 2012\n\nCareer — https://www.ckcameron.net/career.html\n\nScality\n\nSubdirectories:\n  Responsibilities\n  Selected accomplishments\n  Selected engagements\n  Technology & practice\n",
+      "readme": "Scality\n=======\nPublic site: https://www.ckcameron.net/career-scality.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMay 2012 – Jul 2017\n\nSenior Systems Reliability Engineer · Global engineering leadership\n\nDistributed object storage at exabyte scale, reliability engineering and operational leadership. At Scality I led and built storage and archival systems for national research laboratories, NASA’s Jet Propulsion Laboratory (JPL) and the University of Alaska Fairbanks (UAF) archive partnership, and the Vatican’s email archive.\n\nView role & accomplishments → — https://www.ckcameron.net/career-scality.html\n\nCareer — https://www.ckcameron.net/career.html\n\nScality\n\nSubdirectories:\n  Responsibilities\n  Selected accomplishments\n  Selected engagements\n  Technology & practice\n",
       "preview": "Scality\n=======\nPublic site: https://www.ckcameron.net/career-scality.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nSenior Systems Reliability Engineer · Global engineering leadership\nDistributed object storage at exabyte scale, reliability engineering and operational leadership. At Scality I led and built storage and archival systems for national research laboratories, NASA’s Jet Propulsion Laboratory (JPL) and the University of Alaska Fairbanks (UAF) archive partnership, and the Vatican’s email archive.\n\nSubdirectories:\n  Responsibilities\n  Selected accomplishments\n  Selected engagements\n  Technology & practice\n"
     },
     "Career/Professional experience/Scality/Responsibilities": {
@@ -1118,24 +772,20 @@
       "preview": "Strengths-led participatory management\n======================================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI believe professionals do their best work when they have the space and authority to use their strengths. As a manager, I strive to help each person discover what drives them and make that the biggest component of their role. I believe in a flat organizational structure where all stakeholders can freely voice their ideas and concerns, and where people are invested in the organization’s success because the organization invests in them.\n"
     },
     "Career/Tailored resumes": {
-      "readme": "Tailored resumes\n================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nFour role-focused versions of my experience. Choose the resume most relevant to your team.\n\nSubdirectories:\n  Engineering leadership\n  Leadership scope and approach\n  Site reliability engineering SRE\n  Storage engineering\n  Systems architecture\n",
-      "preview": "Tailored resumes\n================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nFour role-focused versions of my experience. Choose the resume most relevant to your team.\n\nSubdirectories:\n  Engineering leadership\n  Leadership scope and approach\n  Site reliability engineering SRE\n  Storage engineering\n  Systems architecture\n"
+      "readme": "Tailored resumes\n================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nFour role-focused versions of my experience. Choose the resume most relevant to your team.\n\nSubdirectories:\n  Engineering leadership\n  Site reliability engineering SRE\n  Storage engineering\n  Systems architecture\n",
+      "preview": "Tailored resumes\n================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nFour role-focused versions of my experience. Choose the resume most relevant to your team.\n\nSubdirectories:\n  Engineering leadership\n  Site reliability engineering SRE\n  Storage engineering\n  Systems architecture\n"
     },
     "Career/Tailored resumes/Engineering leadership": {
       "readme": "Engineering leadership\n======================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nOrganization design, engineering strategy, delivery and manager-of-managers leadership.\n\nPDF · 2 pages · 246 KiB\n\nDownload Engineering leadership resume (PDF) ↓ — https://www.ckcameron.net/assets/resumes/CK_Cameron_Engineering_Leadership.pdf\n",
       "preview": "Engineering leadership\n======================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nOrganization design, engineering strategy, delivery and manager-of-managers leadership.\n"
-    },
-    "Career/Tailored resumes/Leadership scope and approach": {
-      "readme": "Leadership scope and approach\n=============================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI have led teams as small as three and, with the CTO, built and scaled an engineering department from the ground up to nearly 200 people. I have directly supervised individual contributors, teams and managers, including three to five engineering managers in a manager-of-managers role. I use coaching, mentoring and facilitation to help people develop, align stakeholders and deliver measurable results.\n\nLeadership philosophy — https://www.ckcameron.net/leadership.html\n\nLeadership — https://www.ckcameron.net/leadership.html\n\nMajor accomplishments — https://www.ckcameron.net/achievements.html\n\nEducation — https://www.ckcameron.net/education.html\n\nServices Offered — https://www.ckcameron.net/services.html\n",
-      "preview": "Leadership scope and approach\n=============================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI have led teams as small as three and, with the CTO, built and scaled an engineering department from the ground up to nearly 200 people. I have directly supervised individual contributors, teams and managers, including three to five engineering managers in a manager-of-managers role. I use coaching, mentoring and facilitation to help people develop, align stakeholders and deliver measurable results.\n"
     },
     "Career/Tailored resumes/Site reliability engineering SRE": {
       "readme": "Site reliability engineering SRE\n================================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nReliability engineering, infrastructure automation, observability and recovery.\n\nPDF · 2 pages · 246 KiB\n\nDownload Site reliability engineering (SRE) resume (PDF) ↓ — https://www.ckcameron.net/assets/resumes/CK_Cameron_SRE.pdf\n",
       "preview": "Site reliability engineering SRE\n================================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nReliability engineering, infrastructure automation, observability and recovery.\n"
     },
     "Career/Tailored resumes/Storage engineering": {
-      "readme": "Storage engineering\n===================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMulti-exabyte distributed storage, data integrity, replication and performance engineering.\n\nPDF · 2 pages · 246 KiB\n\nDownload Storage engineering resume (PDF) ↓ — https://www.ckcameron.net/assets/resumes/CK_Cameron_Storage_Engineering.pdf\n\n18 years\n\nEngineering\n\n24 years\n\nSoftware development\n\n15 years\n\nProject management & consulting\n\n12 years\n\nEngineering leadership & management\n",
-      "preview": "Storage engineering\n===================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMulti-exabyte distributed storage, data integrity, replication and performance engineering.\nEngineering leadership & management\n"
+      "readme": "Storage engineering\n===================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMulti-exabyte distributed storage, data integrity, replication and performance engineering.\n\nPDF · 2 pages · 246 KiB\n\nDownload Storage engineering resume (PDF) ↓ — https://www.ckcameron.net/assets/resumes/CK_Cameron_Storage_Engineering.pdf\n",
+      "preview": "Storage engineering\n===================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMulti-exabyte distributed storage, data integrity, replication and performance engineering.\n"
     },
     "Career/Tailored resumes/Systems architecture": {
       "readme": "Systems architecture\n====================\nPublic site: https://www.ckcameron.net/career.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEnterprise and hybrid cloud, distributed systems, architecture modernization and migrations.\n\nPDF · 2 pages · 246 KiB\n\nDownload Systems architecture resume (PDF) ↓ — https://www.ckcameron.net/assets/resumes/CK_Cameron_Systems_Architecture.pdf\n",
@@ -1194,20 +844,16 @@
       "preview": "Always learning\n===============\nPublic site: https://www.ckcameron.net/skills.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI am fascinated by the hard problems at the intersection of systems, mathematics, security and human communities.\n• Distributed consensus and data durability\n"
     },
     "Development": {
-      "readme": "Development\n===========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy engineering interests include distributed storage, systems programming, cloud architecture, reliability, automation, and open-source development.\n\nGitHub profile: https://github.com/ckcameron\n\nFEATURED: Kagi Object Store. Run kagi-demo up (or kagi demo) to request a temporary remote cluster. The browser asks for explicit confirmation; the cluster runs outside this offline VM and is subject to availability.\n\nUse kagi-demo status, kagi-demo down, man kagi, man kagi-demo and ls /opt/kagi. The native guest has no network access; run kagi sim start for the explicitly labelled simulation.\n\nSubdirectories:\n  Diagrams\n  Featured software Kagi Object Store\n  Latest GitHub activity\n  Repositories\n  Templates\n",
-      "preview": "Development\n===========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy engineering interests include distributed storage, systems programming, cloud architecture, reliability, automation, and open-source development.\nGitHub profile: https://github.com/ckcameron\nFEATURED: Kagi Object Store. Run kagi-demo up (or kagi demo) to request a temporary remote cluster. The browser asks for explicit confirmation; the cluster runs outside this offline VM and is subject to availability.\nUse kagi-demo status, kagi-demo down, man kagi, man kagi-demo and ls /opt/kagi. The native guest has no network access; run kagi sim start for the explicitly labelled simulation.\n\nSubdirectories:\n  Diagrams\n  Featured software Kagi Object Store\n  Latest GitHub activity\n  Repositories\n  Templates\n"
+      "readme": "Development\n===========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy engineering interests include distributed storage, systems programming, cloud architecture, reliability, automation, and open-source development.\n\nGitHub profile: https://github.com/ckcameron\n\nFEATURED: Kagi Object Store. Run kagi-demo up (or kagi demo) to request a temporary remote cluster. The browser asks for explicit confirmation; the cluster runs outside this offline VM and is subject to availability.\n\nUse kagi-demo status, kagi-demo down, man kagi, man kagi-demo and ls /opt/kagi. The native guest has no network access; run kagi sim start for the explicitly labelled simulation.\n\nSubdirectories:\n  Diagrams\n  Featured software Kagi Object Store\n  Repositories\n  Templates\n",
+      "preview": "Development\n===========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy engineering interests include distributed storage, systems programming, cloud architecture, reliability, automation, and open-source development.\nGitHub profile: https://github.com/ckcameron\nFEATURED: Kagi Object Store. Run kagi-demo up (or kagi demo) to request a temporary remote cluster. The browser asks for explicit confirmation; the cluster runs outside this offline VM and is subject to availability.\nUse kagi-demo status, kagi-demo down, man kagi, man kagi-demo and ls /opt/kagi. The native guest has no network access; run kagi sim start for the explicitly labelled simulation.\n\nSubdirectories:\n  Diagrams\n  Featured software Kagi Object Store\n  Repositories\n  Templates\n"
     },
     "Development/Diagrams": {
-      "readme": "Diagrams\n========\nPublic site: https://www.ckcameron.net/software.html#development-diagrams\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nProject architecture diagrams and logical component relationships. Native text diagrams are generated from the same reviewed public project descriptions; exact upstream graphics are linked where shipped.\n\nSubdirectories:\n  CommonWealth Collective\n  FreeBSD Linuxulator\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  System architecture\n  XNUBSD\n  ckcameron.net\n",
-      "preview": "Diagrams\n========\nPublic site: https://www.ckcameron.net/software.html#development-diagrams\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nProject architecture diagrams and logical component relationships. Native text diagrams are generated from the same reviewed public project descriptions; exact upstream graphics are linked where shipped.\n\nSubdirectories:\n  CommonWealth Collective\n  FreeBSD Linuxulator\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  System architecture\n  XNUBSD\n  ckcameron.net\n"
+      "readme": "Diagrams\n========\nPublic site: https://www.ckcameron.net/software.html#development-diagrams\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nProject architecture diagrams and logical component relationships. Native text diagrams are generated from the same reviewed public project descriptions; exact upstream graphics are linked where shipped.\n\nSubdirectories:\n  CommonWealth Collective\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  System architecture\n  XNUBSD\n  ckcameron.net\n",
+      "preview": "Diagrams\n========\nPublic site: https://www.ckcameron.net/software.html#development-diagrams\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nProject architecture diagrams and logical component relationships. Native text diagrams are generated from the same reviewed public project descriptions; exact upstream graphics are linked where shipped.\n\nSubdirectories:\n  CommonWealth Collective\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  System architecture\n  XNUBSD\n  ckcameron.net\n"
     },
     "Development/Diagrams/CommonWealth Collective": {
       "readme": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic React site and separately protected volunteer/administrative workflows; target Cognito authentication and Aurora PostgreSQL Global Database, isolated media/recording storage. Source, test deployment and production launch are separate milestones.\n\nLogical architecture: Public/volunteer routes -> Auth + API boundary -> Aurora and private storage (target)\n\nSource repository: https://github.com/CommonWealth-Collective/CommonWealth-Collective\n",
       "preview": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic React site and separately protected volunteer/administrative workflows; target Cognito authentication and Aurora PostgreSQL Global Database, isolated media/recording storage. Source, test deployment and production launch are separate milestones.\nLogical architecture: Public/volunteer routes -> Auth + API boundary -> Aurora and private storage (target)\n"
-    },
-    "Development/Diagrams/FreeBSD Linuxulator": {
-      "readme": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.\n\nLogical architecture: Linux userland calls -> FreeBSD Linuxulator -> FreeBSD kernel services\n\nSource repository: https://github.com/ckcameron/freebsd-src\n",
-      "preview": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.\nLogical architecture: Linux userland calls -> FreeBSD Linuxulator -> FreeBSD kernel services\n"
     },
     "Development/Diagrams/Kagi Object Store": {
       "readme": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nClient interfaces route to authoritative Raft metadata and failure-aware placement; distributed fragments live on storage nodes. The planner derives a candidate layout. Experimental disposable cluster, not production proof.\n\nLogical architecture: S3 / namespace / block -> Raft metadata + placement -> Distributed storage nodes\n\nSource repository: https://github.com/ckcameron/kagi-object-store\n",
@@ -1274,36 +920,28 @@
       "preview": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic-source ingestion and checked static build produce versioned private S3 objects in us-west-2, replicated to us-east-2 and served by CloudFront. Zsh VM runs locally in a browser worker; Kagi has a separate, bounded optional cloud architecture.\nLogical architecture: Public sources + CI build -> S3 (west → east replica) -> CloudFront + browser-local VM\n"
     },
     "Development/Featured software Kagi Object Store": {
-      "readme": "Featured software Kagi Object Store\n===================================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Try a real Kagi demo\n",
-      "preview": "Featured software Kagi Object Store\n===================================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nExplore my distributed object store. In the native Zsh interface, run kagi-demo up (or kagi demo) to request a separately hosted, temporary demonstration cluster. Browser confirmation and service availability are required; kagi-demo status checks it and kagi-demo down requests teardown. Type man kagi or man kagi-demo for the native manual.\n\nSubdirectories:\n  Try a real Kagi demo\n"
+      "readme": "Featured software Kagi Object Store\n===================================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Languages I write in\n  Try a real Kagi demo\n",
+      "preview": "Featured software Kagi Object Store\n===================================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nExplore my distributed object store. In the native Zsh interface, run kagi-demo up (or kagi demo) to request a separately hosted, temporary demonstration cluster. Browser confirmation and service availability are required; kagi-demo status checks it and kagi-demo down requests teardown. Type man kagi or man kagi-demo for the native manual.\n\nSubdirectories:\n  Languages I write in\n  Try a real Kagi demo\n"
+    },
+    "Development/Featured software Kagi Object Store/Languages I write in": {
+      "readme": "Languages I write in\n====================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nRust\n\nC\n\nC++\n\nPython\n\nRuby\n\nShell\n\nTypeScript\n\nAda\n\nZig\n",
+      "preview": "Languages I write in\n====================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nRust\nC\nC++\n"
     },
     "Development/Featured software Kagi Object Store/Try a real Kagi demo": {
       "readme": "Try a real Kagi demo\n====================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nExplore my distributed object store. In the native Zsh interface, run kagi-demo up (or kagi demo) to request a separately hosted, temporary demonstration cluster. Browser confirmation and service availability are required; kagi-demo status checks it and kagi-demo down requests teardown. Type man kagi or man kagi-demo for the native manual.\n\nOpen native Zsh — https://www.ckcameron.net/index.html\n\nKagi project and architecture — https://www.ckcameron.net/software-kagi.html\n",
       "preview": "Try a real Kagi demo\n====================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nExplore my distributed object store. In the native Zsh interface, run kagi-demo up (or kagi demo) to request a separately hosted, temporary demonstration cluster. Browser confirmation and service availability are required; kagi-demo status checks it and kagi-demo down requests teardown. Type man kagi or man kagi-demo for the native manual.\n"
     },
-    "Development/Latest GitHub activity": {
-      "readme": "Latest GitHub activity\n======================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Languages I write in\n  github.activity\n",
-      "preview": "Latest GitHub activity\n======================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nckcameron/ckcameron.net · latest commit\nNo public entries from this source in the latest snapshot.\n\nSubdirectories:\n  Languages I write in\n  github.activity\n"
-    },
-    "Development/Latest GitHub activity/Languages I write in": {
-      "readme": "Languages I write in\n====================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nRust\n\nC\n\nC++\n\nPython\n\nRuby\n\nShell\n\nTypeScript\n\nAda\n\nZig\n",
-      "preview": "Languages I write in\n====================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nRust\nC\nC++\n"
-    },
-    "Development/Latest GitHub activity/github.activity": {
-      "readme": "github.activity\n===============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n14 updates shown\n\nGitHub\n\nPull request merged — https://github.com/ckcameron/ckcameron.net/pull/19\n\nckcameron/ckcameron.net · merged\n\nComplete portfolio and strengths-led participatory management philosophy (#19) — https://github.com/ckcameron/ckcameron.net/commit/1ddc3ee6837c20ba0c327895e249d6cdc947bd46\n\nckcameron/ckcameron.net · latest commit\n\nPull request closed — https://github.com/ckcameron/ckcameron.net/pull/18\n\nckcameron/ckcameron.net · closed\n\nPull request closed — https://github.com/ckcameron/ckcameron.net/pull/17\n\nPull request closed — https://github.com/ckcameron/ckcameron.net/pull/16\n\nPull request closed — https://github.com/ckcameron/ckcameron.net/pull/15\n\nPull request closed — https://github.com/ckcameron/ckcameron.net/pull/14\n\nPull request closed — https://github.com/ckcameron/ckcameron.net/pull/13\n\nPull request merged — https://github.com/ckcameron/ckcameron.net/pull/11\n\nPull request closed — https://github.com/ckcameron/ckcameron.net/pull/12\n\nPull request merged — https://github.com/ckcameron/ckcameron.net/pull/10\n\nPull request merged — https://github.com/ckcameron/ckcameron.net/pull/9\n\nPull request closed — https://github.com/ckcameron/ckcameron.net/pull/8\n\nPull request merged — https://github.com/ckcameron/ckcameron.net/pull/7\n\nNo public entries from this source in the latest snapshot.\n\nLast checked: 27 Dec 2026. Public sources only.\n\n• GitHub current\n",
-      "preview": "github.activity\n===============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nckcameron/ckcameron.net · latest commit\nNo public entries from this source in the latest snapshot.\n"
-    },
     "Development/Repositories": {
-      "readme": "Repositories\n============\nPublic site: https://www.ckcameron.net/software.html#repositories\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nReal pinned repository checkout aliases are listed here. Use git status and git --no-pager log -1 locally; guest networking is disabled.\n\nProject guides contains descriptive site pages, including CommonWealth Collective (external only).\n\nSubdirectories:\n  Project guides\n",
-      "preview": "Repositories\n============\nPublic site: https://www.ckcameron.net/software.html#repositories\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nReal pinned repository checkout aliases are listed here. Use git status and git --no-pager log -1 locally; guest networking is disabled.\nProject guides contains descriptive site pages, including CommonWealth Collective (external only).\n\nSubdirectories:\n  Project guides\n"
+      "readme": "Repositories\n============\nPublic site: https://www.ckcameron.net/software-repositories.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nReal pinned repository checkout aliases are listed here. Use git status and git --no-pager log -1 locally; guest networking is disabled.\n\nkagi-object-store — https://github.com/ckcameron/kagi-object-store\n\nXNUBSD — https://github.com/ckcameron/XNUBSD\n\npython-blocklists — https://github.com/ckcameron/python-blocklists\n\nspamalot — https://github.com/ckcameron/spamalot\n\nckcameron.net — https://github.com/ckcameron/ckcameron.net\n\nCommonWealth Collective — external organization repository (not a personal checkout).\n\nProject guides contains descriptive site pages for each selected repository.\n\nSubdirectories:\n  Project guides\n",
+      "preview": "Repositories\n============\nPublic site: https://www.ckcameron.net/software-repositories.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nReal pinned repository checkout aliases are listed here. Use git status and git --no-pager log -1 locally; guest networking is disabled.\nCommonWealth Collective — external organization repository (not a personal checkout).\n\nSubdirectories:\n  Project guides\n"
     },
     "Development/Repositories/Project guides": {
-      "readme": "Project guides\n==============\nPublic site: https://www.ckcameron.net/software.html#repositories\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  CommonWealth Collective\n  FreeBSD Linuxulator\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  XNUBSD\n  ckcameron.net\n",
-      "preview": "Project guides\n==============\nPublic site: https://www.ckcameron.net/software.html#repositories\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA community volunteer platform and collective organized around mutual aid, service documentation, transparent governance and skills exchange.\nA fork of the FreeBSD source tree used to investigate newer Linux syscall support in the Linuxulator.\n\nSubdirectories:\n  CommonWealth Collective\n  FreeBSD Linuxulator\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  XNUBSD\n  ckcameron.net\n"
+      "readme": "Project guides\n==============\nPublic site: https://www.ckcameron.net/software-repositories.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  CommonWealth Collective\n  Development Repositories\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  XNUBSD\n  ckcameron.net\n",
+      "preview": "Project guides\n==============\nPublic site: https://www.ckcameron.net/software-repositories.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA community volunteer platform and collective organized around mutual aid, service documentation, transparent governance and skills exchange.\nBrowse my selected public source repositories, real offline Git checkouts, and the CommonWealth Collective external project.\n\nSubdirectories:\n  CommonWealth Collective\n  Development Repositories\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  XNUBSD\n  ckcameron.net\n"
     },
     "Development/Repositories/Project guides/CommonWealth Collective": {
-      "readme": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nCommonWealth Collective\n\nA community volunteer platform and collective organized around mutual aid, service documentation, transparent governance and skills exchange.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
-      "preview": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA community volunteer platform and collective organized around mutual aid, service documentation, transparent governance and skills exchange.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n"
+      "readme": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nRepositories — https://www.ckcameron.net/software-repositories.html\n\nCommonWealth Collective\n\nA community volunteer platform and collective organized around mutual aid, service documentation, transparent governance and skills exchange.\n\nSubdirectories:\n  Architecture & reproducible build\n  What it explores\n",
+      "preview": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA community volunteer platform and collective organized around mutual aid, service documentation, transparent governance and skills exchange.\n\nSubdirectories:\n  Architecture & reproducible build\n  What it explores\n"
     },
     "Development/Repositories/Project guides/CommonWealth Collective/Architecture & reproducible build": {
       "readme": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  CommonWealth Collective\n",
@@ -1312,14 +950,6 @@
     "Development/Repositories/Project guides/CommonWealth Collective/Architecture & reproducible build/CommonWealth Collective": {
       "readme": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic/volunteer routes\n\nAuth + API boundary\n\nAurora and private storage (target)\n\nPublic React site and separately protected volunteer/administrative workflows; target Cognito authentication and Aurora PostgreSQL Global Database, isolated media/recording storage. Source, test deployment and production launch are separate milestones.\n\nArchitecture map ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective/blob/main/docs/architecture-map.md\n\nEditable diagram ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective/blob/main/docs/diagrams/system-map.dot\n\nProduction plan ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective/blob/main/docs/production-architecture.md\n\nAurora Terraform module ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective/tree/main/infra/aws/aurora-global\n\nDatabase schema ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective/tree/main/database/aurora\n",
       "preview": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nAurora and private storage (target)\nPublic React site and separately protected volunteer/administrative workflows; target Cognito authentication and Aurora PostgreSQL Global Database, isolated media/recording storage. Source, test deployment and production launch are separate milestones.\n"
-    },
-    "Development/Repositories/Project guides/CommonWealth Collective/Languages": {
-      "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• TypeScript / JavaScript\n\n• Python\n\n• PL/pgSQL\n\n• HCL, Shell, CSS, HTML\n",
-      "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• TypeScript / JavaScript\n• Python\n• PL/pgSQL\n"
-    },
-    "Development/Repositories/Project guides/CommonWealth Collective/Technologies": {
-      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• React 19, Vite, Lucide\n\n• AWS Cognito, Aurora PostgreSQL (target)\n\n• AWS S3 media and archives, Terraform, CI\n\nDetails → — https://www.ckcameron.net/software-commonwealth.html\n\nGitHub ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective\n",
-      "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• AWS Cognito, Aurora PostgreSQL (target)\n• AWS S3 media and archives, Terraform, CI\n"
     },
     "Development/Repositories/Project guides/CommonWealth Collective/What it explores": {
       "readme": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe software supports public organizational information, schedules, volunteer workflows and administrative tools. The current site is a test environment, not a claim of established tax-exempt status.\n\nSubdirectories:\n  Languages\n  Technologies\n",
@@ -1330,44 +960,16 @@
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• TypeScript / JavaScript\n• Python\n• PL/pgSQL\n"
     },
     "Development/Repositories/Project guides/CommonWealth Collective/What it explores/Technologies": {
-      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• React 19, Vite, Lucide\n\n• AWS Cognito, Aurora PostgreSQL (target)\n\n• AWS S3 media and archives, Terraform, CI\n\nSource on GitHub ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective\n\nProject site ↗ — https://commonwealthcollective.website/\n\nBack to projects — https://www.ckcameron.net/software.html\n",
+      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• React 19, Vite, Lucide\n\n• AWS Cognito, Aurora PostgreSQL (target)\n\n• AWS S3 media and archives, Terraform, CI\n\nSource on GitHub ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective\n\nProject site ↗ — https://commonwealthcollective.website/\n\nBack to repositories — https://www.ckcameron.net/software-repositories.html\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• AWS Cognito, Aurora PostgreSQL (target)\n• AWS S3 media and archives, Terraform, CI\n"
     },
-    "Development/Repositories/Project guides/FreeBSD Linuxulator": {
-      "readme": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nFreeBSD Linuxulator\n\nA fork of the FreeBSD source tree used to investigate newer Linux syscall support in the Linuxulator.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
-      "preview": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA fork of the FreeBSD source tree used to investigate newer Linux syscall support in the Linuxulator.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n"
-    },
-    "Development/Repositories/Project guides/FreeBSD Linuxulator/Architecture & reproducible build": {
-      "readme": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  FreeBSD Linuxulator\n",
-      "preview": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.\n\nSubdirectories:\n  FreeBSD Linuxulator\n"
-    },
-    "Development/Repositories/Project guides/FreeBSD Linuxulator/Architecture & reproducible build/FreeBSD Linuxulator": {
-      "readme": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nLinux userland calls\n\nFreeBSD Linuxulator\n\nFreeBSD kernel services\n\nThe upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.\n\nSource roadmap ↗ — https://github.com/ckcameron/freebsd-src/blob/main/README.md\n\nKernel tree ↗ — https://github.com/ckcameron/freebsd-src/blob/main/sys/README.md\n\nBuild instructions ↗ — https://github.com/ckcameron/freebsd-src/blob/main/Makefile\n\nRelease tooling ↗ — https://github.com/ckcameron/freebsd-src/tree/main/release\n",
-      "preview": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.\n"
-    },
-    "Development/Repositories/Project guides/FreeBSD Linuxulator/Languages": {
-      "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C (kernel compatibility)\n\n• C++, Assembly, Shell, Makefile and other languages (upstream tree)\n",
-      "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C++, Assembly, Shell, Makefile and other languages (upstream tree)\n"
-    },
-    "Development/Repositories/Project guides/FreeBSD Linuxulator/Technologies": {
-      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• FreeBSD kernel, Linux ABI\n\n• Syscall compatibility, native build tooling\n\n• Upstream FreeBSD tests and release infrastructure\n\nDetails → — https://www.ckcameron.net/software-linuxulator.html\n\nGitHub ↗ — https://github.com/ckcameron/freebsd-src\n",
-      "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Syscall compatibility, native build tooling\n• Upstream FreeBSD tests and release infrastructure\n"
-    },
-    "Development/Repositories/Project guides/FreeBSD Linuxulator/What it explores": {
-      "readme": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nIt is an upstream FreeBSD fork, not an original FreeBSD distribution; changes focus on compatibility work and must be reviewed against upstream.\n\nSubdirectories:\n  Languages\n  Technologies\n",
-      "preview": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nIt is an upstream FreeBSD fork, not an original FreeBSD distribution; changes focus on compatibility work and must be reviewed against upstream.\n\nSubdirectories:\n  Languages\n  Technologies\n"
-    },
-    "Development/Repositories/Project guides/FreeBSD Linuxulator/What it explores/Languages": {
-      "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C (kernel compatibility)\n\n• C++, Assembly, Shell, Makefile and other languages (upstream tree)\n",
-      "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C++, Assembly, Shell, Makefile and other languages (upstream tree)\n"
-    },
-    "Development/Repositories/Project guides/FreeBSD Linuxulator/What it explores/Technologies": {
-      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• FreeBSD kernel, Linux ABI\n\n• Syscall compatibility, native build tooling\n\n• Upstream FreeBSD tests and release infrastructure\n\nSource on GitHub ↗ — https://github.com/ckcameron/freebsd-src\n\nBack to projects — https://www.ckcameron.net/software.html\n",
-      "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Syscall compatibility, native build tooling\n• Upstream FreeBSD tests and release infrastructure\n"
+    "Development/Repositories/Project guides/Development Repositories": {
+      "readme": "Development Repositories\n========================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nBrowse my selected public source repositories, real offline Git checkouts, and the CommonWealth Collective external project.\n\nOpen Repositories → — https://www.ckcameron.net/software-repositories.html\n",
+      "preview": "Development Repositories\n========================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nBrowse my selected public source repositories, real offline Git checkouts, and the CommonWealth Collective external project.\n"
     },
     "Development/Repositories/Project guides/Kagi Object Store": {
-      "readme": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nKagi Object Store\n\nA distributed, S3-compatible object storage system with failure-domain-aware placement, Raft metadata consensus, erasure coding, lifecycle and WORM retention, object and block interfaces, and an embedded operations console.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  See the project in action\n  Technologies\n  What it explores\n",
-      "preview": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA distributed, S3-compatible object storage system with failure-domain-aware placement, Raft metadata consensus, erasure coding, lifecycle and WORM retention, object and block interfaces, and an embedded operations console.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  See the project in action\n  Technologies\n  What it explores\n"
+      "readme": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nRepositories — https://www.ckcameron.net/software-repositories.html\n\nKagi Object Store\n\nA distributed, S3-compatible object storage system with failure-domain-aware placement, Raft metadata consensus, erasure coding, lifecycle and WORM retention, object and block interfaces, and an embedded operations console.\n\nSubdirectories:\n  Architecture & reproducible build\n  See the project in action\n  What it explores\n",
+      "preview": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA distributed, S3-compatible object storage system with failure-domain-aware placement, Raft metadata consensus, erasure coding, lifecycle and WORM retention, object and block interfaces, and an embedded operations console.\n\nSubdirectories:\n  Architecture & reproducible build\n  See the project in action\n  What it explores\n"
     },
     "Development/Repositories/Project guides/Kagi Object Store/Architecture & reproducible build": {
       "readme": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Kagi Object Store\n",
@@ -1377,10 +979,6 @@
       "readme": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nS3 / namespace / block\n\nRaft metadata + placement\n\nDistributed storage nodes\n\nClient interfaces route to authoritative Raft metadata and failure-aware placement; distributed fragments live on storage nodes. The planner derives a candidate layout. Experimental disposable cluster, not production proof.\n\nArchitecture ↗ — https://github.com/ckcameron/kagi-object-store/blob/main/docs/ARCHITECTURE.md\n\nPlanner ↗ — https://github.com/ckcameron/kagi-object-store/blob/main/docs/MONTECARLO.md\n\nContainer demo guide ↗ — https://github.com/ckcameron/kagi-object-store/blob/main/deploy/demo/README.md\n\nLab script ↗ — https://github.com/ckcameron/kagi-object-store/blob/main/kagi-lab.py\n\nBuild validation ↗ — https://github.com/ckcameron/kagi-object-store/blob/main/BUILD-VALIDATION.md\n",
       "preview": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nClient interfaces route to authoritative Raft metadata and failure-aware placement; distributed fragments live on storage nodes. The planner derives a candidate layout. Experimental disposable cluster, not production proof.\n"
     },
-    "Development/Repositories/Project guides/Kagi Object Store/Languages": {
-      "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Rust (core)\n\n• C/C++ and CUDA (native acceleration)\n\n• Python, Go and Shell (tools)\n\n• JavaScript, CSS and HTML (console)\n\n• SysML (models)\n",
-      "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C/C++ and CUDA (native acceleration)\n• JavaScript, CSS and HTML (console)\n"
-    },
     "Development/Repositories/Project guides/Kagi Object Store/See the project in action": {
       "readme": "See the project in action\n=========================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Authentic demo and benchmark recordings\n",
       "preview": "See the project in action\n=========================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nExplore configuration, demo lifecycle, live console and measured workload recordings in the repository README.\n\nSubdirectories:\n  Authentic demo and benchmark recordings\n"
@@ -1388,10 +986,6 @@
     "Development/Repositories/Project guides/Kagi Object Store/See the project in action/Authentic demo and benchmark recordings": {
       "readme": "Authentic demo and benchmark recordings\n=======================================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nExplore configuration, demo lifecycle, live console and measured workload recordings in the repository README.\n\nView recorded demos ↗ — https://github.com/ckcameron/kagi-object-store#see-kagi-in-action\n",
       "preview": "Authentic demo and benchmark recordings\n=======================================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nExplore configuration, demo lifecycle, live console and measured workload recordings in the repository README.\n"
-    },
-    "Development/Repositories/Project guides/Kagi Object Store/Technologies": {
-      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Raft consensus, failure-domain placement, erasure coding\n\n• S3-compatible interfaces, virtual block paths\n\n• CUDA/native codecs, Linux eBPF, container tooling\n\nDetails → — https://www.ckcameron.net/software-kagi.html\n\nGitHub ↗ — https://github.com/ckcameron/kagi-object-store\n",
-      "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Raft consensus, failure-domain placement, erasure coding\n• S3-compatible interfaces, virtual block paths\n"
     },
     "Development/Repositories/Project guides/Kagi Object Store/What it explores": {
       "readme": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe accompanying Monte Carlo planner explores durability, failure domains and protection geometries. Actual disposable-cluster tests and demo GIFs are linked in the README; neither those labs nor this portfolio assert production-scale performance.\n\nSubdirectories:\n  Languages\n  Technologies\n",
@@ -1402,12 +996,12 @@
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C/C++ and CUDA (native acceleration)\n• JavaScript, CSS and HTML (console)\n"
     },
     "Development/Repositories/Project guides/Kagi Object Store/What it explores/Technologies": {
-      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Raft consensus, failure-domain placement, erasure coding\n\n• S3-compatible interfaces, virtual block paths\n\n• CUDA/native codecs, Linux eBPF, container tooling\n\nSource on GitHub ↗ — https://github.com/ckcameron/kagi-object-store\n\nBack to projects — https://www.ckcameron.net/software.html\n",
+      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Raft consensus, failure-domain placement, erasure coding\n\n• S3-compatible interfaces, virtual block paths\n\n• CUDA/native codecs, Linux eBPF, container tooling\n\nSource on GitHub ↗ — https://github.com/ckcameron/kagi-object-store\n\nBack to repositories — https://www.ckcameron.net/software-repositories.html\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Raft consensus, failure-domain placement, erasure coding\n• S3-compatible interfaces, virtual block paths\n"
     },
     "Development/Repositories/Project guides/Python Blocklists": {
-      "readme": "Python Blocklists\n=================\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nPython Blocklists\n\nParse domain and IP blocklists, resolve associations and produce consolidated lists for local filtering.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
-      "preview": "Python Blocklists\n=================\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nParse domain and IP blocklists, resolve associations and produce consolidated lists for local filtering.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n"
+      "readme": "Python Blocklists\n=================\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nRepositories — https://www.ckcameron.net/software-repositories.html\n\nPython Blocklists\n\nParse domain and IP blocklists, resolve associations and produce consolidated lists for local filtering.\n\nSubdirectories:\n  Architecture & reproducible build\n  What it explores\n",
+      "preview": "Python Blocklists\n=================\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nParse domain and IP blocklists, resolve associations and produce consolidated lists for local filtering.\n\nSubdirectories:\n  Architecture & reproducible build\n  What it explores\n"
     },
     "Development/Repositories/Project guides/Python Blocklists/Architecture & reproducible build": {
       "readme": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Python Blocklists\n",
@@ -1416,14 +1010,6 @@
     "Development/Repositories/Project guides/Python Blocklists/Architecture & reproducible build/Python Blocklists": {
       "readme": "Python Blocklists\n=================\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nIP/domain feeds\n\nParser + DNS + optimizer\n\nLists + inspected installers\n\nMixed feeds are parsed and optionally resolved, then deduplicated into lists and self-contained installer bundles. Enforcement is separate and opt-in, with documented recovery.\n\nGetting started ↗ — https://github.com/ckcameron/python-blocklists/blob/main/docs/wiki/Getting-Started.md\n\nDeployment guide ↗ — https://github.com/ckcameron/python-blocklists/blob/main/docs/wiki/Deployment.md\n\neBPF docs ↗ — https://github.com/ckcameron/python-blocklists/blob/main/docs/wiki/eBPF.md\n\nCLI entry ↗ — https://github.com/ckcameron/python-blocklists/blob/main/blocklists\n",
       "preview": "Python Blocklists\n=================\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMixed feeds are parsed and optionally resolved, then deduplicated into lists and self-contained installer bundles. Enforcement is separate and opt-in, with documented recovery.\n"
-    },
-    "Development/Repositories/Project guides/Python Blocklists/Languages": {
-      "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n\n• C (eBPF)\n\n• Shell\n",
-      "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n• C (eBPF)\n• Shell\n"
-    },
-    "Development/Repositories/Project guides/Python Blocklists/Technologies": {
-      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• DNS enrichment, IPv4/IPv6 optimization\n\n• FireHOL iprange, ipset/iptables\n\n• Unbound, dnscrypt-proxy, TCP Wrappers, TC eBPF\n\nDetails → — https://www.ckcameron.net/software-blocklists.html\n\nGitHub ↗ — https://github.com/ckcameron/python-blocklists\n",
-      "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• DNS enrichment, IPv4/IPv6 optimization\n• Unbound, dnscrypt-proxy, TCP Wrappers, TC eBPF\n"
     },
     "Development/Repositories/Project guides/Python Blocklists/What it explores": {
       "readme": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe project focuses on repeatable, efficient network policy generation and documented integration with filtering tools.\n\nSubdirectories:\n  Languages\n  Technologies\n",
@@ -1434,12 +1020,12 @@
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n• C (eBPF)\n• Shell\n"
     },
     "Development/Repositories/Project guides/Python Blocklists/What it explores/Technologies": {
-      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• DNS enrichment, IPv4/IPv6 optimization\n\n• FireHOL iprange, ipset/iptables\n\n• Unbound, dnscrypt-proxy, TCP Wrappers, TC eBPF\n\nSource on GitHub ↗ — https://github.com/ckcameron/python-blocklists\n\nBack to projects — https://www.ckcameron.net/software.html\n",
+      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• DNS enrichment, IPv4/IPv6 optimization\n\n• FireHOL iprange, ipset/iptables\n\n• Unbound, dnscrypt-proxy, TCP Wrappers, TC eBPF\n\nSource on GitHub ↗ — https://github.com/ckcameron/python-blocklists\n\nBack to repositories — https://www.ckcameron.net/software-repositories.html\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• DNS enrichment, IPv4/IPv6 optimization\n• Unbound, dnscrypt-proxy, TCP Wrappers, TC eBPF\n"
     },
     "Development/Repositories/Project guides/Spamalot": {
-      "readme": "Spamalot\n========\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nSpamalot\n\nA postal-mail management utility for consensual, self-directed use, with source documentation and unsubscribe-management capabilities.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
-      "preview": "Spamalot\n========\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA postal-mail management utility for consensual, self-directed use, with source documentation and unsubscribe-management capabilities.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n"
+      "readme": "Spamalot\n========\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nRepositories — https://www.ckcameron.net/software-repositories.html\n\nSpamalot\n\nA postal-mail management utility for consensual, self-directed use, with source documentation and unsubscribe-management capabilities.\n\nSubdirectories:\n  Architecture & reproducible build\n  What it explores\n",
+      "preview": "Spamalot\n========\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA postal-mail management utility for consensual, self-directed use, with source documentation and unsubscribe-management capabilities.\n\nSubdirectories:\n  Architecture & reproducible build\n  What it explores\n"
     },
     "Development/Repositories/Project guides/Spamalot/Architecture & reproducible build": {
       "readme": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Spamalot\n",
@@ -1448,14 +1034,6 @@
     "Development/Repositories/Project guides/Spamalot/Architecture & reproducible build/Spamalot": {
       "readme": "Spamalot\n========\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nLocal source registry\n\nHuman-reviewed publisher page\n\nLocal result receipt\n\nA local registry supports the consenting recipient: review a source, personally decide what to submit at its publisher, and record the result. No service is hosted and this is not a third-party signup engine.\n\nScope and installation ↗ — https://github.com/ckcameron/spamalot/blob/main/README.md\n\nCommand reference ↗ — https://github.com/ckcameron/spamalot/blob/main/docs/COMMANDS.md\n\nSource directory ↗ — https://github.com/ckcameron/spamalot/blob/main/SOURCES.md\n\nPython packaging ↗ — https://github.com/ckcameron/spamalot/blob/main/pyproject.toml\n",
       "preview": "Spamalot\n========\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA local registry supports the consenting recipient: review a source, personally decide what to submit at its publisher, and record the result. No service is hosted and this is not a third-party signup engine.\n"
-    },
-    "Development/Repositories/Project guides/Spamalot/Languages": {
-      "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n",
-      "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n"
-    },
-    "Development/Repositories/Project guides/Spamalot/Technologies": {
-      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python CLI and standard library\n\n• Local SQLite registry, JSON receipts\n\n• Interactive publisher signup and removal documentation\n\nDetails → — https://www.ckcameron.net/software-spamalot.html\n\nGitHub ↗ — https://github.com/ckcameron/spamalot\n",
-      "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Local SQLite registry, JSON receipts\n• Interactive publisher signup and removal documentation\n"
     },
     "Development/Repositories/Project guides/Spamalot/What it explores": {
       "readme": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nRead project scope and disclaimers before use. No automated outreach or third-party enrollment is initiated from this site.\n\nSubdirectories:\n  Languages\n  Technologies\n",
@@ -1466,12 +1044,12 @@
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n"
     },
     "Development/Repositories/Project guides/Spamalot/What it explores/Technologies": {
-      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python CLI and standard library\n\n• Local SQLite registry, JSON receipts\n\n• Interactive publisher signup and removal documentation\n\nSource on GitHub ↗ — https://github.com/ckcameron/spamalot\n\nBack to projects — https://www.ckcameron.net/software.html\n",
+      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python CLI and standard library\n\n• Local SQLite registry, JSON receipts\n\n• Interactive publisher signup and removal documentation\n\nSource on GitHub ↗ — https://github.com/ckcameron/spamalot\n\nBack to repositories — https://www.ckcameron.net/software-repositories.html\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Local SQLite registry, JSON receipts\n• Interactive publisher signup and removal documentation\n"
     },
     "Development/Repositories/Project guides/XNUBSD": {
-      "readme": "XNUBSD\n======\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nXNUBSD\n\nExploring the feasibility of running XNU compatibility components within FreeBSD on ARM64.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
-      "preview": "XNUBSD\n======\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nExploring the feasibility of running XNU compatibility components within FreeBSD on ARM64.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n"
+      "readme": "XNUBSD\n======\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nRepositories — https://www.ckcameron.net/software-repositories.html\n\nXNUBSD\n\nExploring the feasibility of running XNU compatibility components within FreeBSD on ARM64.\n\nSubdirectories:\n  Architecture & reproducible build\n  What it explores\n",
+      "preview": "XNUBSD\n======\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nExploring the feasibility of running XNU compatibility components within FreeBSD on ARM64.\n\nSubdirectories:\n  Architecture & reproducible build\n  What it explores\n"
     },
     "Development/Repositories/Project guides/XNUBSD/Architecture & reproducible build": {
       "readme": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  XNUBSD\n",
@@ -1480,14 +1058,6 @@
     "Development/Repositories/Project guides/XNUBSD/Architecture & reproducible build/XNUBSD": {
       "readme": "XNUBSD\n======\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nXNU bootstrap KLD\n\nHost-neutral FKI\n\nFreeBSD / arm64 host KLD\n\nEarly two-module prototype: hosted-XNU bootstrap consumer requests host capabilities and preliminary memory services from an FKI provider. XNU execution and activation of page translations are not implemented.\n\nBuild instructions ↗ — https://github.com/ckcameron/XNUBSD/blob/main/README.md#build-and-checks\n\nFKI porting map ↗ — https://github.com/ckcameron/XNUBSD/blob/main/docs/xnulinux-fki-v5.md\n\nARM64 translation design ↗ — https://github.com/ckcameron/XNUBSD/blob/main/docs/arm64-translation-maintenance.md\n\nValidation checklist ↗ — https://github.com/ckcameron/XNUBSD/blob/main/docs/validation-matrix.md\n\nKernel Makefile ↗ — https://github.com/ckcameron/XNUBSD/blob/main/Makefile\n",
       "preview": "XNUBSD\n======\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEarly two-module prototype: hosted-XNU bootstrap consumer requests host capabilities and preliminary memory services from an FKI provider. XNU execution and activation of page translations are not implemented.\n"
-    },
-    "Development/Repositories/Project guides/XNUBSD/Languages": {
-      "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C\n\n• Shell\n\n• Makefile\n",
-      "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C\n• Shell\n• Makefile\n"
-    },
-    "Development/Repositories/Project guides/XNUBSD/Technologies": {
-      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• FreeBSD 16-CURRENT / ARM64\n\n• KLD modules and FKI interface\n\n• PAC, memory geometry and translation-table research\n\nDetails → — https://www.ckcameron.net/software-xnubsd.html\n\nGitHub ↗ — https://github.com/ckcameron/XNUBSD\n",
-      "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• PAC, memory geometry and translation-table research\n"
     },
     "Development/Repositories/Project guides/XNUBSD/What it explores": {
       "readme": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe project investigates kernel integration, memory-management and Darwin compatibility boundaries inspired by XNU-Linux. It is an experimental port, not a claim of complete macOS compatibility.\n\nSubdirectories:\n  Languages\n  Technologies\n",
@@ -1498,12 +1068,12 @@
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C\n• Shell\n• Makefile\n"
     },
     "Development/Repositories/Project guides/XNUBSD/What it explores/Technologies": {
-      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• FreeBSD 16-CURRENT / ARM64\n\n• KLD modules and FKI interface\n\n• PAC, memory geometry and translation-table research\n\nSource on GitHub ↗ — https://github.com/ckcameron/XNUBSD\n\nBack to projects — https://www.ckcameron.net/software.html\n",
+      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• FreeBSD 16-CURRENT / ARM64\n\n• KLD modules and FKI interface\n\n• PAC, memory geometry and translation-table research\n\nSource on GitHub ↗ — https://github.com/ckcameron/XNUBSD\n\nBack to repositories — https://www.ckcameron.net/software-repositories.html\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• PAC, memory geometry and translation-table research\n"
     },
     "Development/Repositories/Project guides/ckcameron.net": {
-      "readme": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nckcameron.net\n\nCyberpunk six-face portfolio with a real browser-local Linux/Zsh environment, public activity and reproducible AWS infrastructure.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
-      "preview": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nCyberpunk six-face portfolio with a real browser-local Linux/Zsh environment, public activity and reproducible AWS infrastructure.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n"
+      "readme": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nRepositories — https://www.ckcameron.net/software-repositories.html\n\nckcameron.net\n\nCyberpunk six-face portfolio with a real browser-local Linux/Zsh environment, public activity and reproducible AWS infrastructure.\n\nSubdirectories:\n  Architecture & reproducible build\n  What it explores\n",
+      "preview": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nCyberpunk six-face portfolio with a real browser-local Linux/Zsh environment, public activity and reproducible AWS infrastructure.\n\nSubdirectories:\n  Architecture & reproducible build\n  What it explores\n"
     },
     "Development/Repositories/Project guides/ckcameron.net/Architecture & reproducible build": {
       "readme": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  ckcameron.net\n",
@@ -1512,14 +1082,6 @@
     "Development/Repositories/Project guides/ckcameron.net/Architecture & reproducible build/ckcameron.net": {
       "readme": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic sources + CI build\n\nS3 (west → east replica)\n\nCloudFront + browser-local VM\n\nPublic-source ingestion and checked static build produce versioned private S3 objects in us-west-2, replicated to us-east-2 and served by CloudFront. Zsh VM runs locally in a browser worker; Kagi has a separate, bounded optional cloud architecture.\n\nSource and IaC ↗ — https://github.com/ckcameron/ckcameron.net/blob/main/README.md\n\nEdge CloudFormation ↗ — https://github.com/ckcameron/ckcameron.net/blob/main/infrastructure/site.yaml\n\nStorage CloudFormation ↗ — https://github.com/ckcameron/ckcameron.net/blob/main/infrastructure/storage.yaml\n\nTerraform modules ↗ — https://github.com/ckcameron/ckcameron.net/tree/main/infrastructure/terraform\n\nBrowser VM guide ↗ — https://github.com/ckcameron/ckcameron.net/blob/main/docs/browser-zsh.md\n",
       "preview": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic-source ingestion and checked static build produce versioned private S3 objects in us-west-2, replicated to us-east-2 and served by CloudFront. Zsh VM runs locally in a browser worker; Kagi has a separate, bounded optional cloud architecture.\n"
-    },
-    "Development/Repositories/Project guides/ckcameron.net/Languages": {
-      "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n\n• JavaScript\n\n• HTML/CSS\n\n• Shell\n\n• HCL\n",
-      "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n• JavaScript\n• HTML/CSS\n"
-    },
-    "Development/Repositories/Project guides/ckcameron.net/Technologies": {
-      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• CloudFront, S3 cross-region replication, AWS WAF\n\n• CloudFormation, Terraform, GitHub Actions OIDC\n\n• v86 / WebAssembly, Linux / Zsh\n\nDetails → — https://www.ckcameron.net/software-portfolio.html\n\nGitHub ↗ — https://github.com/ckcameron/ckcameron.net\n",
-      "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• CloudFront, S3 cross-region replication, AWS WAF\n• CloudFormation, Terraform, GitHub Actions OIDC\n"
     },
     "Development/Repositories/Project guides/ckcameron.net/What it explores": {
       "readme": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDeterministic static build, CloudFront/S3 delivery with replicated static assets, no visitor shell on AWS. Optional Kagi native sandbox is separate and gated.\n\nSubdirectories:\n  Languages\n  Technologies\n",
@@ -1530,20 +1092,16 @@
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n• JavaScript\n• HTML/CSS\n"
     },
     "Development/Repositories/Project guides/ckcameron.net/What it explores/Technologies": {
-      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• CloudFront, S3 cross-region replication, AWS WAF\n\n• CloudFormation, Terraform, GitHub Actions OIDC\n\n• v86 / WebAssembly, Linux / Zsh\n\nSource on GitHub ↗ — https://github.com/ckcameron/ckcameron.net\n\nProject site ↗ — https://www.ckcameron.net/\n\nBack to projects — https://www.ckcameron.net/software.html\n",
+      "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• CloudFront, S3 cross-region replication, AWS WAF\n\n• CloudFormation, Terraform, GitHub Actions OIDC\n\n• v86 / WebAssembly, Linux / Zsh\n\nSource on GitHub ↗ — https://github.com/ckcameron/ckcameron.net\n\nProject site ↗ — https://www.ckcameron.net/\n\nBack to repositories — https://www.ckcameron.net/software-repositories.html\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• CloudFront, S3 cross-region replication, AWS WAF\n• CloudFormation, Terraform, GitHub Actions OIDC\n"
     },
     "Development/Templates": {
-      "readme": "Templates\n=========\nPublic site: https://www.ckcameron.net/software.html#infrastructure-templates\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEach project directory explains infrastructure boundaries, build and deployment resources. Local utilities do not imply a cloud stack. No templates are executed in the offline guest.\n\nSubdirectories:\n  CommonWealth Collective\n  FreeBSD Linuxulator\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  XNUBSD\n  ckcameron.net\n",
-      "preview": "Templates\n=========\nPublic site: https://www.ckcameron.net/software.html#infrastructure-templates\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEach project directory explains infrastructure boundaries, build and deployment resources. Local utilities do not imply a cloud stack. No templates are executed in the offline guest.\n\nSubdirectories:\n  CommonWealth Collective\n  FreeBSD Linuxulator\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  XNUBSD\n  ckcameron.net\n"
+      "readme": "Templates\n=========\nPublic site: https://www.ckcameron.net/software.html#infrastructure-templates\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEach project directory explains infrastructure boundaries, build and deployment resources. Local utilities do not imply a cloud stack. No templates are executed in the offline guest.\n\nSubdirectories:\n  CommonWealth Collective\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  XNUBSD\n  ckcameron.net\n",
+      "preview": "Templates\n=========\nPublic site: https://www.ckcameron.net/software.html#infrastructure-templates\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEach project directory explains infrastructure boundaries, build and deployment resources. Local utilities do not imply a cloud stack. No templates are executed in the offline guest.\n\nSubdirectories:\n  CommonWealth Collective\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  XNUBSD\n  ckcameron.net\n"
     },
     "Development/Templates/CommonWealth Collective": {
       "readme": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic React site and separately protected volunteer/administrative workflows; target Cognito authentication and Aurora PostgreSQL Global Database, isolated media/recording storage. Source, test deployment and production launch are separate milestones.\n\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n\nArchitecture map — https://github.com/CommonWealth-Collective/CommonWealth-Collective/blob/main/docs/architecture-map.md\n\nEditable diagram — https://github.com/CommonWealth-Collective/CommonWealth-Collective/blob/main/docs/diagrams/system-map.dot\n\nProduction plan — https://github.com/CommonWealth-Collective/CommonWealth-Collective/blob/main/docs/production-architecture.md\n\nAurora Terraform module — https://github.com/CommonWealth-Collective/CommonWealth-Collective/tree/main/infra/aws/aurora-global\n\nDatabase schema — https://github.com/CommonWealth-Collective/CommonWealth-Collective/tree/main/database/aurora\n",
       "preview": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic React site and separately protected volunteer/administrative workflows; target Cognito authentication and Aurora PostgreSQL Global Database, isolated media/recording storage. Source, test deployment and production launch are separate milestones.\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n"
-    },
-    "Development/Templates/FreeBSD Linuxulator": {
-      "readme": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.\n\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n\nSource roadmap — https://github.com/ckcameron/freebsd-src/blob/main/README.md\n\nKernel tree — https://github.com/ckcameron/freebsd-src/blob/main/sys/README.md\n\nBuild instructions — https://github.com/ckcameron/freebsd-src/blob/main/Makefile\n\nRelease tooling — https://github.com/ckcameron/freebsd-src/tree/main/release\n",
-      "preview": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n"
     },
     "Development/Templates/Kagi Object Store": {
       "readme": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nClient interfaces route to authoritative Raft metadata and failure-aware placement; distributed fragments live on storage nodes. The planner derives a candidate layout. Experimental disposable cluster, not production proof.\n\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n\nArchitecture — https://github.com/ckcameron/kagi-object-store/blob/main/docs/ARCHITECTURE.md\n\nPlanner — https://github.com/ckcameron/kagi-object-store/blob/main/docs/MONTECARLO.md\n\nContainer demo guide — https://github.com/ckcameron/kagi-object-store/blob/main/deploy/demo/README.md\n\nLab script — https://github.com/ckcameron/kagi-object-store/blob/main/kagi-lab.py\n\nBuild validation — https://github.com/ckcameron/kagi-object-store/blob/main/BUILD-VALIDATION.md\n",
@@ -1578,8 +1136,8 @@
       "preview": "OpenPGP contact key\n===================\nPublic site: https://www.ckcameron.net/about.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nUse my public key for encrypted correspondence or signature verification. The fingerprint below is for the newer key published with the verified contact address on my GitHub account.\nEd25519 signing · Curve25519 encryption subkey · expires 2035-12-23\n"
     },
     "Personal/Connect and explore/Projects": {
-      "readme": "Projects\n========\nPublic site: https://www.ckcameron.net/about.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nKagi Object Store ↗ — https://github.com/ckcameron/kagi-object-store\n\nXNUBSD ↗ — https://github.com/ckcameron/XNUBSD\n\nFreeBSD Linuxulator ↗ — https://github.com/ckcameron/freebsd-src\n\nPython Blocklists ↗ — https://github.com/ckcameron/python-blocklists\n\nSpamalot ↗ — https://github.com/ckcameron/spamalot\n\nCommonWealth Collective ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective\n\nckcameron.net ↗ — https://github.com/ckcameron/ckcameron.net\n",
-      "preview": "Projects\n========\nPublic site: https://www.ckcameron.net/about.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nKagi Object Store ↗ — https://github.com/ckcameron/kagi-object-store\nXNUBSD ↗ — https://github.com/ckcameron/XNUBSD\nFreeBSD Linuxulator ↗ — https://github.com/ckcameron/freebsd-src\n"
+      "readme": "Projects\n========\nPublic site: https://www.ckcameron.net/about.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nKagi Object Store ↗ — https://github.com/ckcameron/kagi-object-store\n\nXNUBSD ↗ — https://github.com/ckcameron/XNUBSD\n\nPython Blocklists ↗ — https://github.com/ckcameron/python-blocklists\n\nSpamalot ↗ — https://github.com/ckcameron/spamalot\n\nCommonWealth Collective ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective\n\nckcameron.net ↗ — https://github.com/ckcameron/ckcameron.net\n",
+      "preview": "Projects\n========\nPublic site: https://www.ckcameron.net/about.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nKagi Object Store ↗ — https://github.com/ckcameron/kagi-object-store\nXNUBSD ↗ — https://github.com/ckcameron/XNUBSD\nPython Blocklists ↗ — https://github.com/ckcameron/python-blocklists\n"
     },
     "Personal/Interests": {
       "readme": "Interests\n=========\nPublic site: https://www.ckcameron.net/about.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nhover / focus / tap to preview\n\nOutside of engineering, I’m a cat dad (Ayka and The Cattywampas), with a lifelong love of music, plants, practical craft, being outdoors and pushing back against the unjust. These links open my cats’ photos and original illustrations of other interests; hover, keyboard-focus or tap to preview each picture.\n\nCat dad — https://www.ckcameron.net/assets/cats/together.jpg\n\nAyka — https://www.ckcameron.net/assets/cats/ayka-1.jpg\n\nThe Cattywampas — https://www.ckcameron.net/assets/cats/cattywampas-1.jpg\n\nGoth — https://www.ckcameron.net/assets/interests/goth.svg\n\nSynthpop — https://www.ckcameron.net/assets/interests/synth.svg\n\nPunk — https://www.ckcameron.net/assets/interests/punk.svg\n\nIndie hipster shit — https://www.ckcameron.net/assets/interests/indie.svg\n\nCarnivorous plants — https://www.ckcameron.net/assets/interests/carnivorous.svg\n\nCacti — https://www.ckcameron.net/assets/interests/cacti.svg\n\nGrowing food — https://www.ckcameron.net/assets/interests/food.svg\n\nLeatherworking — https://www.ckcameron.net/assets/interests/leather.svg\n\nMartial arts — https://www.ckcameron.net/assets/interests/martial.svg\n\nMotorcycles — https://www.ckcameron.net/assets/interests/motorcycle.svg\n\nElectric unicycles — https://www.ckcameron.net/assets/interests/euc.svg\n\nGood whiskey — https://www.ckcameron.net/assets/interests/whiskey.svg\n\nTravel — https://www.ckcameron.net/assets/interests/travel.svg\n\nTrail hikes — https://www.ckcameron.net/assets/interests/hikes.svg\n\nSticking it to the man — https://www.ckcameron.net/assets/interests/resist.svg\n\nSubdirectories:\n  Meet the household\n",
@@ -1598,8 +1156,8 @@
       "preview": "Practicality and curiosity\n==========================\nPublic site: https://www.ckcameron.net/about.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPracticality and endless curiosity shape how I learn. Mentorship has been a constant throughout my career: I encourage people in their strengths, explore new technologies and skills alongside them, and learn from their perspectives. I see my colleagues as friends and teachers as well as collaborators. I am fortunate to have learned from some extraordinary minds in the industry, and I try to pass on that spirit of shared discovery.\n"
     },
     "Personal/More than the job title": {
-      "readme": "More than the job title\n=======================\nPublic site: https://www.ckcameron.net/about.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nOwner of CK Cameron Media, LLC\n\nMy professional life revolves around systems, engineering and the people who build them. My personal life is just as varied: music, making things, growing things, learning and exploring. I’ve lived and worked in Japan and carry that experience with me.\n\nchase@ckcameron.net — mailto:chase@ckcameron.net\n\nLocation: LA, California Hometown: People's Republic of Portland, Oregon Email: chase@ckcameron.net\n",
-      "preview": "More than the job title\n=======================\nPublic site: https://www.ckcameron.net/about.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy professional life revolves around systems, engineering and the people who build them. My personal life is just as varied: music, making things, growing things, learning and exploring. I’ve lived and worked in Japan and carry that experience with me.\nchase@ckcameron.net — mailto:chase@ckcameron.net\n"
+      "readme": "More than the job title\n=======================\nPublic site: https://www.ckcameron.net/about.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nOwner @ CK Cameron Media, LLC | Founder & Executive Director @ CommonWealth Collective LA | Enterprise Systems Architect | Engineering Leader\n\nMy professional life revolves around systems, engineering and the people who build them. My personal life is just as varied: music, making things, growing things, learning and exploring. I’ve lived and worked in Japan and carry that experience with me.\n\nchase@ckcameron.net — mailto:chase@ckcameron.net\n\nLocation: LA, California Hometown: People's Republic of Portland, Oregon Email: chase@ckcameron.net\n",
+      "preview": "More than the job title\n=======================\nPublic site: https://www.ckcameron.net/about.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nOwner @ CK Cameron Media, LLC | Founder & Executive Director @ CommonWealth Collective LA | Enterprise Systems Architect | Engineering Leader\nMy professional life revolves around systems, engineering and the people who build them. My personal life is just as varied: music, making things, growing things, learning and exploring. I’ve lived and worked in Japan and carry that experience with me.\n"
     },
     "Personal/Values and worldview": {
       "readme": "Values and worldview\n====================\nPublic site: https://www.ckcameron.net/about.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThese are my self-descriptions, not a demand that anyone else share them. I believe that solidarity, free inquiry, reason, equality and mutual aid are foundational to building a decent world.\n\nAnti-capitalist\n\nAnti-racist\n\nPunk\n\nAnarchist\n\nCollectivist\n\nRomantic\n\nAnti-fascist\n\nAnti-theist\n\nDecolonizing\n\nAnti-ableist\n\nAutistic\n\nHumanist\n\nUtilitarian\n\nScientist\n\nEngineer\n\nPro-trans\n\nRadically queer\n\nMaterialist atheist\n\nNon-theistic Satanist\n",
@@ -1742,53 +1300,6 @@
         [
           "Kernel Makefile",
           "Makefile"
-        ]
-      ]
-    },
-    {
-      "id": "linuxulator",
-      "name": "FreeBSD Linuxulator",
-      "url": "https://github.com/ckcameron/freebsd-src",
-      "status": "Upstream fork / research",
-      "language": "C",
-      "summary": "A fork of the FreeBSD source tree used to investigate newer Linux syscall support in the Linuxulator.",
-      "details": "It is an upstream FreeBSD fork, not an original FreeBSD distribution; changes focus on compatibility work and must be reviewed against upstream.",
-      "tags": [
-        "FreeBSD",
-        "Linux ABI",
-        "Kernel"
-      ],
-      "languages": [
-        "C (kernel compatibility)",
-        "C++, Assembly, Shell, Makefile and other languages (upstream tree)"
-      ],
-      "technologies": [
-        "FreeBSD kernel, Linux ABI",
-        "Syscall compatibility, native build tooling",
-        "Upstream FreeBSD tests and release infrastructure"
-      ],
-      "architecture": "The upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.",
-      "flow": [
-        "Linux userland calls",
-        "FreeBSD Linuxulator",
-        "FreeBSD kernel services"
-      ],
-      "resources": [
-        [
-          "Source roadmap",
-          "README.md"
-        ],
-        [
-          "Kernel tree",
-          "sys/README.md"
-        ],
-        [
-          "Build instructions",
-          "Makefile"
-        ],
-        [
-          "Release tooling",
-          "release/"
         ]
       ]
     },

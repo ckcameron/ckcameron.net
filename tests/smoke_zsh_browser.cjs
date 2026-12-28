@@ -33,11 +33,12 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
   await ready();
   const text=await log.innerText();
   for(const value of ['CK Cameron (he/him/his)','chase@ckcameron.net | +1(213)875-1186','Los Angeles, California','Founder & Executive Director @ CommonWealth Collective LA','Discord: ckcameron','linkedin.com/in/ckcameron','github.com/ckcameron','commonwealthcollective.website','substack.com/@ckcameron','patreon.com/CKCameron'])assert.ok(text.replace(/\n/g,'').includes(value),value);
-  assert.ok(await log.locator('.pt-native-row span[class*="pt-bg-"]').count()>70,'portrait is genuine ANSI serial cells');
+  await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')},{},{timeout:60000});
   assert.equal(await page.locator('.terminal-identity').count(),0);
   assert.equal(await log.locator('a.pt-native-public-link').count(),7);
  };
  await motd();
+ await send('stty size','24 160');
  const physical=async(line,result)=>{
   await ready();
   assert.equal(await input.evaluate(e=>e===document.activeElement),true,'physical keys must target native keyboard');
@@ -119,7 +120,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
   await send('git ls-files --sparse | head -n 1 | grep -q . && echo TRACKED_'+repo.name.replace(/[^A-Za-z0-9]/g,'_'),'TRACKED_'+repo.name.replace(/[^A-Za-z0-9]/g,'_'));
  }
  await send('git fetch origin || echo REMOTE_DISABLED','REMOTE_DISABLED');
- await send('cd ~/freebsd-src && test -f sys/compat/linux/linux_futex.c && echo LINUXULATOR_PRESENT','LINUXULATOR_PRESENT');
+ await send('test ! -e ~/freebsd-src && test ! -e /srv/repos/freebsd-src && echo EXCLUDED_REPO_ABSENT','EXCLUDED_REPO_ABSENT');
  await send('cd ~/kagi-object-store && test -f src/main.rs && test ! -e fuzz/target && echo KAGI_SOURCE_PRESENT','KAGI_SOURCE_PRESENT');
  await send('cd ~');
 
@@ -139,7 +140,12 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await send('cats');await log.getByText('The Cattywampas',{exact:true}).waitFor();await send('cat ~/.cats/byte.svg');await page.locator('.pt-cat-caption').filter({hasText:'Ayka'}).last().waitFor();
  await send('kagi sim start');await page.getByRole('button',{name:'Run browser action: kagi sim start',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('SIMULATION ONLY'));
- await send('inspect');await page.getByRole('button',{name:'Run browser action: inspect',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('Public-facing connection IP (CloudFront edge): 203.0.113.7'));
+ await send('inspect');await ready();
+ const approveInspect=page.getByRole('button',{name:'Run browser action: inspect',exact:true});
+ await approveInspect.waitFor();
+ const inspectResponse=page.waitForResponse(r=>r.url()===origin+'/api/inspect'&&r.request().method()==='GET');
+ await approveInspect.click();
+ try{await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('Public-facing connection IP (CloudFront edge): 203.0.113.7'));assert.equal((await inspectResponse).status(),200);}catch(e){console.log('Inspect approval state:',await approveInspect.count()?await approveInspect.isDisabled():'removed', 'Recent terminal output:',(await log.innerText()).slice(-5000));throw e;}
  await send('sudo');await page.locator('.pt-prank:not([hidden])').waitFor();assert.equal(await page.getByRole('button',{name:'Run browser action: sudo',exact:true}).count(),0);assert.equal(await page.locator('.pt-prank a, .pt-prank audio, .pt-prank iframe, dialog.pt-sudo').count(),0);await page.getByRole('button',{name:'Close',exact:true}).click();assert.equal(await page.locator('.pt-prank').isVisible(),false);assert.equal(await page.locator('#portfolio-command').evaluate(e=>e===document.activeElement),true);
  await send('echo ephemeral > ~/ephemeral.txt; cat ~/ephemeral.txt','ephemeral$');
  await send('cd ~ && clear','Public profile');await motd();assert.ok(!(await log.innerText()).includes('ephemeral >')); 
