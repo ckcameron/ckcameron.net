@@ -50,5 +50,40 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    if(process.env.HUD_SCREENSHOTS)await page.screenshot({path:process.env.HUD_SCREENSHOTS+'/webkit-native-mobile.png'});
    console.log('Real WebKit iPhone-emulated native Zsh boot, trusted touch and physical command passed');
   }catch(e){console.error('WebKit errors:',errors,'Guest:',await log.innerText());throw e;}
+  await page.close();
+  // Real desktop WebKit previously painted mirrored rear text or omitted side
+  // faces altogether. Compose each face matrix independently, keeping all six
+  // true geometric transforms and hiding only inactive surface contents.
+  const desktop=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+  await desktop.goto(new URL('/software.html',current).href,{waitUntil:'domcontentloaded'});
+  let frontMatrix=null;
+  const expected={software:'Development',career:'Curriculum vitae',community:'Advocacy & activism',personal:'Values and worldview',home:'Services Offered',profile:'CK Cameron'};
+  for(const key of ['software','career','community','personal','home','profile']){
+   if(key!=='software')await desktop.locator('.cube-select[data-face-target="'+key+'"]').click();
+   await desktop.waitForFunction(k=>{const cube=document.querySelector('#portfolio-cube'),face=document.querySelector('#cube-face-'+k);return cube.dataset.activeFace===k&&face.getBoundingClientRect().width>=face.offsetWidth*.85&&face.getBoundingClientRect().height>=face.offsetHeight*.85},key,{timeout:10000});
+   const active=desktop.locator('#cube-face-'+key);
+   // A side face can temporarily project at full width in mid-turn. Settle on
+   // the same final camera-facing orientation, not merely the right DOM flag.
+   if(frontMatrix)await desktop.waitForFunction(({key,frontMatrix})=>{const m=new DOMMatrix(getComputedStyle(document.querySelector('#cube-face-'+key)).transform).toFloat64Array();return Array.from(m).every((v,i)=>Math.abs(v-frontMatrix[i])<(i>=12&&i<=14?1:.015))}, {key,frontMatrix},{timeout:10000});
+   else frontMatrix=await active.evaluate(e=>Array.from(new DOMMatrix(getComputedStyle(e).transform).toFloat64Array()));
+   assert.match(await active.evaluate(e=>getComputedStyle(e).transform),/matrix3d/);
+   assert.equal(await desktop.locator('.cube-object').evaluate(e=>getComputedStyle(e).transform),'none');
+   assert.equal(await active.locator('.cube-face-body').evaluate(e=>getComputedStyle(e).visibility),'visible');
+   for(const inactive of await desktop.locator('.cube-face[aria-hidden="true"]').all()){
+    assert.match(await inactive.evaluate(e=>getComputedStyle(e).transform),/matrix3d/);
+    assert.equal(await inactive.locator('.cube-face-body').evaluate(e=>getComputedStyle(e).visibility),'hidden');
+   }
+   assert.ok((await active.innerText()).includes(expected[key]));
+   if(key==='profile'){
+    await desktop.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
+    await desktop.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('CK Cameron (he/him/his)'));
+    await desktop.locator('#portfolio-terminal-log').evaluate(e=>e.scrollTop=0);
+   }
+   if(process.env.HUD_SCREENSHOTS)await desktop.screenshot({path:process.env.HUD_SCREENSHOTS+'/webkit-cube-'+key+'.png'});
+  }
+  await desktop.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await desktop.locator('#cube-face-profile').evaluate(e=>getComputedStyle(e).transform),'none');
+  assert.equal(await desktop.locator('#cube-face-career').evaluate(e=>getComputedStyle(e).display),'none');
+  await desktop.close();console.log('Real WebKit desktop all six composed 3D faces and reduced-motion fallback passed');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
