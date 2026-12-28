@@ -54,7 +54,7 @@ document.addEventListener('keydown', event => {
 document.addEventListener('change', event => {
   const filter = event.target.closest('[data-feed-filter]');
   const panel = filter?.closest('.activity-stream');
-  if (!panel) return;
+  if (!panel || panel.closest(".calendar-workbench")) return;
   let count = 0;
   panel.querySelectorAll('.feed-row[data-source]').forEach(row => {
     const show = filter.value === 'all' || row.dataset.source === filter.value;

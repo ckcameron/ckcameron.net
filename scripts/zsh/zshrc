@@ -3,7 +3,10 @@
 export TERM=xterm-256color
 export ZSH=/opt/oh-my-zsh ZSH_CUSTOM=/opt/oh-my-zsh/custom ZSH_CACHE_DIR=$HOME/.cache/oh-my-zsh
 ZSH_THEME=powerlevel10k/powerlevel10k
-plugins=()
+plugins=(git)
+# Real local Git: never fetch omitted sparse blobs or use guest remote protocols.
+export GIT_NO_LAZY_FETCH=1 GIT_TERMINAL_PROMPT=0
+
 zstyle ':omz:update' mode disabled
 DISABLE_AUTO_UPDATE=true
 DISABLE_AUTO_TITLE=true
@@ -22,6 +25,47 @@ unsetopt prompt_sp
 PROMPT_EOL_MARK=''
 bindkey -e
 autoload -Uz add-zsh-hook compinit
+# Normal Zsh chpwd hook: only the six public navigation roots, not Git
+# worktrees or arbitrary directories. Display data, never source it as code.
+_portfolio_directory_preview() {
+  local real relative root file
+  real=${PWD:A}
+  if [[ "$real" == /srv ]]; then /bin/cat /srv/.portfolio-preview.txt; return 0; fi
+  [[ "$real" == /srv/* ]] || return 0
+  relative=${real#/srv/}
+  root=${relative%%/*}
+  case "$root" in
+    "CK Cameron"|Development|Career|Activism|Personal|"Services Offered") ;;
+    *) return 0 ;;
+  esac
+  file="$real/.portfolio-preview.txt"
+  [[ -f "$file" && ! -L "$file" ]] || return 0
+  /bin/head -c 1600 "$file"
+  print -r -- "Read: cat README.txt | Help: cat HELP.txt | Explore: ls"
+  return 0
+}
+add-zsh-hook chpwd _portfolio_directory_preview
+_portfolio_render_current() {
+  if [[ "$PWD" == "$HOME" || "${PWD:A}" == "/srv/CK Cameron" ]]; then
+    /bin/cat "/srv/CK Cameron/STARTUP.txt"
+  else
+    _portfolio_directory_preview
+  fi
+}
+clear() {
+  /bin/clear
+  _portfolio_render_current
+}
+_portfolio_clear_widget() {
+  zle -I
+  /bin/clear
+  _portfolio_render_current
+  zle redisplay
+}
+zle -N _portfolio_clear_widget
+bindkey '^L' _portfolio_clear_widget
+
+
 add-zsh-hook -d precmd omz_termsupport_cwd
 zmodload zsh/complist
 zstyle ':completion:*' menu select
@@ -70,6 +114,11 @@ help() {
 REAL ZSH 5.9 / Oh My Zsh + Powerlevel10k / Alpine Linux in a private, temporary browser VM.
 Native shell: echo $ZSH_VERSION, whoami, pwd, cd, ls, cat, variables,
 pipelines, grep, printf, history (fc -l). No NIC or host filesystem.
+Explore public site content: cd /srv, ls, cd "CK Cameron", cd Career, cd Development,
+cd Activism, cd Personal,
+cd "Services Offered". CommonWealth Collective is under Activism.
+Enter subfolders for previews; cat README.txt for full text and cat HELP.txt for navigation. Home folder shortcuts link into /srv.
+Public Git worktrees: ls /srv/repos (~/repos shortcut), git status, git --no-pager log -1.
 Tab / arrow menu selection, history substring search, autosuggestions and
 fast syntax highlighting. The Fuck suggests corrections: fuck (confirm before running).
 open <page> / go <page> / arch / architecture / deploy (click generated links)
@@ -139,6 +188,7 @@ stty -echo cols 80 rows 24
 printf 'PORTFOLIO_ZSH_READY\n'
 if (( $+functions[omz] && $+functions[p10k] )); then
   printf 'Real Zsh %s · Oh My Zsh + Powerlevel10k · offline Linux guest. Type help.\n' "$ZSH_VERSION"
+  _portfolio_render_current
 else
   printf 'Theme initialization unavailable; native Zsh remains available. Type help.\n'
 fi

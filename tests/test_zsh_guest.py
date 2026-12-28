@@ -7,7 +7,7 @@ class GuestTests(unittest.TestCase):
   for name,upstream in [("kernel.bin","vmlinuz-lts"),("seabios.bin","seabios.bin"),("vgabios.bin","vgabios.bin")]:
    self.assertEqual(hashlib.sha256((ASSETS/name).read_bytes()).hexdigest(),lock[upstream]["sha256"])
   self.assertTrue((ASSETS/"v86.wasm").read_bytes().startswith(b"\0asm"))
-  self.assertLess(sum(p.stat().st_size for p in ASSETS.iterdir() if p.is_file()),32*1024*1024)
+  self.assertLess(sum(p.stat().st_size for p in ASSETS.iterdir() if p.is_file()),48*1024*1024)
  def test_chunked_guest(self):
   plan=json.loads((ASSETS/"ramdisk-parts.json").read_text())
   sha=hashlib.sha256();total=0
@@ -15,7 +15,7 @@ class GuestTests(unittest.TestCase):
    self.assertEqual(part["name"],f"ramdisk-{i:03d}-{part['sha256'][:16]}.bin")
    b=(ASSETS/part["name"]).read_bytes();self.assertEqual(len(b),part["size_bytes"]);self.assertLessEqual(len(b),1536*1024);self.assertEqual(hashlib.sha256(b).hexdigest(),part["sha256"])
    total+=len(b);sha.update(b)
-  self.assertEqual(total,plan["size_bytes"]);self.assertEqual(sha.hexdigest(),plan["sha256"])
+  self.assertEqual(total,plan["size_bytes"]);self.assertEqual(sha.hexdigest(),plan["sha256"]);self.assertLessEqual(total,32*1024*1024)
   self.assertFalse((ASSETS/"initrd.cpio.gz").exists())
   self.assertIn("sha256(joined)",(ASSETS/"worker.js").read_text())
  def test_powerlevel10k_pinned_config(self):
@@ -44,6 +44,72 @@ class GuestTests(unittest.TestCase):
   p10k=entries["home/guest/.p10k.zsh"]
   for v in (b"POWERLEVEL9K_INSTANT_PROMPT=off",b"POWERLEVEL9K_DISABLE_GITSTATUS=true",b"POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true"):
    self.assertIn(v,p10k)
+ def test_public_git_checkouts_and_owner(self):
+  import gzip,stat
+  lock=json.loads((ROOT/'scripts/zsh/repositories.json').read_text())
+  self.assertEqual({r['name'] for r in lock['repositories']},{'python-blocklists','spamalot','XNUBSD','freebsd-src','kagi-object-store','ckcameron.net'})
+  plan=json.loads((ASSETS/'ramdisk-parts.json').read_text())
+  raw=gzip.decompress(b''.join((ASSETS/x['name']).read_bytes() for x in plan['parts']))
+  entries={};i=0
+  while i<len(raw):
+   self.assertEqual(raw[i:i+6],b'070701')
+   f=[int(raw[i+6+j*8:i+14+j*8],16) for j in range(13)];i+=110
+   name=raw[i:i+f[11]-1].decode();i=(i+f[11]+3)&~3
+   if name=='TRAILER!!!':break
+   if name.startswith('srv/repos/') or name in ('etc/gitconfig','usr/bin/git') or name in {'home/guest/'+r['name'] for r in lock['repositories']}:
+    entries[name]=(f[1],f[2],f[3],raw[i:i+f[6]])
+   i=(i+f[6]+3)&~3
+  self.assertTrue(entries['usr/bin/git'][3].startswith(b'\x7fELF'))
+  self.assertIn(b'allow = never',entries['etc/gitconfig'][3])
+  for row in lock['repositories']:
+   name=row['name'];base='srv/repos/'+name
+   self.assertEqual(entries[base][1:3],(1000,1000))
+   self.assertEqual(entries[base+'/.git'][1:3],(1000,1000))
+   self.assertTrue(stat.S_ISLNK(entries['home/guest/'+name][0]))
+   self.assertEqual(entries['home/guest/'+name][3],('repos/'+name).encode())
+   self.assertEqual(entries[base+'/.git/HEAD'][3],b'ref: refs/heads/main\n')
+   config=entries[base+'/.git/config'][3]
+   self.assertIn(row['remote'].encode(),config);self.assertIn(b'allow = never',config)
+   self.assertNotIn(b'safe.directory',config)
+   self.assertFalse(any('/.git/hooks/' in x or '/.git/logs/' in x for x in entries))
+   if row['sparse']:self.assertIn(base+'/.git/info/sparse-checkout',entries)
+ def test_public_site_directory_snapshot(self):
+  import sys
+  sys.path.insert(0,str(ROOT/'scripts'))
+  from build_zsh_guest import Ramdisk
+  from zsh_site_navigation import add_site_navigation
+  fs=Ramdisk();add_site_navigation(fs)
+  data=json.loads((ROOT/'scripts/zsh/site-content.json').read_text())
+  roots={k for k in data['directories'] if '/' not in k}
+  self.assertEqual(roots,{'CK Cameron','Development','Career','Activism','Personal','Services Offered'})
+  for path in ('CK Cameron/Calendar','CK Cameron/Recent Activity','CK Cameron/Blog','CK Cameron/LinkedIn','CK Cameron/GitHub','CK Cameron/CommonWealth Collective','CK Cameron/Substack','CK Cameron/Patreon','Development/Repositories/Kagi Object Store','Career/Professional experience/GrayMatter Robotics','Activism/CommonWealth Collective','CK Cameron/Terminal commands','Personal/Values and worldview'):
+   self.assertIn('srv/'+path+'/README.txt',fs.entries)
+   self.assertIn('srv/'+path+'/.portfolio-preview.txt',fs.entries)
+   self.assertIn('srv/'+path+'/HELP.txt',fs.entries)
+   self.assertIn(b'cd /srv',fs.entries['srv/'+path+'/HELP.txt'][3])
+  self.assertIn('https://www.ckcameron.net/commonwealth.html',data['directories']['Activism/CommonWealth Collective']['preview'])
+  self.assertNotIn('CommonWealth Collective',roots)
+  self.assertIn('add-zsh-hook chpwd _portfolio_directory_preview',(ROOT/'scripts/zsh/zshrc').read_text())
+  self.assertIn('Public profile',data['startup']);self.assertIn('chase@ckcameron.net',data['startup']);self.assertIn('+1(213)875-1186',data['startup']);self.assertIn('Discord: ckcameron',data['startup']);self.assertIn('https://patreon.com/CKCameron',data['startup']);self.assertIn('Founder @ CommonWealth Collective LA',data['startup'])
+  self.assertIn('srv/CK Cameron/STARTUP.txt',fs.entries)
+  self.assertIn(b'-----BEGIN PGP PUBLIC KEY BLOCK-----',fs.entries['srv/CK Cameron/ck-cameron-public.asc'][3])
+  self.assertIn('3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB',data['startup'])
+  for root in roots:self.assertEqual(fs.entries['home/guest/'+root][3],('/srv/'+root).encode())
+  self.assertIn('srv/HELP.txt',fs.entries)
+  self.assertIn("bindkey '^L' _portfolio_clear_widget",(ROOT/'scripts/zsh/zshrc').read_text())
+ def test_exact_guest_file_tree(self):
+  import sys
+  sys.path.insert(0,str(ROOT/'scripts'))
+  from build_guest_tree import tree
+  actual=tree();tracked=json.loads((ROOT/'site/assets/guest-tree.json').read_text())
+  self.assertEqual(actual,tracked)
+  nodes=actual['nodes']
+  self.assertTrue(any(x['name']=='Cargo.toml' for x in nodes['/srv/repos/kagi-object-store']))
+  self.assertTrue(any(x['name']=='git' and x['kind']=='program' for x in nodes['/usr/bin']))
+  self.assertFalse(any('/.git/' in p for p in nodes))
+  self.assertTrue(any(x['name']=='Career' and x['kind']=='directory' for x in nodes['/srv']))
+  self.assertTrue(any(x['name']=='Career' and x['kind']=='symlink' for x in nodes['/home/guest']))
+  self.assertNotIn('/home/guest/.cats',nodes)
  def test_worker_only_csp(self):
   s=(ROOT/"infrastructure/site.yaml").read_text();v=re.findall(r'ContentSecurityPolicy: "([^"]+)"',s)
   self.assertEqual(len(v),2);self.assertIn("worker-src 'self'",v[0]);self.assertNotIn("wasm-unsafe-eval",v[0]);self.assertNotIn("blob:",v[0])

@@ -41,6 +41,6 @@ artwork. Four original company artwork variants are in `site/assets/brands/`:
 
 Motion follows the operating system's reduced-motion preference; the header no
 longer has a manual motion switch. Zsh launches automatically once when the
-Home/terminal face opens in a visible document. A direct non-terminal deep
+CK Cameron face opens in a visible document. A direct non-terminal deep
 link does not boot an unseen VM. Automatic startup does not steal keyboard
 focus. After Stop Zsh or exit, manually Start Zsh to launch a fresh session.
