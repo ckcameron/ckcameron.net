@@ -474,7 +474,7 @@
 
 /* Native serial ZLE: the guest screen is the prompt, not a second input form. */
 .portfolio-terminal .pt-log {position:relative;cursor:text}
-.portfolio-terminal .pt-native-row {min-height:1.55em;margin:0!important;white-space:pre-wrap;overflow-wrap:anywhere}
+.portfolio-terminal .pt-native-row {min-height:1.55em;margin:0!important;white-space:pre;overflow-wrap:normal;min-width:max-content}
 .portfolio-terminal .pt-native-caret {background:var(--pt-accent);color:var(--pt-bg);min-width:1ch;display:inline-block;animation:pt-native-blink 1.2s steps(1,end) infinite}
 .portfolio-terminal .pt-ansi-reverse:not([class*="pt-fg-"]) {color:var(--pt-bg)}
 .portfolio-terminal .pt-ansi-reverse:not([class*="pt-bg-"]) {background:var(--pt-fg)}
@@ -530,3 +530,6 @@
 
 .pt-node-links a[aria-current="true"] {background:#273c21;color:#d8ff89;border-color:#b9f542;}
 .pt-node-links a[aria-disabled="true"] {opacity:.55;cursor:not-allowed;}
+
+/* Actual guest MOTD portrait in native scrollback, never a separate profile card. */
+.portfolio-terminal .pt-native-portrait img{display:block;width:min(460px,100%);height:auto;max-width:100%;aspect-ratio:1;object-fit:contain}

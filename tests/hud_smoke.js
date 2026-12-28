@@ -36,8 +36,8 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'profile');
    await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();
    assert.equal(await page.locator('#cube-face-profile #portfolio-terminal').count(),1);
-   assert.equal(await page.locator('#development-activity .feed-row:not([data-source="GitHub"])').count(),0);
-   assert.ok(await page.locator('#development-activity .feed-row[data-source="GitHub"]').count()>0);
+   assert.equal(await page.locator('#development-activity').count(),0);
+   assert.equal(await page.locator('#nav-menu-software a[href="software-repositories.html"]').count(),1);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),viewport.width,'horizontal overflow');
    if(viewport.width===1440)await page.waitForTimeout(750);
    const faceMatrix=()=>page.locator('#cube-face-profile').evaluate(e=>getComputedStyle(e).transform);
@@ -50,7 +50,7 @@ const server=http.createServer((req,res)=>{
    const devItem=page.locator('.cube-nav-item').filter({has:page.locator('.cube-select[data-face-target=software]')});
    if(viewport.width>=760){await devItem.hover();await devItem.locator('.cube-dropdown').waitFor();}
    else{await devItem.getByRole('button',{name:'Show Development pages'}).click();await devItem.locator('.cube-dropdown').waitFor();}
-   assert.ok(await devItem.locator('.cube-dropdown a[href="software-kagi.html"]').count());
+   assert.ok(await devItem.locator('.cube-dropdown a[href="software-repositories.html"]').count());assert.equal(await devItem.locator('.cube-dropdown a[href="software-kagi.html"]').count(),0);
    if(out)await page.screenshot({path:path.join(out,'dropdown-'+viewport.width+'.png')});
    await devItem.getByRole('button',{name:'Show Development pages'}).focus();await page.keyboard.press('Escape');
    await devItem.locator('.cube-dropdown').waitFor({state:'hidden'});

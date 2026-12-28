@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bundle exact reviewed Git worktrees for the offline browser guest.
 
-Use six public shallow clones at the revisions and sparse patterns in
+Use five public shallow clones at the revisions and sparse patterns in
 scripts/zsh/repositories.json. A new bundle must be reviewed and SHA-pinned.
 No private clone, Git hooks, reflog, arbitrary config or untracked files.
 """
@@ -16,7 +16,7 @@ a=parser.parse_args();repos=a.repos;bounded=repos
 rows=[]
 out=a.output
 with out.open('wb') as fh,gzip.GzipFile(filename='',fileobj=fh,mode='wb',mtime=0) as gf,tarfile.open(fileobj=gf,mode='w') as tf:
- for name in ('python-blocklists','spamalot','XNUBSD','freebsd-src','kagi-object-store','ckcameron.net'):
+ for name in ('python-blocklists','spamalot','XNUBSD','kagi-object-store','ckcameron.net'):
   p=(bounded if name in ('kagi-object-store','ckcameron.net') else repos)/name
   def git(*args):return subprocess.check_output(['git','-C',str(p),*args]).decode().strip()
   sha=git('rev-parse','HEAD')

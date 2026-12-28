@@ -7,7 +7,7 @@ from guest_site_content import dirname
 
 CONFIG = Path(__file__).resolve().parent / "zsh"
 PROJECT_REPOS = {
-    "kagi": "kagi-object-store", "xnubsd": "XNUBSD", "linuxulator": "freebsd-src",
+    "kagi": "kagi-object-store", "xnubsd": "XNUBSD",
     "blocklists": "python-blocklists", "spamalot": "spamalot", "portfolio": "ckcameron.net",
 }
 DEVELOPMENT = "srv/Development"
@@ -89,7 +89,7 @@ def build_project_resources(fs, project):
 def add_development(fs):
     snapshot = json.loads((CONFIG / "site-content.json").read_text())
     projects = snapshot["development_projects"]
-    if len(projects) != 7 or {p["id"] for p in projects} != set(PROJECT_REPOS) | {"commonwealth"}:
+    if len(projects) != 6 or {p["id"] for p in projects} != set(PROJECT_REPOS) | {"commonwealth"}:
         raise ValueError("Unexpected Development project set")
     for project in projects:
         build_project_resources(fs, project)

@@ -136,3 +136,25 @@ test('native guest can request node-link guidance but cannot issue arbitrary con
  assert.equal(decodeBridgeLine(frame(['kagi','live','nodes'])).confirmation,true);
  for(const args of [['kagi','live','nodes','demo-host-1'],['kagi','live','console','demo-host-1','summary'],['kagi','sim','nodes']])assert.equal(decodeBridgeLine(frame(args)),false);
 });
+
+test('exact native portrait marker is a fixed ready-state signal, never general image bridge data',()=>{
+ const output=[],bridges=[],portraits=[],worker={postMessage(){},terminate(){}};
+ const guest=new BrowserZsh({createWorker:()=>worker,onTerminal:v=>output.push(v),onBridge:r=>bridges.push(r),onPortrait:()=>portraits.push(true)});
+ guest.start();const serial=s=>worker.onmessage({data:{type:'serial',bytes:new TextEncoder().encode(s)}});
+ serial('PORTFOLIO_PROFILE_PORTRAIT\n');assert.equal(portraits.length,0);serial('PORTFOLIO_ZSH_READY\n');
+ for(const bad of ['PORTFOLIO_PROFILE_PORTRAIT https://evil.invalid/','PORTFOLIO_PROFILE_PORTRAIT <img>','PORTFOLIO_PROFILE_PORTRAIT_EXTRA'])serial(bad+'\n');
+ serial(frame(['profile-photo','https://evil.invalid/'])+'\n');assert.equal(bridges.length,0);assert.equal(portraits.length,0);
+ // PORTFOLIO_ is reserved for guest-private protocol metadata. Ordinary
+ // output uses an unrelated sentinel, not a relaxed metadata classifier.
+ serial('PORTFOLIO_TEMPLATES\nNATIVE_TEMPLATES_OK\n');assert.ok(output.join('').includes('NATIVE_TEMPLATES_OK'));
+ serial('PORTFOLIO_PROFILE_');serial('PORTRAIT\n');assert.equal(portraits.length,1);serial('PORTFOLIO_PROFILE_PORTRAIT\n');assert.equal(portraits.length,2);assert.equal(guest.bridges,0);assert.equal(output.join('').includes('PORTFOLIO_'),false);
+ guest.close();
+});
+
+test('default native screen matches 160-column tty without an artificial 80-column wrap',async()=>{
+ const {TerminalScreen}=await import('../site/assets/zsh/display.js');
+ const screen=new TerminalScreen();assert.equal(screen.columns,160);
+ screen.write('a'.repeat(159)+'b');assert.equal(screen.row,0);assert.equal(screen.col,160);
+ assert.equal(screen.lines[0].cells.map(c=>c.text).join(''),'a'.repeat(159)+'b');
+ screen.write('c');assert.equal(screen.row,1);assert.equal(screen.col,1);assert.equal(screen.lines[1].cells[0].text,'c');
+});

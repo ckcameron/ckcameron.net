@@ -3,7 +3,6 @@
   "repositories": [
     "ckcameron/kagi-object-store",
     "ckcameron/XNUBSD",
-    "ckcameron/freebsd-src",
     "ckcameron/python-blocklists",
     "ckcameron/spamalot",
     "CommonWealth-Collective/CommonWealth-Collective",

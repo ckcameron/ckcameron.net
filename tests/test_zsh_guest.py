@@ -39,6 +39,7 @@ class GuestTests(unittest.TestCase):
   for guest,source in [("home/guest/.p10k.zsh","p10k.zsh"),("home/guest/.zshrc","zshrc")]:
    self.assertEqual(entries[guest],(ROOT/"scripts/zsh"/source).read_bytes())
   rc=entries["home/guest/.zshrc"]
+  self.assertIn(b"stty -echo cols 160 rows 24",rc)
   for v in (b"COMPLETION_WAITING_DOTS=true",b"HIST_STAMPS='dd/mm/yyyy'",b"extended_history",b"ZSH_THEME=powerlevel10k/powerlevel10k"):
    self.assertIn(v,rc)
   p10k=entries["home/guest/.p10k.zsh"]
@@ -47,7 +48,7 @@ class GuestTests(unittest.TestCase):
  def test_public_git_checkouts_and_owner(self):
   import gzip,stat
   lock=json.loads((ROOT/'scripts/zsh/repositories.json').read_text())
-  self.assertEqual({r['name'] for r in lock['repositories']},{'python-blocklists','spamalot','XNUBSD','freebsd-src','kagi-object-store','ckcameron.net'})
+  self.assertEqual({r['name'] for r in lock['repositories']},{'python-blocklists','spamalot','XNUBSD','kagi-object-store','ckcameron.net'})
   plan=json.loads((ASSETS/'ramdisk-parts.json').read_text())
   raw=gzip.decompress(b''.join((ASSETS/x['name']).read_bytes() for x in plan['parts']))
   entries={};i=0
@@ -60,6 +61,7 @@ class GuestTests(unittest.TestCase):
     entries[name]=(f[1],f[2],f[3],raw[i:i+f[6]])
    i=(i+f[6]+3)&~3
   self.assertTrue(entries['usr/bin/git'][3].startswith(b'\x7fELF'))
+  self.assertFalse(any(name.startswith('srv/repos/freebsd-src') or name.startswith('srv/repos/freebsd-sec') for name in entries))
   self.assertIn(b'allow = never',entries['etc/gitconfig'][3])
   for row in lock['repositories']:
    name=row['name'];base='srv/repos/'+name
@@ -91,9 +93,12 @@ class GuestTests(unittest.TestCase):
   self.assertNotIn('CommonWealth Collective',roots)
   self.assertIn('add-zsh-hook chpwd _portfolio_directory_preview',(ROOT/'scripts/zsh/zshrc').read_text())
   self.assertIn('Public profile',data['startup']);self.assertIn('chase@ckcameron.net',data['startup']);self.assertIn('+1(213)875-1186',data['startup']);self.assertIn('Discord: ckcameron',data['startup']);self.assertIn('https://patreon.com/CKCameron',data['startup']);self.assertIn('Founder & Executive Director @ CommonWealth Collective LA',data['startup'])
+  for path,title in [('Resolutions Northwest','Court-appointed family mediator'),('Sexual & Gender Minority Youth Resource Center SMYRC','Youth leader'),('PSU Queer Resource Center','Coordinator and Founder'),('Noisebridge','Senior Volunteer and Community Educator'),('Pride Northwest','Board member'),('Q Center','Board member'),('Cascade AIDS Project','Board member')]:
+   self.assertIn(title,data['directories']['Activism/'+path]['readme'])
+  dates=data['directories']['Career/Professional experience']['readme'];self.assertLess(dates.index('GrayMatter Robotics'),dates.index('Amazon Web Services'));self.assertLess(dates.index('Amazon Web Services'),dates.index('Scality'));self.assertLess(dates.index('Scality'),dates.index('Cloudmark'))
   self.assertIn('srv/CK Cameron/STARTUP.txt',fs.entries)
   self.assertLess(len(data['startup']),1500);self.assertIn('CK Cameron (he/him/his)',data['startup'])
-  portrait=fs.entries['srv/CK Cameron/PORTRAIT.ans'][3].decode();self.assertEqual(portrait.count('▀'),162);self.assertEqual(portrait.count('\n'),9);self.assertEqual(len(data['portrait_palette']),18)
+  self.assertNotIn('srv/CK Cameron/PORTRAIT.ans',fs.entries);self.assertNotIn('portrait_palette',data);self.assertIn('PORTFOLIO_PROFILE_PORTRAIT',(ROOT/'scripts/zsh/zshrc').read_text())
   self.assertIn(b'-----BEGIN PGP PUBLIC KEY BLOCK-----',fs.entries['srv/CK Cameron/ck-cameron-public.asc'][3])
   self.assertIn('3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB',data['startup'])
   for root in roots:self.assertEqual(fs.entries['home/guest/'+root][3],('/srv/'+root).encode())

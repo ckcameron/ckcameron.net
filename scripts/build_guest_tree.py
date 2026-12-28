@@ -64,5 +64,8 @@ def tree():
             if stat.S_ISREG(mode) or stat.S_ISLNK(mode):enter('/'+name,'program')
     if sum(map(len,nodes.values()))>20000:raise ValueError('Unexpected guest tree size')
     for children in nodes.values():children.sort(key=lambda item:(item['kind']!='directory',item['name'].casefold()))
+    chronology=[row['company'] for row in json.loads((ROOT/'data/profile.json').read_text())['career']]
+    career=nodes.get('/srv/Career/Professional experience',[])
+    career.sort(key=lambda item:(item['kind']!='directory',chronology.index(item['name']) if item['name'] in chronology else len(chronology),item['name'].casefold()))
     return {'version':1,'ramdisk_sha256':plan['sha256'],'roots':['/srv','/home/guest','/bin','/usr/bin','/opt'],'nodes':nodes}
 if __name__=='__main__':OUT.write_text(json.dumps(tree(),ensure_ascii=False,separators=(',',':'))+'\n')

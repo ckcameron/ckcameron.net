@@ -14,7 +14,7 @@
 :is(.cube-select,.cube-service) {display:grid;place-items:center;min-height:36px;padding:5px 3px;text-align:center;text-decoration:none!important;min-width:0;border:1px solid #35739e;color:#a8dcff;background:#0b1b2c;font:700 clamp(10px,2.5vw,12px)/1.3 var(--mono);overflow-wrap:anywhere}
 :is(.cube-select,.cube-service)[aria-current="true"] {background:#15334c;border-color:#7fdfff;color:#c5ff29;box-shadow:inset 0 -2px #55cdff,0 0 9px #238bff30}
 :is(.cube-select,.cube-service):hover,:is(.cube-select,.cube-service):focus-visible {border-color:#c5ff29}
-.cube-scene {position:relative;display:grid;place-items:center;--cube-size:min(76vw,calc(100svh - 225px),860px);--cube-half:calc(var(--cube-size)/2);perspective:calc(var(--cube-size)*4);perspective-origin:center;touch-action:pan-y;pointer-events:none}
+.cube-scene {position:relative;display:grid;place-items:center;--cube-size:min(76vw,calc(100svh - 225px),860px);--cube-half:calc(var(--cube-size)/2);perspective:calc(var(--cube-size)*4);perspective-origin:center;touch-action:auto;pointer-events:none}
 .cube-object {width:100%;min-width:0;position:relative}
 .cube-face {position:relative;min-width:0;padding:9px;pointer-events:auto;border:1px solid #50c7ff;background:linear-gradient(130deg,#10273bec,#07111e 70%);color:var(--cube-text);margin-block:8px}
 .cube-face-heading {display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:29px;border-bottom:1px solid #2b6e96;padding:3px 3px 6px;margin-bottom:8px;touch-action:pan-y}
@@ -298,3 +298,13 @@
  html:not(.motion-off) .cube-ready .cube-face[data-position="top"]{--face-transform:rotateX(90deg) translateZ(var(--cube-half))}
  html:not(.motion-off) .cube-ready .cube-face[data-position="bottom"]{--face-transform:rotateX(-90deg) translateZ(var(--cube-half))}
 }
+
+/* The untransformed cube carrier intersects projected face geometry in the
+   compositor. It is not an interactive surface: only actual faces can receive
+   input. Without this, a center stripe may intercept native terminal buttons
+   after deep scrollback, even though both button edges remain clickable. */
+.cube-ready .cube-object{pointer-events:none}
+.cube-ready .cube-face:not([aria-hidden="true"]){pointer-events:auto}
+/* Only face headings reserve horizontal swipe for navigation; real terminal
+   scrollback retains native horizontal and vertical touch panning. */
+.cube-ready .pt-log{touch-action:pan-x pan-y}

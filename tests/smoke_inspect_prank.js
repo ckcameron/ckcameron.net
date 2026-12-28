@@ -68,8 +68,22 @@ const server=http.createServer((req,res)=>{
     await log.getByText('Ayka & The Cattywampas',{exact:true}).waitFor();
     assert.equal(await log.locator('.pt-cat-caption').count(),3);
     await run('whoami');assert.equal(calls.length,before,'not automatic');
+    await run('seq 1 400');await log.locator('.pt-native-row').filter({hasText:/^400$/}).waitFor();await ready();
+    if(viewport.width<500){
+      assert.ok(await log.evaluate(e=>e.scrollWidth>e.clientWidth),'160-column mobile horizontal scrollback');
+      const rect=await log.boundingBox(),cdp=await context.newCDPSession(page),y=rect.y+rect.height*.5,x=rect.x+rect.width*.8;
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+      for(let i=1;i<=6;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-i*rect.width*.08,y}]});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').scrollLeft>10,{},{timeout:10000});
+      // Return to the left via the scrollable surface; no synthetic approval.
+      await log.evaluate(e=>e.scrollLeft=0);await cdp.detach();
+    }
     await run('inspect');
-    await page.getByRole('button',{name:'Run browser action: inspect',exact:true}).waitFor();assert.equal(calls.length,before);await page.getByRole('button',{name:'Run browser action: inspect',exact:true}).click();
+    const approve=page.getByRole('button',{name:'Run browser action: inspect',exact:true});await approve.waitFor();await ready();assert.equal(calls.length,before);await approve.scrollIntoViewIfNeeded();
+    const point=await approve.evaluate(el=>{const r=el.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;return {x,y,hit:el.contains(document.elementFromPoint(x,y)),left:el.contains(document.elementFromPoint(r.left+r.width*.25,y)),right:el.contains(document.elementFromPoint(r.left+r.width*.75,y))}});
+    assert.equal(point.hit,true,'real approval center is unobstructed');assert.equal(point.left,true,'real approval left interior hit');assert.equal(point.right,true,'real approval right interior hit');
+    if(viewport.width<500)await page.touchscreen.tap(point.x,point.y);else await page.mouse.click(point.x,point.y);
     await log.getByText(/Public-facing connection IP \(CloudFront edge\): 203.0.113.77/).waitFor();
     assert.equal(calls.length,before+1);
     const request=calls.at(-1);

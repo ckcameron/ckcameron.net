@@ -124,7 +124,7 @@ class CareerProfileTests(unittest.TestCase):
         self.assertEqual(logo.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
         for filename in ("index.html", "about.html"):
             page = (SITE / filename).read_text()
-            self.assertIn("Owner of CK Cameron Media, LLC", page)
+            self.assertIn("Owner @ CK Cameron Media, LLC | Founder &amp; Executive Director @ CommonWealth Collective LA", page)
             self.assertIn("assets/brands/ck-cameron-media-horizontal-outline.png", page)
             self.assertIn('alt="CK Cameron Media, LLC" class="company-logo"', page)
 
