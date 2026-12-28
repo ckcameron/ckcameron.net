@@ -152,8 +152,44 @@ jobs:
           path: browser-reports/
           if-no-files-found: warn
           retention-days: 7
+  webkit:
+    # Genuine WebKit browser engine; iPhone device profile is not real iOS hardware.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save --no-package-lock playwright-core@1.55.0
+      - run: npx --no-install playwright-core install --with-deps webkit
+      - name: WebKit legacy policy rejection, native mobile boot and typing
+        run: |
+          mkdir -p browser-reports-webkit
+          export HUD_SCREENSHOTS="$PWD/browser-reports-webkit"
+          python tests/ci_browser_server.py >browser-reports-webkit/current.log 2>&1 &
+          current=$!
+          python tests/ci_browser_server.py --port 8913 --legacy-worker-csp >browser-reports-webkit/legacy.log 2>&1 &
+          legacy=$!
+          trap 'kill "$current" "$legacy" || true' EXIT
+          for port in 8912 8913; do
+            for attempt in {1..20}; do curl --fail --silent "http://127.0.0.1:$port/index.html" >/dev/null && break; sleep 1; done
+          done
+          node tests/smoke_zsh_webkit.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: browser-webkit-smoke
+          path: browser-reports-webkit/
+          if-no-files-found: warn
+          retention-days: 7
   deploy:
-    needs: [check, backend, browser]
+    needs: [check, backend, browser, webkit]
     if: github.repository == 'ckcameron/ckcameron.net' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PORTFOLIO_DEPLOY_ENABLED != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 30
