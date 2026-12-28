@@ -94,7 +94,8 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await send('cd Repositories/kagi-object-store','Public site: https://www\\.ckcameron\\.net/software-kagi\\.html');
  await send('git status --porcelain >/tmp/kagi-repo-status && test ! -s /tmp/kagi-repo-status && echo DEVELOPMENT_GIT_CLEAN','DEVELOPMENT_GIT_CLEAN');
  await send('cd "/srv/Development/Diagrams/Kagi Object Store" && test -f architecture.svg && test -f architecture.txt && echo KAGI_DIAGRAMS','KAGI_DIAGRAMS');
- await send('cd "/srv/Development/Templates/ckcameron.net" && test -s RESOURCES.txt && echo PORTFOLIO_TEMPLATES','PORTFOLIO_TEMPLATES');
+ // Test markers must not use the guest bridge's reserved PORTFOLIO_ metadata prefix.
+ await send('cd "/srv/Development/Templates/ckcameron.net" && test -s RESOURCES.txt && echo NATIVE_TEMPLATES_OK','NATIVE_TEMPLATES_OK');
  await send('MANPAGER=cat man kagi-demo | head -n 25','KAGI-DEMO');
  await send('MANPAGER=cat man kagi-config | head -n 15','KAGI-CONFIG');
  await send('test -x /opt/kagi/bin/kagi-demo && test -L /usr/bin/kagi-demo && echo KAGI_LAUNCHER','KAGI_LAUNCHER');

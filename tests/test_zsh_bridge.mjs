@@ -144,6 +144,9 @@ test('exact native portrait marker is a fixed ready-state signal, never general 
  serial('PORTFOLIO_PROFILE_PORTRAIT\n');assert.equal(portraits.length,0);serial('PORTFOLIO_ZSH_READY\n');
  for(const bad of ['PORTFOLIO_PROFILE_PORTRAIT https://evil.invalid/','PORTFOLIO_PROFILE_PORTRAIT <img>','PORTFOLIO_PROFILE_PORTRAIT_EXTRA'])serial(bad+'\n');
  serial(frame(['profile-photo','https://evil.invalid/'])+'\n');assert.equal(bridges.length,0);assert.equal(portraits.length,0);
+ // PORTFOLIO_ is reserved for guest-private protocol metadata. Ordinary
+ // output uses an unrelated sentinel, not a relaxed metadata classifier.
+ serial('PORTFOLIO_TEMPLATES\nNATIVE_TEMPLATES_OK\n');assert.ok(output.join('').includes('NATIVE_TEMPLATES_OK'));
  serial('PORTFOLIO_PROFILE_');serial('PORTRAIT\n');assert.equal(portraits.length,1);serial('PORTFOLIO_PROFILE_PORTRAIT\n');assert.equal(portraits.length,2);assert.equal(guest.bridges,0);assert.equal(output.join('').includes('PORTFOLIO_'),false);
  guest.close();
 });
