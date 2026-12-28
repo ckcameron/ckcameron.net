@@ -50,7 +50,7 @@ function accepted(args){
  const mode=['import','download'].includes(rest[0])?'live':rest[0];
  const op=['import','download'].includes(rest[0])?rest[0]:rest[1],more=rest.slice(['import','download'].includes(rest[0])?1:2);
  if(mode!=='live'&&mode!=='sim')return false;if(!op)return true;
- const plain=mode==='live'?['start','stop','close','health','session','status','smoke']:['start','stop','status','ls','failover','restore','smoke'];
+ const plain=mode==='live'?['start','stop','close','health','session','status','nodes','smoke']:['start','stop','status','ls','failover','restore','smoke'];
  if(plain.includes(op))return !more.length;
  if(mode==='live'&&op==='import')return more.length===2&&/^demo\/[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(more[0])&&more[1].length<=400&&/^https:\/\/[^\s?#]+$/.test(more[1]);
  if(mode==='live'&&op==='download')return more.length===1&&/^demo\/[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(more[0]);

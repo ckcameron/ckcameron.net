@@ -1,7 +1,6 @@
 # Session-scoped native Kagi node views (backend foundation)
 
-This introduces real **read-only** node projections. It does not yet expose the
-complete upstream WebUI as a public page. No public TCP ports, reverse proxy,
+This introduces real **read-only** node projections and an in-document viewer. It does not expose the complete upstream WebUI as a public page. No public TCP ports, reverse proxy,
 load balancer, cookie, ingress rule, or new network access is provisioned.
 
 ## Physical layout and credentials
@@ -73,33 +72,32 @@ not fake zeroes. Existing watchdog and sweeper are unchanged.
 CloudFront viewers connect on normal HTTPS 443, not seven arbitrary public
 listening ports. Custom origin port is a different concept
 ([AWS CloudFront origin settings](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesOrigin.html)).
-Use seven same-hostname links to a static shell such as
-`/node-console.html?node=demo-host-3` (node ID is a public label, not a secret).
-Render links only for verified READY capability. No URL token or Basic password
-leaves terminal. Direct bookmark without matching session owner instructs visitor
-to launch from terminal.
+Seven same-hostname anchor links (`#kagi-node-demo-host-1` through `-7`)
+appear in the existing terminal only after the authenticated READY response
+contains the exact complete, ordered capability roster and views. The first
+click requests that node's overview; all subsequent view buttons explicitly
+read a selected node using the same session mailbox. No automatic data reads,
+SSE, new endpoint, popups or additional network capability. `kagi live nodes`
+re-displays guidance when capabilities are known. Direct bookmarks do not
+create sessions. The terminal shows actual reported counters and an explicit
+"Not reported" for missing native values; every successful view is a labeled
+snapshot, not a live stream. Closing, expiry, capability loss or shell exit
+removes the private panel, and out-of-order responses cannot populate it.
 
 The pinned [native Kagi console](https://github.com/ckcameron/kagi-object-store/blob/b8fb4f80b402bfe36dc30b27957579fb7c04dc17/docs/WEB-CONSOLE.md)
 embeds inline CSS/JS, hard-coded root API paths, periodic 2s/2.5s requests and
-SSE; this does not fit current strict CSP, routing or quota unchanged. Initial
-viewer either adapts reviewed pinned upstream presentation assets (retain
-CC-BY-NC-SA-4.0 attribution/license), or clearly labels a partial viewer of
-real native projections, not the complete native/admin console.
+SSE; this does not fit current strict CSP, routing or quota unchanged. The
+portfolio viewer renders five bounded native projections as its own HTML/CSS,
+using text-only DOM construction with exact response schema validation. No
+upstream inline HTML, scripts, styles or admin controls are served to visitors.
 
-Trusted outer static page registered/opened by READY terminal, opaque-origin
-iframe (sandbox allow-scripts, no allow-same-origin) for adapted HTML/scripts.
-Terminal validates exact same-origin outer page, expected registered WindowProxy
-and fixed node ID, then hands it a nonce-bound MessagePort. Opaque child sends
-structured requests via its source-checked port; no bearer transferred.
-Terminal alone sends fixed same-origin API requests with existing bearer,
-serializes reads, validates IDs/envelopes and invalidates channels on expiry,
-close/navigation. No CORS widening or ambient cookie credentials. Separate
-strict CSP of the iframe forbids direct networking and external navigation;
-no portfolio-wide unsafe-inline weakening. Native data rendered as text.
-Independently review all postMessage boundaries and adapted static assets.
-
-Disable periodic polling, SSE, logs, admin UI controls and unbounded transfers.
-Use explicit refresh and show remaining shared capacity; concurrently opened
-pages cannot create multiple simultaneous mailbox commands. Full admin UI,
-SSE, additional budget or public ports requires separate security and cost
-review. No new infrastructure or live exposure is authorized by this branch.
+The existing browser owner alone holds the bearer in memory. Validate the
+session ID, accepted command ID, expected node and view, exact schema and
+4KiB cap. Render the capability only while ready. No token in URL, browser
+storage, link, native guest, iframe, cookies or postMessage. The existing
+single command mailbox and quota remain shared. Manual view buttons disable
+while command is pending or the budget is exhausted. No broad CSP or CORS
+changes. Full admin UI, SSE, additional budget or public node ports requires
+separate security and cost review. Native OCI image smoke, scan and separately
+approved cloud validation remain predeployment gates; mock browser smoke alone
+is not native runtime verification.

@@ -400,3 +400,79 @@ test('walkthrough is emitted once for accepted live launch and independent of ac
     assert.match(client.summary(),/ready/);
   }finally{client.clearSession();}
 });
+
+const {consoleCapability,consoleResult,CONSOLE_NODES,CONSOLE_VIEWS}=require('../site/assets/terminal.js');
+const consoleCap=id=>({sessionId:id,state:'ready',consoleNodes:[...CONSOLE_NODES],consoleViews:[...CONSOLE_VIEWS]});
+const metric={readBytesPerSecond:1.25,writeBytesPerSecond:0,readIops:null,writeIops:3};
+const nodeRow={id:'demo-host-1',reachable:true,role:'leader',leader:'demo-host-1',site:'site1',rack:'rack1',term:2,commitIndex:10};
+const nativeViews={summary:{local:nodeRow,metrics:metric,cluster:{objects:2,logical_bytes:10,physical_bytes:20,capacity_bytes:30,fragments:6,healthy_resources:42},nodes:[nodeRow]},cluster:{viewer:true,leader:'demo-host-1',term:2,quorum:4,commitIndex:10,appliedIndex:10,voters:[...CONSOLE_NODES],nodes:[nodeRow],taskCounts:{'demo-host-1':{queued:0,running:1,recent:2}}},telemetry:{sampleUnixMs:12000,metrics:metric},objects:{objects:[{key:'demo/hello',bytes:10,version:1,data_shards:2,parity_shards:4}],truncated:false},buckets:{buckets:[{name:'demo',versioning:true,retentionMode:'none',retainUntilUnixMs:null,legalHold:false}],truncated:true}};
+const consoleEnvelope=(view,data=nativeViews[view],node='demo-host-1')=>JSON.stringify({type:'kagi-console-view-v1',node,view,data});
+test('native node view schemas are exact, bounded, fixed and session scoped',()=>{
+ assert.equal(consoleCapability(consoleCap('session1'),'session1'),true);
+ for(const data of [consoleCap('session2'),{}, {...consoleCap('session1'),state:'starting'}, {...consoleCap('session1'),consoleNodes:['demo-host-1']}, {...consoleCap('session1'),consoleViews:['summary','admin']}])assert.equal(consoleCapability(data,'session1'),false);
+ for(const view of CONSOLE_VIEWS){const expected={node:'demo-host-1',view};assert.deepEqual(consoleResult(consoleEnvelope(view),expected,'secret'),JSON.parse(consoleEnvelope(view)));assert.equal(consoleResult(consoleEnvelope(view),{...expected,node:'demo-host-2'},'secret'),null);assert.equal(consoleResult(consoleEnvelope(view,{...nativeViews[view],unknown:'x'}),expected,'secret'),null);}
+ const expected={node:'demo-host-1',view:'summary'};
+ for(const raw of ['{','x'.repeat(4097),consoleEnvelope('summary',{...nativeViews.summary,local:{...nodeRow,id:'demo-host-2'}}),consoleEnvelope('summary',{...nativeViews.summary,nodes:[nodeRow,nodeRow]}),consoleEnvelope('summary',{...nativeViews.summary,metrics:{...metric,readIops:-1}}),consoleEnvelope('summary',{...nativeViews.summary,local:{...nodeRow,site:'<> unsafe'}})])assert.equal(consoleResult(raw,expected,'secret'),null);
+ assert.equal(consoleResult(consoleEnvelope('summary'),expected,'site1'),null);
+ assert.equal(consoleResult(consoleEnvelope('cluster',{...nativeViews.cluster,viewer:false}),{node:'demo-host-1',view:'cluster'}),null);
+ assert.equal(consoleResult(consoleEnvelope('objects',{objects:Array(13).fill(nativeViews.objects.objects[0]),truncated:true}),{node:'demo-host-1',view:'objects'}),null);
+ assert.equal(consoleResult(consoleEnvelope('buckets',{buckets:[{...nativeViews.buckets.buckets[0],retentionMode:'other'}],truncated:false}),{node:'demo-host-1',view:'buckets'}),null);
+});
+test('node links require verified READY and manual reads share the mailbox budget; stale and wrong results never render',async()=>{
+ const messages=[],calls=[];let current={state:'starting'},now=1000,seq=0;
+ const client=new LiveDemo('/api/demo',m=>messages.push(m),{now:()=>now,fetch:async(path,opts)=>{
+  calls.push([path,opts]);if(path.endsWith('/health'))return res(200,{enabled:true});
+  if(path.endsWith('/sessions'))return res(202,{sessionId:'session1',token:'private-token',state:'starting',expiresAt:2000});
+  if(path.endsWith('/commands'))return res(202,{commandId:'c'+(++seq)});
+  if(path.endsWith('/close'))return res(202,{});
+  return res(200,{expiresAt:2000,remainingCommands:24,...current});
+ }});
+ try{
+  await client.start();await assert.rejects(client.console('demo-host-1','summary'),/unavailable/);
+  current={state:'ready'};await client.poll();assert.equal(client.consoleState(),null);assert.match(client.showNodes(),/unavailable/);
+  current=consoleCap('session2');await client.poll();assert.equal(client.consoleState(),null);
+  current={...consoleCap('session1'),remainingCommands:25};await client.poll();assert.equal(client.consoleState(),null);
+  current=consoleCap('session1');await client.poll();assert.equal(client.consoleState().remaining,24);assert.match(client.showNodes(),/kagi live put/);
+  await assert.rejects(client.console('127.0.0.1','summary'),/Unknown/);await assert.rejects(client.console('demo-host-1','admin'),/Unknown/);assert.equal(seq,0);
+  await client.console('demo-host-1','summary');assert.equal(seq,1);assert.deepEqual(JSON.parse(calls.at(-1)[1].body),{command:'console',node:'demo-host-1',view:'summary'});assert.equal(calls.at(-1)[1].headers.Authorization,'Bearer private-token');
+  await assert.rejects(client.console('demo-host-2','summary'),/in progress/);
+  current={...consoleCap('session1'),commandId:'wrong-id',commandState:'completed',output:consoleEnvelope('summary'),remainingCommands:23};await client.poll();assert.equal(messages.filter(x=>x.consoleResult).length,0);
+  current={...current,commandId:'c1'};await client.poll();assert.equal(messages.filter(x=>x.consoleResult).length,1);assert.equal(client.consoleState().remaining,23);
+  await client.console('demo-host-1','objects');current={...current,commandId:'c2',output:consoleEnvelope('buckets'),remainingCommands:22};await client.poll();assert.equal(messages.filter(x=>x.consoleResult).length,1);assert.equal(messages.filter(x=>x.consoleFailure).length,1);
+  current={...current,remainingCommands:0};await client.poll();await assert.rejects(client.console('demo-host-1','summary'),/limit/);assert.equal(seq,2);
+  current={...current,state:'closing'};await client.poll();assert.equal(client.session,null);assert.deepEqual(messages.at(-1),{consoleState:null});
+  assert.equal(JSON.stringify(messages).includes('private-token'),false);
+  await client.start();current=consoleCap('session1');await client.poll();assert.ok(client.consoleState());now=2000001;await client.poll();assert.equal(client.session,null);assert.equal(client.consoleState(),null);
+ }finally{client.clearSession();}
+});
+
+test('node viewer renderer uses bounded text-only controls, disables during reads and clears on owner loss',async()=>{
+ // Small DOM contract double; browser CI separately exercises real DOM and Zsh.
+ class E {
+  constructor(tag,cls='',text=''){this.tag=tag;this.cls=cls;this.textContent=text;this.children=[];this.attrs={};this.events={};this.isConnected=true;}
+  append(...items){this.children.push(...items);}prepend(...items){this.children.unshift(...items);}
+  setAttribute(k,v){this.attrs[k]=v;}getAttribute(k){return this.attrs[k]??(k==='href'?this.href:null);}
+  addEventListener(k,f){this.events[k]=f;}replaceChildren(...items){this.children=items;}
+  remove(){this.isConnected=false;}
+  all(){return this.children.flatMap(c=>[c,...c.all()]);}
+  querySelectorAll(q){return this.all().filter(x=>q==='.pt-node-links a'?x.tag==='a':x.cls===q.slice(1));}
+  querySelector(q){return this.querySelectorAll(q)[0]||null;}
+  click(trusted=true){this.events.click?.({isTrusted:trusted,preventDefault(){},stopPropagation(){}});}
+ }
+ const {createNodeView}=require('../site/assets/terminal.js');
+ const log=new E('div');log.insertBefore=x=>log.append(x);let state={generation:1,remaining:24,busy:false},requests=[];
+ const owner={consoleState:()=>state,console:async(n,v)=>requests.push([n,v])};
+ const v=createNodeView({make:(...x)=>new E(...x),log,input:new E('textarea'),getOwner:()=>owner});
+ v.renderState(state);const panel=log.children[0],links=panel.querySelectorAll('.pt-node-links a'),controls=panel.all().filter(e=>e.tag==='button');
+ assert.equal(links.length,7);assert.equal(links[2].href,'#kagi-node-demo-host-3');assert.ok(controls.every(x=>x.disabled));assert.match(panel.querySelector('.pt-node-guide').textContent,/kagi live put/);
+ links[2].click(false);assert.deepEqual(requests,[]);links[2].click();await Promise.resolve();assert.deepEqual(requests,[['demo-host-3','summary']]);
+ state={...state,busy:true};v.renderState(state);assert.ok(controls.every(x=>x.disabled));assert.equal(links[2].attrs['aria-current'],'true');assert.equal(links[2].attrs['aria-disabled'],'true');links[1].click();assert.equal(requests.length,1);
+ v.renderResult({generation:2,consoleResult:{node:'demo-host-3',view:'summary',data:{bad:'stale'}}});assert.equal(panel.querySelector('.pt-node-data').children.length,0);
+ v.renderResult({generation:1,consoleResult:{node:'demo-host-2',view:'summary',data:{bad:'other node'}}});assert.equal(panel.querySelector('.pt-node-data').children.length,0);
+ v.renderResult({generation:1,consoleResult:{node:'demo-host-3',view:'summary',data:{...nativeViews.summary,local:{...nodeRow,id:'demo-host-3'},sampleValues:[1,2],empty:[]}}});
+ assert.ok(panel.all().some(e=>e.textContent==='Not reported'));assert.ok(panel.all().some(e=>e.textContent==='No entries observed.'));assert.ok(panel.all().some(e=>e.textContent==='1'));assert.ok(panel.all().some(e=>e.textContent==='commit Index'));
+ state={...state,remaining:23,busy:false};v.renderState(state);assert.ok(controls.every(x=>!x.disabled));controls[2].click();await Promise.resolve();assert.equal(requests.at(-1)[1],'telemetry');
+ v.renderResult({generation:1,consoleFailure:{node:'demo-host-3',view:'telemetry'}});assert.match(panel.querySelector('.pt-node-status').textContent,/Read failed/);assert.equal(panel.querySelector('.pt-node-data').children.length,0);
+ state={...state,remaining:0};v.renderState(state);assert.ok(controls.every(x=>x.disabled));links[1].click();assert.equal(requests.length,2);
+ v.renderState(null);assert.equal(panel.isConnected,false);state={generation:2,remaining:24,busy:false};v.renderState(state);assert.equal(log.children.length,2);assert.equal(log.children[1].isConnected,true);
+});
