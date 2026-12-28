@@ -145,7 +145,9 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await send('cd ~ && clear','Public profile');await motd();assert.ok(!(await log.innerText()).includes('ephemeral >')); 
  await send('test -f ~/ephemeral.txt && echo CLEAR_PRESERVES_STATE','CLEAR_PRESERVES_STATE');
  await ready();await page.keyboard.press('Control+l');
- await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('Public profile'));await motd();assert.ok(!(await log.innerText()).includes('CLEAR_PRESERVES_STATE'));
+ // Public profile was already visible before Ctrl-L. Require the prior marker
+ // to disappear as well as the new native MOTD and prompt before asserting.
+ await page.waitForFunction(()=>{const text=document.querySelector('#portfolio-terminal-log').textContent;return text.includes('Public profile')&&!text.includes('CLEAR_PRESERVES_STATE')},{},{timeout:60000});await motd();assert.ok(!(await log.innerText()).includes('CLEAR_PRESERVES_STATE'));
  await send('test -f ~/ephemeral.txt && echo CTRL_L_PRESERVES_STATE','CTRL_L_PRESERVES_STATE');
  await send('cd /srv/Career/"Professional experience"/"GrayMatter Robotics"','Public site: https://www\\.ckcameron\\.net/career-graymatter\\.html');
  await send('clear','Public site: https://www\\.ckcameron\\.net/career-graymatter\\.html');
