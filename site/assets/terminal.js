@@ -214,6 +214,40 @@
     return typeof value==='string' && /^\/api\/demo\/?$/.test(value)?'/api/demo':null;
   }
   const validKey=k=>typeof k==='string'&&/^demo\/[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(k);
+  const CONSOLE_NODES=Object.freeze(Array.from({length:7},(_,i)=>'demo-host-'+(i+1)));
+  const CONSOLE_VIEWS=Object.freeze(['summary','cluster','telemetry','objects','buckets']);
+  const NODE_LABELS=Object.freeze({summary:'Overview',cluster:'Raft & tasks',telemetry:'Performance',objects:'Objects',buckets:'Buckets'});
+  function exactList(value,expected){return Array.isArray(value)&&value.length===expected.length&&value.every((v,i)=>v===expected[i]);}
+  function consoleCapability(data,id){return data?.sessionId===id&&data.state==='ready'&&exactList(data.consoleNodes,CONSOLE_NODES)&&exactList(data.consoleViews,CONSOLE_VIEWS);}
+  // Treat even the bounded worker projection as untrusted. Reject additional
+  // fields and wrong types rather than propagating arbitrary JSON to the DOM.
+  const nullable=f=>v=>v===null||f(v), natural=v=>Number.isSafeInteger(v)&&v>=0,
+    number=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=Number.MAX_SAFE_INTEGER,
+    label=v=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(v),
+    node=v=>CONSOLE_NODES.includes(v),bool=v=>typeof v==='boolean',
+    role=v=>['leader','follower','candidate'].includes(v),
+    object=(v,schema)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===Object.keys(schema).length&&Object.entries(schema).every(([key,check])=>Object.hasOwn(v,key)&&check(v[key])),
+    array=(f,max)=>v=>Array.isArray(v)&&v.length<=max&&v.every(f);
+  const rowSchema={id:node,reachable:bool,role:nullable(role),leader:nullable(node),site:nullable(label),rack:nullable(label),term:nullable(natural),commitIndex:nullable(natural)};
+  const metricSchema=Object.fromEntries(['readBytesPerSecond','writeBytesPerSecond','readIops','writeIops'].map(k=>[k,nullable(number)]));
+  const rows=v=>array(r=>object(r,rowSchema),7)(v)&&new Set(v.map(r=>r.id)).size===v.length;
+  const metrics=v=>object(v,metricSchema);
+  const taskCounts=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length<=7&&Object.entries(v).every(([k,x])=>node(k)&&object(x,{queued:nullable(natural),running:nullable(natural),recent:nullable(natural)}));
+  function consoleResult(raw,expected,secret){
+    if(typeof raw!=='string'||raw.length>4096||!expected||!CONSOLE_NODES.includes(expected.node)||!CONSOLE_VIEWS.includes(expected.view)||secret&&raw.includes(secret))return null;
+    let r;try{r=JSON.parse(raw);}catch{return null;}
+    if(!object(r,{type:v=>v==='kagi-console-view-v1',node:v=>v===expected.node,view:v=>v===expected.view,data:v=>v!==null&&typeof v==='object'}))return null;
+    const d=r.data;let ok=false;
+    switch(r.view){
+      case 'summary':ok=object(d,{local:v=>object(v,rowSchema)&&v.id===r.node,metrics,cluster:v=>object(v,Object.fromEntries(['objects','logical_bytes','physical_bytes','capacity_bytes','fragments','healthy_resources'].map(k=>[k,nullable(natural)]))),nodes:rows});break;
+      case 'cluster':ok=object(d,{viewer:v=>v===true,leader:nullable(node),term:nullable(natural),quorum:nullable(natural),commitIndex:nullable(natural),appliedIndex:nullable(natural),voters:v=>array(node,7)(v)&&new Set(v).size===v.length,nodes:rows,taskCounts});break;
+      case 'telemetry':ok=object(d,{sampleUnixMs:nullable(natural),metrics});break;
+      case 'objects':ok=object(d,{objects:array(v=>object(v,{key:validKey,bytes:nullable(natural),version:nullable(natural),data_shards:nullable(natural),parity_shards:nullable(natural)}),12),truncated:bool});break;
+      case 'buckets':ok=object(d,{buckets:array(v=>object(v,{name:label,versioning:bool,retentionMode:nullable(v=>['none','governance','compliance'].includes(v)),retainUntilUnixMs:nullable(natural),legalHold:bool}),12),truncated:bool});break;
+    }
+    return ok?r:null;
+  }
+  const GET_STARTED='Try kagi live status, kagi live put demo/hello "Hello Kagi", kagi live get demo/hello, kagi live delete demo/hello, then kagi-demo down. Every live view or command shares the same 24-command budget. Never submit secrets.';
   const liveCommands=new Set(['status','put','get','delete','scrub','repair','smoke','import','download']);
   function kagiRequest(command,args) {
     if(!liveCommands.has(command))throw Error('Unknown Kagi operation. Type kagi help.');
@@ -342,7 +376,7 @@
       this.now=deps.now||Date.now;
       this.session=null;this.inFlight=false;this.pollTimer=null;this.heartbeatTimer=null;
       this.pollBusy=false;this.heartbeatBusy=false;this.uncertainUntil=0;this.uncertainCommand=false;this.lastCommand=null;
-      this.pendingCommand=null;this.pendingPayload=null;this.serverCommandActive=false;this.healthState=this.base?"unknown":"unavailable";this.healthPromise=null;this.pageHidden=false;
+      this.consoleGeneration=0;this.pendingCommand=null;this.pendingPayload=null;this.serverCommandActive=false;this.healthState=this.base?"unknown":"unavailable";this.healthPromise=null;this.pageHidden=false;
     }
     async call(path,method='GET',body,token=this.session?.token){
       if(!this.base||!this.fetch)throw Error('Live Kagi API is not configured. Try kagi sim start.');
@@ -367,6 +401,7 @@
     }
     clearTimers(){clearInterval(this.pollTimer);clearInterval(this.heartbeatTimer);this.pollTimer=null;this.heartbeatTimer=null;}
     clearSession(){
+      if(this.session?.consolePublished||this.session?.consoleAvailable)this.notify({consoleState:null});
       if(this.session?.startupStages&&this.session.state!=='ready')
         this.notify({startupProgress:{stages:this.session.startupStages,state:'ended',provenance:this.session.provenance}});
       this.clearTimers();this.session=null;this.lastCommand=null;this.pendingCommand=null;this.pendingPayload=null;this.serverCommandActive=false;this.uncertainCommand=false;}
@@ -409,7 +444,7 @@
            !Number.isFinite(data.expiresAt)||data.state!=='starting'){
           throw Error('Live demo API returned an invalid session response.');
         }
-        this.session={id:data.sessionId,token:data.token,state:data.state,expiresAt:data.expiresAt};
+        this.session={id:data.sessionId,token:data.token,state:data.state,expiresAt:data.expiresAt,consoleGeneration:++this.consoleGeneration};
         if(this.pageHidden){this.closeOnPageHide();return 'Live launch interrupted by page navigation; close requested.';}
         this.notify({buildWalkthrough:buildWalkthrough(data.provenance,data.startupStages)});
         this.updateStartup(data,true);
@@ -431,6 +466,23 @@
       s.startupStages=stages;s.provenance=provenance;s.startupState=s.state;
       if(changed)this.notify({startupProgress:{stages,state:s.state,provenance}});
     }
+    consoleState(){
+      const s=this.session;
+      if(!s?.consoleAvailable||s.state!=='ready'||s.expiresAt<=this.now()/1000)return null;
+      return {generation:s.consoleGeneration,remaining:s.remainingCommands,busy:this.inFlight||this.serverCommandActive||this.uncertainCommand};
+    }
+    publishConsole(){if(this.session?.consoleAvailable||this.session?.consolePublished)this.notify({consoleState:this.consoleState()});}
+    showNodes(){
+      if(!this.consoleState())return 'Native node views unavailable. Start a live demo and wait for verified READY node capability.';
+      this.publishConsole();return GET_STARTED;
+    }
+    async console(nodeId,view){
+      const state=this.consoleState();
+      if(!state)throw Error('Native node views unavailable for this session.');
+      if(!CONSOLE_NODES.includes(nodeId)||!CONSOLE_VIEWS.includes(view))throw Error('Unknown node or read-only view.');
+      if(!Number.isInteger(state.remaining)||state.remaining<=0)throw Error('Session command limit reached.');
+      return this.submit({command:'console',node:nodeId,view});
+    }
     async poll(){
       if(!this.session||this.pollBusy)return;
       const s=this.session;this.pollBusy=true;
@@ -438,11 +490,14 @@
         if(this.now()/1000>=s.expiresAt){this.clearSession();this.notify('LIVE KAGI: session lease expired.');return;}
         const data=await this.call('/sessions/'+s.id);
         if(this.session!==s)return;
+        // Never accept a status or command mailbox attributed to a different session.
+        if(data?.sessionId!==undefined&&data.sessionId!==s.id){s.consoleAvailable=false;this.publishConsole();return;}
         const previous=s.state;
         if(['starting','ready','closing','closed','failed'].includes(data.state))s.state=data.state;
         if(Number.isFinite(data.expiresAt))s.expiresAt=data.expiresAt;
         if(Number.isInteger(data.remainingCommands))s.remainingCommands=data.remainingCommands;
         this.serverCommandActive=['queued','running'].includes(data.commandState);
+        s.consoleAvailable=consoleCapability(data,s.id)&&s.expiresAt>this.now()/1000&&Number.isInteger(data.remainingCommands)&&data.remainingCommands>=0&&data.remainingCommands<=24;
         if(previous!==s.state)this.notify('LIVE KAGI: '+s.state+'.');
         this.updateStartup(data);
         if((!s.startupStages||s.startupStages.length===1||s.state==='ready'||['closing','closed','failed'].includes(s.state)) && !data.commandId && typeof data.output==='string' && data.output && data.output!==s.startupOutput){
@@ -453,10 +508,15 @@
            (!this.pendingCommand||data.commandId===this.pendingCommand)){
           const download=this.pendingCommand===data.commandId&&this.pendingPayload?.command==='download'&&data.commandState==='completed';
           const expectedKey=this.pendingPayload?.key;
+          const consoleRequest=this.pendingCommand===data.commandId&&this.pendingPayload?.command==='console'?this.pendingPayload:null;
           this.lastCommand=data.commandId;this.pendingCommand=null;this.pendingPayload=null;this.uncertainCommand=false;
           const raw=typeof data.output==='string'?data.output:'(no output returned)';
           const safe=raw.split(s.token).join('[redacted]').slice(0,12000);
-          if(download){
+          if(consoleRequest){
+            const result=data.commandState==='completed'&&s.consoleAvailable?consoleResult(raw,consoleRequest,s.token):null;
+            if(result)this.notify({consoleResult:result,generation:s.consoleGeneration});
+            else this.notify({consoleFailure:{node:consoleRequest.node,view:consoleRequest.view},generation:s.consoleGeneration});
+          }else if(download){
             try{
               const result=JSON.parse(raw);
               if(result.type!=='kagi-download-v1'||result.key!==expectedKey||!validKey(result.key)||typeof result.base64!=='string'||result.base64.length>2732||! /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(result.base64))throw Error('Invalid download');
@@ -466,12 +526,13 @@
             }catch{this.notify('LIVE KAGI: invalid download response; no file was created.');}
           }else this.notify('LIVE KAGI COMMAND '+data.commandState.toUpperCase()+':\n'+safe);
         }
+        if(s.consoleAvailable||s.consolePublished){this.publishConsole();s.consolePublished=s.consoleAvailable;}
         s.reportedPollError=false;
         if(['closed','failed','closing'].includes(s.state))this.clearSession();
       }catch(error){
         if(this.session!==s)return;
         if([401,403,410].includes(error.httpStatus)){this.clearSession();this.notify('LIVE KAGI: session expired or authorization unavailable.');}
-        else if(!s.reportedPollError){s.reportedPollError=true;this.notify('LIVE KAGI: status unavailable; waiting for bounded lease.');}
+        else if(!s.reportedPollError){s.consoleAvailable=false;this.publishConsole();s.reportedPollError=true;this.notify('LIVE KAGI: status unavailable; waiting for bounded lease.');}
       }finally{this.pollBusy=false;}
     }
     async heartbeat(){
@@ -489,7 +550,13 @@
       if(!this.session)throw Error('No live Kagi session. Try kagi live start.');
       if(this.session.state!=='ready')throw Error('Live demo is not ready. Type kagi live session.');
       if(this.inFlight||this.uncertainCommand||this.serverCommandActive)throw Error('A command is in progress or its outcome is unknown. Wait for session polling.');
-      const payload=kagiRequest(command,args), s=this.session;this.inFlight=true;
+      return this.submit(kagiRequest(command,args));
+    }
+    async submit(payload){
+      const s=this.session;
+      if(!s||s.state!=='ready'||s.expiresAt<=this.now()/1000)throw Error('Live demo is not ready.');
+      if(this.inFlight||this.uncertainCommand||this.serverCommandActive)throw Error('A command is in progress or its outcome is unknown. Wait for session polling.');
+      this.inFlight=true;this.publishConsole();
       try{
         const data=await this.call('/sessions/'+s.id+'/commands','POST',payload);
         if(this.session!==s)return 'Live session closed before the command response.';
@@ -500,7 +567,7 @@
       }catch(error){
         if(this.session===s&&!error.httpStatus)this.uncertainCommand=true;
         throw error;
-      }finally{this.inFlight=false;}
+      }finally{this.inFlight=false;this.publishConsole();}
     }
     async stop(){
       const s=this.session;
@@ -633,10 +700,11 @@
         case 'sudo':return {sudo:true};
         case 'kagi':{
           let mode=args.shift()||'help';
-          if(mode==='help')return 'Kagi demo commands\nLIVE (requires deployed endpoint; short-lived bounded session; max 30 minutes, 90s idle, 24 commands):\n  kagi live start | health | session | status | stop\n  kagi live put demo/key "text" | get demo/key | delete demo/key\n  kagi live scrub demo/key | repair demo/key | smoke\n  kagi import demo/key https://public-host/path | download demo/key (2048 bytes, no redirects or credentials)\nSIMULATION (browser memory, never a real cluster):\n  kagi sim start | status | ls | stop | failover | restore\n  kagi sim put demo/key "text" | get demo/key | delete demo/key\nNo arbitrary shell commands. Live data is disposable; never submit secrets.';
+          if(mode==='help')return 'Kagi demo commands\nLIVE (requires deployed endpoint; short-lived bounded session; max 30 minutes, 90s idle, 24 commands):\n  kagi live start | health | session | status | nodes | stop\n  kagi live put demo/key "text" | get demo/key | delete demo/key\n  kagi live scrub demo/key | repair demo/key | smoke\n  kagi import demo/key https://public-host/path | download demo/key (2048 bytes, no redirects or credentials)\nSIMULATION (browser memory, never a real cluster):\n  kagi sim start | status | ls | stop | failover | restore\n  kagi sim put demo/key "text" | get demo/key | delete demo/key\nNo arbitrary shell commands. Live data is disposable; never submit secrets.';
           if(mode==='sim')return this.sim.run(args.shift()||'status',args);
           if(mode==='live')mode=args.shift()||'session';
-          if(['start','stop','close','session','health'].includes(mode)&&args.length)throw Error('Usage: kagi live '+mode);
+          if(['start','stop','close','session','health','nodes'].includes(mode)&&args.length)throw Error('Usage: kagi live '+mode);
+          if(mode==='nodes')return this.live.showNodes();
           if(mode==='health')return this.live.checkHealth(true);
           if(mode==='start')return this.live.start();
           if(mode==='stop'||mode==='close')return this.live.stop();
@@ -670,6 +738,73 @@
     }
     if(state==='booting')return 'Booting Linux locally (about 37 MiB downloads). No server shell or visitor uploads.';
     return 'Start Zsh to launch a new offline Linux guest. No remote shell or persistent state.';
+  }
+  function createNodeView({make,log,input,getOwner}){
+    // In-document node links are deliberately not public TCP endpoints.
+    // The live session owner remains this terminal; URLs only contain a fixed
+    // public anchor label. No secret is copied to storage or another window.
+    let consoleRow=null,consoleSelection=null,consoleState=null,consoleStatus=null,consoleData=null,consoleButtons=[];
+    function refreshConsoleControls(){
+      const disabled=!consoleState||consoleState.busy||!Number.isInteger(consoleState.remaining)||consoleState.remaining<=0;
+      for(const anchor of consoleRow?.querySelectorAll('.pt-node-links a')||[])anchor.setAttribute('aria-disabled',String(disabled));
+      for(const button of consoleButtons)button.disabled=!consoleState||consoleState.busy||!Number.isInteger(consoleState.remaining)||consoleState.remaining<=0;
+    }
+    function consoleFields(parent,data){
+      for(const [key,value] of Object.entries(data)){
+        const name=key.replace(/([a-z])([A-Z])/g,'$1 $2').replaceAll('_',' ');
+        if(value!==null&&typeof value==='object'){
+          const group=make('div','pt-node-group');group.append(make('h5','',name));parent.append(group);
+          if(Array.isArray(value)){
+            if(!value.length)group.append(make('p','','No entries observed.'));
+            for(const item of value){if(item!==null&&typeof item==='object'){const card=make('dl','pt-node-fields');consoleFields(card,item);group.append(card);}else group.append(make('span','pt-node-tag',String(item)));}
+          }else{const card=make('dl','pt-node-fields');consoleFields(card,value);group.append(card);}
+        }else{
+          const pair=make('div','pt-node-pair');pair.append(make('dt','',name),make('dd','',value===null?'Not reported':String(value)));parent.append(pair);
+        }
+      }
+    }
+    async function requestNode(nodeId,view){
+      const owner=getOwner(),state=consoleState;
+      if(!owner||!state||owner.consoleState()?.generation!==state.generation)return;
+      consoleSelection={node:nodeId,view,generation:state.generation};
+      for(const anchor of consoleRow.querySelectorAll('.pt-node-links a'))anchor.setAttribute('aria-current',String(anchor.getAttribute('href')==='#kagi-node-'+nodeId));
+      consoleData.replaceChildren();consoleStatus.textContent='Reading '+nodeId+' / '+NODE_LABELS[view]+'…';
+      try{await owner.console(nodeId,view);}
+      catch(e){if(consoleSelection?.generation===state.generation&&consoleSelection.node===nodeId&&consoleSelection.view===view)consoleStatus.textContent=e.message||'Native view unavailable.';}
+    }
+    function renderConsoleState(state){
+      if(!state){consoleRow?.remove();consoleRow=null;consoleSelection=null;consoleState=null;consoleStatus=null;consoleData=null;consoleButtons=[];return;}
+      if(consoleState?.generation!==state.generation){consoleRow?.remove();consoleRow=null;consoleSelection=null;}
+      consoleState=state;
+      if(!consoleRow?.isConnected){
+        consoleRow=make('section','pt-node-console');consoleRow.setAttribute('aria-label','Live Kagi node consoles');
+        consoleRow.append(make('h3','','KAGI / LIVE NODE VIEWS'),make('p','pt-hint-output','Seven native listeners verified. Read-only selected views, not the full upstream admin console. Links are session-scoped on this HTTPS terminal; no public node ports. Each read costs one command.'));
+        const links=make('nav','pt-node-links');links.setAttribute('aria-label','Open a node overview');
+        const anchors=make('div','pt-node-anchors');
+        for(const nodeId of CONSOLE_NODES){
+          const anchor=make('a','pt-link',nodeId);anchor.href='#kagi-node-'+nodeId;links.append(anchor);
+          const target=make('span','');target.id='kagi-node-'+nodeId;anchors.append(target);
+          anchor.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!event.isTrusted||consoleState?.busy||!(consoleState?.remaining>0))return;void requestNode(nodeId,'summary');});
+        }
+        consoleRow.append(links,anchors,make('p','pt-node-guide',GET_STARTED));
+        consoleStatus=make('p','pt-node-status','Choose a node to read its live overview.');consoleStatus.setAttribute('role','status');
+        const controls=make('div','pt-node-controls');consoleButtons=[];
+        for(const view of CONSOLE_VIEWS){const button=make('button','pt-chip',NODE_LABELS[view]);button.type='button';button.addEventListener('click',event=>{if(event.isTrusted&&consoleSelection&&!button.disabled)void requestNode(consoleSelection.node,view);});controls.append(button);consoleButtons.push(button);}
+        consoleData=make('div','pt-node-data');consoleRow.append(consoleStatus,controls,consoleData);
+        log.insertBefore(consoleRow,input);log.scrollTop=log.scrollHeight;
+      }
+      let quota=consoleRow.querySelector('.pt-node-quota');if(!quota){quota=make('p','pt-node-quota');consoleRow.prepend(quota);}
+      quota.textContent=Number.isInteger(state.remaining)?state.remaining+' shared commands remaining'+(state.busy?' • command in progress':''):'Command budget unavailable';
+      refreshConsoleControls();if(!consoleSelection)for(const button of consoleButtons)button.disabled=true;
+    }
+    function renderConsoleResult(value){
+      const chosen=consoleSelection,result=value.consoleResult||value.consoleFailure;
+      if(!consoleState||!chosen||value.generation!==consoleState.generation||chosen.node!==result.node||chosen.view!==result.view||!consoleData)return;
+      consoleData.replaceChildren();
+      consoleStatus.textContent=result.node+' / '+NODE_LABELS[result.view]+(value.consoleFailure?' • Read failed; no data displayed.':' • Last completed native read');
+      if(value.consoleResult){const fields=make('dl','pt-node-fields');consoleFields(fields,result.data);consoleData.append(fields);}
+    }
+    return {renderState:renderConsoleState,renderResult:renderConsoleResult};
   }
   function mount(root, scriptUrl){
     if(!root||root.dataset.terminalMounted==='true')return;
@@ -755,9 +890,12 @@
       if(p)progressRow.append(make('div','pt-kagi-provenance','Pinned release • source '+p.sourceRevision+' • image '+p.imageDigest));
       log.scrollTop=log.scrollHeight;
     }
+    const nodeView=createNodeView({make,log,input,getOwner:()=>guestShell?.live});
     function append(value,cls='pt-output',segments=null){
       if(value===undefined||value===null||value==='')return;
       if(value.startupProgress){renderStartup(value.startupProgress);return;}
+      if(typeof value==='object'&&Object.hasOwn(value,'consoleState')){nodeView.renderState(value.consoleState);return;}
+      if(value.consoleResult||value.consoleFailure){nodeView.renderResult(value);return;}
       setPartial('');
       const row=make('div',cls+' pt-bridge-row');
       if(typeof value==='string'){if(segments)appendAnsi(row,segments);else row.textContent=value;}
@@ -958,6 +1096,7 @@
       else if(decision==='start')startZsh.focus();
     }
     function discardGuestBrowserState(){
+      nodeView.renderState(null);
       if(guestShell){guestShell.sim.stop();guestShell.live.closeOnPageHide();guestShell=null;}
     }
     function stopZsh(reason){
@@ -1070,7 +1209,7 @@
     document.addEventListener('visibilitychange',()=>{zsh?.pause(document.hidden);maybeAutoStart();});
 
   }
-  const exported={Shell,Simulation,LiveDemo,validatedStages,verifiedProvenance,buildWalkthrough,STARTUP_IDS,tokenize,resolvePath,kagiRequest,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,keyboardEligible,keyboardFocusDecision,keyboardHint,COMMANDS,PAGES};
+  const exported={Shell,Simulation,LiveDemo,createNodeView,consoleCapability,consoleResult,CONSOLE_NODES,CONSOLE_VIEWS,validatedStages,verifiedProvenance,buildWalkthrough,STARTUP_IDS,tokenize,resolvePath,kagiRequest,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,keyboardEligible,keyboardFocusDecision,keyboardHint,COMMANDS,PAGES};
   if(typeof module!=='undefined'&&module.exports)module.exports=exported;
   if(typeof document!=='undefined'){
     const scriptUrl=document.currentScript?.src;

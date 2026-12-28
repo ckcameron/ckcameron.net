@@ -131,3 +131,8 @@ test('Unicode wide and combining characters preserve terminal columns and cursor
  assert.equal(screen.lines[0].cells.map(c=>c.text).join(''),'猫😺e\u0301');
  screen.write('\r\x1b[4Cz');assert.equal(screen.lines[0].cells.map(c=>c.text).join(''),'猫😺z');
 });
+
+test('native guest can request node-link guidance but cannot issue arbitrary console actions',()=>{
+ assert.equal(decodeBridgeLine(frame(['kagi','live','nodes'])).confirmation,true);
+ for(const args of [['kagi','live','nodes','demo-host-1'],['kagi','live','console','demo-host-1','summary'],['kagi','sim','nodes']])assert.equal(decodeBridgeLine(frame(args)),false);
+});
