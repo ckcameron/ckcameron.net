@@ -84,6 +84,25 @@ test('raw serial display retains CR and CSI for native editing, but never bridge
  assert.deepEqual(bridge[0].args,['cats']);guest.close();
 });
 
+test('long ordinary ZLE redraws stream beyond metadata bound, private frames remain capped',()=>{
+ const raw=[],lines=[],partials=[],d=new SerialDecoder({terminal:v=>raw.push(v),line:v=>lines.push(v),partial:v=>partials.push(v)});
+ const enc=new TextEncoder(),push=s=>d.push(enc.encode(s));
+ const redraw='\r\x1b[2Kprompt> '+('echo '+ 'x'.repeat(70));
+ const long='prompt> '+redraw.repeat(150)+'LAST_KEY';
+ // Deliberately split raw data across chunks and over the metadata boundary.
+ for(let i=0;i<long.length;i+=37)push(long.slice(i,i+37));
+ assert.equal(raw.join(''),long);assert.equal(partials.at(-1),'');
+ push('\r\n');assert.equal(raw.join(''),long+'\r\n');
+ assert.equal(lines.at(-1),'[guest line exceeded display limit]');
+ const prior=raw.join('');
+ push('PORTFOLIO_BRI');push('DGE '+'A'.repeat(6000));push('\n');
+ assert.equal(raw.join(''),prior);assert.equal(lines.at(-1),'[guest line exceeded display limit]');
+ push('inspect (opt-in local diagnostics) / inspect location (browser permission)\r\n');
+ assert.equal(raw.join(''),prior);
+ push(frame(['cats'])+'\r\n');assert.equal(raw.join(''),prior);assert.equal(lines.at(-1),frame(['cats']));
+ push('next prompt> ok\n');assert.equal(raw.join(''),prior+'next prompt> ok\n');
+ assert.ok(d.buffer.length<=4096);
+});
 test('bounded VT display redraws cursor, tab alignment, erasure, reverse color and completion rows',async()=>{
  const {TerminalScreen}=await import('../site/assets/zsh/display.js');
  const painted=new Map(),removed=[];

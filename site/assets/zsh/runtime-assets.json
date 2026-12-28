@@ -80,8 +80,8 @@
     "sha256": "d06fdf3ef9b1ec69d6b9e170b0a9516fbad3523261ff1668bde3bfea6e0ef5f5"
   },
   "client.js": {
-    "size_bytes": 10687,
-    "sha256": "f45d4c4b7f0c0f62a9c5b09c88b0a417ceb6ec61aa10e0dafd1c378e9cf0130e"
+    "size_bytes": 11191,
+    "sha256": "6c9f8ed489200454d71f67a9ec5948a03ad103bb61982d8998d8cd572c0b8223"
   },
   "display.js": {
     "size_bytes": 6920,

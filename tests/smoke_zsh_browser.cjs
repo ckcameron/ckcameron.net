@@ -53,6 +53,19 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await page.keyboard.press('Enter');
  await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].some(el=>el.textContent.trim()==='KEYBOARD_EDIT'),{},{timeout:60000});
  console.log('Native physical keyboard auto focus, click, release and editing passed');
+ // A long physical command forces ZLE redraws over the metadata capture
+ // boundary. Verify exact bytes with the guest's native hash, not just echo.
+ const longText='0123456789abcdef'.repeat(12);
+ const longLine="printf %s '"+longText+"' | sha256sum";
+ const expectedHash=require('node:crypto').createHash('sha256').update(longText).digest('hex');
+ await ready();await page.keyboard.press('Shift+Escape');await log.click({position:{x:35,y:45}});
+ assert.equal(await input.evaluate(e=>e===document.activeElement),true);
+ await page.keyboard.type(longLine,{delay:20});
+ await page.waitForFunction(v=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;const rows=[...document.querySelectorAll('.pt-native-row')],i=rows.indexOf(c.closest('.pt-native-row'));return (rows.slice(Math.max(0,i-4),i).map(el=>el.textContent).join('')+prefix).trimEnd().endsWith(v.trimEnd().slice(-20))},longLine,{timeout:60000});
+ await page.keyboard.press('Enter');
+ await page.waitForFunction(hash=>[...document.querySelectorAll('.pt-native-row')].some(el=>el.textContent.trim().startsWith(hash)),expectedHash,{timeout:60000});
+ console.log('Long physical keyboard command verified by native SHA-256');
+
  await send('help','exit \\(discard local VM\\)');assert.doesNotMatch(await log.innerText(),/opt-in local diagnostics|inspect location/);
  for(const [line,pattern] of [
  ['echo "VERSION=$ZSH_VERSION"','VERSION=5\\.9'],['whence -w fuck','fuck: function'],['whence -w _zsh_autosuggest_start history-substring-search-up','history-substring-search-up: function'],['whence -w omz p10k','p10k: function'],['print -r -- "$ZSH_THEME"','powerlevel10k/powerlevel10k'],['print -r -- "$COMPLETION_WAITING_DOTS|$HIST_STAMPS"','true\\|dd/mm/yyyy'],['id','uid=1000\\(guest\\)'],['pwd','/home/guest'],
