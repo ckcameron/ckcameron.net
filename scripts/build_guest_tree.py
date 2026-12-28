@@ -54,9 +54,15 @@ def tree():
             elif stat.S_ISREG(mode):kind='file'
             else:continue
             enter('/'+name,kind,page(rel) if kind=='directory' else None)
-        elif name in {'bin/zsh','bin/ls','bin/cat','bin/grep','bin/printf','bin/clear','bin/sha256sum','bin/awk','bin/find','bin/head','bin/tail','bin/sed','bin/cp','bin/mv','bin/mkdir','usr/bin/git','usr/bin/python3','usr/bin/thefuck'}:
+        elif name=='opt/kagi' or name.startswith('opt/kagi/'):
+            if stat.S_ISDIR(mode):kind='directory'
+            elif stat.S_ISLNK(mode):kind='symlink'
+            elif stat.S_ISREG(mode):kind='program' if mode & 0o111 else 'file'
+            else:continue
+            enter('/'+name,kind)
+        elif name in {'bin/zsh','bin/ls','bin/cat','bin/grep','bin/printf','bin/clear','bin/sha256sum','bin/awk','bin/find','bin/head','bin/tail','bin/sed','bin/cp','bin/mv','bin/mkdir','usr/bin/git','usr/bin/python3','usr/bin/thefuck','usr/bin/man','usr/bin/mandoc','usr/bin/kagi-demo'}:
             if stat.S_ISREG(mode) or stat.S_ISLNK(mode):enter('/'+name,'program')
     if sum(map(len,nodes.values()))>20000:raise ValueError('Unexpected guest tree size')
     for children in nodes.values():children.sort(key=lambda item:(item['kind']!='directory',item['name'].casefold()))
-    return {'version':1,'ramdisk_sha256':plan['sha256'],'roots':['/srv','/home/guest','/bin','/usr/bin'],'nodes':nodes}
+    return {'version':1,'ramdisk_sha256':plan['sha256'],'roots':['/srv','/home/guest','/bin','/usr/bin','/opt'],'nodes':nodes}
 if __name__=='__main__':OUT.write_text(json.dumps(tree(),ensure_ascii=False,separators=(',',':'))+'\n')

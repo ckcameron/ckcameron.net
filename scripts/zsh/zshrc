@@ -14,6 +14,7 @@ DISABLE_MAGIC_FUNCTIONS=true
 ZSH_DISABLE_COMPFIX=true
 # The offline guest inherits only reviewed, applicable shell/prompt preferences.
 export LANG=C.UTF-8 LC_ALL=C.UTF-8
+export MANPATH=/usr/share/man MANPAGER=less PAGER=less
 COMPLETION_WAITING_DOTS=true
 HIST_STAMPS='dd/mm/yyyy'
 setopt autocd extendedglob notify
@@ -33,6 +34,11 @@ _portfolio_directory_preview() {
   if [[ "$real" == /srv ]]; then /bin/cat /srv/.portfolio-preview.txt; return 0; fi
   [[ "$real" == /srv/* ]] || return 0
   relative=${real#/srv/}
+  if [[ "$relative" == repos/* && "${relative#repos/}" != */* ]]; then
+    file="/srv/Development/Repositories/.portfolio-repo-previews/${relative#repos/}.txt"
+    [[ -f "$file" ]] && /bin/head -c 1200 "$file"
+    return 0
+  fi
   root=${relative%%/*}
   case "$root" in
     "CK Cameron"|Development|Career|Activism|Personal|"Services Offered") ;;
@@ -127,6 +133,8 @@ hash sha256 <text> / base64 encode|decode <text> / hex encode|decode <text>
 rot13 <text> / ports (fictional example, not a scan)
 guess start|<1-20> / dice / coin / rps rock|paper|scissors
 sudo (harmless visual joke, not escalation)
+man kagi / man kagi-demo / man kagi-config (original upstream manuals)
+kagi-demo up|status|down|health / kagi demo (native launcher at /opt/kagi)
 kagi help / kagi sim start / kagi sim put demo/key "text" / kagi sim get demo/key
 kagi health / kagi start / kagi status / kagi put|get|delete / kagi stop
   Short commands target the real remote demo only if independently available.
@@ -148,6 +156,7 @@ coin() { __portfolio coin "$@"; }
 rps() { __portfolio rps "$@"; }
 kagi() {
   case "${1-}" in
+    demo) shift; /usr/bin/kagi-demo "$@";;
     start|health|session|status|stop|close|put|get|delete|scrub|repair|smoke) __portfolio kagi live "$@";;
     *) __portfolio kagi "$@";;
   esac

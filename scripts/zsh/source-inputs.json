@@ -138,6 +138,12 @@
       "upstream": {
         "pcre2-10.46.tar.bz2": "https://github.com/PhilipHazel/pcre2/releases/download/pcre2-10.46/pcre2-10.46.tar.bz2"
       }
+    },
+    "mandoc": {
+      "commit": "d4c09bf681404b38736dd637153a9c6aa36039e2",
+      "upstream": {
+        "mandoc-1.14.6.tar.gz": "https://mandoc.bsd.lv/snapshots/mandoc-1.14.6.tar.gz"
+      }
     }
   },
   "seabios": {

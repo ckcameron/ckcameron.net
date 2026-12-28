@@ -1,0 +1,47 @@
+.TH KAGI-DEMO 1 "December 2026" "CK Cameron Media" "Portfolio guest manual"
+.SH NAME
+kagi-demo \- request a temporary remote Kagi demonstration
+.SH SYNOPSIS
+.B kagi-demo
+.RI [ up | status | down | health | help ]
+.SH DESCRIPTION
+The portfolio command is a native executable in an offline Linux guest.
+It requests only fixed approved browser actions. It does not execute the
+upstream Python container deployment script, install Docker, or start
+storage daemons in the local virtual machine.
+.SH COMMANDS
+.TP
+.B up
+Request a real remote session. Default action. Browser confirmation and
+service availability are required.
+.TP
+.B status
+Read the current admitted session state and available progress.
+.TP
+.B down
+Request teardown of the active remote visitor session.
+.TP
+.B health
+Request service health without starting a cluster.
+.TP
+.B help
+Display this manual.
+.SH GETTING STARTED
+After readiness, consult any viewer links the live backend actually reports.
+Use
+.B kagi help
+for native visitor command syntax.
+Run
+.B kagi-demo down
+when finished.
+The remote service enforces a finite session lifespan and command budget.
+Do not place confidential data in a public demo.
+.SH FILES
+.I /opt/kagi/README.txt
+.br
+.I /opt/kagi/source/scripts/kagi-demo
+(upstream full local/container demo script for your own host).
+.SH SEE ALSO
+.BR kagi (1),
+.BR kagi-config (1),
+.BR kagi-run (1)

@@ -6,6 +6,7 @@ from zsh_theme import add_themes, THEMES
 from zsh_python import add_python_apps, APPS
 from zsh_repositories import add_repositories, add_offline_git
 from zsh_site_navigation import add_site_navigation
+from zsh_development import add_development
 ROOT=Path(__file__).resolve().parents[1]
 CONFIG=ROOT/"scripts/zsh";OUTPUT=ROOT/"site/assets/zsh"
 MANIFEST=json.loads((CONFIG/"manifest.json").read_text())["files"]
@@ -84,6 +85,7 @@ def build(cache):
     add_offline_git(fs,files)
     add_repositories(fs,cache)
     add_site_navigation(fs)
+    add_development(fs)
     write_ramdisk(gzip.compress(fs.newc(),mtime=0),OUTPUT)
     for n in ("vmlinuz-lts","seabios.bin","vgabios.bin"):shutil.copyfile(files[n],OUTPUT/("kernel.bin" if n=="vmlinuz-lts" else n))
     with tarfile.open(files["v86-0.5.530.tgz"],"r:gz") as v86:
