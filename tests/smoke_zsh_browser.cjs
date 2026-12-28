@@ -76,7 +76,13 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await page.waitForFunction(hash=>[...document.querySelectorAll('.pt-native-row')].some(el=>el.textContent.trim().startsWith(hash)),expectedHash,{timeout:60000});
  console.log('Long physical keyboard command verified by native SHA-256');
 
- await send('help','exit \\(discard local VM\\)');assert.doesNotMatch(await log.innerText(),/opt-in local diagnostics|inspect location/);
+ await send('help');
+ await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('REAL ZSH 5.9 / Oh My Zsh')&&document.querySelector('#portfolio-terminal-log').textContent.includes('standard input'),{},{timeout:60000});
+ assert.doesNotMatch(await log.innerText(),/exit \(discard local VM\)|sudo \(harmless|fictional example, not a scan|CommonWealth Collective is under Activism/);
+ // Native pager must withhold a later section until a real paging keystroke.
+ await page.keyboard.press('Space');await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('exit (discard local VM)')&&document.querySelector('#portfolio-terminal-log').textContent.includes('(END)'),{},{timeout:60000});
+ await page.keyboard.press('q');await ready();
+ await send('help | tail -n 1','exit \\(discard local VM\\)');assert.doesNotMatch(await log.innerText(),/opt-in local diagnostics|inspect location|sudo \(harmless/);
  for(const [line,pattern] of [
  ['echo "VERSION=$ZSH_VERSION"','VERSION=5\\.9'],['whence -w fuck','fuck: function'],['whence -w _zsh_autosuggest_start history-substring-search-up','history-substring-search-up: function'],['whence -w omz p10k','p10k: function'],['print -r -- "$ZSH_THEME"','powerlevel10k/powerlevel10k'],['print -r -- "$COMPLETION_WAITING_DOTS|$HIST_STAMPS"','true\\|dd/mm/yyyy'],['id','uid=1000\\(guest\\)'],['pwd','/home/guest'],
  ['a=hello; print -r -- ${a:u}','HELLO'],['printf "a\\nb\\n" | wc -l','2$'],

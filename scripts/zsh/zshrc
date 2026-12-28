@@ -117,32 +117,51 @@ __portfolio() {
   payload=$(printf '%s\0' "$@" | /bin/base64 | /bin/tr -d '\n')
   printf '\nPORTFOLIO_BRIDGE %s\n' "$payload"
 }
-help() {
+_portfolio_help_text() {
   cat <<'EOF'
 REAL ZSH 5.9 / Oh My Zsh + Powerlevel10k / Alpine Linux in a private, temporary browser VM.
+
+NATIVE SHELL
 Native shell: echo $ZSH_VERSION, whoami, pwd, cd, ls, cat, variables,
 pipelines, grep, printf, history (fc -l). No NIC or host filesystem.
+
+SITE NAVIGATION
 Explore public site content: cd /srv, ls, cd "CK Cameron", cd Career, cd Development,
 cd Activism, cd Personal,
-cd "Services Offered". CommonWealth Collective is under Activism.
+cd "Services Offered".
 Enter subfolders for previews; cat README.txt for full text and cat HELP.txt for navigation. Home folder shortcuts link into /srv.
+
+TOOLS AND DEVELOPMENT
 Public Git worktrees: ls /srv/repos (~/repos shortcut), git status, git --no-pager log -1.
 Tab / arrow menu selection, history substring search, autosuggestions and
 fast syntax highlighting. The Fuck suggests corrections: fuck (confirm before running).
+
+PORTFOLIO COMMANDS
 open <page> / go <page> / arch / architecture / deploy (click generated links)
 cats / cat ~/.cats/byte.svg / cat ~/.cats/packet.svg
 hash sha256 <text> / base64 encode|decode <text> / hex encode|decode <text>
-rot13 <text> / ports (fictional example, not a scan)
+rot13 <text> / ports
 guess start|<1-20> / dice / coin / rps rock|paper|scissors
-sudo (harmless visual joke, not escalation)
+
+KAGI
 man kagi / man kagi-demo / man kagi-config (original upstream manuals)
 kagi-demo up|status|down|health / kagi demo (native launcher at /opt/kagi)
 kagi help / kagi sim start / kagi sim put demo/key "text" / kagi sim get demo/key
 kagi health / kagi start / kagi status / kagi put|get|delete / kagi stop
   Short commands target the real remote demo only if independently available.
   Browser confirmation required; simulation is always explicit: kagi sim ...
+
+SESSION
 exit (discard local VM)
 EOF
+}
+help() {
+  # Interactive use pages through native BusyBox less; piping remains plain text.
+  if [[ -t 0 && -t 1 ]]; then
+    _portfolio_help_text | /bin/less -X
+  else
+    _portfolio_help_text
+  fi
 }
 open() { __portfolio open "$@"; }
 go() { __portfolio go "$@"; }
