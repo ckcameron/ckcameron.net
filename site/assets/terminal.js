@@ -233,16 +233,69 @@
   const rows=v=>array(r=>object(r,rowSchema),7)(v)&&new Set(v.map(r=>r.id)).size===v.length;
   const metrics=v=>object(v,metricSchema);
   const taskCounts=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length<=7&&Object.entries(v).every(([k,x])=>node(k)&&object(x,{queued:nullable(natural),running:nullable(natural),recent:nullable(natural)}));
+  // A native object version is an unsigned integer, not a JavaScript Number.
+  // Preserve the exact decimal lexeme before JSON.parse can round it. The
+  // bounded grammar below recognizes *only* data.objects[i].version values;
+  // strings (including escaped quotes/keys) are consumed as whole tokens.
+  // It also rejects duplicate object keys and malformed/noncanonical versions.
+  const UINT64_MAX='18446744073709551615';
+  const uint64Text=v=>typeof v==='string'&&/^(?:0|[1-9][0-9]{0,19})$/.test(v)&&
+    (v.length<20||v<=UINT64_MAX);
+  function parseObjectProjection(raw){
+    let pos=0;const out=[];
+    const fail=()=>{throw Error('Invalid object projection JSON');};
+    const ws=()=>{while(pos<raw.length&&[' ','\t','\n','\r'].includes(raw[pos]))pos++;};
+    function str(){
+      if(raw[pos]!== '"')fail();const start=pos++;
+      while(pos<raw.length){
+        const c=raw[pos++];
+        if(c==='\\'){if(pos>=raw.length)fail();pos++;continue;}
+        if(c==='"'){const token=raw.slice(start,pos);return {token,value:JSON.parse(token)};}
+      }
+      fail();
+    }
+    function take(c){ws();if(raw[pos]!==c)fail();out.push(c);pos++;}
+    function value(path,depth){
+      if(depth>16)fail();ws();const c=raw[pos];
+      const exactVersion=path.length===4&&path[0]==='data'&&path[1]==='objects'&&Number.isInteger(path[2])&&path[3]==='version';
+      if(exactVersion){
+        if(c==='"'){const s=str();if(!uint64Text(s.value)||s.token!==JSON.stringify(s.value))fail();out.push(s.token);return;}
+        if(raw.startsWith('null',pos)){out.push('null');pos+=4;return;}
+        const digits=raw.slice(pos).match(/^(?:0|[1-9][0-9]*)/)?.[0];
+        if(!uint64Text(digits))fail();pos+=digits.length;ws();if(raw[pos]!==','&&raw[pos]!=='}')fail();
+        out.push(JSON.stringify(digits));return;
+      }
+      if(c==='{'){
+        take('{');ws();const keys=new Set();
+        if(raw[pos]==='}'){take('}');return;}
+        while(true){
+          ws();const k=str();if(keys.has(k.value))fail();keys.add(k.value);
+          if(path.length===3&&path[0]==='data'&&path[1]==='objects'&&Number.isInteger(path[2])&&k.value==='version'&&k.token!=='"version"')fail();
+          out.push(k.token);take(':');value([...path,k.value],depth+1);ws();
+          if(raw[pos]==='}'){take('}');return;}take(',');
+        }
+      }
+      if(c==='['){
+        take('[');ws();if(raw[pos]===']'){take(']');return;}let index=0;
+        while(true){value([...path,index++],depth+1);ws();if(raw[pos]===']'){take(']');return;}take(',');}
+      }
+      if(c==='"'){out.push(str().token);return;}
+      for(const literal of ['true','false','null'])if(raw.startsWith(literal,pos)){out.push(literal);pos+=literal.length;return;}
+      const number=raw.slice(pos).match(/^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/)?.[0];
+      if(!number)fail();out.push(number);pos+=number.length;
+    }
+    value([],0);ws();if(pos!==raw.length)fail();return JSON.parse(out.join(''));
+  }
   function consoleResult(raw,expected,secret){
     if(typeof raw!=='string'||raw.length>4096||!expected||!CONSOLE_NODES.includes(expected.node)||!CONSOLE_VIEWS.includes(expected.view)||secret&&raw.includes(secret))return null;
-    let r;try{r=JSON.parse(raw);}catch{return null;}
+    let r;try{r=expected.view==='objects'?parseObjectProjection(raw):JSON.parse(raw);if(secret&&JSON.stringify(r).includes(secret))return null;}catch{return null;}
     if(!object(r,{type:v=>v==='kagi-console-view-v1',node:v=>v===expected.node,view:v=>v===expected.view,data:v=>v!==null&&typeof v==='object'}))return null;
     const d=r.data;let ok=false;
     switch(r.view){
       case 'summary':ok=object(d,{local:v=>object(v,rowSchema)&&v.id===r.node,metrics,cluster:v=>object(v,Object.fromEntries(['objects','logical_bytes','physical_bytes','capacity_bytes','fragments','healthy_resources'].map(k=>[k,nullable(natural)]))),nodes:rows});break;
       case 'cluster':ok=object(d,{viewer:v=>v===true,leader:nullable(node),term:nullable(natural),quorum:nullable(natural),commitIndex:nullable(natural),appliedIndex:nullable(natural),voters:v=>array(node,7)(v)&&new Set(v).size===v.length,nodes:rows,taskCounts});break;
       case 'telemetry':ok=object(d,{sampleUnixMs:nullable(natural),metrics});break;
-      case 'objects':ok=object(d,{objects:array(v=>object(v,{key:validKey,bytes:nullable(natural),version:nullable(natural),data_shards:nullable(natural),parity_shards:nullable(natural)}),12),truncated:bool});break;
+      case 'objects':ok=object(d,{objects:array(v=>object(v,{key:validKey,bytes:nullable(natural),version:nullable(uint64Text),data_shards:nullable(natural),parity_shards:nullable(natural)}),12),truncated:bool});break;
       case 'buckets':ok=object(d,{buckets:array(v=>object(v,{name:label,versioning:bool,retentionMode:nullable(v=>['none','governance','compliance'].includes(v)),retainUntilUnixMs:nullable(natural),legalHold:bool}),12),truncated:bool});break;
     }
     return ok?r:null;

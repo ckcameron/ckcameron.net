@@ -14,7 +14,7 @@ let pw;try{pw=require('playwright');}catch{pw=require('playwright-core');}
   const sid='node-smoke-local',token='mock-only-sensitive-session-token',nodes=Array.from({length:7},(_,i)=>`demo-host-${i+1}`),views=['summary','cluster','telemetry','objects','buckets'];
   const expiresAt=Math.floor(Date.now()/1000)+1800;let state='starting',count=0,cid=null,payload=null,wrong=false,closed=false;
   const metrics={readBytesPerSecond:12,writeBytesPerSecond:0,readIops:2,writeIops:null};
-  const complete=()=>payload.view==='summary'?{local:{id:payload.node,reachable:true,role:'follower',leader:nodes[0],site:'site1',rack:'rack1',term:2,commitIndex:88},metrics,cluster:{objects:1,logical_bytes:10,physical_bytes:30,capacity_bytes:100,fragments:6,healthy_resources:42},nodes:[]}:{sampleUnixMs:100,metrics};
+  const complete=()=>payload.view==='summary'?{local:{id:payload.node,reachable:true,role:'follower',leader:nodes[0],site:'site1',rack:'rack1',term:2,commitIndex:88},metrics,cluster:{objects:1,logical_bytes:10,physical_bytes:30,capacity_bytes:100,fragments:6,healthy_resources:42},nodes:[]}:payload.view==='objects'?{objects:[{key:'demo/viewer-live-smoke',bytes:19,version:1,data_shards:2,parity_shards:4}],truncated:false}:{sampleUnixMs:100,metrics};
   await page.route(origin+'/api/demo/**',async r=>{
    const req=r.request(),path=new URL(req.url()).pathname;requests.push([path,req.method()]);
    let status=200,data={};
@@ -27,7 +27,7 @@ let pw;try{pw=require('playwright');}catch{pw=require('playwright-core');}
      assert.equal(req.headers().authorization,'Bearer '+token);
      if(path.endsWith('/commands')){payload=req.postDataJSON();assert.deepEqual(Object.keys(payload).sort(),['command','node','view']);assert.equal(payload.command,'console');assert.ok(nodes.includes(payload.node)&&views.includes(payload.view));count++;cid='mock-'+count;status=202;data={commandId:cid};}
      else if(path.endsWith('/heartbeat'))data={state,expiresAt};
-     else{data={sessionId:sid,state,expiresAt,remainingCommands:24-count};if(state==='ready'){data.consoleNodes=nodes;data.consoleViews=views;}if(cid){data.commandId=cid;data.commandState='completed';data.output=JSON.stringify({type:'kagi-console-view-v1',node:wrong?nodes[6]:payload.node,view:payload.view,data:complete()});}}
+     else{data={sessionId:sid,state,expiresAt,remainingCommands:24-count};if(state==='ready'){data.consoleNodes=nodes;data.consoleViews=views;}if(cid){data.commandId=cid;data.commandState='completed';data.output=JSON.stringify({type:'kagi-console-view-v1',node:wrong?nodes[6]:payload.node,view:payload.view,data:complete()});if(payload.view==='objects')data.output=data.output.replace('"version":1','"version":1798432384285557879');}}
     }
    }
    await r.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
@@ -44,11 +44,12 @@ let pw;try{pw=require('playwright');}catch{pw=require('playwright-core');}
   assert.equal(await panel.getByText('88',{exact:true}).count(),1);assert.equal(await panel.getByText('23 shared commands remaining',{exact:true}).count(),1);
   await page.waitForTimeout(3000);assert.equal(count,1,'no autonomous view polling');
   wrong=true;await panel.getByRole('button',{name:'Performance',exact:true}).click();await panel.getByText(/Read failed; no data displayed/).waitFor();assert.equal(count,2);assert.equal(await panel.locator('.pt-node-data').innerText(),'');
+  wrong=false;await panel.getByRole('button',{name:'Objects',exact:true}).click();await panel.getByText('demo-host-3 / Objects • Last completed native read',{exact:true}).waitFor();assert.equal(count,3);assert.equal(await panel.getByText('1798432384285557879',{exact:true}).count(),1);assert.equal(await panel.getByText('21 shared commands remaining',{exact:true}).count(),1);
   for(const link of await panel.getByRole('link').all())assert.match(await link.getAttribute('href'),/^#kagi-node-demo-host-[1-7]$/);
   assert.equal((await page.locator('body').innerText()).includes(token),false);assert.equal(page.url().includes(token),false);
   await page.getByRole('button',{name:'Stop Zsh'}).click();await panel.waitFor({state:'detached'});
   await page.waitForFunction(()=>!document.querySelector('.pt-node-console'));
   for(let i=0;i<30&&!closed;i++)await page.waitForTimeout(100);assert.equal(closed,true,'stop requests session close');assert.deepEqual(errors,[]);
-  console.log('Mock API only: seven READY links, actual native shell start bridge, one scoped read, manual refresh, wrong node rejection, stop and no token leakage.');
+  console.log('Mock API only: seven READY links, actual native shell start bridge, one scoped read, manual refresh, wrong node rejection, exact uint64 object version display, stop and no token leakage.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

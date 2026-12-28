@@ -410,7 +410,7 @@ const consoleEnvelope=(view,data=nativeViews[view],node='demo-host-1')=>JSON.str
 test('native node view schemas are exact, bounded, fixed and session scoped',()=>{
  assert.equal(consoleCapability(consoleCap('session1'),'session1'),true);
  for(const data of [consoleCap('session2'),{}, {...consoleCap('session1'),state:'starting'}, {...consoleCap('session1'),consoleNodes:['demo-host-1']}, {...consoleCap('session1'),consoleViews:['summary','admin']}])assert.equal(consoleCapability(data,'session1'),false);
- for(const view of CONSOLE_VIEWS){const expected={node:'demo-host-1',view};assert.deepEqual(consoleResult(consoleEnvelope(view),expected,'secret'),JSON.parse(consoleEnvelope(view)));assert.equal(consoleResult(consoleEnvelope(view),{...expected,node:'demo-host-2'},'secret'),null);assert.equal(consoleResult(consoleEnvelope(view,{...nativeViews[view],unknown:'x'}),expected,'secret'),null);}
+ for(const view of CONSOLE_VIEWS){const expected={node:'demo-host-1',view};const normalized=JSON.parse(consoleEnvelope(view));if(view==='objects')normalized.data.objects[0].version='1';assert.deepEqual(consoleResult(consoleEnvelope(view),expected,'secret'),normalized);assert.equal(consoleResult(consoleEnvelope(view),{...expected,node:'demo-host-2'},'secret'),null);assert.equal(consoleResult(consoleEnvelope(view,{...nativeViews[view],unknown:'x'}),expected,'secret'),null);}
  const expected={node:'demo-host-1',view:'summary'};
  for(const raw of ['{','x'.repeat(4097),consoleEnvelope('summary',{...nativeViews.summary,local:{...nodeRow,id:'demo-host-2'}}),consoleEnvelope('summary',{...nativeViews.summary,nodes:[nodeRow,nodeRow]}),consoleEnvelope('summary',{...nativeViews.summary,metrics:{...metric,readIops:-1}}),consoleEnvelope('summary',{...nativeViews.summary,local:{...nodeRow,site:'<> unsafe'}})])assert.equal(consoleResult(raw,expected,'secret'),null);
  assert.equal(consoleResult(consoleEnvelope('summary'),expected,'site1'),null);
@@ -473,7 +473,10 @@ test('node viewer renderer uses bounded text-only controls, disables during read
  assert.ok(panel.all().some(e=>e.textContent==='Not reported'));assert.ok(panel.all().some(e=>e.textContent==='No entries observed.'));assert.ok(panel.all().some(e=>e.textContent==='1'));assert.ok(panel.all().some(e=>e.textContent==='commit Index'));
  state={...state,remaining:23,busy:false};v.renderState(state);assert.ok(controls.every(x=>!x.disabled));controls[2].click();await Promise.resolve();assert.equal(requests.at(-1)[1],'telemetry');
  v.renderResult({generation:1,consoleFailure:{node:'demo-host-3',view:'telemetry'}});assert.match(panel.querySelector('.pt-node-status').textContent,/Read failed/);assert.equal(panel.querySelector('.pt-node-data').children.length,0);
- state={...state,remaining:0};v.renderState(state);assert.ok(controls.every(x=>x.disabled));links[1].click();assert.equal(requests.length,2);
+ controls[3].click();await Promise.resolve();assert.equal(requests.at(-1)[1],'objects');
+ const exact=consoleResult(consoleEnvelope('objects',nativeViews.objects,'demo-host-3').replace('"version":1','"version":1798432384285557879'),{node:'demo-host-3',view:'objects'},'secret');
+ v.renderResult({generation:1,consoleResult:exact});assert.ok(panel.all().some(e=>e.textContent==='1798432384285557879'));
+ state={...state,remaining:0};v.renderState(state);assert.ok(controls.every(x=>x.disabled));links[1].click();assert.equal(requests.length,3);
  v.renderState(null);assert.equal(panel.isConnected,false);state={generation:2,remaining:24,busy:false};v.renderState(state);assert.equal(log.children.length,2);assert.equal(log.children[1].isConnected,true);
 });
 
@@ -483,4 +486,36 @@ test('native MOTD links are exact fixed destinations, never arbitrary guest OSC 
   assert.ok(nativeMotdLink('Public key: https://www.ckcameron.net/assets/ck-cameron-public.asc | Discord: ckcameron'));
   assert.ok(nativeMotdLink('Public key: https://www.ckcameron.net/assets/ck-cameron-public.asc | Discord: ck'));
   for(const line of ['GitHub: https://github.com/ckcameron.evil.test','GitHub: javascript:alert(1)','GitHub: https://github.com/ckcameron extra','https://github.com/ckcameron'])assert.equal(nativeMotdLink(line),null);
+});
+
+
+test('object version is exact uint64 text before JSON parsing, including legacy native integer and future strings',()=>{
+ const expected={node:'demo-host-1',view:'objects'},raw=consoleEnvelope('objects');
+ const withVersion=token=>raw.replace('"version":1','"version":'+token);
+ for(const digits of ['0','1','9007199254740991','9007199254740992','1798432384285557879','18446744073709551615']){
+  for(const token of [digits,JSON.stringify(digits)]){
+   const parsed=consoleResult(withVersion(token),expected,'secret');assert.equal(parsed.data.objects[0].version,digits);assert.equal(typeof parsed.data.objects[0].version,'string');
+  }
+ }
+ assert.equal(consoleResult(withVersion('null'),expected,'secret').data.objects[0].version,null);
+ // The native object key may itself mention version; lexical conversion applies
+ // only to the real version property, never to string data or nested fields.
+ assert.equal(consoleResult(withVersion('1798432384285557879').replace('demo/hello','demo/version'),expected,'secret').data.objects[0].key,'demo/version');
+ for(const token of ['18446744073709551616','123456789012345678901','-1','-0','01','1.0','1e2','true','{}','[]','"01"','"1.0"','"-1"','"18446744073709551616"','"\\u0031"','""','"1e2"','nullnull','1x'])assert.equal(consoleResult(withVersion(token),expected,'secret'),null,token);
+ for(const bad of [
+  raw.replace('"version":1','"version":1,"version":2'),
+  raw.replace('"version":1','"version":1,"\\u0076ersion":2'),
+  raw.replace('"version":1','"\\u0076ersion":1'),
+  raw.replace('"version":1','"version":1,"extra\\"version":2'),
+  raw.replace('"version":1','"version":1,"hidden":{"version":2}'),
+  raw.replace('"version":1','"version":"\\"version\\":1798432384285557879"'),
+  raw.replace('"data":','"data":{},"data":'),
+  raw.replace('"objects":[','"objects":[],"objects":['),
+  raw.replace('demo/hello','demo/hello\\"version'),
+  raw.replace('"version":1','"version":1,'),raw+'x',raw.slice(0,-1),raw.replace('"version":1','"version":"unterminated')
+ ])assert.equal(consoleResult(bad,expected,'secret'),null,bad);
+ // Whitespace is JSON grammar, but noncanonical version forms are not allowed.
+ assert.equal(consoleResult(withVersion('1798432384285557879  \n'),expected,'secret').data.objects[0].version,'1798432384285557879');
+ assert.equal(consoleResult(withVersion('1798432384285557879'),expected,'1798432384285557879'),null);
+ assert.equal(consoleResult(raw.replace('demo/hello','demo/se\\u0063ret'),expected,'secret'),null);
 });
