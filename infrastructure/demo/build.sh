@@ -66,7 +66,7 @@ stage "Build real portable Kagi release (Bookworm LTS; CPU-only, no GPU SDKs)"
 docker build --platform linux/amd64 --build-arg KAGI_BUILD_PROFILE=portable \
   -f "$bookworm_dockerfile" -t "kagi-visitor-base:$revision" "$tmp/kagi"
 mkdir "$tmp/context"
-cp Dockerfile protocol.py broker.py runtime.py worker.py https_import.py python-wheels.lock sdk-smoke.py "$tmp/context/"
+cp Dockerfile protocol.py broker.py runtime.py worker.py https_import.py console_view.py python-wheels.lock sdk-smoke.py "$tmp/context/"
 cp "$tmp/kagi/scripts/kagi-demo" "$tmp/context/upstream-kagi-demo"
 cp "$tmp/kagi/deploy/demo/topology.json" "$tmp/context/"
 stage "Build visitor worker and generate validated seven-node placement plan"

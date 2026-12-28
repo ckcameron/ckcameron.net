@@ -60,9 +60,10 @@ class ProtocolTests(unittest.TestCase):
         for i,h in enumerate(hosts.values()): h["endpoint"]=f"https://127.0.0.1:{17401+i}"
         cfg=native_config(mod,"node1","test","j","h","m",hosts,None)
         self.assertEqual(cfg["listen"],"127.0.0.1:17401")
-        self.assertEqual(cfg["data_root"],"/demo/node1/data")
-        self.assertEqual(cfg["tls"]["ca"],"/demo/node1/pki/ca.pem")
-        self.assertFalse(cfg["web_console"]["enabled"])
+        self.assertEqual(cfg["data_root"],"/opt/kagi-demo/node1/data")
+        self.assertEqual(cfg["tls"]["ca"],"/opt/kagi-demo/node1/pki/ca.pem")
+        self.assertTrue(cfg["web_console"]["enabled"])
+        self.assertEqual(set(cfg["web_console"]["object_unix_identities"]),{"visitor-viewer"})
         self.assertNotIn("s3",cfg)
         self.assertTrue(all(h["endpoint"].startswith("https://127.0.0.1:") for h in cfg["cluster"]["hosts"]))
 
@@ -200,6 +201,32 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(body(self.call(s,method="GET"))["output"],"done")
         self.store.change(self.row(s),{"remainingCommands":0})
         self.assertEqual(self.call(s,"commands",data={"command":"status"})["statusCode"],429)
+    def test_console_command_requires_verified_session_capability_and_shared_budget(self):
+        s=self.start()
+        request={"command":"console","node":CONSOLE_NODES[0],"view":"summary"}
+        self.assertEqual(self.call(s,"commands",data=request)["statusCode"],409)
+        self.ready(s)
+        self.assertEqual(self.call(s,"commands",data=request)["statusCode"],409)
+        self.assertEqual(self.row(s)["remainingCommands"],MAX_COMMANDS)
+        self.store.change(self.row(s),{"consoleNodes":list(CONSOLE_NODES)})
+        committed=body(self.call(s,method="GET"))
+        self.assertEqual(committed["consoleNodes"],list(CONSOLE_NODES))
+        self.assertEqual(committed["consoleViews"],list(CONSOLE_VIEWS))
+        self.assertEqual(self.call(s,"commands",data={**request,"view":"logs"})["statusCode"],400)
+        other=self.start()
+        forged=self.b.action("POST","/api/demo/sessions/"+s["sessionId"]+"/commands",
+                    {**self.headers,"authorization":"Bearer "+other["token"]},request)
+        self.assertEqual(forged["statusCode"],403)
+        self.assertEqual(self.row(s)["remainingCommands"],MAX_COMMANDS)
+        self.assertEqual(self.call(s,"commands",data=request)["statusCode"],202)
+        self.assertEqual(self.row(s)["remainingCommands"],MAX_COMMANDS-1)
+        self.assertEqual(self.call(s,"commands",data=request)["statusCode"],409)
+        self.store.change(self.row(s),{"commandState":"completed","remainingCommands":0})
+        self.assertEqual(self.call(s,"commands",data=request)["statusCode"],429)
+        self.assertEqual(self.call(s,"close")["statusCode"],202)
+        self.assertNotIn("consoleNodes",body(self.call(s,method="GET")))
+        self.assertEqual(self.call(s,"commands",data=request)["statusCode"],410)
+
     def test_heartbeat_hard_expiry_and_close_beacon(self):
         s=self.start(); self.ready(s)
         self.assertEqual(s["expiresAt"]-self.now,1800)
@@ -295,6 +322,7 @@ class BackendTests(unittest.TestCase):
         s=self.start()
         calls=[]
         class FakeRuntime:
+            console_nodes=list(CONSOLE_NODES)
             def start(self,notice):
                 for stage in STARTUP_STAGES[2:-1]: notice(stage)
                 notice("object-smoke-verified")
@@ -308,6 +336,7 @@ class BackendTests(unittest.TestCase):
             deadline=time.monotonic()+5
             while self.row(s)["state"]!="ready" and time.monotonic()<deadline: time.sleep(.05)
             self.assertEqual(self.row(s)["state"],"ready")
+            self.assertEqual(body(self.call(s,method="GET"))["consoleNodes"],list(CONSOLE_NODES))
             self.assertEqual([v["id"] for v in body(self.call(s,method="GET"))["startupStages"]],list(STARTUP_STAGES))
             r=self.call(s,"commands",data={"command":"get","key":"demo/test"})
             self.assertEqual(r["statusCode"],202,r)

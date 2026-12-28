@@ -105,7 +105,7 @@ jobs:
           KAGI_DEMO_SOURCE: ${{ github.workspace }}/upstream-kagi/scripts/kagi-demo
         run: |
           mkdir -p ../../reports-backend
-          coverage run --branch --include='broker.py,worker.py,runtime.py,protocol.py,https_import.py' -m unittest -v test_backend test_https_import
+          coverage run --branch --include='broker.py,worker.py,runtime.py,protocol.py,https_import.py,console_view.py' -m unittest -v test_backend test_https_import test_console_view
           coverage report --fail-under=70 | tee ../../reports-backend/backend.txt
           coverage xml -o ../../reports-backend/backend.xml
           coverage html -d ../../reports-backend/backend-html

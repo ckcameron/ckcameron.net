@@ -9,6 +9,7 @@ import json
 import base64
 import sys
 import os
+import secrets
 from pathlib import Path
 import signal
 import subprocess
@@ -16,10 +17,11 @@ import time
 import urllib.error
 import urllib.parse
 import uuid
-from protocol import command_payload, safe_output, MAX_IMPORT, parse_url
+from protocol import command_payload, safe_output, MAX_IMPORT, parse_url, CONSOLE_NODES
+from console_view import VIEWER, native_get, project
 
 ROOT = Path("/opt/visitor-demo")
-STATE = Path("/demo")
+STATE = Path("/opt/kagi-demo")
 KAGI = "/usr/local/bin/kagi-cluster-host"
 
 def upstream_demo():
@@ -42,10 +44,24 @@ def native_config(demo,node,project,join,join_hash,metadata,hosts,plan,state=STA
         return value
     cfg=paths(cfg)
     cfg["listen"]=hosts[node]["endpoint"].split("https://",1)[1]
-    # Native REST only: no public browser console or S3 listener. The entire
-    # visitor boundary is the broker command allowlist, not raw node APIs.
-    cfg["web_console"]["enabled"]=False
+    # Real viewer console on the private loopback listener only.
+    cfg["web_console"]["enabled"]=True
+    cfg["web_console"]["object_unix_identities"]={VIEWER:{"uid":1000,"gids":[1000]}}
     return cfg
+
+def create_viewer(directory,password):
+    """Install a viewer hash using only an exclusive private password file."""
+    private=directory/"viewer.pass"
+    fd=os.open(private,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+    try:
+        with os.fdopen(fd,"w") as stream:
+            stream.write(password+"\n")
+        subprocess.run([KAGI,"--config",str(directory/"node.yaml"),
+                        "web-user-add",VIEWER,"--role","viewer",
+                        "--password-file",str(private)],check=True,timeout=10,
+                       stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    finally:
+        private.unlink(missing_ok=True)
 
 class NativeRuntime:
     def __init__(self):
@@ -56,7 +72,11 @@ class NativeRuntime:
             raise RuntimeError("Unexpected bundled plan geometry")
         for i,(node,host) in enumerate(self.hosts.items(),1):
             host["endpoint"]=f"https://127.0.0.1:{17400+i}"
+        if [h["id"] for h in self.hosts.values()]!=list(CONSOLE_NODES):
+            raise RuntimeError("Unexpected fixed console node identity")
         self.processes=[]
+        self.viewer_passwords={}
+        self.console_nodes=[]
         self.demo=self.module.Demo(STATE,timeout=55)
         self.demo.plan=self.plan
         self.demo.hosts=self.hosts
@@ -75,6 +95,9 @@ class NativeRuntime:
         join_hash=self.module.read_text(STATE/"join.hash")
         metadata=self.module.read_text(STATE/"metadata.b64")
         notice("identities-created")
+        # Raft forwards viewer reads with authentication on both nodes.
+        # Fresh session-only viewer password, independent salted hashes.
+        password=secrets.token_urlsafe(32)
         for node,host in self.hosts.items():
             directory=STATE/node
             for disk in host["disks"]:
@@ -82,6 +105,8 @@ class NativeRuntime:
             self.module.write_json(directory/"node.yaml",native_config(
                 self.module,node,self.project,join,join_hash,metadata,self.hosts,self.plan))
             (directory/"password").unlink(missing_ok=True)
+            create_viewer(directory,password)
+            self.viewer_passwords[host["id"]]=password
         for name in ("join.b64","join.hash","metadata.b64","password"):
             (STATE/name).unlink(missing_ok=True)
         notice("storage-configured")
@@ -98,6 +123,13 @@ class NativeRuntime:
         notice("quorum-verified")
         self.smoke()
         notice("object-smoke-verified")
+        # Only advertise all seven when actual authenticated HTML responded.
+        try:
+            for ident in CONSOLE_NODES:
+                native_get(ident,self.viewer_passwords[ident],STATE/"ca.pem","probe")
+            self.console_nodes=list(CONSOLE_NODES)
+        except (ValueError, OSError, urllib.error.HTTPError):
+            self.console_nodes=[]
         return self.status()
 
     def ensure_live(self):
@@ -154,6 +186,12 @@ class NativeRuntime:
         name=body["command"]
         if name=="status": return self.status()
         if name=="smoke": return self.smoke()
+        if name=="console":
+            self.ensure_live()
+            node,view=body["node"],body["view"]
+            if node not in self.console_nodes:
+                raise ValueError("Native console unavailable")
+            return project(node,view,native_get(node,self.viewer_passwords[node],STATE/"ca.pem",view))
         path="/v1/object/"+urllib.parse.quote(body["key"],safe="/")
         # User values are bytes in an HTTP body, never paths/headers/commands.
         if name in {"put","import"}:
@@ -185,6 +223,8 @@ class NativeRuntime:
                            "fragments":len(result["chunks"])},indent=2)
 
     def close(self):
+        self.console_nodes=[]
+        self.viewer_passwords.clear()
         for proc in self.processes:
             if proc.poll() is None:
                 try: os.killpg(proc.pid,signal.SIGTERM)
