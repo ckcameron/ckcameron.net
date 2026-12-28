@@ -10,7 +10,7 @@ class DeliveryTests(unittest.TestCase):
         workflow=(ROOT/'.github/workflows/check.yml').read_text()
         before,deploy=workflow.split('  deploy:',1)
         self.assertNotIn('id-token: write',before)
-        for value in ("needs: [check, backend, browser]", "refs/heads/main",
+        for value in ("needs: [check, backend, browser, webkit]", "refs/heads/main",
                       "github.event_name != 'pull_request'", "PORTFOLIO_DEPLOY_ENABLED",
                       "id-token: write", "995122970269:role/ckcameron-portfolio-github-deploy"):
             self.assertIn(value,deploy)

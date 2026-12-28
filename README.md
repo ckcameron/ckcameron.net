@@ -92,3 +92,5 @@ The CK Cameron landing face is now the genuine Zsh terminal. Native startup outp
 ### Development in the local browser guest
 
 `cd /srv/Development` prints engineering interests, GitHub and featured Kagi demo help. The Repositories directory contains real aliases to six pinned public worktrees, with descriptive Project guides and CommonWealth Collective external-only. Diagrams and Templates hold per-project explanatory diagrams, source-backed documentation and links to shipped modules/scripts; sparse omissions and external-only resources are labeled. The native mandoc tool displays actual upstream Kagi manuals using `man kagi-config`, `man kagi-run` and the portfolio's `man kagi` and `man kagi-demo`. `kagi-demo up`, `kagi-demo status`, and `kagi-demo down` are a fixed-action launcher under `/opt/kagi`; the browser mediates separately hosted remote operations and requires confirmation. It does not run a storage daemon or expose credentials in the offline guest.
+
+Safari/WebKit worker startup policy and the real WebKit regression are documented in [WebKit compatibility](docs/webkit-compatibility.md).

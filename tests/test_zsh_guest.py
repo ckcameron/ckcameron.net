@@ -116,7 +116,10 @@ class GuestTests(unittest.TestCase):
  def test_worker_only_csp(self):
   s=(ROOT/"infrastructure/site.yaml").read_text();v=re.findall(r'ContentSecurityPolicy: "([^"]+)"',s)
   self.assertEqual(len(v),2);self.assertIn("worker-src 'self'",v[0]);self.assertNotIn("wasm-unsafe-eval",v[0]);self.assertNotIn("blob:",v[0])
-  self.assertIn("script-src 'self' 'wasm-unsafe-eval'",v[1]);self.assertIn("worker-src blob:",v[1]);self.assertNotIn("'unsafe-eval'",v[1]);self.assertIn("PathPattern: /assets/zsh/worker.js",s)
+  self.assertIn("script-src 'self' 'wasm-unsafe-eval'",v[1]);self.assertIn("worker-src 'self' blob:",v[1]);self.assertNotIn("'unsafe-eval'",v[1]);self.assertIn("PathPattern: /assets/zsh/worker.js",s)
+  self.assertEqual(next(x.strip() for x in v[1].split(";") if x.strip().startswith("worker-src")), "worker-src 'self' blob:")
+  self.assertEqual(next(x.strip() for x in v[0].split(";") if x.strip().startswith("worker-src")), "worker-src 'self'")
+  self.assertIn("template_body = file(\"${path.module}/../site.yaml\")",(ROOT/"infrastructure/terraform/main.tf").read_text())
  def test_isolated_guest(self):
   s=(ASSETS/"worker.js").read_text();self.assertIn("net_device:{type:'none'}",s);self.assertNotIn("network_relay_url:",s);self.assertNotIn("filesystem:",s)
   self.assertIn("memory_size:256*1024*1024",s);self.assertIn("MAX_OUTPUT=512*1024",s);self.assertIn("su -s /bin/zsh guest",(ROOT/"scripts/zsh/init.sh").read_text())

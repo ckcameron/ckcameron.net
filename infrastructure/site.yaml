@@ -123,14 +123,14 @@ Resources:
     Type: AWS::CloudFront::ResponseHeadersPolicy
     Metadata:
       com.aws.cloudformation.Context:
-        why: Permit WebAssembly JIT and v86 internal scheduling worker for the one dedicated offline VM worker script, without relaxing document script policy.
+        why: Permit WebAssembly JIT, WebKit same-origin static module imports, and v86 blob scheduling for the one dedicated offline VM worker script, without relaxing document script policy.
         must: Apply only to /assets/zsh/worker.js; never allow general unsafe-eval or external script/network origins.
     Properties:
       ResponseHeadersPolicyConfig:
         Name: !Sub '${AWS::StackName}-guest-worker'
         SecurityHeadersConfig:
           ContentSecurityPolicy:
-            ContentSecurityPolicy: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none';"
+            ContentSecurityPolicy: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none';"
             Override: true
           ContentTypeOptions: {Override: true}
           FrameOptions: {FrameOption: DENY, Override: true}
