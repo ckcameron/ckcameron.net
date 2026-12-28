@@ -7,7 +7,7 @@
   "github": "https://github.com/ckcameron",
   "linkedin": "https://www.linkedin.com/in/ckcameron",
   "substack": "https://substack.com/@ckcameron",
-  "patreon": null,
+  "patreon": "https://patreon.com/CKCameron",
   "discord": null,
   "career": [
     {
@@ -1406,5 +1406,11 @@
   ],
   "education_perspective": "My education in the social sciences gives me a distinctive perspective as an engineer. Sociology taught me to understand how institutions work, navigate interpersonal and organizational dynamics, and recognize the forces shaping how groups make decisions. These skills have been the bedrock of my engineering leadership. I approach problems a little differently from many engineers, which helps me turn the highly technical into the understandable, collaborate across functions, facilitate between stakeholders and connect engineering decisions to the needs of the wider organization.",
   "learning_philosophy": "Practicality and endless curiosity shape how I learn. Mentorship has been a constant throughout my career: I encourage people in their strengths, explore new technologies and skills alongside them, and learn from their perspectives. I see my colleagues as friends and teachers as well as collaborators. I am fortunate to have learned from some extraordinary minds in the industry, and I try to pass on that spirit of shared discovery.",
-  "management_philosophy": "I believe professionals do their best work when they have the space and authority to use their strengths. As a manager, I strive to help each person discover what drives them and make that the biggest component of their role. I believe in a flat organizational structure where all stakeholders can freely voice their ideas and concerns, and where people are invested in the organization’s success because the organization invests in them."
+  "management_philosophy": "I believe professionals do their best work when they have the space and authority to use their strengths. As a manager, I strive to help each person discover what drives them and make that the biggest component of their role. I believe in a flat organizational structure where all stakeholders can freely voice their ideas and concerns, and where people are invested in the organization’s success because the organization invests in them.",
+  "pronouns": "he/him/his",
+  "public_phone": "+1(213)875-1186",
+  "public_phone_uri": "tel:+12138751186",
+  "public_identity_roles": "Owner @ CK Cameron Media, LLC | Founder @ CommonWealth Collective LA | Enterprise Systems Architect | Engineering Leader",
+  "discord_handle": "ckcameron",
+  "social_profile_source": "https://api.github.com/users/ckcameron/social_accounts"
 }

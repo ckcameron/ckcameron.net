@@ -3,7 +3,7 @@
 from pathlib import Path
 from datetime import datetime
 from html import escape
-import json
+import json,sys
 from architecture import views
 ROOT=Path(__file__).resolve().parents[1]
 SITE=ROOT/"site"
@@ -55,19 +55,20 @@ def heading(name,cmd=""):
 def bullets(lines):return '<ul>'+''.join(f'<li>{e(x)}</li>' for x in lines)+'</ul>'
 def card(title,body,extra=""):return f'<article class="card"><h3>{e(title)}</h3><p>{e(body)}</p>{extra}</article>'
 # Generate a complete navigable cube for every public deep link. The visitor's
-# guest exists exactly once per document, on the dedicated Terminal face. JS can load an
+# guest exists exactly once per document, on the primary CK Cameron face. JS can load an
 # internal detail into its correct face without navigating away from that VM.
 PAGE_CONTENTS={}
 CUBE_FACES=[
-    ("profile","right","CK Cameron","01 / PROFILE.JSON"),
+    ("profile","front","CK Cameron","01 / ZSH PROFILE"),
     ("software","back","Development","02 / SOURCE"),
     ("career","left","Career","03 / EXPERIENCE"),
     ("community","bottom","Activism","04 / VOLUNTEERING"),
     ("personal","top","Personal","05 / INTERESTS"),
-    ("home","front","Terminal","06 / ZSH")
+    ("home","right","Services Offered","06 / CONSULTING")
 ]
 def face_for_page(fname):
-    if fname=="terminal.html":return "home"
+    if fname in {"index.html","terminal.html","profile.html","blog.html"}:return "profile"
+    if fname=="services.html":return "home"
     if fname in {"index.html","calendar.html","privacy.html"}:return "profile"
     if fname=="about.html":return "personal"
     if fname in {"advocacy.html","commonwealth.html"}:return "community"
@@ -75,12 +76,21 @@ def face_for_page(fname):
     return "career"
 def render(fname,title,active,content):
     PAGE_CONTENTS[fname]=(title,active,content)
+def nav_subpages(key):
+    return {
+        "profile":[("profile.html#profile-connect","Contact & social links"),("profile.html#profile-portrait","Profile & original portrait"),("profile.html#profile-activity","Recent Activity"),("profile.html#profile-calendar","Calendar"),("blog.html","Blog"),("about.html#contact-key","OpenPGP public key")],
+        "software":[("software.html#development-activity","Latest GitHub activity"),("software.html#repositories","Repositories"),*[(f"software-{x['id']}.html",x['name']) for x in P["projects"]],("software.html#infrastructure-templates","Infrastructure templates & scripting"),("architecture.html","Architecture diagrams")],
+        "career":[("career.html#resume-downloads","Tailored resumes"),("career.html#professional-experience","Professional experience"),*[(f"career-{x['id']}.html",x['company']) for x in P["career"]],("leadership.html","Leadership & professional strengths"),("achievements.html","Major accomplishments"),("education.html","Education"),("skills.html","Technologies & skills")],
+        "community":[("commonwealth.html","CommonWealth Collective"),*[(f"advocacy.html#{x['id']}",x['name']) for x in P["advocacy"] if x['id']!="commonwealth"]],
+        "personal":[("about.html#interests","Interests & hobbies"),("about.html#household","Cats & photographs"),("about.html#values","Values & worldview"),("about.html#connect","Connect"),("about.html#contact-key","Public key")],
+        "home":[("services.html#service-engineering-consultation","Engineering consultation"),("services.html#service-enterprise-cloud-architecture","Enterprise cloud architecture"),("services.html#service-custom-software-development","Custom software development"),("services.html#service-systems-migrations","Systems migrations"),("services.html#service-engineering-leadership-consulting","Engineering leadership consulting"),("services.html#service-contact","Discuss a project")]
+    }[key]
 def cube_hub(fname,overview):
     face_key=face_for_page(fname)
-    is_detail=fname not in {"index.html","terminal.html","about.html","career.html","software.html","advocacy.html"}
+    is_detail=fname not in {"index.html","terminal.html","about.html","career.html","software.html","advocacy.html","services.html"}
     detail=PAGE_CONTENTS[fname][2] if is_detail else ""
     faces=[];controls=[]
-    fallback={"home":"terminal.html","profile":"index.html","software":"software.html","career":"career.html","personal":"about.html","community":"advocacy.html"}
+    fallback={"home":"services.html","profile":"index.html","software":"software.html","career":"career.html","personal":"about.html","community":"advocacy.html"}
     for key,position,title,label in CUBE_FACES:
         selected=key==face_key
         detail_selected=selected and is_detail
@@ -88,51 +98,70 @@ def cube_hub(fname,overview):
         detail_attr="" if detail_selected else " hidden"
         overview_attr=" hidden" if detail_selected else ""
         faces.append(f'<section class="cube-face" id="cube-face-{key}" data-face="{key}" data-position="{position}" aria-label="{e(title)} face"><header class="cube-face-heading"><span class="cube-face-kicker">{e(label)}</span><span class="cube-face-label">{e(title)}</span><a class="cube-back" href="index.html#face={key}" data-face-target="{key}"{detail_attr}>‹ Face overview</a></header><div class="cube-face-body" tabindex="0" aria-label="{e(title)} content"><div class="cube-overview"{overview_attr}>{overview[key]}</div><div class="cube-detail" data-page="{e(fname) if detail_selected else ""}"{detail_attr}>{detail_content}</div></div></section>')
-        controls.append(f'<a class="cube-select" href="{fallback[key]}" data-face-target="{key}" aria-controls="cube-face-{key}" aria-current="{str(selected).lower()}">{e(title)}</a>')
-    return '<section class="cube-hub" aria-label="Portfolio navigation cube"><nav class="cube-controls" aria-label="Choose a cube face">'+''.join(controls)+'</nav><nav class="cube-subtabs" aria-label="Additional sections">'+link("commonwealth.html","CommonWealth Collective","cube-subtab")+link("services.html","Services Offered","cube-subtab")+'</nav><div class="cube-scene"><div class="cube-ambient" aria-hidden="true"></div><div class="cube-object" id="portfolio-cube" data-active-face="'+face_key+'">'+''.join(faces)+'</div></div><p class="cube-status" id="cube-status" aria-live="polite">Face '+str([f[0] for f in CUBE_FACES].index(face_key)+1).zfill(2)+' / 06</p></section>'
+        sub=''.join(link(href,text) for href,text in nav_subpages(key))
+        controls.append(f'<div class="cube-nav-item"><a class="cube-select" href="{fallback[key]}" data-face-target="{key}" aria-controls="cube-face-{key}" aria-current="{str(selected).lower()}">{e(title)}</a><button type="button" class="cube-menu-toggle" aria-label="Show {e(title)} pages" aria-controls="nav-menu-{key}" aria-expanded="false">▾</button><div class="cube-dropdown" id="nav-menu-{key}" hidden>{sub}</div></div>')
+    return '<section class="cube-hub" aria-label="Portfolio navigation cube"><nav class="cube-controls" aria-label="Choose a cube face">'+''.join(controls)+'</nav><aside id="site-map-drawer" class="site-map-drawer" aria-label="Site map and guest files" hidden><header><h2>Site map / guest files</h2><button id="site-map-close" type="button" aria-label="Close site map">×</button></header><p>Read-only view of the shipped guest snapshot, not live edits. Hidden metadata and other system files are omitted. Expand folders to see shipped files. Copy a directory command for the native terminal.</p><div id="site-map-tree"></div><p id="site-map-feedback" role="status"></p></aside><div class="cube-scene"><div class="cube-ambient" aria-hidden="true"></div><div class="cube-object" id="portfolio-cube" data-active-face="'+face_key+'">'+''.join(faces)+'</div></div><p class="cube-status" id="cube-status" aria-live="polite">Face '+str([f[0] for f in CUBE_FACES].index(face_key)+1).zfill(2)+' / 06</p></section>'
 def render_document(fname,overview):
     title=PAGE_CONTENTS[fname][0]
     page_title="CK Cameron Media, LLC" if fname=="index.html" else "CK Cameron Media, LLC | "+title
     logo=img("assets/brands/ck-cameron-media-horizontal-outline.png","CK Cameron Media, LLC","company-logo")
     ascii_mark=e((SITE/"assets/brands/interrobang-ascii.txt").read_text())
     head=f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><meta name="theme-color" content="#030509"><meta name="description" content="CK Cameron Media, LLC — engineering leadership, distributed systems, software and community work."><title>{e(page_title)}</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/terminal.css"><link rel="stylesheet" href="assets/cyber.css"><link rel="stylesheet" href="assets/hud.css"><link rel="stylesheet" href="assets/cube.css"><script defer src="assets/app.js"></script><script defer src="assets/ascii-shader.js"></script><script defer src="assets/terminal.js"></script><script defer src="assets/cube.js"></script></head>
-<body class="cube-site {'home-page' if fname=='index.html' else 'subpage'}"><canvas id="ascii-field" aria-hidden="true"></canvas><pre class="brand-ascii" aria-hidden="true">{ascii_mark}</pre><a class="skip" href="#main">Skip to content</a><header class="company-header"><a class="company-brand" href="index.html" data-face-target="profile">{logo}</a></header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><meta name="theme-color" content="#030509"><meta name="description" content="CK Cameron Media, LLC — engineering leadership, distributed systems, software and community work."><title>{e(page_title)}</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/terminal.css"><link rel="stylesheet" href="assets/cyber.css"><link rel="stylesheet" href="assets/hud.css"><link rel="stylesheet" href="assets/cube.css"><script defer src="assets/app.js"></script><script defer src="assets/ascii-shader.js"></script><script defer src="assets/terminal.js"></script><script defer src="assets/cube.js"></script><script defer src="assets/site-map.js"></script><script defer src="assets/public-calendar.js"></script></head>
+<body class="cube-site {'home-page' if fname=='index.html' else 'subpage'}"><canvas id="ascii-field" aria-hidden="true"></canvas><pre class="brand-ascii" aria-hidden="true">{ascii_mark}</pre><a class="skip" href="#main">Skip to content</a><header class="company-header"><button id="site-map-toggle" class="site-map-toggle" aria-label="Site map / guest files" aria-controls="site-map-drawer" aria-expanded="false" type="button">☰ Site map</button><a class="company-brand" href="index.html" data-face-target="profile">{logo}</a></header>
 <main id="main" class="shell cube-main" tabindex="-1">{cube_hub(fname,overview)}</main>
-<footer class="footer"><div class="shell"><span>{link("mailto:"+P["email"],P["email"],"teal")} · Original work © 2026 CK Cameron Media, LLC · All rights reserved.</span><span>{link("index.html#profile-connect","Connect")} · {link("privacy.html","Privacy & attribution")} · {link(P["github"],"GitHub ↗")}</span></div></footer></body></html>'''
+<footer class="footer"><div class="shell"><span>{link("mailto:"+P["email"],P["email"],"teal")} · Original work © 2026 CK Cameron Media, LLC · All rights reserved.</span><span>{link("profile.html#profile-connect","Connect")} · {link("privacy.html","Privacy & attribution")} · {link(P["github"],"GitHub ↗")}</span></div></footer></body></html>'''
     (SITE/fname).write_text(head)
 def fdate(value):
     try:return datetime.fromisoformat(value).strftime("%d %b %Y")
     except (ValueError,TypeError):return ""
-def activity(sources,stream_id,title):
+def activity(sources,stream_id,title,scroll=False):
     """Render a public-only source subset; each filter owns its own panel."""
-    items=[item for item in A.get("entries",[]) if item["source"] in sources][:14]
+    pool=[item for item in A.get("entries",[]) if item["source"] in sources]
+    if len(sources)>1:
+        counts={source:0 for source in sources};items=[]
+        for item in pool:
+            source=item["source"]
+            if counts[source]<5:items.append(item);counts[source]+=1
+    else:items=pool[:14]
     rows=[]
     for item in items:
         source=item["source"]
-        rows.append(f'<article class="feed-row" data-source="{e(source)}"><div><span class="source-badge" data-source="{e(source)}">{e(source)}</span><div class="date">{e(fdate(item["date"]))}</div></div><div>{link(item["url"],item["title"])}<p>{e(item["detail"])}</p></div></article>')
+        rows.append(f'<article class="feed-row" data-source="{e(source)}" data-date="{e(item["date"][:10])}"><div><span class="source-badge" data-source="{e(source)}">{e(source)}</span><div class="date">{e(fdate(item["date"]))}</div></div><div>{link(item["url"],item["title"])}<p>{e(item["detail"])}</p></div></article>')
     statuses=''.join(f'<li><span>{e(k)}</span><span>{e(v)}</span></li>' for k,v in A.get("statuses",{}).items() if k in sources)
     filter_id=stream_id+"-filter"
     filters=(f'<label class="meta" for="{filter_id}">Source <select class="filter" id="{filter_id}" data-feed-filter><option value="all">All sources</option>'+''.join(f'<option>{e(x)}</option>' for x in sources)+'</select></label>') if len(sources)>1 else ''
     empty='empty hidden' if rows else 'empty'
-    return f'<section class="card activity-stream" data-activity-stream="{e(stream_id)}"><div class="activity-head"><h3>{e(title)}</h3>{filters}</div><p class="meta" data-feed-count>{len(items)} updates shown</p>'+''.join(rows)+f'<p data-feed-empty class="{empty}">No public entries from this source in the latest snapshot.</p><p class="footnote">Last checked: '+e(fdate(A.get("checked_at")) or 'Not yet checked')+'. Public sources only.</p><ul class="status-list">'+statuses+'</ul></section>'
-def calendar():
+    body=''.join(rows)+f'<p data-feed-empty class="{empty}">No public entries from this source in the latest snapshot.</p>'
+    if scroll:body='<div class="dated-scroll" tabindex="0" aria-label="Scrollable public activity output">'+body+'</div>'
+    return f'<section class="card activity-stream" data-activity-stream="{e(stream_id)}"><div class="activity-head"><h3>{e(title)}</h3>{filters}</div><p class="meta" data-feed-count>{len(items)} updates shown</p>'+body+f'<p class="footnote">Last checked: '+e(fdate(A.get("checked_at")) or 'Not yet checked')+'. Public sources only.</p><ul class="status-list">'+statuses+'</ul></section>'
+def calendar(scroll=False):
     rows=[]
     for item in A.get("events",[]):
         if item.get("source") != "Public calendar":continue
-        rows.append(f'<div class="feed-row"><div class="date">{e(fdate(item["date"]))}</div><div>{link(item["url"],item["title"])}<p>Personal public calendar</p></div></div>')
+        rows.append(f'<div class="feed-row" data-date="{e(item["date"][:10])}"><div class="date">{e(fdate(item["date"]))}</div><div>{link(item["url"],item["title"])}<p>Personal public calendar</p></div></div>')
     status=A.get("statuses",{}).get("Public calendar","not configured · personal public calendar only")
-    return '<section class="card"><h2>Upcoming personal public events</h2><p class="meta">'+e(status)+'</p>'+(''.join(rows) or '<div class="empty">No verified upcoming personal public events are published in the current snapshot.</div>')+'<p class="footnote">Only deliberately published personal events appear here. Private calendar entries and organizational calendars are excluded.</p></section>'
-terminal='<section id="portfolio-terminal" class="portfolio-terminal" data-kagi-api="/api/demo"><noscript>Enable JavaScript to run the real browser-local Zsh guest.</noscript></section>'
+    empty='empty hidden' if rows else 'empty'
+    body=''.join(rows)+f'<div class="{empty}" data-calendar-empty>No verified personal public events are published in the current snapshot.</div>'
+    if scroll:body='<div class="dated-scroll" tabindex="0" aria-label="Scrollable personal public calendar output">'+body+'</div>'
+    return '<section class="card public-calendar"><h3>Personal public events</h3><p class="meta">'+e(status)+'</p>'+body+'<p class="footnote">Only deliberately published personal events appear here. Private calendar entries and organizational calendars are excluded.</p></section>'
+SOCIAL_LINKS=[("LinkedIn",P["linkedin"]),("GitHub",P["github"]),("CommonWealth Collective","https://commonwealthcollective.website/"),("Substack",P["substack"]),("Patreon",P["patreon"])]
+identity_social='<div class="identity-social" aria-label="Public profiles">'+''.join(link(url,label,"button") for label,url in SOCIAL_LINKS if url)+'</div>'
+identity_text=f'<div class="identity-text"><h2>{e(P["name"])} ({e(P["pronouns"])})</h2><p class="identity-contact">{link("mailto:"+P["email"],P["email"])} | {link(P["public_phone_uri"],P["public_phone"])}</p><p class="identity-location">Los Angeles, California</p><p class="identity-roles">{e(P["public_identity_roles"])}</p><p class="identity-key">OpenPGP: {link(P["gpg"]["url"],P["gpg"]["fingerprint"])} <a href="about.html#contact-key">(public key)</a> | Discord: {e(P["discord_handle"])}</p></div>'
+identity_block='<section class="terminal-identity" aria-label="CK Cameron contact and roles"><a class="identity-photo" href="assets/brands/ck.jpg" target="_blank" rel="noopener" aria-label="View original 460 pixel profile portrait">'+img("assets/brands/ck.jpg","CK Cameron")+'</a>'+identity_text+identity_social+'</section>'
+def calendar_workbench():
+    ref=(A.get("checked_at") or "")[:7]
+    return '<section class="calendar-workbench" data-month="'+e(ref)+'"><div class="calendar-output"><section id="profile-activity">'+heading("Recent Activity")+'<p>Aggregated dated public activity from GitHub, LinkedIn and CommonWealth Collective. Source availability is shown below; unavailable sources are not fabricated.</p>'+activity(("GitHub","LinkedIn","CommonWealth"),"profile-activity","Recent public activity",True)+'</section><section id="profile-calendar">'+heading("Calendar")+calendar(True)+'</section></div><aside class="month-calendar card" aria-label="Public month navigator"><h3>Browse by date</h3><div class="month-controls"><button type="button" data-month-prev aria-label="Previous month">‹</button><span data-month-title aria-live="polite"></span><button type="button" data-month-next aria-label="Next month">›</button></div><div class="month-week" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="month-days" data-month-days role="group" aria-label="Select day"></div><button type="button" data-month-all>Show month</button><p data-month-status role="status"></p><p class="footnote">● Public activity · ◆ personal public event. Dates use UTC. No private events.</p></aside></section>'
+terminal=identity_block+'<pre class="terminal-brand-ascii" aria-hidden="true">'+e((SITE/"assets/brands/interrobang-ascii.txt").read_text())+'</pre><section id="portfolio-terminal" class="portfolio-terminal" data-kagi-api="/api/demo"><noscript>Enable JavaScript to run the real browser-local Zsh guest.</noscript></section>'
 render("index.html","CK Cameron","CK Cameron","")
 render("terminal.html","Interactive terminal","Terminal",terminal)
-render("calendar.html","Personal public calendar","Calendar",calendar())
+render("calendar.html","Personal public calendar","Calendar",calendar_workbench())
 site_diagram,kagi_diagram,aws_diagram=views()
 architecture=desc("07 / architecture","Under the hood","Three logical diagrams reveal how the public portfolio, Kagi object store, and the proposed on-demand AWS sandbox work. Motion follows your browser’s reduced-motion preference.")
 architecture+=heading("01 / Portfolio build and delivery")+site_diagram+card("Multi-region static origin, dynamic public data","The build retrieves deliberately public data, generates static HTML, and validates it. CloudFront automatically scales global edge delivery and combines Shield Standard with WAF request filtering and rate limits. The primary private, versioned AES-256 encrypted S3 Standard origin in us-west-2 replicates new object versions asynchronously to us-east-2; CloudFront can fail over static reads to the replica on defined origin errors. Both buckets span at least three AZs. The custom-domain plan supports TLS 1.2 and 1.3; hybrid ML-KEM is available only on compatible TLS 1.3 clients. Live handshake, recovery and SSL Labs checks are required; no verified grade or complete post-quantum claim is made yet.")
 architecture+=heading("02 / Kagi logical storage architecture")+kagi_diagram+card("Object storage and consensus","Kagi's native and S3-compatible surfaces route operations through namespace/metadata consensus and failure-aware placement. Replication or erasure coding distributes data across storage nodes. This is a logical overview, not a performance claim.",buttons([("software-kagi.html","Kagi project"),(P["projects"][0]["url"],"Kagi source ↗")]))
 architecture+=heading("03 / Isolated visitor sandbox (proposed AWS deployment)")+aws_diagram+card("Real Kagi, not remote-shell access","The optional us-west-2 broker starts at most four disposable Fargate sessions, each limited to 30 minutes and a 90-second idle lease, across eligible AZ subnets. Every visitor has a tiny native cluster in one task and strictly allowlisted object commands; individual sessions do not survive task loss. Regional API Gateway, WAF, Lambda and DynamoDB handle request load within hard application session limits. A browser close is best effort; server-side expiration, a separately reserved sweeper and watchdog are authoritative. No visitor data is replicated to the static backup. This architecture has not yet been deployed or verified in the dedicated AWS account.")
-architecture+=heading("04 / Browser-local Zsh guest")+card("Real shell, no remote host access", "The dedicated Terminal face automatically boots a real Zsh 5.9 guest with Oh My Zsh and Powerlevel10k inside your browser. An offline Linux virtual machine runs in a dedicated Web Worker, with 256 MiB RAM, no NIC or host filesystem, bounded output and memory, and no persistent guest state. Fixed portfolio links, hidden cat art, games and explicit Kagi actions are available. Native Kagi uses a separately gated API; the shell remains offline.",buttons([("terminal.html","Try real Zsh →"),("assets/zsh/SOURCES.html","Guest source & licenses ↗")]))
+architecture+=heading("04 / Browser-local Zsh guest")+card("Real shell, no remote host access", "The CK Cameron face automatically boots a real Zsh 5.9 guest with Oh My Zsh and Powerlevel10k inside your browser. An offline Linux virtual machine runs in a dedicated Web Worker, with 256 MiB RAM, no NIC or host filesystem, bounded output and memory, and no persistent guest state. Fixed portfolio links, hidden cat art, games and explicit Kagi actions are available. Native Kagi uses a separately gated API; the shell remains offline.",buttons([("terminal.html","Try real Zsh →"),("assets/zsh/SOURCES.html","Guest source & licenses ↗")]))
 architecture+='<section id="deploy">'+heading("05 / Reproduce the environment")+card("Infrastructure and source bundle","Download the deployable, reviewable code bundle. CloudFormation and Terraform manage the site, while the optional sandbox has its own deployment artifacts. Use your own dedicated AWS account, short-lived credentials and reviewed spending limits. Registrar delegation remains manual: the deployment prints ACM validation CNAMEs and the CloudFront hostname; the optional Route 53 stack stages apex and www aliases plus DNSSEC signing. Route 53 is a staged migration option (*), not proof of active delegation. Static content is replicated and verified before cache invalidation.",buttons([("downloads/portfolio-deployment.zip","Download source and IaC ↓"),("https://github.com/ckcameron/kagi-object-store","Kagi source ↗")]))+'<p class="footnote">The downloadable source contains no cloud credentials, live account IDs, session tokens, visitor uploads or private calendar data. Read the included deployment instructions and review the change set before creating billable resources.</p></section>'
 render("architecture.html","System architecture","Terminal",architecture)
 
@@ -148,7 +177,7 @@ def resume_cards():
         cards.append(card(row["title"],row["summary"],'<p class="meta">PDF · '+str(row["pages"])+' pages · '+str(round(row["size_bytes"]/1024))+' KiB</p>'+button))
     return '<section id="resume-downloads">'+heading("Tailored resumes")+ '<p>Four role-focused versions of my experience. Choose the resume most relevant to your team.</p><div class="grid-2">'+''.join(cards)+'</div></section>'
 career=desc("01 / career","Curriculum vitae","Engineering leadership · Enterprise cloud architecture · Distributed systems. Select any position for responsibilities, results and systems.")
-career+=resume_cards()+'<div class="metrics">'+''.join(f'<div class="metric"><b>{e(years)} years</b><span>{e(label)}</span></div>' for label,years in P["experience_years"])+'</div>'+card("Leadership scope and approach",P["leadership"]["summary"],buttons([("leadership.html","Leadership philosophy")]))+buttons([("leadership.html","Leadership"),("achievements.html","Major accomplishments"),("education.html","Education"),("services.html","Services Offered")])+heading("Professional experience")
+career+=resume_cards()+'<div class="metrics">'+''.join(f'<div class="metric"><b>{e(years)} years</b><span>{e(label)}</span></div>' for label,years in P["experience_years"])+'</div>'+card("Leadership scope and approach",P["leadership"]["summary"],buttons([("leadership.html","Leadership philosophy")]))+buttons([("leadership.html","Leadership"),("achievements.html","Major accomplishments"),("education.html","Education"),("services.html","Services Offered")])+heading("Professional experience").replace('<div class="section-heading">','<div class="section-heading" id="professional-experience">')
 for row in P["career"]:
     career+=f'<article class="card job-card job-stack">{logo_link(row)}<div class="job-content"><p class="job-date">{e(row["dates"])}</p><h3>{e(row["company"])}</h3><b>{e(row["role"])}</b><p>{e(row["summary"])}</p>{link("career-"+row["id"]+".html","View role & accomplishments →","button")}</div></article>'
 career+=heading("Education and languages")+card("Portland State University · BA Sociology","2003–2007 · Professional experience living and working in Japan.",buttons([("education.html","Education details"),("skills.html","Language proficiencies")]))
@@ -161,8 +190,8 @@ for title,summary,deliverables in [
     ("Systems migrations","Plan and carry out modernization and workload migrations.",["Discovery, dependency mapping and target architecture","Migration sequencing, rollback and data-integrity validation","Operational handover and deployment automation"]),
     ("Engineering leadership consulting","Help organizations improve technical leadership and engineering effectiveness.",["Team design, mentoring and manager-of-managers practices","Engineering workflows, quality, CI/CD and customer feedback loops","Roadmaps, technical recruiting strategy and stakeholder alignment"])
 ]:
-    services+=card(title,summary,bullets(deliverables))
-services+=card("Discuss a project","Tell me your goals, constraints, desired outcomes and timeline. Rates and engagement details are agreed after scoping.",buttons([("mailto:"+P["email"],P["email"]),(P["linkedin"],"LinkedIn ↗"),(P["github"],"GitHub ↗")]))
+    services+=card(title,summary,bullets(deliverables)).replace('<article class="card">',f'<article class="card" id="service-{title.lower().replace(" ","-")}">',1)
+services+=card("Discuss a project","Tell me your goals, constraints, desired outcomes and timeline. Rates and engagement details are agreed after scoping.",buttons([("mailto:"+P["email"],P["email"]),(P["linkedin"],"LinkedIn ↗"),(P["github"],"GitHub ↗")])).replace('<article class="card">','<article class="card" id="service-contact">',1)
 render("services.html","Services Offered","Career",services)
 for row in P["career"]:
     content=f'<div class="breadcrumbs">{link("career.html","Career")} / {e(row["company"])}</div>'+desc("Career / "+row["dates"],row["company"],row["role"])+f'<div class="card detail-panel">{logo_link(row)}<p>{e(row["summary"])}</p><div class="detail-block"><h2>Responsibilities</h2>{bullets(row["responsibilities"])}</div><div class="detail-block"><h2>Selected accomplishments</h2>{bullets(row["outcomes"])}</div><div class="detail-block"><h2>Technology & practice</h2>{tags(row["stack"])}</div>{buttons([("career.html","Back to CV"),(row["url"],"Organization ↗")])}</div>'
@@ -181,7 +210,7 @@ def project_flow(row):
 def project_arch(row):
     return '<article class="card"><h3>'+e(row["name"])+'</h3>'+project_flow(row)+'<p>'+e(row["architecture"])+'</p>'+project_resources(row)+'</article>'
 software=desc("02 / development","Development","Public repositories, independent software, research and upstream contributions. Project status and upstream ownership are explicit.")
-software+='<section id="development-activity">'+heading("Latest GitHub activity")+activity(("GitHub",),"github-activity","github.activity")+'</section>'+'<section class="card"><h3>Languages I write in</h3>'+tags(P["programming_languages"])+'</section>'+heading("Repositories")+ '<div class="grid-2">'+''.join(f'<article class="card project-card"><div class="project-id">{e(row["status"])}</div><h3>{e(row["name"])}</h3><p>{e(row["summary"])}</p>{project_stack(row)}{buttons([("software-"+row["id"]+".html","Details →"),(row["url"],"GitHub ↗")])}</article>' for row in P["projects"])+'</div>'
+software+='<section id="development-activity">'+heading("Latest GitHub activity")+activity(("GitHub",),"github-activity","github.activity")+'</section>'+'<section class="card"><h3>Languages I write in</h3>'+tags(P["programming_languages"])+'</section>'+heading("Repositories").replace('<div class="section-heading">','<div class="section-heading" id="repositories">')+ '<div class="grid-2">'+''.join(f'<article class="card project-card"><div class="project-id">{e(row["status"])}</div><h3>{e(row["name"])}</h3><p>{e(row["summary"])}</p>{project_stack(row)}{buttons([("software-"+row["id"]+".html","Details →"),(row["url"],"GitHub ↗")])}</article>' for row in P["projects"])+'</div>'
 software+='<section id="infrastructure-templates">'+heading("Infrastructure templates & scripting")+ '<p>Logical diagrams describe source boundaries or explicitly marked target architectures. Review licenses, prerequisites, security and costs before using a template. Local utilities have install instructions rather than fictitious cloud stacks.</p>'+buttons([("architecture.html","Full portfolio & Kagi architecture"),("architecture.html#deploy","Download portfolio deployment templates")])+''.join(project_arch(row) for row in P["projects"])+'</section>'
 render("software.html","Development","Development",software)
 for row in P["projects"]:
@@ -243,9 +272,10 @@ def interest_links(key,label):
         return f'<a class="interest-link" href="assets/cats/together.jpg">Cat dad<span class="peek" aria-hidden="true">{img("assets/cats/together.jpg","")}<span>Ayka &amp; The Cattywampas</span></span></a>'+''.join(f'<a class="interest-link" href="assets/cats/{slug}-1.jpg">{e(name)}<span class="peek" aria-hidden="true">{img("assets/cats/"+slug+"-2.jpg","")}<span>{e(name)}</span></span></a>' for slug,name in (("ayka","Ayka"),("cattywampas","The Cattywampas")))
     return f'<a class="interest-link" href="assets/interests/{e(key)}.svg">{e(label)}<span class="peek" aria-hidden="true">{img("assets/interests/"+key+".svg","")}<span>{e(label)}</span></span></a>'
 about+='<section class="card" id="interests"><p>Outside of engineering, I’m a '+e("cat dad")+' (Ayka and The Cattywampas), with a lifelong love of music, plants, practical craft, being outdoors and pushing back against the unjust. These links open my cats’ photos and original illustrations of other interests; hover, keyboard-focus or tap to preview each picture.</p><div class="interest-grid">'+''.join(interest_links(key,label) for key,label in P["interests"])+'</div></section>'
+about+='<section class="card personal-gallery" id="household"><h3>Meet the household</h3><div class="visual-gallery">'+''.join(f'<figure><a href="assets/cats/{name}.jpg">{img("assets/cats/"+name+".jpg",label).replace(" decoding=", " loading=\"lazy\" decoding=")}</a><figcaption>{e(label)}</figcaption></figure>' for name,label in (("ayka-1","Ayka"),("cattywampas-1","The Cattywampas"),("together","Ayka & The Cattywampas")))+'</div></section>'
 about+=heading("Learning with others")+card("Practicality and curiosity",P["learning_philosophy"])
 about+=heading("Values and worldview")+f'<section class="card" id="values"><p>These are my self-descriptions, not a demand that anyone else share them. I believe that solidarity, free inquiry, reason, equality and mutual aid are foundational to building a decent world.</p><div class="value-cloud">{"".join("<span>"+e(v)+"</span>" for v in P["values"])}</div></section>'
-about+=heading("Connect and explore")+f'<section class="card" id="connect"><p>Find my work, writing and community projects, or reach me directly.</p>{buttons([(P["github"],"GitHub ↗"),(P["linkedin"],"LinkedIn ↗"),(P["substack"],"Substack ↗"),(P["patreon"],"Patreon ↗"),(P["discord"],"Discord ↗"),("mailto:"+P["email"],"Email")])}<p class="footnote">{"Patreon and Discord links will appear once the public profile and invite URLs are supplied." if not (P["patreon"] and P["discord"]) else ""}</p><h3>Projects</h3><div class="links">{"".join(link(x["url"],x["name"]+" ↗","button") for x in P["projects"])}</div></section>'
+about+=heading("Connect and explore")+f'<section class="card" id="connect"><p>Find my work, writing and community projects, or reach me directly.</p>{buttons([(P["github"],"GitHub ↗"),(P["linkedin"],"LinkedIn ↗"),(P["substack"],"Substack ↗"),(P["patreon"],"Patreon ↗"),(P["discord"],"Discord ↗"),("mailto:"+P["email"],"Email")])}<p class="footnote">{"Discord handle: ckcameron (no public invite URL supplied)." if not (P["patreon"] and P["discord"]) else ""}</p><h3>Projects</h3><div class="links">{"".join(link(x["url"],x["name"]+" ↗","button") for x in P["projects"])}</div></section>'
 gpg=P["gpg"]
 about+='<section id="contact-key" class="card"><h3>OpenPGP contact key</h3><p>Use my public key for encrypted correspondence or signature verification. The fingerprint below is for the newer key published with the verified contact address on my GitHub account.</p><p class="meta">'+e(gpg["algorithm"])+' · expires '+e(gpg["expires"])+'</p><p class="key-fingerprint">'+e(gpg["fingerprint"])+'</p>'+buttons([(gpg["url"],"Download armored public key ↓"),(gpg["source"],"Compare with GitHub ↗"),("https://commonwealthcollective.website/","CommonWealth Collective ↗")])+'</section>'
 render("about.html","About me","About me",about)
@@ -257,18 +287,36 @@ render("privacy.html","Privacy & attribution","About me",privacy)
 # Each face contains actual usable content, not an icon linking to a duplicate
 # rectangular dashboard. All long-form pages are rendered into their owning
 # face on direct URLs as well as same-document navigation.
-profile_overview=f"""<section class="card profile-json"><div class="profile-dossier">{img("assets/brands/ck.jpg","CK Cameron profile portrait","portrait")}<div class="profile-details"><h2>CK Cameron</h2><p class="meta">Los Angeles, CA · People's Republic of Portland, OR</p><dl><dt>role</dt><dd>Engineering leader · Enterprise systems architect<br>{e(P["media_title"])}</dd><dt>focus</dt><dd>Distributed storage · cloud · reliability · security</dd><dt>languages</dt><dd>EN · JP · DE · ES</dd><dt>interests</dt><dd>Systems · mutual aid · cats</dd></dl><p>I design, build and lead complex distributed systems and community institutions.</p>{buttons([("about.html","About me"),("about.html#interests","Interests"),("about.html#values","Values"),("index.html#profile-connect","Connect"),("about.html#contact-key","Public key"),("mailto:"+P["email"],"Email")])}</div></div></section>"""
-profile_links= '<section id="profile-connect" class="card"><h3>Connect</h3>'+buttons([(P["github"],"GitHub ↗"),(P["linkedin"],"LinkedIn ↗"),(P["patreon"],"Patreon ↗"),(P["discord"],"Discord ↗"),("mailto:"+P["email"],P["email"]),(P["substack"],"Substack ↗"),("about.html#contact-key","OpenPGP public key")])+('<p class="footnote">Patreon public profile link not yet supplied.</p>' if not P["patreon"] else '')+('<p class="footnote">Discord public profile or invite link not yet supplied.</p>' if not P["discord"] else '')+'</section>'
+profile_overview=f"""<section class="card profile-json"><div class="profile-dossier">{img("assets/brands/ck.jpg","CK Cameron profile portrait","portrait")}<div class="profile-details"><h2>CK Cameron</h2><p class="meta">Los Angeles, CA · People's Republic of Portland, OR</p><dl><dt>role</dt><dd>Engineering leader · Enterprise systems architect<br>{e(P["media_title"])}</dd><dt>focus</dt><dd>Distributed storage · cloud · reliability · security</dd><dt>languages</dt><dd>EN · JP · DE · ES</dd><dt>interests</dt><dd>Systems · mutual aid · cats</dd></dl><p>I design, build and lead complex distributed systems and community institutions.</p>{buttons([("about.html","About me"),("about.html#interests","Interests"),("about.html#values","Values"),("profile.html#profile-connect","Connect"),("about.html#contact-key","Public key"),("mailto:"+P["email"],"Email")])}</div></div></section>"""
+profile_links= '<section id="profile-connect" class="card"><h3>Connect</h3>'+buttons([(P["github"],"GitHub ↗"),(P["linkedin"],"LinkedIn ↗"),(P["patreon"],"Patreon ↗"),(P["discord"],"Discord ↗"),("mailto:"+P["email"],P["email"]),(P["substack"],"Substack ↗"),("about.html#contact-key","OpenPGP public key")])+('<p class="footnote">Patreon public profile link not yet supplied.</p>' if not P["patreon"] else '')+('<p class="footnote">Discord handle: '+e(P["discord_handle"])+' (no public invite URL supplied).</p>' if not P["discord"] else '')+'</section>'
 profile_links=profile_links.replace('<h3>Connect</h3>','<h3>CK Cameron · Connect</h3>')
-profile_overview=profile_links+buttons([("index.html#profile-activity","Latest activity ↓"),("software.html#development-activity","GitHub activity →"),("index.html#profile-calendar","Public calendar ↓"),("index.html#profile-portrait","Portrait & profile ↓")])+'<section id="profile-portrait">'+profile_overview+'</section><section id="profile-activity">'+heading("Latest public activity")+activity(("CommonWealth","Substack","LinkedIn"),"profile-activity","public.activity")+'</section><section id="profile-calendar">'+heading("My public calendar")+calendar()+'</section>'
+visual_index='<section class="visual-index" aria-label="Explore my work">'+''.join(f'<a class="visual-tile" href="{page}">{img("assets/visuals/"+asset+".svg","").replace(" decoding=", " loading=\"lazy\" decoding=")}<span><b>{e(title)}</b><small>{e(subtitle)}</small></span></a>' for page,asset,title,subtitle in (("software.html","distributed","Distributed systems","Software / infrastructure"),("career.html","engineering","Engineering leadership","Architecture / people"),("advocacy.html","community","Community & mutual aid","Advocacy / collective")) )+'</section>'
+BLOG=json.loads((ROOT/"data/blog.json").read_text())
+blog=desc("Public writing","Blog","Announcements about this site, my work and other writing. Verified public Substack entries appear when available; no private drafts or fabricated posts.")
+blog+=heading("Site announcements & writing")
+for post in sorted(BLOG,key=lambda item:item["date"],reverse=True):
+    blog+='<article class="card blog-post"><p class="meta">'+e(post["date"])+' · '+e(post["category"])+'</p><h3>'+e(post["title"])+'</h3>'+''.join('<p>'+e(line)+'</p>' for line in post["body"])+buttons(post["links"])+'</article>'
+blog+=activity(("Substack",),"blog-stream","Public Substack posts")+buttons([(P["substack"],"Substack ↗")])
+render("blog.html","Blog","CK Cameron",blog)
+profile_overview=identity_text+identity_social+profile_links+buttons([("profile.html#profile-activity","Recent Activity ↓"),("software.html#development-activity","GitHub activity →"),("profile.html#profile-calendar","Calendar ↓"),("blog.html","Blog →"),("profile.html#profile-portrait","Portrait & profile ↓")])+visual_index+'<section id="profile-portrait">'+profile_overview+'</section>'+calendar_workbench()+'<section id="profile-blog">'+heading("Blog")+card("Public writing","Site announcements, other writing and verified published Substack posts when available.",buttons([("blog.html","Read the blog"),(P["substack"],"Substack ↗")]))+'</section>'
+
 career_overview=f"""<div class="metrics"><div class="metric"><b>Multi-EB</b><span>National laboratory storage</span></div><div class="metric"><b>{e(P["leadership"]["team_scope"])}</b><span>Smallest team led</span></div><div class="metric"><b>{e(P["leadership"]["department_scale"])}</b><span>Department built with CTO</span></div><div class="metric"><b>3–5</b><span>Engineering managers reporting</span></div><div class="metric"><b>65%</b><span>Support resolution reduction</span></div></div>"""+career
 career_overview+=heading("Professional strengths")+card("Leadership & systems engineering",P["leadership"]["strengths"],tags(P["skills"]["Leadership and nontechnical"])+buttons([("leadership.html","Leadership philosophy"),("skills.html","Technical strengths & languages")]))
 career_overview+=card("Strengths-led, participatory management",P["management_philosophy"])
 career_overview+=card("Mentorship and shared learning",P["learning_philosophy"])
 career_overview+=heading("Major projects & accomplishments")+technical_accomplishments()+case_cards(CASES)+buttons([("achievements.html","Full accomplishments and case studies")])
 career_overview+=heading("Organizations I have worked with or for")+ '<p class="footnote">Employers appear in the work history above. Organizations below include selected client, engineering consulting, systems architecture and project engagements. Roles varied; links do not imply endorsement.</p><div class="brand-strip">'+''.join(roster_link(row) for row in P["clients"])+'</div>'+heading("Education")+edu
-overview={"home":terminal,"profile":profile_overview,"career":career_overview,"software":software,"personal":about,"community":adv}
+render("profile.html","Public profile and portrait","CK Cameron",profile_overview)
+def face_visual(asset,title):
+    return '<figure class="face-visual">'+img("assets/visuals/"+asset+".svg","")+'<figcaption>'+e(title)+'</figcaption></figure>'
+overview={"home":services,"profile":terminal,"career":face_visual("engineering","Engineering leadership / architecture")+career_overview,"software":face_visual("distributed","Distributed systems / source")+software,"personal":about,"community":face_visual("community","Community / mutual aid")+adv}
+guest_overview={**overview,"profile":profile_overview}
+
 for fname in PAGE_CONTENTS:render_document(fname,overview)
+if "--guest-content" in sys.argv:
+    from guest_site_content import generate
+    generate(guest_overview,PAGE_CONTENTS,CUBE_FACES,ROOT/"scripts/zsh/site-content.json",A.get("checked_at"),SOCIAL_LINKS)
+    (ROOT/"scripts/zsh/public-key.asc").write_bytes((SITE/P["gpg"]["url"]).read_bytes())
 
 # Static HTTPS hosting artifacts: no private dates, API credentials or source configuration are published.
 print("Built",len(list(SITE.glob("*.html"))),"pages")

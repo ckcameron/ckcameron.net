@@ -124,6 +124,20 @@
       "commit": "be0833caee3020f089f02c5d7223e971a9a11ffb",
       "repo": "main",
       "upstream": {}
+    },
+    "git": {
+      "commit": "d896b70b77339c50bea678a19895df6331872d82",
+      "repo": "main",
+      "upstream": {
+        "git-2.49.1.tar.xz": "https://www.kernel.org/pub/software/scm/git/git-2.49.1.tar.xz"
+      }
+    },
+    "pcre2": {
+      "commit": "f5ca111ded52f3c1f4298b09e118af54fba80aa1",
+      "repo": "main",
+      "upstream": {
+        "pcre2-10.46.tar.bz2": "https://github.com/PhilipHazel/pcre2/releases/download/pcre2-10.46/pcre2-10.46.tar.bz2"
+      }
     }
   },
   "seabios": {

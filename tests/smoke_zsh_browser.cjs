@@ -63,6 +63,30 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  ['base64 encode hi','aGk=$'],['base64 decode aGk=','hi$'],['hex encode hello','68656c6c6f$'],['hex decode 68656c6c6f','hello$'],['rot13 hello','uryyb$']
  ])await send(line,pattern);
  await send('thefuck --version','The Fuck 3\\.32',180000);
+ await send('cd /srv','Portfolio website filesystem');
+ await send('cd "/srv/CK Cameron"','Public site: https://www\\.ckcameron\\.net/index\\.html');
+ await send('cd ~/Development/Repositories/"Kagi Object Store"','Public site: https://www\\.ckcameron\\.net/software-kagi\\.html');
+ await send('test -s README.txt && test -s HELP.txt && echo NATIVE_PAGE_FILE','NATIVE_PAGE_FILE');
+ await send('cd ~/Activism/"CommonWealth Collective"','Public site: https://www\\.ckcameron\\.net/commonwealth\\.html');
+ await send('cd ~/"Services Offered"','Public site: https://www\\.ckcameron\\.net/services\\.html');
+ await send('cd ~/"CK Cameron"/"Terminal commands"','Public site: https://www\\.ckcameron\\.net/terminal\\.html');
+ await send('cd /srv/Career/"Professional experience"/"GrayMatter Robotics"','Public site: https://www\\.ckcameron\\.net/career-graymatter\\.html');
+ await send('clear','Public site: https://www\\.ckcameron\\.net/career-graymatter\\.html');
+ await send('pwd','/srv/Career/Professional experience/GrayMatter Robotics');
+ await send('cd ~');
+ await send('git --version','git version 2\\.49\\.1');
+ const repos=JSON.parse(require('node:fs').readFileSync(require('node:path').resolve(__dirname,'../scripts/zsh/repositories.json'),'utf8')).repositories;
+ for(const repo of repos){
+  await send('cd ~/'+repo.name+' && git rev-parse HEAD',repo.revision);
+  await send('git status --porcelain >/tmp/repo-status && test ! -s /tmp/repo-status && echo REPO_CLEAN_'+repo.name.replace(/[^A-Za-z0-9]/g,'_'),'REPO_CLEAN_'+repo.name.replace(/[^A-Za-z0-9]/g,'_'));
+  await send('git --no-pager log -1 --format=%H',repo.revision);
+  await send('git ls-files --sparse | head -n 1 | grep -q . && echo TRACKED_'+repo.name.replace(/[^A-Za-z0-9]/g,'_'),'TRACKED_'+repo.name.replace(/[^A-Za-z0-9]/g,'_'));
+ }
+ await send('git fetch origin || echo REMOTE_DISABLED','REMOTE_DISABLED');
+ await send('cd ~/freebsd-src && test -f sys/compat/linux/linux_futex.c && echo LINUXULATOR_PRESENT','LINUXULATOR_PRESENT');
+ await send('cd ~/kagi-object-store && test -f src/main.rs && test ! -e fuzz/target && echo KAGI_SOURCE_PRESENT','KAGI_SOURCE_PRESENT');
+ await send('cd ~');
+
  // Native ZLE owns completion and history, not a browser-side history list.
  await send('[[ -o zle ]] && echo NATIVE_ZLE_READY','NATIVE_ZLE_READY$');
  await send('cd ~');await ready();
@@ -82,11 +106,26 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await send('inspect');await page.getByRole('button',{name:'Run browser action: inspect',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('Public-facing connection IP (CloudFront edge): 203.0.113.7'));
  await send('sudo');await page.locator('.pt-prank:not([hidden])').waitFor();assert.equal(await page.getByRole('button',{name:'Run browser action: sudo',exact:true}).count(),0);assert.equal(await page.locator('.pt-prank a, .pt-prank audio, .pt-prank iframe, dialog.pt-sudo').count(),0);await page.getByRole('button',{name:'Close',exact:true}).click();assert.equal(await page.locator('.pt-prank').isVisible(),false);assert.equal(await page.locator('#portfolio-command').evaluate(e=>e===document.activeElement),true);
  await send('echo ephemeral > ~/ephemeral.txt; cat ~/ephemeral.txt','ephemeral$');
+ await send('cd ~ && clear','Public profile');
+ await send('test -f ~/ephemeral.txt && echo CLEAR_PRESERVES_STATE','CLEAR_PRESERVES_STATE');
+ await ready();await page.keyboard.press('Control+l');
+ await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('Public profile'));
+ await send('test -f ~/ephemeral.txt && echo CTRL_L_PRESERVES_STATE','CTRL_L_PRESERVES_STATE');
+ await send('cd /srv/Career/"Professional experience"/"GrayMatter Robotics"','Public site: https://www\\.ckcameron\\.net/career-graymatter\\.html');
+ await send('clear','Public site: https://www\\.ckcameron\\.net/career-graymatter\\.html');
+ await page.getByRole('button',{name:'Site map / guest files'}).click();const map=page.locator('#site-map-drawer');
+ const careerNode=map.locator('details.map-directory').filter({has:page.getByText('Career/',{exact:true})}).first();
+ await careerNode.locator('summary').first().click();await careerNode.getByRole('link',{name:'Open page ↗'}).first().click();
+ await page.waitForURL('**/career.html');await map.waitFor({state:'hidden'});
+ await page.goBack();await page.waitForURL('**/terminal.html');
+ await send('pwd','/srv/Career/Professional experience/GrayMatter Robotics');
+ await send('test -f ~/ephemeral.txt && echo DRAWER_BACK_PRESERVED','DRAWER_BACK_PRESERVED');
+ await send('cd ~');
+
  // Face navigation and a real deep-link must not recreate the native VM.
- await page.locator('.cube-select[data-face-target=profile]').click();
- await page.locator('#cube-face-profile').getByRole('link',{name:'About me',exact:true}).click();
- await page.waitForURL('**/about.html');await page.locator('.cube-select[data-face-target=home]').click();
- await page.waitForURL('**/terminal.html');
+ await page.locator('.cube-select[data-face-target=personal]').click();
+ await page.waitForURL('**/index.html#face=personal');await page.locator('.cube-select[data-face-target=profile]').click();
+ await page.waitForURL('**/index.html');
  await send('if [[ -f ~/ephemeral.txt ]]; then echo PERSISTED_ACROSS_FACES; fi','PERSISTED_ACROSS_FACES$');
  await page.getByRole('button',{name:'Stop Zsh'}).click();await page.getByText('ZSH / DISCONNECTED',{exact:true}).waitFor();
  await boot();await send('if [[ -e ~/ephemeral.txt ]]; then echo FAILED_PERSIST; else echo RAM_CLEAN; fi','RAM_CLEAN$');

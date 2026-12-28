@@ -318,7 +318,7 @@
   }
   // The educational build sequence is fixed, explicitly simulated, and never
   // executes guest commands. Evidence from the backend is separate.
-  function buildWalkthrough(raw){
+  function buildWalkthrough(raw,stageHistory){
     const provenance=verifiedProvenance(raw);
     return {
       label:'BUILD WALKTHROUGH · SIMULATION ONLY (collapse to skip)',
@@ -330,7 +330,9 @@
         'No source checkout, compilation, scan or new image build is occurring for this guest.'
       ],
       evidence:provenance?'Actual cached release: source '+provenance.sourceRevision+' • image '+provenance.imageDigest:
-        'Actual cached release digest is not reported by this backend version.'
+        'Actual cached release digest is not reported by this backend version.',
+      telemetry:validatedStages(stageHistory)?.length?'Live startup milestones will report real observations separately.':
+        'Structured startup milestones are not reported by this backend version; the following legacy status text is actual, not simulated.'
     };
   }
   class LiveDemo {
@@ -409,7 +411,7 @@
         }
         this.session={id:data.sessionId,token:data.token,state:data.state,expiresAt:data.expiresAt};
         if(this.pageHidden){this.closeOnPageHide();return 'Live launch interrupted by page navigation; close requested.';}
-        this.notify({buildWalkthrough:buildWalkthrough(data.provenance)});
+        this.notify({buildWalkthrough:buildWalkthrough(data.provenance,data.startupStages)});
         this.updateStartup(data,true);
         this.pollTimer=setInterval(()=>this.poll(),2500);
         this.heartbeatTimer=setInterval(()=>this.heartbeat(),20000);
@@ -666,7 +668,7 @@
       return active?'Keyboard active · native Tab and arrows · Shift+Esc releases focus · Ctrl-C interrupts · exit discards':
         'Click or tap the terminal to type · Oh My Zsh + Powerlevel10k · native Tab and arrows · Shift+Esc releases focus';
     }
-    if(state==='booting')return 'Booting Linux locally (about 26 MiB downloads). No server shell or visitor uploads.';
+    if(state==='booting')return 'Booting Linux locally (about 37 MiB downloads). No server shell or visitor uploads.';
     return 'Start Zsh to launch a new offline Linux guest. No remote shell or persistent state.';
   }
   function mount(root, scriptUrl){
@@ -680,13 +682,14 @@
     const header=make('div','pt-window');
     const lights=make('span','pt-lights');lights.setAttribute('aria-hidden','true');
     for(let i=0;i<3;i++)lights.append(make('i'));
-    const title=make('span','pt-title','ckcameron.net / interactive terminal');
+    const title=make('span','pt-title','ckcameron.net / CK Cameron');
     const badge=make('span','pt-badge','ZSH / DISCONNECTED');
     const startZsh=make('button','pt-run pt-zsh-control','Start Zsh');
     startZsh.type='button';startZsh.setAttribute('aria-pressed','false');
     const interruptZsh=make('button','pt-run pt-zsh-interrupt','Ctrl-C');
     interruptZsh.type='button';interruptZsh.hidden=true;
-    header.append(lights,title,badge,startZsh,interruptZsh);
+    const profileLink=make('a','pt-profile-link','Accessible profile');profileLink.href='profile.html';
+    header.append(lights,title,profileLink,badge,startZsh,interruptZsh);
     const log=make('div','pt-log');
     log.id='portfolio-terminal-log';log.setAttribute('role','log');log.setAttribute('aria-live','polite');
     log.setAttribute('aria-label','Terminal output');log.tabIndex=0;
@@ -705,7 +708,7 @@
     for(const [key,text,label] of [['Tab','Tab','Complete command'],['ArrowUp','↑','Up / history'],['ArrowDown','↓','Down / history'],['ArrowLeft','←','Left'],['ArrowRight','→','Right'],['Escape','Esc','Escape'],['Backspace','⌫','Backspace'],['Enter','↵','Enter']]){
       const button=make('button','pt-chip',text);button.type='button';button.setAttribute('aria-label',label);button.addEventListener('click',()=>{sendKey(key);focusInput();});keybar.append(button);
     }
-    const hint=make('p','pt-hint','The local Zsh guest boots automatically when the terminal face opens. No remote shell or persistent state.');
+    const hint=make('p','pt-hint','The local Zsh guest boots automatically when the CK Cameron face opens. No remote shell or persistent state.');
     hint.id='portfolio-terminal-hint';
     const sourceNotice=make('a','pt-link pt-zsh-source','Zsh guest source & licenses ↗');
     sourceNotice.href=new URL('zsh/SOURCES.html',scriptUrl).href;
@@ -761,7 +764,7 @@
       else if(value.buildWalkthrough){
         const details=make('details','pt-kagi-walkthrough');details.open=true;details.append(make('summary','pt-kagi-walkthrough-title',value.buildWalkthrough.label));
         for(const line of value.buildWalkthrough.lines)details.append(make('div','pt-kagi-walkthrough-step',line));
-        details.append(make('div','pt-kagi-provenance',value.buildWalkthrough.evidence));row.append(details);
+        details.append(make('div','pt-kagi-provenance',value.buildWalkthrough.evidence),make('div','pt-kagi-pending',value.buildWalkthrough.telemetry));row.append(details);
       }
       else if(value.download instanceof Uint8Array && value.download.length<=2048){
         const button=make('button','pt-run','Save '+value.label+' ('+value.download.length+' bytes)');
@@ -883,7 +886,7 @@
     let zsh=null,guestShell=null,zshState='idle',generation=0,screen=null;
     let autoAttempted=false,focusAfterBoot=false;
     const cube=root.closest('#portfolio-cube');
-    const terminalVisible=()=>!cube||cube.dataset.activeFace==='home';
+    const terminalVisible=()=>!cube||cube.dataset.activeFace==='profile'&&!root.closest('.cube-overview')?.hidden;
     const coarsePointer=()=>matchMedia('(pointer:coarse)').matches||matchMedia('(hover:none)').matches;
     function focusInput(){
       if(!keyboardEligible({state:zshState,visible:terminalVisible(),prank:prankOpen,hidden:document.hidden}))return false;
@@ -1061,6 +1064,7 @@
     }
     const faceObserver=cube?new MutationObserver(maybeAutoStart):null;
     faceObserver?.observe(cube,{attributes:true,attributeFilter:['data-active-face']});
+    if(root.closest('.cube-overview'))faceObserver?.observe(root.closest('.cube-overview'),{attributes:true,attributeFilter:['hidden']});
     setTimeout(maybeAutoStart,0);
     window.addEventListener('pagehide',()=>{faceObserver?.disconnect();autoAttempted=true;stopZsh('Page closed; guest discarded.');});
     document.addEventListener('visibilitychange',()=>{zsh?.pause(document.hidden);maybeAutoStart();});

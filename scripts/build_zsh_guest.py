@@ -4,6 +4,8 @@ import argparse,gzip,hashlib,io,json,shutil,stat,tarfile,urllib.request
 from pathlib import Path,PurePosixPath
 from zsh_theme import add_themes, THEMES
 from zsh_python import add_python_apps, APPS
+from zsh_repositories import add_repositories, add_offline_git
+from zsh_site_navigation import add_site_navigation
 ROOT=Path(__file__).resolve().parents[1]
 CONFIG=ROOT/"scripts/zsh";OUTPUT=ROOT/"site/assets/zsh"
 MANIFEST=json.loads((CONFIG/"manifest.json").read_text())["files"]
@@ -64,7 +66,7 @@ def write_ramdisk(data,output):
 def build(cache):
     files={name:download(cache,name) for name in MANIFEST};fs=Ramdisk()
     for name,p in files.items():
-        if name.endswith(".apk"):fs.apk(p)
+        if name.endswith(".apk") and not name.startswith(("git-","pcre2-")):fs.apk(p)
     for command in """ash sh cat ls echo whoami id head tail wc grep sort cut tr find xargs cp mv rm touch mkdir rmdir pwd uname date uptime printf base64 sha256sum hexdump sed awk env less more sleep kill ps clear chmod ln basename dirname readlink stat du df yes true false seq tee uniq stty groups xxd""".split():
         if "bin/"+command not in fs.entries: fs.symlink("bin/"+command,"busybox")
     for folder in ("dev","proc","sys","run","tmp","root","home","home/guest","home/guest/projects","home/guest/.cats","etc","etc/zsh"):
@@ -79,6 +81,9 @@ def build(cache):
     add_themes(fs,files)
     fs.file("home/guest/.p10k.zsh",(CONFIG/"p10k.zsh").read_bytes(),uid=1000,gid=1000)
     add_python_apps(fs,files)
+    add_offline_git(fs,files)
+    add_repositories(fs,cache)
+    add_site_navigation(fs)
     write_ramdisk(gzip.compress(fs.newc(),mtime=0),OUTPUT)
     for n in ("vmlinuz-lts","seabios.bin","vgabios.bin"):shutil.copyfile(files[n],OUTPUT/("kernel.bin" if n=="vmlinuz-lts" else n))
     with tarfile.open(files["v86-0.5.530.tgz"],"r:gz") as v86:
