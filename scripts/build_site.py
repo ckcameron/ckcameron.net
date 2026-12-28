@@ -148,11 +148,10 @@ def calendar(scroll=False):
 SOCIAL_LINKS=[("LinkedIn",P["linkedin"]),("GitHub",P["github"]),("CommonWealth Collective","https://commonwealthcollective.website/"),("Substack",P["substack"]),("Patreon",P["patreon"])]
 identity_social='<div class="identity-social" aria-label="Public profiles">'+''.join(link(url,label,"button") for label,url in SOCIAL_LINKS if url)+'</div>'
 identity_text=f'<div class="identity-text"><h2>{e(P["name"])} ({e(P["pronouns"])})</h2><p class="identity-contact">{link("mailto:"+P["email"],P["email"])} | {link(P["public_phone_uri"],P["public_phone"])}</p><p class="identity-location">Los Angeles, California</p><p class="identity-roles">{e(P["public_identity_roles"])}</p><p class="identity-key">OpenPGP: {link(P["gpg"]["url"],P["gpg"]["fingerprint"])} <a href="about.html#contact-key">(public key)</a> | Discord: {e(P["discord_handle"])}</p></div>'
-identity_block='<section class="terminal-identity" aria-label="CK Cameron contact and roles"><a class="identity-photo" href="assets/brands/ck.jpg" target="_blank" rel="noopener" aria-label="View original 460 pixel profile portrait">'+img("assets/brands/ck.jpg","CK Cameron")+'</a>'+identity_text+identity_social+'</section>'
 def calendar_workbench():
     ref=(A.get("checked_at") or "")[:7]
     return '<section class="calendar-workbench" data-month="'+e(ref)+'"><div class="calendar-output"><section id="profile-activity">'+heading("Recent Activity")+'<p>Aggregated dated public activity from GitHub, LinkedIn and CommonWealth Collective. Source availability is shown below; unavailable sources are not fabricated.</p>'+activity(("GitHub","LinkedIn","CommonWealth"),"profile-activity","Recent public activity",True)+'</section><section id="profile-calendar">'+heading("Calendar")+calendar(True)+'</section></div><aside class="month-calendar card" aria-label="Public month navigator"><h3>Browse by date</h3><div class="month-controls"><button type="button" data-month-prev aria-label="Previous month">‹</button><span data-month-title aria-live="polite"></span><button type="button" data-month-next aria-label="Next month">›</button></div><div class="month-week" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="month-days" data-month-days role="group" aria-label="Select day"></div><button type="button" data-month-all>Show month</button><p data-month-status role="status"></p><p class="footnote">● Public activity · ◆ personal public event. Dates use UTC. No private events.</p></aside></section>'
-terminal=identity_block+'<pre class="terminal-brand-ascii" aria-hidden="true">'+e((SITE/"assets/brands/interrobang-ascii.txt").read_text())+'</pre><section id="portfolio-terminal" class="portfolio-terminal" data-kagi-api="/api/demo"><noscript>Enable JavaScript to run the real browser-local Zsh guest.</noscript></section>'
+terminal='<pre class="terminal-brand-ascii" aria-hidden="true">'+e((SITE/"assets/brands/interrobang-ascii.txt").read_text())+'</pre><section id="portfolio-terminal" class="portfolio-terminal" data-kagi-api="/api/demo"><noscript>Enable JavaScript to run the real browser-local Zsh guest.</noscript></section>'
 render("index.html","CK Cameron","CK Cameron","")
 render("terminal.html","Interactive terminal","Terminal",terminal)
 render("calendar.html","Personal public calendar","Calendar",calendar_workbench())
@@ -317,7 +316,7 @@ guest_overview={**overview,"profile":profile_overview}
 for fname in PAGE_CONTENTS:render_document(fname,overview)
 if "--guest-content" in sys.argv:
     from guest_site_content import generate
-    generate(guest_overview,PAGE_CONTENTS,CUBE_FACES,ROOT/"scripts/zsh/site-content.json",A.get("checked_at"),SOCIAL_LINKS,P["projects"],P["github"])
+    generate(guest_overview,PAGE_CONTENTS,CUBE_FACES,ROOT/"scripts/zsh/site-content.json",A.get("checked_at"),SOCIAL_LINKS,P["projects"],P["github"],identity=P,portrait=SITE/"assets/brands/ck.jpg")
     (ROOT/"scripts/zsh/public-key.asc").write_bytes((SITE/P["gpg"]["url"]).read_bytes())
 
 # Static HTTPS hosting artifacts: no private dates, API credentials or source configuration are published.

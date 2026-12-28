@@ -53,18 +53,18 @@ _portfolio_directory_preview() {
 add-zsh-hook chpwd _portfolio_directory_preview
 _portfolio_render_current() {
   if [[ "$PWD" == "$HOME" || "${PWD:A}" == "/srv/CK Cameron" ]]; then
-    /bin/cat "/srv/CK Cameron/STARTUP.txt"
+    /bin/cat "/srv/CK Cameron/PORTRAIT.ans" "/srv/CK Cameron/STARTUP.txt"
   else
     _portfolio_directory_preview
   fi
 }
 clear() {
-  /bin/clear
+  printf '\033[2J\033[H'
   _portfolio_render_current
 }
 _portfolio_clear_widget() {
   zle -I
-  /bin/clear
+  printf '\033[2J\033[H'
   _portfolio_render_current
   zle redisplay
 }
@@ -196,7 +196,6 @@ rot13() { printf '%s\n' "$*" | /bin/tr 'A-Za-z' 'N-ZA-Mn-za-m'; }
 stty -echo cols 80 rows 24
 printf 'PORTFOLIO_ZSH_READY\n'
 if (( $+functions[omz] && $+functions[p10k] )); then
-  printf 'Real Zsh %s · Oh My Zsh + Powerlevel10k · offline Linux guest. Type help.\n' "$ZSH_VERSION"
   _portfolio_render_current
 else
   printf 'Theme initialization unavailable; native Zsh remains available. Type help.\n'

@@ -476,3 +476,11 @@ test('node viewer renderer uses bounded text-only controls, disables during read
  state={...state,remaining:0};v.renderState(state);assert.ok(controls.every(x=>x.disabled));links[1].click();assert.equal(requests.length,2);
  v.renderState(null);assert.equal(panel.isConnected,false);state={generation:2,remaining:24,busy:false};v.renderState(state);assert.equal(log.children.length,2);assert.equal(log.children[1].isConnected,true);
 });
+
+test('native MOTD links are exact fixed destinations, never arbitrary guest OSC or URL parsing',()=>{
+  const {nativeMotdLink}=require('../site/assets/terminal.js');
+  assert.deepEqual(nativeMotdLink('GitHub: https://github.com/ckcameron'),['GitHub: ','https://github.com/ckcameron','']);
+  assert.ok(nativeMotdLink('Public key: https://www.ckcameron.net/assets/ck-cameron-public.asc | Discord: ckcameron'));
+  assert.ok(nativeMotdLink('Public key: https://www.ckcameron.net/assets/ck-cameron-public.asc | Discord: ck'));
+  for(const line of ['GitHub: https://github.com/ckcameron.evil.test','GitHub: javascript:alert(1)','GitHub: https://github.com/ckcameron extra','https://github.com/ckcameron'])assert.equal(nativeMotdLink(line),null);
+});

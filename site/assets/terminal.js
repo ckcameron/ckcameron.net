@@ -806,6 +806,20 @@
     }
     return {renderState:renderConsoleState,renderResult:renderConsoleResult};
   }
+  // Native OSC hyperlinks remain rejected. Only fixed, exact public
+  // MOTD lines can become anchors. No guest-controlled destination or markup.
+  const MOTD_LINKS=Object.freeze([
+    ['LinkedIn: ','https://www.linkedin.com/in/ckcameron',''],
+    ['GitHub: ','https://github.com/ckcameron',''],
+    ['CommonWealth Collective: ','https://commonwealthcollective.website/',''],
+    ['Substack: ','https://substack.com/@ckcameron',''],
+    ['Patreon: ','https://patreon.com/CKCameron',''],
+    ['Public key: ','https://www.ckcameron.net/assets/ck-cameron-public.asc',' | Discord: ckcameron'],
+    // The real 80-column guest wraps the handle after its first two letters.
+    ['Public key: ','https://www.ckcameron.net/assets/ck-cameron-public.asc',' | Discord: ck'],
+    ['Public profile / original portrait: ','https://www.ckcameron.net/profile.html','']
+  ].map(Object.freeze));
+  function nativeMotdLink(text){return MOTD_LINKS.find(([label,url,suffix])=>text===label+url+suffix)||null;}
   function mount(root, scriptUrl){
     if(!root||root.dataset.terminalMounted==='true')return;
     root.dataset.terminalMounted='true';
@@ -843,10 +857,12 @@
     for(const [key,text,label] of [['Tab','Tab','Complete command'],['ArrowUp','↑','Up / history'],['ArrowDown','↓','Down / history'],['ArrowLeft','←','Left'],['ArrowRight','→','Right'],['Escape','Esc','Escape'],['Backspace','⌫','Backspace'],['Enter','↵','Enter']]){
       const button=make('button','pt-chip',text);button.type='button';button.setAttribute('aria-label',label);button.addEventListener('click',()=>{sendKey(key);focusInput();});keybar.append(button);
     }
-    const hint=make('p','pt-hint','The local Zsh guest boots automatically when the CK Cameron face opens. No remote shell or persistent state.');
+    const hint=make('p','pt-hint pt-sr-only','The local Zsh guest boots automatically when the CK Cameron face opens. No remote shell or persistent state.');
     hint.id='portfolio-terminal-hint';
-    const sourceNotice=make('a','pt-link pt-zsh-source','Zsh guest source & licenses ↗');
+    const sourceNotice=make('a','pt-link pt-zsh-source','Source & licenses ↗');
+    sourceNotice.setAttribute('aria-label','Zsh guest source and licenses');
     sourceNotice.href=new URL('zsh/SOURCES.html',scriptUrl).href;
+    header.append(sourceNotice);
     let partialRow=null;
     function appendAnsi(row,segments){
       // Guest-controlled text and bounded numeric CSS classes only. No innerHTML.
@@ -1043,7 +1059,7 @@
     input.addEventListener('focus',showKeyboardFocus);
     input.addEventListener('blur',showKeyboardFocus);
     const rows=new Map();
-    function clearNativeRows(){for(const row of rows.values())row.remove();rows.clear();}
+    function clearNativeRows(){rows.clear();for(const child of Array.from(log.children))if(child!==input)child.remove();partialRow=null;}
     function renderRow(id,cells,cursor){
       let row=rows.get(id);
       if(!row){row=make('div','pt-output pt-native-row');rows.set(id,row);log.insertBefore(row,input);}
@@ -1058,6 +1074,8 @@
         text+=cell.text;
       }
       flush();
+      const link=cursor==null?nativeMotdLink(row.textContent):null;
+      if(link){const [label,url,suffix]=link;const anchor=make('a','pt-native-public-link',url);anchor.href=url;anchor.target='_blank';anchor.rel='noopener noreferrer';row.replaceChildren(document.createTextNode(label),anchor,document.createTextNode(suffix));}
     }
     function sendText(value){
       if(zshState!=='ready'||prankOpen||!zsh)return false;
@@ -1192,10 +1210,8 @@
       if(selection&&!selection.isCollapsed&&log.contains(selection.anchorNode))return;
       focusInput();
     });
-    root.replaceChildren(header,log,keybar,hint,sourceNotice,prank);
-    append(BANNER,'pt-banner');
-    append('CK Cameron | systems architecture · reliable infrastructure · open source');
-    append('Zsh guest will boot when this face is first opened.','pt-hint-output');
+    root.replaceChildren(header,log,keybar,hint,prank);
+    append('Starting Zsh…','pt-hint-output');
     // Defer the first launch until cube routing has resolved a direct deep link.
     // A visitor who explicitly stops/exits will never be restarted automatically.
     function maybeAutoStart(){
@@ -1209,7 +1225,7 @@
     document.addEventListener('visibilitychange',()=>{zsh?.pause(document.hidden);maybeAutoStart();});
 
   }
-  const exported={Shell,Simulation,LiveDemo,createNodeView,consoleCapability,consoleResult,CONSOLE_NODES,CONSOLE_VIEWS,validatedStages,verifiedProvenance,buildWalkthrough,STARTUP_IDS,tokenize,resolvePath,kagiRequest,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,keyboardEligible,keyboardFocusDecision,keyboardHint,COMMANDS,PAGES};
+  const exported={nativeMotdLink,Shell,Simulation,LiveDemo,createNodeView,consoleCapability,consoleResult,CONSOLE_NODES,CONSOLE_VIEWS,validatedStages,verifiedProvenance,buildWalkthrough,STARTUP_IDS,tokenize,resolvePath,kagiRequest,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,keyboardEligible,keyboardFocusDecision,keyboardHint,COMMANDS,PAGES};
   if(typeof module!=='undefined'&&module.exports)module.exports=exported;
   if(typeof document!=='undefined'){
     const scriptUrl=document.currentScript?.src;

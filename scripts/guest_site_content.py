@@ -61,7 +61,19 @@ class TextBlocks(HTMLParser):
                 self.blocks.append((t,value))
 def read_sections(html):
     parser=TextBlocks();parser.feed(html);return parser.blocks
-def generate(overview,pages,faces,output,checked_at=None,social_links=(),projects=(),github=None):
+def portrait_palette(path):
+    """Downsample the authorized original into native xterm-256 color cells.
+
+    Stored palette indices are inert data; the native builder emits only
+    fixed SGR numeric color sequences. No image transfer/overlay protocol.
+    """
+    from PIL import Image
+    palette=[(r,g,b) for r in (0,95,135,175,215,255) for g in (0,95,135,175,215,255) for b in (0,95,135,175,215,255)]
+    with Image.open(path) as original:
+        image=original.convert('RGB').resize((18,18),Image.Resampling.LANCZOS)
+    return [[16+min(range(216),key=lambda n:sum((a-b)**2 for a,b in zip(image.getpixel((x,y)),palette[n]))) for x in range(18)] for y in range(18)]
+
+def generate(overview,pages,faces,output,checked_at=None,social_links=(),projects=(),github=None,*,identity,portrait):
     dirs={}
     def ensure(path,origin):
         key='/'.join(path);dirs.setdefault(key,{'source':origin,'lines':[]});return dirs[key]
@@ -168,11 +180,12 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
             preview_lines=[v for child in children for v in dirs[key+'/'+child]['lines'] if len(v)>=35 and ' — https://' not in v][:2]
         short=header+'\n'+'\n'.join(preview_lines or lines[:3])[:600]+'\n'+tail
         result[key]={'readme':text[:MAX_FILE],'preview':short[:1200]}
-    startup_lines=['CK Cameron | CK Cameron Media, LLC','Public profile · native offline Zsh snapshot','Portrait (original 460 × 460): '+PUBLIC_ORIGIN+'assets/brands/ck.jpg','Accessible public profile: '+PUBLIC_ORIGIN+'profile.html','']
-    for kind,value in read_sections(overview['profile']):
-        if kind in {'h1','h2','h3','h4'}:startup_lines.extend(['',value.upper()])
-        else:startup_lines.append(value)
-    startup_lines.extend(['','Explore real site directories: cd /srv; ls; cd "CK Cameron"; cd Development; cd Career; cd Activism; cd Personal; cd "Services Offered". Home shortcuts also work. Read cat HELP.txt in each directory.','Type clear or Ctrl-L to redraw this view; help for commands.'])
+    startup_lines=[f"{identity['name']} ({identity['pronouns']})",f"{identity['email']} | {identity['public_phone']}","Los Angeles, California",identity['public_identity_roles'],'',
+                   'OpenPGP: '+identity['gpg']['fingerprint'],
+                   'Public key: '+urljoin(PUBLIC_ORIGIN,identity['gpg']['url'])+' | Discord: '+identity['discord_handle'],'',
+                   *[label+': '+url for label,url in social_links if url],
+                   '', 'Public profile / original portrait: '+PUBLIC_ORIGIN+'profile.html',
+                   'Explore: ls /srv | cd /srv/Development | help']
     startup='\n'.join(startup_lines)+'\n'
     if len(startup)>18000:raise ValueError('Profile startup exceeds bounded output')
-    output.write_text(json.dumps({'version':1,'public_activity_checked_at':checked_at,'startup':startup,'directories':result,'development_projects':list(projects)},ensure_ascii=False,indent=2)+'\n')
+    output.write_text(json.dumps({'version':1,'public_activity_checked_at':checked_at,'startup':startup,'portrait_palette':portrait_palette(portrait),'directories':result,'development_projects':list(projects)},ensure_ascii=False,indent=2)+'\n')

@@ -26,8 +26,8 @@ const server=http.createServer((req,res)=>{
    const logo=await page.locator('.company-brand img').evaluate(img=>({loaded:img.complete&&img.naturalWidth>0,fit:getComputedStyle(img).objectFit,rect:img.getBoundingClientRect().toJSON(),parent:img.closest('.company-header').getBoundingClientRect().toJSON()}));
    assert.ok(logo.loaded&&logo.fit==='contain'&&logo.rect.left>=logo.parent.left&&logo.rect.right<=logo.parent.right&&logo.rect.top+logo.rect.height*201/724>=logo.parent.top&&logo.rect.top+logo.rect.height*528/724<=logo.parent.bottom,'complete logo fits header');
    assert.equal(await page.locator('#portfolio-terminal').count(),1);
-   assert.equal(await page.locator('.identity-social a').count(),5);assert.equal(await page.locator('.identity-social a[href="https://patreon.com/CKCameron"]').count(),1);assert.match(await page.locator('.identity-key').innerText(),/Discord: ckcameron/);
-   const identity=page.locator('.terminal-identity');assert.match(await identity.innerText(),/CK Cameron \(he\/him\/his\)/);assert.match(await identity.innerText(),/\+1\(213\)875-1186/);assert.match(await identity.innerText(),/Founder @ CommonWealth Collective LA/);assert.equal(await identity.locator('a[href="tel:+12138751186"]').count(),1);assert.equal(await identity.locator('a.identity-photo').getAttribute('href'),'assets/brands/ck.jpg');
+   assert.equal(await page.locator('.terminal-identity').count(),0,'profile is native MOTD, never a separate card');
+   assert.equal(await page.locator('.pt-hint:not(.pt-sr-only)').count(),0,'no explanatory footer steals terminal space');
    assert.equal(await page.locator('.cube-controls').getByRole('link',{name:'Services Offered'}).count(),1);
    assert.equal(await page.locator('.cube-controls').getByRole('link',{name:'Terminal',exact:true}).count(),0);
    assert.equal(await page.locator('.cube-controls').getByRole('link',{name:'CommonWealth Collective'}).count(),0);

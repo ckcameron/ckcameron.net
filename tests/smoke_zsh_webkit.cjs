@@ -38,6 +38,14 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('echo WEBKIT_NATIVE_OK')},{},{timeout:60000});
    await page.keyboard.press('Enter');
    await page.waitForFunction(()=>Array.from(document.querySelectorAll('.pt-native-row')).some(el=>el.textContent.trim()==='WEBKIT_NATIVE_OK'),{},{timeout:60000});
+   assert.ok((await log.innerText()).includes('CK Cameron (he/him/his)'));
+   assert.ok(await log.locator('.pt-native-row span[class*="pt-bg-"]').count()>70);
+   assert.equal(await page.locator('.terminal-identity').count(),0);
+   await page.keyboard.type('clear',{delay:35});await page.keyboard.press('Enter');
+   await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('CK Cameron (he/him/his)')&&!document.querySelector('#portfolio-terminal-log').textContent.includes('WEBKIT_NATIVE_OK'),{},{timeout:60000});
+   assert.ok(await log.locator('.pt-native-row span[class*="pt-bg-"]').count()>70);
+   await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
+   assert.equal(await log.locator('a.pt-native-public-link').count(),7);
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
    if(process.env.HUD_SCREENSHOTS)await page.screenshot({path:process.env.HUD_SCREENSHOTS+'/webkit-native-mobile.png'});
    console.log('Real WebKit iPhone-emulated native Zsh boot, trusted touch and physical command passed');

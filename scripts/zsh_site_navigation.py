@@ -43,6 +43,12 @@ def add_site_navigation(fs):
               'The repos subdirectory contains genuine public pinned Git checkouts. Home aliases are shortcuts to /srv.\n')
     for n in ('README.txt','HELP.txt','.portfolio-preview.txt'):fs.file('srv/'+n,overview,uid=0,gid=0)
     fs.file('srv/CK Cameron/STARTUP.txt',startup,uid=1000,gid=1000)
+    pixels=snapshot['portrait_palette']
+    if len(pixels)!=18 or any(len(row)!=18 or any(type(c) is not int or not 16<=c<=231 for c in row) for row in pixels):raise ValueError('Invalid portrait palette')
+    # A real serial ANSI portrait, not a DOM image impersonating terminal output.
+    art=''.join(''.join(f'\x1b[38;5;{fg};48;5;{bg}m▀' for fg,bg in zip(pixels[y],pixels[y+1]))+'\x1b[0m\n' for y in range(0,18,2))
+    fs.file('srv/CK Cameron/PORTRAIT.ans',art,uid=1000,gid=1000)
+
 
     armored=(CONFIG/'public-key.asc').read_bytes()
     if len(armored)>8192 or not armored.startswith(b'-----BEGIN PGP PUBLIC KEY BLOCK-----') or b'PRIVATE KEY' in armored:raise ValueError('Unexpected public OpenPGP key')

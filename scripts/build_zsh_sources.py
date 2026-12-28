@@ -76,6 +76,7 @@ def main():
             add(a,notice,"guest-sources/build/licenses/"+notice.name)
         add(a,ROOT/"site/assets/zsh/PYTHON-RUNTIME-NOTICES.txt","guest-sources/build/licenses/PYTHON-RUNTIME-NOTICES.txt")
         add(a,ROOT/"docs/browser-zsh.md","guest-sources/build/README.md")
+        add(a,ROOT/"site/assets/brands/ck.jpg","guest-sources/build/site/assets/brands/ck.jpg")
         for name in ("profile.json","activity.json","brands.json","resumes.json","blog.json"):
             add(a,ROOT/"data"/name,"guest-sources/build/data/"+name)
     temp.replace(args.output)

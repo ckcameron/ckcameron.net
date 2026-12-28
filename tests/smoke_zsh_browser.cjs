@@ -29,6 +29,15 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
  assert.equal(await input.evaluate(e=>e===document.activeElement),true,'desktop Home auto-focuses only the native keyboard');
  await ready();
+ const motd=async()=>{
+  await ready();
+  const text=await log.innerText();
+  for(const value of ['CK Cameron (he/him/his)','chase@ckcameron.net | +1(213)875-1186','Los Angeles, California','Founder & Executive Director @ CommonWealth Collective LA','Discord: ckcameron','linkedin.com/in/ckcameron','github.com/ckcameron','commonwealthcollective.website','substack.com/@ckcameron','patreon.com/CKCameron'])assert.ok(text.replace(/\n/g,'').includes(value),value);
+  assert.ok(await log.locator('.pt-native-row span[class*="pt-bg-"]').count()>70,'portrait is genuine ANSI serial cells');
+  assert.equal(await page.locator('.terminal-identity').count(),0);
+  assert.equal(await log.locator('a.pt-native-public-link').count(),7);
+ };
+ await motd();
  const physical=async(line,result)=>{
   await ready();
   assert.equal(await input.evaluate(e=>e===document.activeElement),true,'physical keys must target native keyboard');
@@ -133,10 +142,10 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await send('inspect');await page.getByRole('button',{name:'Run browser action: inspect',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('Public-facing connection IP (CloudFront edge): 203.0.113.7'));
  await send('sudo');await page.locator('.pt-prank:not([hidden])').waitFor();assert.equal(await page.getByRole('button',{name:'Run browser action: sudo',exact:true}).count(),0);assert.equal(await page.locator('.pt-prank a, .pt-prank audio, .pt-prank iframe, dialog.pt-sudo').count(),0);await page.getByRole('button',{name:'Close',exact:true}).click();assert.equal(await page.locator('.pt-prank').isVisible(),false);assert.equal(await page.locator('#portfolio-command').evaluate(e=>e===document.activeElement),true);
  await send('echo ephemeral > ~/ephemeral.txt; cat ~/ephemeral.txt','ephemeral$');
- await send('cd ~ && clear','Public profile');
+ await send('cd ~ && clear','Public profile');await motd();assert.ok(!(await log.innerText()).includes('ephemeral >')); 
  await send('test -f ~/ephemeral.txt && echo CLEAR_PRESERVES_STATE','CLEAR_PRESERVES_STATE');
  await ready();await page.keyboard.press('Control+l');
- await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('Public profile'));
+ await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('Public profile'));await motd();assert.ok(!(await log.innerText()).includes('CLEAR_PRESERVES_STATE'));
  await send('test -f ~/ephemeral.txt && echo CTRL_L_PRESERVES_STATE','CTRL_L_PRESERVES_STATE');
  await send('cd /srv/Career/"Professional experience"/"GrayMatter Robotics"','Public site: https://www\\.ckcameron\\.net/career-graymatter\\.html');
  await send('clear','Public site: https://www\\.ckcameron\\.net/career-graymatter\\.html');
