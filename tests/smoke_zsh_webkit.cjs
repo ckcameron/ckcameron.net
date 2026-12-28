@@ -56,19 +56,16 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
   // true geometric transforms and hiding only inactive surface contents.
   const desktop=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
   await desktop.goto(new URL('/software.html',current).href,{waitUntil:'domcontentloaded'});
-  let frontMatrix=null;
   const expected={software:'Development',career:'Curriculum vitae',community:'Advocacy & activism',personal:'Values and worldview',home:'Services Offered',profile:'CK Cameron'};
   for(const key of ['software','career','community','personal','home','profile']){
    if(key!=='software')await desktop.locator('.cube-select[data-face-target="'+key+'"]').click();
-   await desktop.waitForFunction(k=>{const cube=document.querySelector('#portfolio-cube'),face=document.querySelector('#cube-face-'+k);return cube.dataset.activeFace===k&&face.getBoundingClientRect().width>=face.offsetWidth*.85&&face.getBoundingClientRect().height>=face.offsetHeight*.85},key,{timeout:10000});
+   await desktop.waitForFunction(k=>{const cube=document.querySelector('#portfolio-cube'),face=document.querySelector('#cube-face-'+k);return cube.dataset.activeFace===k&&face.getAnimations().every(a=>a.playState!=='running'&&a.playState!=='pending')&&face.getBoundingClientRect().width>=face.offsetWidth*.85&&face.getBoundingClientRect().height>=face.offsetHeight*.85},key,{timeout:15000});
    const active=desktop.locator('#cube-face-'+key);
-   // A side face can temporarily project at full width in mid-turn. Settle on
-   // the same final camera-facing orientation, not merely the right DOM flag.
-   if(frontMatrix)await desktop.waitForFunction(({key,frontMatrix})=>{const m=new DOMMatrix(getComputedStyle(document.querySelector('#cube-face-'+key)).transform).toFloat64Array();return Array.from(m).every((v,i)=>Math.abs(v-frontMatrix[i])<(i>=12&&i<=14?1:.015))}, {key,frontMatrix},{timeout:10000});
-   else frontMatrix=await active.evaluate(e=>Array.from(new DOMMatrix(getComputedStyle(e).transform).toFloat64Array()));
+   // Test the settled projected face, not a transient matrix or DOM flag.
    assert.match(await active.evaluate(e=>getComputedStyle(e).transform),/matrix3d/);
    assert.equal(await desktop.locator('.cube-object').evaluate(e=>getComputedStyle(e).transform),'none');
    assert.equal(await active.locator('.cube-face-body').evaluate(e=>getComputedStyle(e).visibility),'visible');
+   assert.equal(await active.locator('.cube-face-heading').evaluate(e=>{const r=e.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return !!hit&&e.contains(hit)}),true,'active projected heading is actually hit-testable');
    for(const inactive of await desktop.locator('.cube-face[aria-hidden="true"]').all()){
     assert.match(await inactive.evaluate(e=>getComputedStyle(e).transform),/matrix3d/);
     assert.equal(await inactive.locator('.cube-face-body').evaluate(e=>getComputedStyle(e).visibility),'hidden');
