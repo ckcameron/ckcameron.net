@@ -40,8 +40,9 @@ const server=http.createServer((req,res)=>{
    assert.ok(await page.locator('#development-activity .feed-row[data-source="GitHub"]').count()>0);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),viewport.width,'horizontal overflow');
    if(viewport.width===1440)await page.waitForTimeout(750);
-   const initial=await page.locator('.cube-object').evaluate(e=>getComputedStyle(e).transform);
-   if(viewport.width===1440)assert.match(initial,/matrix3d/);
+   const faceMatrix=()=>page.locator('#cube-face-profile').evaluate(e=>getComputedStyle(e).transform);
+   const initial=await faceMatrix();
+   if(viewport.width===1440){assert.match(initial,/matrix3d/);assert.equal(await page.locator('#cube-face-career .cube-face-body').evaluate(e=>getComputedStyle(e).visibility),'hidden');}
    if(out)await page.screenshot({path:path.join(out,'cube-landing-'+viewport.width+'.png')});
    const select=async key=>{await page.locator('.cube-select[data-face-target='+key+']').click();assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),key);await page.locator('#cube-face-'+key).waitFor({state:'visible'});};
    // Exact top-level disclosure links work by hover on desktop and tap
@@ -71,7 +72,7 @@ const server=http.createServer((req,res)=>{
    await select('profile');await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();
    const mark=await page.locator('.terminal-brand-ascii').evaluate(el=>({hidden:el.getAttribute('aria-hidden'),visible:getComputedStyle(el).opacity,rect:el.getBoundingClientRect().toJSON(),term:document.querySelector('#portfolio-terminal').getBoundingClientRect().toJSON(),bg:getComputedStyle(document.querySelector('#portfolio-terminal')).backgroundColor}));
    assert.equal(mark.hidden,'true');assert.ok(Number(mark.visible)>.4);assert.match(mark.bg,/rgba/);assert.ok(mark.rect.right>mark.term.left&&mark.rect.left<mark.term.right&&mark.rect.bottom>mark.term.top&&mark.rect.top<mark.term.bottom);
-   if(viewport.width===1440){await page.waitForTimeout(750);assert.equal(await page.locator('.cube-object').evaluate(e=>getComputedStyle(e).transform),initial);}
+   if(viewport.width===1440){await page.waitForTimeout(750);assert.equal(await faceMatrix(),initial);}
    if(out)await page.screenshot({path:path.join(out,'cube-terminal-'+viewport.width+'.png')});
    await select('profile');
    assert.equal(await page.locator('#cube-face-home').evaluate(e=>e.inert),true);
@@ -127,7 +128,7 @@ const server=http.createServer((req,res)=>{
    await select('profile');await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();
    await page.goto(base+'/terminal.html');await page.waitForSelector('.cube-ready');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'profile');
    await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();
-   if(viewport.width===1440){await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.locator('.cube-object').evaluate(e=>getComputedStyle(e).transform),'none');}
+   if(viewport.width===1440){await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await faceMatrix(),'none');}
    assert.deepEqual(errors,[],'browser errors');
    if(out){
     const coverage=(await page.coverage.stopJSCoverage()).filter(entry=>entry.url.startsWith(base+'/assets/'));

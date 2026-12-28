@@ -44,3 +44,7 @@ For the guest build and source-archive snapshot, see [browser-zsh.md](browser-zs
 This note supersedes only the historical worker-src header example in that
 immutable guest-release documentation; it does not change the corresponding
 guest source contents.
+
+## Desktop 3D cube composition
+
+The desktop cube uses the equivalent product of the shared camera/cube rotation and each face orientation directly on each of the six geometric surfaces. WebKit can incorrectly flatten nested transformed compositor layers: a far-side page appeared mirrored over the terminal, and side/top surfaces could be omitted even though computed geometry was correct. Applying the shared matrix per face preserves synchronized 3D rotation without nesting the rotation in a second transformed layer. Inactive surfaces remain translucent wireframes; their page headings, text and controls are not painted over the active page. All six pages remain mounted with the same native terminal session, routing and accessibility semantics. Mobile and reduced-motion layouts remain flat. The browser regression checks every desktop face and saves actual screenshots; mobile native WebKit startup and physical typing remain independently required.
