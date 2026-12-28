@@ -82,7 +82,7 @@ class GuestTests(unittest.TestCase):
   data=json.loads((ROOT/'scripts/zsh/site-content.json').read_text())
   roots={k for k in data['directories'] if '/' not in k}
   self.assertEqual(roots,{'CK Cameron','Development','Career','Activism','Personal','Services Offered'})
-  for path in ('CK Cameron/Calendar','CK Cameron/Recent Activity','CK Cameron/Blog','CK Cameron/LinkedIn','CK Cameron/GitHub','CK Cameron/CommonWealth Collective','CK Cameron/Substack','CK Cameron/Patreon','Development/Repositories/Kagi Object Store','Career/Professional experience/GrayMatter Robotics','Activism/CommonWealth Collective','CK Cameron/Terminal commands','Personal/Values and worldview'):
+  for path in ('CK Cameron/Calendar','CK Cameron/Recent Activity','CK Cameron/Blog','CK Cameron/LinkedIn','CK Cameron/GitHub','CK Cameron/CommonWealth Collective','CK Cameron/Substack','CK Cameron/Patreon','Development/Repositories/Project guides/Kagi Object Store','Career/Professional experience/GrayMatter Robotics','Activism/CommonWealth Collective','CK Cameron/Terminal commands','Personal/Values and worldview'):
    self.assertIn('srv/'+path+'/README.txt',fs.entries)
    self.assertIn('srv/'+path+'/.portfolio-preview.txt',fs.entries)
    self.assertIn('srv/'+path+'/HELP.txt',fs.entries)
@@ -110,6 +110,9 @@ class GuestTests(unittest.TestCase):
   self.assertTrue(any(x['name']=='Career' and x['kind']=='directory' for x in nodes['/srv']))
   self.assertTrue(any(x['name']=='Career' and x['kind']=='symlink' for x in nodes['/home/guest']))
   self.assertNotIn('/home/guest/.cats',nodes)
+  self.assertTrue(any(x['name']=='kagi-demo' and x['kind']=='program' for x in nodes['/usr/bin']))
+  self.assertTrue(any(x['name']=='man' and x['kind']=='program' for x in nodes['/usr/bin']))
+  self.assertTrue(any(x['name']=='kagi-object-store' and x['kind']=='symlink' for x in nodes['/srv/Development/Repositories']))
  def test_worker_only_csp(self):
   s=(ROOT/"infrastructure/site.yaml").read_text();v=re.findall(r'ContentSecurityPolicy: "([^"]+)"',s)
   self.assertEqual(len(v),2);self.assertIn("worker-src 'self'",v[0]);self.assertNotIn("wasm-unsafe-eval",v[0]);self.assertNotIn("blob:",v[0])
@@ -132,7 +135,9 @@ class GuestTests(unittest.TestCase):
   self.assertIn("MAX_OUTPUT=512*1024",worker)
  def test_source_gate_and_bundle(self):
   self.assertIn("verify_zsh_release.py",(ROOT/"infrastructure/publish.sh").read_text())
-  self.assertIn("../../"+json.loads((ASSETS/"source-archive.json").read_text())["path"],(ASSETS/"SOURCES.html").read_text())
+  manifest=json.loads((ASSETS/"source-archive.json").read_text());notice=(ASSETS/"SOURCES.html").read_text()
+  self.assertIn("../../"+manifest["path"],notice)
+  self.assertIn(f"Archive size: {manifest['size_bytes']:,} bytes. SHA-256: <code>{manifest['sha256']}</code>",notice)
   with zipfile.ZipFile(ROOT/"site/downloads/portfolio-deployment.zip") as z:names=set(z.namelist())
   for n in ["scripts/build_zsh_guest.py","scripts/build_zsh_sources.py","scripts/zsh/zshrc","scripts/zsh/aports/zsh.APKBUILD"]:self.assertIn("portfolio/"+n,names)
   for n in ["site/assets/zsh/kernel.bin","site/assets/zsh/v86.js","site/downloads/portfolio-zsh-corresponding-source.tar"]:self.assertNotIn("portfolio/"+n,names)

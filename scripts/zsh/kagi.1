@@ -1,0 +1,43 @@
+.TH KAGI 1 "December 2026" "CK Cameron Media" "Portfolio guest manual"
+.SH NAME
+kagi \- explore Kagi distributed object storage from the portfolio
+.SH SYNOPSIS
+.B kagi
+.I help
+.br
+.B kagi demo
+.br
+.B kagi
+.I status | stop | put | get | delete
+.br
+.B kagi sim
+.I start
+.SH DESCRIPTION
+Kagi Object Store is a distributed storage project. This is a real offline
+Zsh guest, not a local Kagi storage cluster. Approved live commands are
+mediated by the browser and use a separately hosted temporary service.
+An explicitly labelled simulation is available without a real cluster.
+.SH GETTING STARTED
+Run
+.B kagi-demo up
+and confirm the browser request if the live service is available.
+Inspect progress using
+.BR "kagi-demo status" .
+After readiness, use the available console viewer links reported by the service.
+Use
+.B kagi help
+for the supported object commands and syntax. Stop the remote session with
+.BR "kagi-demo down" .
+.SH FILES
+.TP
+.I /opt/kagi
+Local documentation, source links and demonstration launcher.
+.TP
+.I /srv/repos/kagi-object-store
+Real pinned public source checkout (sparse, offline).
+.SH SEE ALSO
+.BR kagi-demo (1),
+.BR kagi-config (1),
+.BR kagi-run (1),
+.BR kagi-build (1),
+.BR kagi-bench (1)

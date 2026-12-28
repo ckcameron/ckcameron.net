@@ -61,7 +61,7 @@ class TextBlocks(HTMLParser):
                 self.blocks.append((t,value))
 def read_sections(html):
     parser=TextBlocks();parser.feed(html);return parser.blocks
-def generate(overview,pages,faces,output,checked_at=None,social_links=()):
+def generate(overview,pages,faces,output,checked_at=None,social_links=(),projects=(),github=None):
     dirs={}
     def ensure(path,origin):
         key='/'.join(path);dirs.setdefault(key,{'source':origin,'lines':[]});return dirs[key]
@@ -101,12 +101,53 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=()):
     if 'CK Cameron/Calendar' in dirs:dirs['CK Cameron/Calendar']['source']=PUBLIC_ORIGIN+'calendar.html#profile-calendar'
     for page,(title,_,fragment) in pages.items():
         if page.startswith('career-'):root=['Career','Professional experience',dirname(title)]
-        elif page.startswith('software-'):root=['Development','Repositories',dirname(title)]
+        elif page.startswith('software-'):root=['Development','Repositories','Project guides',dirname(title)]
         elif page.startswith('case-'):root=['Career','Major projects & accomplishments',dirname(title)]
         elif page in {'leadership.html','achievements.html','education.html','skills.html','architecture.html','blog.html'}:
-            root={'leadership.html':['Career','Leadership philosophy'],'achievements.html':['Career','Major accomplishments'],'education.html':['Career','Education details'],'skills.html':['Career','Technologies & skills'],'architecture.html':['Development','Infrastructure templates & scripting','System architecture'],'blog.html':['CK Cameron','Blog']}[page]
+            root={'leadership.html':['Career','Leadership philosophy'],'achievements.html':['Career','Major accomplishments'],'education.html':['Career','Education details'],'skills.html':['Career','Technologies & skills'],'architecture.html':['Development','Diagrams','System architecture'],'blog.html':['CK Cameron','Blog']}[page]
         else:continue
         add(root,fragment,page)
+    # Keep presentation material separate from real Git worktree aliases.
+    # The native builder verifies each linked file against the pinned archive.
+    if projects:
+        legacy=[key for key in dirs if key.startswith('Development/Repositories/') and not key.startswith('Development/Repositories/Project guides')]
+        for key in legacy:
+            target=key.replace('Development/Repositories/','Development/Repositories/Project guides/',1)
+            old=dirs.pop(key)
+            record=dirs.setdefault(target,{'source':old['source'],'lines':[]})
+            for line in old['lines']:
+                if line not in record['lines']:record['lines'].append(line)
+        ensure(['Development','Repositories'],PUBLIC_ORIGIN+'software.html#repositories')['lines']=[
+            'Real pinned repository checkout aliases are listed here. Use git status and git --no-pager log -1 locally; guest networking is disabled.',
+            'Project guides contains descriptive site pages, including CommonWealth Collective (external only).'
+        ]
+        ensure(['Development','Repositories','Project guides'],PUBLIC_ORIGIN+'software.html#repositories')['source']=PUBLIC_ORIGIN+'software.html#repositories'
+        ensure(['Development','Diagrams'],PUBLIC_ORIGIN+'software.html#development-diagrams')['lines']=[
+            'Project architecture diagrams and logical component relationships. Native text diagrams are generated from the same reviewed public project descriptions; exact upstream graphics are linked where shipped.'
+        ]
+        ensure(['Development','Templates'],PUBLIC_ORIGIN+'software.html#infrastructure-templates')['lines']=[
+            'Each project directory explains infrastructure boundaries, build and deployment resources. Local utilities do not imply a cloud stack. No templates are executed in the offline guest.'
+        ]
+        for section,anchor in [('Repositories','repositories'),('Diagrams','development-diagrams'),('Templates','infrastructure-templates')]:
+            dirs['Development/'+section]['source']=PUBLIC_ORIGIN+'software.html#'+anchor
+        root=ensure(['Development'],PUBLIC_ORIGIN+'software.html')
+        root['lines']=[
+            'My engineering interests include distributed storage, systems programming, cloud architecture, reliability, automation, and open-source development.',
+            'GitHub profile: '+github,
+            'FEATURED: Kagi Object Store. Run kagi-demo up (or kagi demo) to request a temporary remote cluster. The browser asks for explicit confirmation; the cluster runs outside this offline VM and is subject to availability.',
+            'Use kagi-demo status, kagi-demo down, man kagi, man kagi-demo and ls /opt/kagi. The native guest has no network access; run kagi sim start for the explicitly labelled simulation.'
+        ]
+        for project in projects:
+            label=dirname(project['name'])
+            source=PUBLIC_ORIGIN+'software-'+project['id']+'.html'
+            ensure(['Development','Diagrams',label],source)['lines']=[
+                project['architecture'],'Logical architecture: '+' -> '.join(project['flow']),
+                'Source repository: '+project['url']
+            ]
+            ensure(['Development','Templates',label],source)['lines']=[
+                project['architecture'],'Consult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.',
+                *[title+' — '+project['url']+('/tree/main/' if path.endswith('/') else '/blob/main/')+path.rstrip('/') for title,path in project['resources']]
+            ]
     # Every intermediate directory gets a README and preview, even if it has
     # children only. Avoid claiming live feed freshness from an offline VM.
     for key in list(dirs):
@@ -122,6 +163,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=()):
         text=header+'\n'+'\n\n'.join(lines)+'\n'+tail
         preview_lines=[v for v in lines if len(v)>=35 and ' — https://' not in v][:2]
         if key=='CK Cameron':preview_lines=lines[:8]
+        if key=='Development':preview_lines=lines[:4]
         if not preview_lines:
             preview_lines=[v for child in children for v in dirs[key+'/'+child]['lines'] if len(v)>=35 and ' — https://' not in v][:2]
         short=header+'\n'+'\n'.join(preview_lines or lines[:3])[:600]+'\n'+tail
@@ -133,4 +175,4 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=()):
     startup_lines.extend(['','Explore real site directories: cd /srv; ls; cd "CK Cameron"; cd Development; cd Career; cd Activism; cd Personal; cd "Services Offered". Home shortcuts also work. Read cat HELP.txt in each directory.','Type clear or Ctrl-L to redraw this view; help for commands.'])
     startup='\n'.join(startup_lines)+'\n'
     if len(startup)>18000:raise ValueError('Profile startup exceeds bounded output')
-    output.write_text(json.dumps({'version':1,'public_activity_checked_at':checked_at,'startup':startup,'directories':result},ensure_ascii=False,indent=2)+'\n')
+    output.write_text(json.dumps({'version':1,'public_activity_checked_at':checked_at,'startup':startup,'directories':result,'development_projects':list(projects)},ensure_ascii=False,indent=2)+'\n')
