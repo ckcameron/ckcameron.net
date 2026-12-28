@@ -186,6 +186,12 @@
       "sha256": "c9c8ecb2185468d385d2850d266995530bfe840eb3e54a600e3240951babbd48",
       "source": "https://github.com/alpinelinux/aports/tree/f5ca111ded52f3c1f4298b09e118af54fba80aa1/main/pcre2",
       "license": "BSD-3-Clause"
+    },
+    "mandoc-1.14.6-r13.apk": {
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86/mandoc-1.14.6-r13.apk",
+      "sha256": "408c25aba5008efba5772ffb6493a4cb2bcfe08b4f77b02a9898c94caa331e61",
+      "source": "https://github.com/alpinelinux/aports/tree/d4c09bf681404b38736dd637153a9c6aa36039e2/main/mandoc",
+      "license": "ISC"
     }
   }
 }

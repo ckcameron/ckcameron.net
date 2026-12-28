@@ -106,7 +106,7 @@ const server=http.createServer((req,res)=>{
    await select('personal');assert.match(await page.locator('#cube-face-personal').innerText(),/Values and worldview/);
    await page.getByRole('navigation',{name:'Choose a cube face'}).getByRole('link',{name:'Services Offered'}).click();
    await page.waitForURL('**/services.html');await page.waitForFunction(()=>document.querySelector('.cube-select[data-face-target="home"]').getAttribute('aria-current')==='true');assert.match(await page.locator('#cube-face-home').innerText(),/Engineering leadership consulting/);
-   await select('software');assert.match(await page.locator('#cube-face-software').innerText(),/Infrastructure templates & scripting/);assert.match(await page.locator('#cube-face-software').innerText(),/Languages I write in/);
+   await select('software');assert.match(await page.locator('#cube-face-software').innerText(),/Templates/);assert.match(await page.locator('#cube-face-software').innerText(),/Diagrams/);assert.match(await page.locator('#cube-face-software').innerText(),/kagi-demo up/);assert.match(await page.locator('#cube-face-software').innerText(),/Languages I write in/);
    await select('career');
    const resumes=page.locator('#resume-downloads a[download][type="application/pdf"]');
    assert.equal(await resumes.count(),4);

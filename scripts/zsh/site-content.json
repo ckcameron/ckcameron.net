@@ -832,84 +832,92 @@
       "preview": "Always learning\n===============\nPublic site: https://www.ckcameron.net/skills.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nI am fascinated by the hard problems at the intersection of systems, mathematics, security and human communities.\n• Distributed consensus and data durability\n"
     },
     "Development": {
-      "readme": "Development\n===========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment\n\nPublic repositories, independent software, research and upstream contributions. Project status and upstream ownership are explicit.\n\nSubdirectories:\n  Infrastructure templates & scripting\n  Latest GitHub activity\n  Repositories\n",
-      "preview": "Development\n===========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic repositories, independent software, research and upstream contributions. Project status and upstream ownership are explicit.\n\nSubdirectories:\n  Infrastructure templates & scripting\n  Latest GitHub activity\n  Repositories\n"
+      "readme": "Development\n===========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy engineering interests include distributed storage, systems programming, cloud architecture, reliability, automation, and open-source development.\n\nGitHub profile: https://github.com/ckcameron\n\nFEATURED: Kagi Object Store. Run kagi-demo up (or kagi demo) to request a temporary remote cluster. The browser asks for explicit confirmation; the cluster runs outside this offline VM and is subject to availability.\n\nUse kagi-demo status, kagi-demo down, man kagi, man kagi-demo and ls /opt/kagi. The native guest has no network access; run kagi sim start for the explicitly labelled simulation.\n\nSubdirectories:\n  Diagrams\n  Featured software Kagi Object Store\n  Latest GitHub activity\n  Repositories\n  Templates\n",
+      "preview": "Development\n===========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMy engineering interests include distributed storage, systems programming, cloud architecture, reliability, automation, and open-source development.\nGitHub profile: https://github.com/ckcameron\nFEATURED: Kagi Object Store. Run kagi-demo up (or kagi demo) to request a temporary remote cluster. The browser asks for explicit confirmation; the cluster runs outside this offline VM and is subject to availability.\nUse kagi-demo status, kagi-demo down, man kagi, man kagi-demo and ls /opt/kagi. The native guest has no network access; run kagi sim start for the explicitly labelled simulation.\n\nSubdirectories:\n  Diagrams\n  Featured software Kagi Object Store\n  Latest GitHub activity\n  Repositories\n  Templates\n"
     },
-    "Development/Infrastructure templates & scripting": {
-      "readme": "Infrastructure templates & scripting\n====================================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nLogical diagrams describe source boundaries or explicitly marked target architectures. Review licenses, prerequisites, security and costs before using a template. Local utilities have install instructions rather than fictitious cloud stacks.\n\nFull portfolio & Kagi architecture — https://www.ckcameron.net/architecture.html\n\nDownload portfolio deployment templates — https://www.ckcameron.net/architecture.html#deploy\n\nSubdirectories:\n  CommonWealth Collective\n  FreeBSD Linuxulator\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  System architecture\n  XNUBSD\n  ckcameron.net\n",
-      "preview": "Infrastructure templates & scripting\n====================================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nLogical diagrams describe source boundaries or explicitly marked target architectures. Review licenses, prerequisites, security and costs before using a template. Local utilities have install instructions rather than fictitious cloud stacks.\n\nSubdirectories:\n  CommonWealth Collective\n  FreeBSD Linuxulator\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  System architecture\n  XNUBSD\n  ckcameron.net\n"
+    "Development/Diagrams": {
+      "readme": "Diagrams\n========\nPublic site: https://www.ckcameron.net/software.html#development-diagrams\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nProject architecture diagrams and logical component relationships. Native text diagrams are generated from the same reviewed public project descriptions; exact upstream graphics are linked where shipped.\n\nSubdirectories:\n  CommonWealth Collective\n  FreeBSD Linuxulator\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  System architecture\n  XNUBSD\n  ckcameron.net\n",
+      "preview": "Diagrams\n========\nPublic site: https://www.ckcameron.net/software.html#development-diagrams\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nProject architecture diagrams and logical component relationships. Native text diagrams are generated from the same reviewed public project descriptions; exact upstream graphics are linked where shipped.\n\nSubdirectories:\n  CommonWealth Collective\n  FreeBSD Linuxulator\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  System architecture\n  XNUBSD\n  ckcameron.net\n"
     },
-    "Development/Infrastructure templates & scripting/CommonWealth Collective": {
-      "readme": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic/volunteer routes\n\nAuth + API boundary\n\nAurora and private storage (target)\n\nPublic React site and separately protected volunteer/administrative workflows; target Cognito authentication and Aurora PostgreSQL Global Database, isolated media/recording storage. Source, test deployment and production launch are separate milestones.\n\nArchitecture map ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective/blob/main/docs/architecture-map.md\n\nEditable diagram ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective/blob/main/docs/diagrams/system-map.dot\n\nProduction plan ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective/blob/main/docs/production-architecture.md\n\nAurora Terraform module ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective/tree/main/infra/aws/aurora-global\n\nDatabase schema ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective/tree/main/database/aurora\n",
-      "preview": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nAurora and private storage (target)\nPublic React site and separately protected volunteer/administrative workflows; target Cognito authentication and Aurora PostgreSQL Global Database, isolated media/recording storage. Source, test deployment and production launch are separate milestones.\n"
+    "Development/Diagrams/CommonWealth Collective": {
+      "readme": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic React site and separately protected volunteer/administrative workflows; target Cognito authentication and Aurora PostgreSQL Global Database, isolated media/recording storage. Source, test deployment and production launch are separate milestones.\n\nLogical architecture: Public/volunteer routes -> Auth + API boundary -> Aurora and private storage (target)\n\nSource repository: https://github.com/CommonWealth-Collective/CommonWealth-Collective\n",
+      "preview": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic React site and separately protected volunteer/administrative workflows; target Cognito authentication and Aurora PostgreSQL Global Database, isolated media/recording storage. Source, test deployment and production launch are separate milestones.\nLogical architecture: Public/volunteer routes -> Auth + API boundary -> Aurora and private storage (target)\n"
     },
-    "Development/Infrastructure templates & scripting/FreeBSD Linuxulator": {
-      "readme": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nLinux userland calls\n\nFreeBSD Linuxulator\n\nFreeBSD kernel services\n\nThe upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.\n\nSource roadmap ↗ — https://github.com/ckcameron/freebsd-src/blob/main/README.md\n\nKernel tree ↗ — https://github.com/ckcameron/freebsd-src/blob/main/sys/README.md\n\nBuild instructions ↗ — https://github.com/ckcameron/freebsd-src/blob/main/Makefile\n\nRelease tooling ↗ — https://github.com/ckcameron/freebsd-src/tree/main/release\n",
-      "preview": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.\n"
+    "Development/Diagrams/FreeBSD Linuxulator": {
+      "readme": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.\n\nLogical architecture: Linux userland calls -> FreeBSD Linuxulator -> FreeBSD kernel services\n\nSource repository: https://github.com/ckcameron/freebsd-src\n",
+      "preview": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.\nLogical architecture: Linux userland calls -> FreeBSD Linuxulator -> FreeBSD kernel services\n"
     },
-    "Development/Infrastructure templates & scripting/Kagi Object Store": {
-      "readme": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nS3 / namespace / block\n\nRaft metadata + placement\n\nDistributed storage nodes\n\nClient interfaces route to authoritative Raft metadata and failure-aware placement; distributed fragments live on storage nodes. The planner derives a candidate layout. Experimental disposable cluster, not production proof.\n\nArchitecture ↗ — https://github.com/ckcameron/kagi-object-store/blob/main/docs/ARCHITECTURE.md\n\nPlanner ↗ — https://github.com/ckcameron/kagi-object-store/blob/main/docs/MONTECARLO.md\n\nContainer demo guide ↗ — https://github.com/ckcameron/kagi-object-store/blob/main/deploy/demo/README.md\n\nLab script ↗ — https://github.com/ckcameron/kagi-object-store/blob/main/kagi-lab.py\n\nBuild validation ↗ — https://github.com/ckcameron/kagi-object-store/blob/main/BUILD-VALIDATION.md\n",
-      "preview": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nClient interfaces route to authoritative Raft metadata and failure-aware placement; distributed fragments live on storage nodes. The planner derives a candidate layout. Experimental disposable cluster, not production proof.\n"
+    "Development/Diagrams/Kagi Object Store": {
+      "readme": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nClient interfaces route to authoritative Raft metadata and failure-aware placement; distributed fragments live on storage nodes. The planner derives a candidate layout. Experimental disposable cluster, not production proof.\n\nLogical architecture: S3 / namespace / block -> Raft metadata + placement -> Distributed storage nodes\n\nSource repository: https://github.com/ckcameron/kagi-object-store\n",
+      "preview": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nClient interfaces route to authoritative Raft metadata and failure-aware placement; distributed fragments live on storage nodes. The planner derives a candidate layout. Experimental disposable cluster, not production proof.\nLogical architecture: S3 / namespace / block -> Raft metadata + placement -> Distributed storage nodes\n"
     },
-    "Development/Infrastructure templates & scripting/Python Blocklists": {
-      "readme": "Python Blocklists\n=================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nIP/domain feeds\n\nParser + DNS + optimizer\n\nLists + inspected installers\n\nMixed feeds are parsed and optionally resolved, then deduplicated into lists and self-contained installer bundles. Enforcement is separate and opt-in, with documented recovery.\n\nGetting started ↗ — https://github.com/ckcameron/python-blocklists/blob/main/docs/wiki/Getting-Started.md\n\nDeployment guide ↗ — https://github.com/ckcameron/python-blocklists/blob/main/docs/wiki/Deployment.md\n\neBPF docs ↗ — https://github.com/ckcameron/python-blocklists/blob/main/docs/wiki/eBPF.md\n\nCLI entry ↗ — https://github.com/ckcameron/python-blocklists/blob/main/blocklists\n",
-      "preview": "Python Blocklists\n=================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMixed feeds are parsed and optionally resolved, then deduplicated into lists and self-contained installer bundles. Enforcement is separate and opt-in, with documented recovery.\n"
+    "Development/Diagrams/Python Blocklists": {
+      "readme": "Python Blocklists\n=================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMixed feeds are parsed and optionally resolved, then deduplicated into lists and self-contained installer bundles. Enforcement is separate and opt-in, with documented recovery.\n\nLogical architecture: IP/domain feeds -> Parser + DNS + optimizer -> Lists + inspected installers\n\nSource repository: https://github.com/ckcameron/python-blocklists\n",
+      "preview": "Python Blocklists\n=================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMixed feeds are parsed and optionally resolved, then deduplicated into lists and self-contained installer bundles. Enforcement is separate and opt-in, with documented recovery.\nLogical architecture: IP/domain feeds -> Parser + DNS + optimizer -> Lists + inspected installers\n"
     },
-    "Development/Infrastructure templates & scripting/Spamalot": {
-      "readme": "Spamalot\n========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nLocal source registry\n\nHuman-reviewed publisher page\n\nLocal result receipt\n\nA local registry supports the consenting recipient: review a source, personally decide what to submit at its publisher, and record the result. No service is hosted and this is not a third-party signup engine.\n\nScope and installation ↗ — https://github.com/ckcameron/spamalot/blob/main/README.md\n\nCommand reference ↗ — https://github.com/ckcameron/spamalot/blob/main/docs/COMMANDS.md\n\nSource directory ↗ — https://github.com/ckcameron/spamalot/blob/main/SOURCES.md\n\nPython packaging ↗ — https://github.com/ckcameron/spamalot/blob/main/pyproject.toml\n",
-      "preview": "Spamalot\n========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA local registry supports the consenting recipient: review a source, personally decide what to submit at its publisher, and record the result. No service is hosted and this is not a third-party signup engine.\n"
+    "Development/Diagrams/Spamalot": {
+      "readme": "Spamalot\n========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA local registry supports the consenting recipient: review a source, personally decide what to submit at its publisher, and record the result. No service is hosted and this is not a third-party signup engine.\n\nLogical architecture: Local source registry -> Human-reviewed publisher page -> Local result receipt\n\nSource repository: https://github.com/ckcameron/spamalot\n",
+      "preview": "Spamalot\n========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA local registry supports the consenting recipient: review a source, personally decide what to submit at its publisher, and record the result. No service is hosted and this is not a third-party signup engine.\nLogical architecture: Local source registry -> Human-reviewed publisher page -> Local result receipt\n"
     },
-    "Development/Infrastructure templates & scripting/System architecture": {
+    "Development/Diagrams/System architecture": {
       "readme": "System architecture\n===================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nUnder the hood\n\nThree logical diagrams reveal how the public portfolio, Kagi object store, and the proposed on-demand AWS sandbox work. Motion follows your browser’s reduced-motion preference.\n\nSubdirectories:\n  01 Portfolio build and delivery\n  02 Kagi logical storage architecture\n  03 Isolated visitor sandbox proposed AWS deployment\n  04 Browser-local Zsh guest\n  05 Reproduce the environment\n",
       "preview": "System architecture\n===================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThree logical diagrams reveal how the public portfolio, Kagi object store, and the proposed on-demand AWS sandbox work. Motion follows your browser’s reduced-motion preference.\n\nSubdirectories:\n  01 Portfolio build and delivery\n  02 Kagi logical storage architecture\n  03 Isolated visitor sandbox proposed AWS deployment\n  04 Browser-local Zsh guest\n  05 Reproduce the environment\n"
     },
-    "Development/Infrastructure templates & scripting/System architecture/01 Portfolio build and delivery": {
+    "Development/Diagrams/System architecture/01 Portfolio build and delivery": {
       "readme": "01 Portfolio build and delivery\n===============================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Multi-region static origin dynamic public data\n",
       "preview": "01 Portfolio build and delivery\n===============================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe build retrieves deliberately public data, generates static HTML, and validates it. CloudFront automatically scales global edge delivery and combines Shield Standard with WAF request filtering and rate limits. The primary private, versioned AES-256 encrypted S3 Standard origin in us-west-2 replicates new object versions asynchronously to us-east-2; CloudFront can fail over static reads to the replica on defined origin errors. Both buckets span at least three AZs. The custom-domain plan supports TLS 1.2 and 1.3; hybrid ML-KEM is available only on compatible TLS 1.3 clients. Live handshake, r\n\nSubdirectories:\n  Multi-region static origin dynamic public data\n"
     },
-    "Development/Infrastructure templates & scripting/System architecture/01 Portfolio build and delivery/Multi-region static origin dynamic public data": {
+    "Development/Diagrams/System architecture/01 Portfolio build and delivery/Multi-region static origin dynamic public data": {
       "readme": "Multi-region static origin dynamic public data\n==============================================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe build retrieves deliberately public data, generates static HTML, and validates it. CloudFront automatically scales global edge delivery and combines Shield Standard with WAF request filtering and rate limits. The primary private, versioned AES-256 encrypted S3 Standard origin in us-west-2 replicates new object versions asynchronously to us-east-2; CloudFront can fail over static reads to the replica on defined origin errors. Both buckets span at least three AZs. The custom-domain plan supports TLS 1.2 and 1.3; hybrid ML-KEM is available only on compatible TLS 1.3 clients. Live handshake, recovery and SSL Labs checks are required; no verified grade or complete post-quantum claim is made yet.\n",
       "preview": "Multi-region static origin dynamic public data\n==============================================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe build retrieves deliberately public data, generates static HTML, and validates it. CloudFront automatically scales global edge delivery and combines Shield Standard with WAF request filtering and rate limits. The primary private, versioned AES-256 encrypted S3 Standard origin in us-west-2 replicates new object versions asynchronously to us-east-2; CloudFront can fail over static reads to the replica on defined origin errors. Both buckets span at least three AZs. The custom-domain plan supports TLS 1.2 and 1.3; hybrid ML-KEM is available only on compatible TLS 1.3 clients. Live handshake, r\n"
     },
-    "Development/Infrastructure templates & scripting/System architecture/02 Kagi logical storage architecture": {
+    "Development/Diagrams/System architecture/02 Kagi logical storage architecture": {
       "readme": "02 Kagi logical storage architecture\n====================================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Object storage and consensus\n",
       "preview": "02 Kagi logical storage architecture\n====================================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nKagi's native and S3-compatible surfaces route operations through namespace/metadata consensus and failure-aware placement. Replication or erasure coding distributes data across storage nodes. This is a logical overview, not a performance claim.\n\nSubdirectories:\n  Object storage and consensus\n"
     },
-    "Development/Infrastructure templates & scripting/System architecture/02 Kagi logical storage architecture/Object storage and consensus": {
+    "Development/Diagrams/System architecture/02 Kagi logical storage architecture/Object storage and consensus": {
       "readme": "Object storage and consensus\n============================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nKagi's native and S3-compatible surfaces route operations through namespace/metadata consensus and failure-aware placement. Replication or erasure coding distributes data across storage nodes. This is a logical overview, not a performance claim.\n\nKagi project — https://www.ckcameron.net/software-kagi.html\n\nKagi source ↗ — https://github.com/ckcameron/kagi-object-store\n",
       "preview": "Object storage and consensus\n============================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nKagi's native and S3-compatible surfaces route operations through namespace/metadata consensus and failure-aware placement. Replication or erasure coding distributes data across storage nodes. This is a logical overview, not a performance claim.\n"
     },
-    "Development/Infrastructure templates & scripting/System architecture/03 Isolated visitor sandbox proposed AWS deployment": {
+    "Development/Diagrams/System architecture/03 Isolated visitor sandbox proposed AWS deployment": {
       "readme": "03 Isolated visitor sandbox proposed AWS deployment\n===================================================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Real Kagi not remote-shell access\n",
       "preview": "03 Isolated visitor sandbox proposed AWS deployment\n===================================================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe optional us-west-2 broker starts at most four disposable Fargate sessions, each limited to 30 minutes and a 90-second idle lease, across eligible AZ subnets. Every visitor has a tiny native cluster in one task and strictly allowlisted object commands; individual sessions do not survive task loss. Regional API Gateway, WAF, Lambda and DynamoDB handle request load within hard application session limits. A browser close is best effort; server-side expiration, a separately reserved sweeper and watchdog are authoritative. No visitor data is replicated to the static backup. This architecture has\n\nSubdirectories:\n  Real Kagi not remote-shell access\n"
     },
-    "Development/Infrastructure templates & scripting/System architecture/03 Isolated visitor sandbox proposed AWS deployment/Real Kagi not remote-shell access": {
+    "Development/Diagrams/System architecture/03 Isolated visitor sandbox proposed AWS deployment/Real Kagi not remote-shell access": {
       "readme": "Real Kagi not remote-shell access\n=================================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe optional us-west-2 broker starts at most four disposable Fargate sessions, each limited to 30 minutes and a 90-second idle lease, across eligible AZ subnets. Every visitor has a tiny native cluster in one task and strictly allowlisted object commands; individual sessions do not survive task loss. Regional API Gateway, WAF, Lambda and DynamoDB handle request load within hard application session limits. A browser close is best effort; server-side expiration, a separately reserved sweeper and watchdog are authoritative. No visitor data is replicated to the static backup. This architecture has not yet been deployed or verified in the dedicated AWS account.\n",
       "preview": "Real Kagi not remote-shell access\n=================================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe optional us-west-2 broker starts at most four disposable Fargate sessions, each limited to 30 minutes and a 90-second idle lease, across eligible AZ subnets. Every visitor has a tiny native cluster in one task and strictly allowlisted object commands; individual sessions do not survive task loss. Regional API Gateway, WAF, Lambda and DynamoDB handle request load within hard application session limits. A browser close is best effort; server-side expiration, a separately reserved sweeper and watchdog are authoritative. No visitor data is replicated to the static backup. This architecture has\n"
     },
-    "Development/Infrastructure templates & scripting/System architecture/04 Browser-local Zsh guest": {
+    "Development/Diagrams/System architecture/04 Browser-local Zsh guest": {
       "readme": "04 Browser-local Zsh guest\n==========================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Real shell no remote host access\n",
       "preview": "04 Browser-local Zsh guest\n==========================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe CK Cameron face automatically boots a real Zsh 5.9 guest with Oh My Zsh and Powerlevel10k inside your browser. An offline Linux virtual machine runs in a dedicated Web Worker, with 256 MiB RAM, no NIC or host filesystem, bounded output and memory, and no persistent guest state. Fixed portfolio links, hidden cat art, games and explicit Kagi actions are available. Native Kagi uses a separately gated API; the shell remains offline.\n\nSubdirectories:\n  Real shell no remote host access\n"
     },
-    "Development/Infrastructure templates & scripting/System architecture/04 Browser-local Zsh guest/Real shell no remote host access": {
+    "Development/Diagrams/System architecture/04 Browser-local Zsh guest/Real shell no remote host access": {
       "readme": "Real shell no remote host access\n================================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe CK Cameron face automatically boots a real Zsh 5.9 guest with Oh My Zsh and Powerlevel10k inside your browser. An offline Linux virtual machine runs in a dedicated Web Worker, with 256 MiB RAM, no NIC or host filesystem, bounded output and memory, and no persistent guest state. Fixed portfolio links, hidden cat art, games and explicit Kagi actions are available. Native Kagi uses a separately gated API; the shell remains offline.\n\nTry real Zsh → — https://www.ckcameron.net/terminal.html\n\nGuest source & licenses ↗ — https://www.ckcameron.net/assets/zsh/SOURCES.html\n",
       "preview": "Real shell no remote host access\n================================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe CK Cameron face automatically boots a real Zsh 5.9 guest with Oh My Zsh and Powerlevel10k inside your browser. An offline Linux virtual machine runs in a dedicated Web Worker, with 256 MiB RAM, no NIC or host filesystem, bounded output and memory, and no persistent guest state. Fixed portfolio links, hidden cat art, games and explicit Kagi actions are available. Native Kagi uses a separately gated API; the shell remains offline.\n"
     },
-    "Development/Infrastructure templates & scripting/System architecture/05 Reproduce the environment": {
+    "Development/Diagrams/System architecture/05 Reproduce the environment": {
       "readme": "05 Reproduce the environment\n============================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Infrastructure and source bundle\n",
       "preview": "05 Reproduce the environment\n============================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDownload the deployable, reviewable code bundle. CloudFormation and Terraform manage the site, while the optional sandbox has its own deployment artifacts. Use your own dedicated AWS account, short-lived credentials and reviewed spending limits. Registrar delegation remains manual: the deployment prints ACM validation CNAMEs and the CloudFront hostname; the optional Route 53 stack stages apex and www aliases plus DNSSEC signing. Route 53 is a staged migration option (*), not proof of active delegation. Static content is replicated and verified before cache invalidation.\nThe downloadable source\n\nSubdirectories:\n  Infrastructure and source bundle\n"
     },
-    "Development/Infrastructure templates & scripting/System architecture/05 Reproduce the environment/Infrastructure and source bundle": {
+    "Development/Diagrams/System architecture/05 Reproduce the environment/Infrastructure and source bundle": {
       "readme": "Infrastructure and source bundle\n================================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDownload the deployable, reviewable code bundle. CloudFormation and Terraform manage the site, while the optional sandbox has its own deployment artifacts. Use your own dedicated AWS account, short-lived credentials and reviewed spending limits. Registrar delegation remains manual: the deployment prints ACM validation CNAMEs and the CloudFront hostname; the optional Route 53 stack stages apex and www aliases plus DNSSEC signing. Route 53 is a staged migration option (*), not proof of active delegation. Static content is replicated and verified before cache invalidation.\n\nDownload source and IaC ↓ — https://www.ckcameron.net/downloads/portfolio-deployment.zip\n\nKagi source ↗ — https://github.com/ckcameron/kagi-object-store\n\nThe downloadable source contains no cloud credentials, live account IDs, session tokens, visitor uploads or private calendar data. Read the included deployment instructions and review the change set before creating billable resources.\n",
       "preview": "Infrastructure and source bundle\n================================\nPublic site: https://www.ckcameron.net/architecture.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDownload the deployable, reviewable code bundle. CloudFormation and Terraform manage the site, while the optional sandbox has its own deployment artifacts. Use your own dedicated AWS account, short-lived credentials and reviewed spending limits. Registrar delegation remains manual: the deployment prints ACM validation CNAMEs and the CloudFront hostname; the optional Route 53 stack stages apex and www aliases plus DNSSEC signing. Route 53 is a staged migration option (*), not proof of active delegation. Static content is replicated and verified before cache invalidation.\nThe downloadable source\n"
     },
-    "Development/Infrastructure templates & scripting/XNUBSD": {
-      "readme": "XNUBSD\n======\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nXNU bootstrap KLD\n\nHost-neutral FKI\n\nFreeBSD / arm64 host KLD\n\nEarly two-module prototype: hosted-XNU bootstrap consumer requests host capabilities and preliminary memory services from an FKI provider. XNU execution and activation of page translations are not implemented.\n\nBuild instructions ↗ — https://github.com/ckcameron/XNUBSD/blob/main/README.md#build-and-checks\n\nFKI porting map ↗ — https://github.com/ckcameron/XNUBSD/blob/main/docs/xnulinux-fki-v5.md\n\nARM64 translation design ↗ — https://github.com/ckcameron/XNUBSD/blob/main/docs/arm64-translation-maintenance.md\n\nValidation checklist ↗ — https://github.com/ckcameron/XNUBSD/blob/main/docs/validation-matrix.md\n\nKernel Makefile ↗ — https://github.com/ckcameron/XNUBSD/blob/main/Makefile\n",
-      "preview": "XNUBSD\n======\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEarly two-module prototype: hosted-XNU bootstrap consumer requests host capabilities and preliminary memory services from an FKI provider. XNU execution and activation of page translations are not implemented.\n"
+    "Development/Diagrams/XNUBSD": {
+      "readme": "XNUBSD\n======\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEarly two-module prototype: hosted-XNU bootstrap consumer requests host capabilities and preliminary memory services from an FKI provider. XNU execution and activation of page translations are not implemented.\n\nLogical architecture: XNU bootstrap KLD -> Host-neutral FKI -> FreeBSD / arm64 host KLD\n\nSource repository: https://github.com/ckcameron/XNUBSD\n",
+      "preview": "XNUBSD\n======\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEarly two-module prototype: hosted-XNU bootstrap consumer requests host capabilities and preliminary memory services from an FKI provider. XNU execution and activation of page translations are not implemented.\nLogical architecture: XNU bootstrap KLD -> Host-neutral FKI -> FreeBSD / arm64 host KLD\n"
     },
-    "Development/Infrastructure templates & scripting/ckcameron.net": {
-      "readme": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic sources + CI build\n\nS3 (west → east replica)\n\nCloudFront + browser-local VM\n\nPublic-source ingestion and checked static build produce versioned private S3 objects in us-west-2, replicated to us-east-2 and served by CloudFront. Zsh VM runs locally in a browser worker; Kagi has a separate, bounded optional cloud architecture.\n\nSource and IaC ↗ — https://github.com/ckcameron/ckcameron.net/blob/main/README.md\n\nEdge CloudFormation ↗ — https://github.com/ckcameron/ckcameron.net/blob/main/infrastructure/site.yaml\n\nStorage CloudFormation ↗ — https://github.com/ckcameron/ckcameron.net/blob/main/infrastructure/storage.yaml\n\nTerraform modules ↗ — https://github.com/ckcameron/ckcameron.net/tree/main/infrastructure/terraform\n\nBrowser VM guide ↗ — https://github.com/ckcameron/ckcameron.net/blob/main/docs/browser-zsh.md\n",
-      "preview": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic-source ingestion and checked static build produce versioned private S3 objects in us-west-2, replicated to us-east-2 and served by CloudFront. Zsh VM runs locally in a browser worker; Kagi has a separate, bounded optional cloud architecture.\n"
+    "Development/Diagrams/ckcameron.net": {
+      "readme": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic-source ingestion and checked static build produce versioned private S3 objects in us-west-2, replicated to us-east-2 and served by CloudFront. Zsh VM runs locally in a browser worker; Kagi has a separate, bounded optional cloud architecture.\n\nLogical architecture: Public sources + CI build -> S3 (west → east replica) -> CloudFront + browser-local VM\n\nSource repository: https://github.com/ckcameron/ckcameron.net\n",
+      "preview": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic-source ingestion and checked static build produce versioned private S3 objects in us-west-2, replicated to us-east-2 and served by CloudFront. Zsh VM runs locally in a browser worker; Kagi has a separate, bounded optional cloud architecture.\nLogical architecture: Public sources + CI build -> S3 (west → east replica) -> CloudFront + browser-local VM\n"
+    },
+    "Development/Featured software Kagi Object Store": {
+      "readme": "Featured software Kagi Object Store\n===================================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Try a real Kagi demo\n",
+      "preview": "Featured software Kagi Object Store\n===================================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nExplore my distributed object store. In the native Zsh interface, run kagi-demo up (or kagi demo) to request a separately hosted, temporary demonstration cluster. Browser confirmation and service availability are required; kagi-demo status checks it and kagi-demo down requests teardown. Type man kagi or man kagi-demo for the native manual.\n\nSubdirectories:\n  Try a real Kagi demo\n"
+    },
+    "Development/Featured software Kagi Object Store/Try a real Kagi demo": {
+      "readme": "Try a real Kagi demo\n====================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nExplore my distributed object store. In the native Zsh interface, run kagi-demo up (or kagi demo) to request a separately hosted, temporary demonstration cluster. Browser confirmation and service availability are required; kagi-demo status checks it and kagi-demo down requests teardown. Type man kagi or man kagi-demo for the native manual.\n\nOpen native Zsh — https://www.ckcameron.net/index.html\n\nKagi project and architecture — https://www.ckcameron.net/software-kagi.html\n",
+      "preview": "Try a real Kagi demo\n====================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nExplore my distributed object store. In the native Zsh interface, run kagi-demo up (or kagi demo) to request a separately hosted, temporary demonstration cluster. Browser confirmation and service availability are required; kagi-demo status checks it and kagi-demo down requests teardown. Type man kagi or man kagi-demo for the native manual.\n"
     },
     "Development/Latest GitHub activity": {
       "readme": "Latest GitHub activity\n======================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Languages I write in\n  github.activity\n",
@@ -924,240 +932,276 @@
       "preview": "github.activity\n===============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nckcameron/ckcameron.net · latest commit\nNo public entries from this source in the latest snapshot.\n"
     },
     "Development/Repositories": {
-      "readme": "Repositories\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  CommonWealth Collective\n  FreeBSD Linuxulator\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  XNUBSD\n  ckcameron.net\n",
-      "preview": "Repositories\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA community volunteer platform and collective organized around mutual aid, service documentation, transparent governance and skills exchange.\nA fork of the FreeBSD source tree used to investigate newer Linux syscall support in the Linuxulator.\n\nSubdirectories:\n  CommonWealth Collective\n  FreeBSD Linuxulator\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  XNUBSD\n  ckcameron.net\n"
+      "readme": "Repositories\n============\nPublic site: https://www.ckcameron.net/software.html#repositories\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nReal pinned repository checkout aliases are listed here. Use git status and git --no-pager log -1 locally; guest networking is disabled.\n\nProject guides contains descriptive site pages, including CommonWealth Collective (external only).\n\nSubdirectories:\n  Project guides\n",
+      "preview": "Repositories\n============\nPublic site: https://www.ckcameron.net/software.html#repositories\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nReal pinned repository checkout aliases are listed here. Use git status and git --no-pager log -1 locally; guest networking is disabled.\nProject guides contains descriptive site pages, including CommonWealth Collective (external only).\n\nSubdirectories:\n  Project guides\n"
     },
-    "Development/Repositories/CommonWealth Collective": {
-      "readme": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA community volunteer platform and collective organized around mutual aid, service documentation, transparent governance and skills exchange.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nCommonWealth Collective\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
+    "Development/Repositories/Project guides": {
+      "readme": "Project guides\n==============\nPublic site: https://www.ckcameron.net/software.html#repositories\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  CommonWealth Collective\n  FreeBSD Linuxulator\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  XNUBSD\n  ckcameron.net\n",
+      "preview": "Project guides\n==============\nPublic site: https://www.ckcameron.net/software.html#repositories\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA community volunteer platform and collective organized around mutual aid, service documentation, transparent governance and skills exchange.\nA fork of the FreeBSD source tree used to investigate newer Linux syscall support in the Linuxulator.\n\nSubdirectories:\n  CommonWealth Collective\n  FreeBSD Linuxulator\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  XNUBSD\n  ckcameron.net\n"
+    },
+    "Development/Repositories/Project guides/CommonWealth Collective": {
+      "readme": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nCommonWealth Collective\n\nA community volunteer platform and collective organized around mutual aid, service documentation, transparent governance and skills exchange.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
       "preview": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA community volunteer platform and collective organized around mutual aid, service documentation, transparent governance and skills exchange.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n"
     },
-    "Development/Repositories/CommonWealth Collective/Architecture & reproducible build": {
+    "Development/Repositories/Project guides/CommonWealth Collective/Architecture & reproducible build": {
       "readme": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  CommonWealth Collective\n",
       "preview": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nAurora and private storage (target)\nPublic React site and separately protected volunteer/administrative workflows; target Cognito authentication and Aurora PostgreSQL Global Database, isolated media/recording storage. Source, test deployment and production launch are separate milestones.\n\nSubdirectories:\n  CommonWealth Collective\n"
     },
-    "Development/Repositories/CommonWealth Collective/Architecture & reproducible build/CommonWealth Collective": {
+    "Development/Repositories/Project guides/CommonWealth Collective/Architecture & reproducible build/CommonWealth Collective": {
       "readme": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic/volunteer routes\n\nAuth + API boundary\n\nAurora and private storage (target)\n\nPublic React site and separately protected volunteer/administrative workflows; target Cognito authentication and Aurora PostgreSQL Global Database, isolated media/recording storage. Source, test deployment and production launch are separate milestones.\n\nArchitecture map ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective/blob/main/docs/architecture-map.md\n\nEditable diagram ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective/blob/main/docs/diagrams/system-map.dot\n\nProduction plan ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective/blob/main/docs/production-architecture.md\n\nAurora Terraform module ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective/tree/main/infra/aws/aurora-global\n\nDatabase schema ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective/tree/main/database/aurora\n",
       "preview": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nAurora and private storage (target)\nPublic React site and separately protected volunteer/administrative workflows; target Cognito authentication and Aurora PostgreSQL Global Database, isolated media/recording storage. Source, test deployment and production launch are separate milestones.\n"
     },
-    "Development/Repositories/CommonWealth Collective/Languages": {
+    "Development/Repositories/Project guides/CommonWealth Collective/Languages": {
       "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• TypeScript / JavaScript\n\n• Python\n\n• PL/pgSQL\n\n• HCL, Shell, CSS, HTML\n",
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• TypeScript / JavaScript\n• Python\n• PL/pgSQL\n"
     },
-    "Development/Repositories/CommonWealth Collective/Technologies": {
+    "Development/Repositories/Project guides/CommonWealth Collective/Technologies": {
       "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• React 19, Vite, Lucide\n\n• AWS Cognito, Aurora PostgreSQL (target)\n\n• AWS S3 media and archives, Terraform, CI\n\nDetails → — https://www.ckcameron.net/software-commonwealth.html\n\nGitHub ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• AWS Cognito, Aurora PostgreSQL (target)\n• AWS S3 media and archives, Terraform, CI\n"
     },
-    "Development/Repositories/CommonWealth Collective/What it explores": {
+    "Development/Repositories/Project guides/CommonWealth Collective/What it explores": {
       "readme": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe software supports public organizational information, schedules, volunteer workflows and administrative tools. The current site is a test environment, not a claim of established tax-exempt status.\n\nSubdirectories:\n  Languages\n  Technologies\n",
       "preview": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe software supports public organizational information, schedules, volunteer workflows and administrative tools. The current site is a test environment, not a claim of established tax-exempt status.\n\nSubdirectories:\n  Languages\n  Technologies\n"
     },
-    "Development/Repositories/CommonWealth Collective/What it explores/Languages": {
+    "Development/Repositories/Project guides/CommonWealth Collective/What it explores/Languages": {
       "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• TypeScript / JavaScript\n\n• Python\n\n• PL/pgSQL\n\n• HCL, Shell, CSS, HTML\n",
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• TypeScript / JavaScript\n• Python\n• PL/pgSQL\n"
     },
-    "Development/Repositories/CommonWealth Collective/What it explores/Technologies": {
+    "Development/Repositories/Project guides/CommonWealth Collective/What it explores/Technologies": {
       "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• React 19, Vite, Lucide\n\n• AWS Cognito, Aurora PostgreSQL (target)\n\n• AWS S3 media and archives, Terraform, CI\n\nSource on GitHub ↗ — https://github.com/CommonWealth-Collective/CommonWealth-Collective\n\nProject site ↗ — https://commonwealthcollective.website/\n\nBack to projects — https://www.ckcameron.net/software.html\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-commonwealth.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• AWS Cognito, Aurora PostgreSQL (target)\n• AWS S3 media and archives, Terraform, CI\n"
     },
-    "Development/Repositories/FreeBSD Linuxulator": {
-      "readme": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA fork of the FreeBSD source tree used to investigate newer Linux syscall support in the Linuxulator.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nFreeBSD Linuxulator\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
+    "Development/Repositories/Project guides/FreeBSD Linuxulator": {
+      "readme": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nFreeBSD Linuxulator\n\nA fork of the FreeBSD source tree used to investigate newer Linux syscall support in the Linuxulator.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
       "preview": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA fork of the FreeBSD source tree used to investigate newer Linux syscall support in the Linuxulator.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n"
     },
-    "Development/Repositories/FreeBSD Linuxulator/Architecture & reproducible build": {
+    "Development/Repositories/Project guides/FreeBSD Linuxulator/Architecture & reproducible build": {
       "readme": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  FreeBSD Linuxulator\n",
       "preview": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.\n\nSubdirectories:\n  FreeBSD Linuxulator\n"
     },
-    "Development/Repositories/FreeBSD Linuxulator/Architecture & reproducible build/FreeBSD Linuxulator": {
+    "Development/Repositories/Project guides/FreeBSD Linuxulator/Architecture & reproducible build/FreeBSD Linuxulator": {
       "readme": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nLinux userland calls\n\nFreeBSD Linuxulator\n\nFreeBSD kernel services\n\nThe upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.\n\nSource roadmap ↗ — https://github.com/ckcameron/freebsd-src/blob/main/README.md\n\nKernel tree ↗ — https://github.com/ckcameron/freebsd-src/blob/main/sys/README.md\n\nBuild instructions ↗ — https://github.com/ckcameron/freebsd-src/blob/main/Makefile\n\nRelease tooling ↗ — https://github.com/ckcameron/freebsd-src/tree/main/release\n",
       "preview": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.\n"
     },
-    "Development/Repositories/FreeBSD Linuxulator/Languages": {
+    "Development/Repositories/Project guides/FreeBSD Linuxulator/Languages": {
       "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C (kernel compatibility)\n\n• C++, Assembly, Shell, Makefile and other languages (upstream tree)\n",
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C++, Assembly, Shell, Makefile and other languages (upstream tree)\n"
     },
-    "Development/Repositories/FreeBSD Linuxulator/Technologies": {
+    "Development/Repositories/Project guides/FreeBSD Linuxulator/Technologies": {
       "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• FreeBSD kernel, Linux ABI\n\n• Syscall compatibility, native build tooling\n\n• Upstream FreeBSD tests and release infrastructure\n\nDetails → — https://www.ckcameron.net/software-linuxulator.html\n\nGitHub ↗ — https://github.com/ckcameron/freebsd-src\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Syscall compatibility, native build tooling\n• Upstream FreeBSD tests and release infrastructure\n"
     },
-    "Development/Repositories/FreeBSD Linuxulator/What it explores": {
+    "Development/Repositories/Project guides/FreeBSD Linuxulator/What it explores": {
       "readme": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nIt is an upstream FreeBSD fork, not an original FreeBSD distribution; changes focus on compatibility work and must be reviewed against upstream.\n\nSubdirectories:\n  Languages\n  Technologies\n",
       "preview": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nIt is an upstream FreeBSD fork, not an original FreeBSD distribution; changes focus on compatibility work and must be reviewed against upstream.\n\nSubdirectories:\n  Languages\n  Technologies\n"
     },
-    "Development/Repositories/FreeBSD Linuxulator/What it explores/Languages": {
+    "Development/Repositories/Project guides/FreeBSD Linuxulator/What it explores/Languages": {
       "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C (kernel compatibility)\n\n• C++, Assembly, Shell, Makefile and other languages (upstream tree)\n",
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C++, Assembly, Shell, Makefile and other languages (upstream tree)\n"
     },
-    "Development/Repositories/FreeBSD Linuxulator/What it explores/Technologies": {
+    "Development/Repositories/Project guides/FreeBSD Linuxulator/What it explores/Technologies": {
       "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• FreeBSD kernel, Linux ABI\n\n• Syscall compatibility, native build tooling\n\n• Upstream FreeBSD tests and release infrastructure\n\nSource on GitHub ↗ — https://github.com/ckcameron/freebsd-src\n\nBack to projects — https://www.ckcameron.net/software.html\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-linuxulator.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Syscall compatibility, native build tooling\n• Upstream FreeBSD tests and release infrastructure\n"
     },
-    "Development/Repositories/Kagi Object Store": {
-      "readme": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA distributed, S3-compatible object storage system with failure-domain-aware placement, Raft metadata consensus, erasure coding, lifecycle and WORM retention, object and block interfaces, and an embedded operations console.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nKagi Object Store\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  See the project in action\n  Technologies\n  What it explores\n",
+    "Development/Repositories/Project guides/Kagi Object Store": {
+      "readme": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nKagi Object Store\n\nA distributed, S3-compatible object storage system with failure-domain-aware placement, Raft metadata consensus, erasure coding, lifecycle and WORM retention, object and block interfaces, and an embedded operations console.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  See the project in action\n  Technologies\n  What it explores\n",
       "preview": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA distributed, S3-compatible object storage system with failure-domain-aware placement, Raft metadata consensus, erasure coding, lifecycle and WORM retention, object and block interfaces, and an embedded operations console.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  See the project in action\n  Technologies\n  What it explores\n"
     },
-    "Development/Repositories/Kagi Object Store/Architecture & reproducible build": {
+    "Development/Repositories/Project guides/Kagi Object Store/Architecture & reproducible build": {
       "readme": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Kagi Object Store\n",
       "preview": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nClient interfaces route to authoritative Raft metadata and failure-aware placement; distributed fragments live on storage nodes. The planner derives a candidate layout. Experimental disposable cluster, not production proof.\n\nSubdirectories:\n  Kagi Object Store\n"
     },
-    "Development/Repositories/Kagi Object Store/Architecture & reproducible build/Kagi Object Store": {
+    "Development/Repositories/Project guides/Kagi Object Store/Architecture & reproducible build/Kagi Object Store": {
       "readme": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nS3 / namespace / block\n\nRaft metadata + placement\n\nDistributed storage nodes\n\nClient interfaces route to authoritative Raft metadata and failure-aware placement; distributed fragments live on storage nodes. The planner derives a candidate layout. Experimental disposable cluster, not production proof.\n\nArchitecture ↗ — https://github.com/ckcameron/kagi-object-store/blob/main/docs/ARCHITECTURE.md\n\nPlanner ↗ — https://github.com/ckcameron/kagi-object-store/blob/main/docs/MONTECARLO.md\n\nContainer demo guide ↗ — https://github.com/ckcameron/kagi-object-store/blob/main/deploy/demo/README.md\n\nLab script ↗ — https://github.com/ckcameron/kagi-object-store/blob/main/kagi-lab.py\n\nBuild validation ↗ — https://github.com/ckcameron/kagi-object-store/blob/main/BUILD-VALIDATION.md\n",
       "preview": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nClient interfaces route to authoritative Raft metadata and failure-aware placement; distributed fragments live on storage nodes. The planner derives a candidate layout. Experimental disposable cluster, not production proof.\n"
     },
-    "Development/Repositories/Kagi Object Store/Languages": {
+    "Development/Repositories/Project guides/Kagi Object Store/Languages": {
       "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Rust (core)\n\n• C/C++ and CUDA (native acceleration)\n\n• Python, Go and Shell (tools)\n\n• JavaScript, CSS and HTML (console)\n\n• SysML (models)\n",
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C/C++ and CUDA (native acceleration)\n• JavaScript, CSS and HTML (console)\n"
     },
-    "Development/Repositories/Kagi Object Store/See the project in action": {
+    "Development/Repositories/Project guides/Kagi Object Store/See the project in action": {
       "readme": "See the project in action\n=========================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Authentic demo and benchmark recordings\n",
       "preview": "See the project in action\n=========================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nExplore configuration, demo lifecycle, live console and measured workload recordings in the repository README.\n\nSubdirectories:\n  Authentic demo and benchmark recordings\n"
     },
-    "Development/Repositories/Kagi Object Store/See the project in action/Authentic demo and benchmark recordings": {
+    "Development/Repositories/Project guides/Kagi Object Store/See the project in action/Authentic demo and benchmark recordings": {
       "readme": "Authentic demo and benchmark recordings\n=======================================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nExplore configuration, demo lifecycle, live console and measured workload recordings in the repository README.\n\nView recorded demos ↗ — https://github.com/ckcameron/kagi-object-store#see-kagi-in-action\n",
       "preview": "Authentic demo and benchmark recordings\n=======================================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nExplore configuration, demo lifecycle, live console and measured workload recordings in the repository README.\n"
     },
-    "Development/Repositories/Kagi Object Store/Technologies": {
+    "Development/Repositories/Project guides/Kagi Object Store/Technologies": {
       "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Raft consensus, failure-domain placement, erasure coding\n\n• S3-compatible interfaces, virtual block paths\n\n• CUDA/native codecs, Linux eBPF, container tooling\n\nDetails → — https://www.ckcameron.net/software-kagi.html\n\nGitHub ↗ — https://github.com/ckcameron/kagi-object-store\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Raft consensus, failure-domain placement, erasure coding\n• S3-compatible interfaces, virtual block paths\n"
     },
-    "Development/Repositories/Kagi Object Store/What it explores": {
+    "Development/Repositories/Project guides/Kagi Object Store/What it explores": {
       "readme": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe accompanying Monte Carlo planner explores durability, failure domains and protection geometries. Actual disposable-cluster tests and demo GIFs are linked in the README; neither those labs nor this portfolio assert production-scale performance.\n\nSubdirectories:\n  Languages\n  Technologies\n",
       "preview": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe accompanying Monte Carlo planner explores durability, failure domains and protection geometries. Actual disposable-cluster tests and demo GIFs are linked in the README; neither those labs nor this portfolio assert production-scale performance.\n\nSubdirectories:\n  Languages\n  Technologies\n"
     },
-    "Development/Repositories/Kagi Object Store/What it explores/Languages": {
+    "Development/Repositories/Project guides/Kagi Object Store/What it explores/Languages": {
       "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Rust (core)\n\n• C/C++ and CUDA (native acceleration)\n\n• Python, Go and Shell (tools)\n\n• JavaScript, CSS and HTML (console)\n\n• SysML (models)\n",
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C/C++ and CUDA (native acceleration)\n• JavaScript, CSS and HTML (console)\n"
     },
-    "Development/Repositories/Kagi Object Store/What it explores/Technologies": {
+    "Development/Repositories/Project guides/Kagi Object Store/What it explores/Technologies": {
       "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Raft consensus, failure-domain placement, erasure coding\n\n• S3-compatible interfaces, virtual block paths\n\n• CUDA/native codecs, Linux eBPF, container tooling\n\nSource on GitHub ↗ — https://github.com/ckcameron/kagi-object-store\n\nBack to projects — https://www.ckcameron.net/software.html\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-kagi.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Raft consensus, failure-domain placement, erasure coding\n• S3-compatible interfaces, virtual block paths\n"
     },
-    "Development/Repositories/Python Blocklists": {
-      "readme": "Python Blocklists\n=================\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nParse domain and IP blocklists, resolve associations and produce consolidated lists for local filtering.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nPython Blocklists\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
+    "Development/Repositories/Project guides/Python Blocklists": {
+      "readme": "Python Blocklists\n=================\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nPython Blocklists\n\nParse domain and IP blocklists, resolve associations and produce consolidated lists for local filtering.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
       "preview": "Python Blocklists\n=================\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nParse domain and IP blocklists, resolve associations and produce consolidated lists for local filtering.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n"
     },
-    "Development/Repositories/Python Blocklists/Architecture & reproducible build": {
+    "Development/Repositories/Project guides/Python Blocklists/Architecture & reproducible build": {
       "readme": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Python Blocklists\n",
       "preview": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMixed feeds are parsed and optionally resolved, then deduplicated into lists and self-contained installer bundles. Enforcement is separate and opt-in, with documented recovery.\n\nSubdirectories:\n  Python Blocklists\n"
     },
-    "Development/Repositories/Python Blocklists/Architecture & reproducible build/Python Blocklists": {
+    "Development/Repositories/Project guides/Python Blocklists/Architecture & reproducible build/Python Blocklists": {
       "readme": "Python Blocklists\n=================\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nIP/domain feeds\n\nParser + DNS + optimizer\n\nLists + inspected installers\n\nMixed feeds are parsed and optionally resolved, then deduplicated into lists and self-contained installer bundles. Enforcement is separate and opt-in, with documented recovery.\n\nGetting started ↗ — https://github.com/ckcameron/python-blocklists/blob/main/docs/wiki/Getting-Started.md\n\nDeployment guide ↗ — https://github.com/ckcameron/python-blocklists/blob/main/docs/wiki/Deployment.md\n\neBPF docs ↗ — https://github.com/ckcameron/python-blocklists/blob/main/docs/wiki/eBPF.md\n\nCLI entry ↗ — https://github.com/ckcameron/python-blocklists/blob/main/blocklists\n",
       "preview": "Python Blocklists\n=================\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMixed feeds are parsed and optionally resolved, then deduplicated into lists and self-contained installer bundles. Enforcement is separate and opt-in, with documented recovery.\n"
     },
-    "Development/Repositories/Python Blocklists/Languages": {
+    "Development/Repositories/Project guides/Python Blocklists/Languages": {
       "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n\n• C (eBPF)\n\n• Shell\n",
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n• C (eBPF)\n• Shell\n"
     },
-    "Development/Repositories/Python Blocklists/Technologies": {
+    "Development/Repositories/Project guides/Python Blocklists/Technologies": {
       "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• DNS enrichment, IPv4/IPv6 optimization\n\n• FireHOL iprange, ipset/iptables\n\n• Unbound, dnscrypt-proxy, TCP Wrappers, TC eBPF\n\nDetails → — https://www.ckcameron.net/software-blocklists.html\n\nGitHub ↗ — https://github.com/ckcameron/python-blocklists\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• DNS enrichment, IPv4/IPv6 optimization\n• Unbound, dnscrypt-proxy, TCP Wrappers, TC eBPF\n"
     },
-    "Development/Repositories/Python Blocklists/What it explores": {
+    "Development/Repositories/Project guides/Python Blocklists/What it explores": {
       "readme": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe project focuses on repeatable, efficient network policy generation and documented integration with filtering tools.\n\nSubdirectories:\n  Languages\n  Technologies\n",
       "preview": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe project focuses on repeatable, efficient network policy generation and documented integration with filtering tools.\n\nSubdirectories:\n  Languages\n  Technologies\n"
     },
-    "Development/Repositories/Python Blocklists/What it explores/Languages": {
+    "Development/Repositories/Project guides/Python Blocklists/What it explores/Languages": {
       "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n\n• C (eBPF)\n\n• Shell\n",
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n• C (eBPF)\n• Shell\n"
     },
-    "Development/Repositories/Python Blocklists/What it explores/Technologies": {
+    "Development/Repositories/Project guides/Python Blocklists/What it explores/Technologies": {
       "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• DNS enrichment, IPv4/IPv6 optimization\n\n• FireHOL iprange, ipset/iptables\n\n• Unbound, dnscrypt-proxy, TCP Wrappers, TC eBPF\n\nSource on GitHub ↗ — https://github.com/ckcameron/python-blocklists\n\nBack to projects — https://www.ckcameron.net/software.html\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-blocklists.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• DNS enrichment, IPv4/IPv6 optimization\n• Unbound, dnscrypt-proxy, TCP Wrappers, TC eBPF\n"
     },
-    "Development/Repositories/Spamalot": {
-      "readme": "Spamalot\n========\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA postal-mail management utility for consensual, self-directed use, with source documentation and unsubscribe-management capabilities.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nSpamalot\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
+    "Development/Repositories/Project guides/Spamalot": {
+      "readme": "Spamalot\n========\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nSpamalot\n\nA postal-mail management utility for consensual, self-directed use, with source documentation and unsubscribe-management capabilities.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
       "preview": "Spamalot\n========\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA postal-mail management utility for consensual, self-directed use, with source documentation and unsubscribe-management capabilities.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n"
     },
-    "Development/Repositories/Spamalot/Architecture & reproducible build": {
+    "Development/Repositories/Project guides/Spamalot/Architecture & reproducible build": {
       "readme": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  Spamalot\n",
       "preview": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA local registry supports the consenting recipient: review a source, personally decide what to submit at its publisher, and record the result. No service is hosted and this is not a third-party signup engine.\n\nSubdirectories:\n  Spamalot\n"
     },
-    "Development/Repositories/Spamalot/Architecture & reproducible build/Spamalot": {
+    "Development/Repositories/Project guides/Spamalot/Architecture & reproducible build/Spamalot": {
       "readme": "Spamalot\n========\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nLocal source registry\n\nHuman-reviewed publisher page\n\nLocal result receipt\n\nA local registry supports the consenting recipient: review a source, personally decide what to submit at its publisher, and record the result. No service is hosted and this is not a third-party signup engine.\n\nScope and installation ↗ — https://github.com/ckcameron/spamalot/blob/main/README.md\n\nCommand reference ↗ — https://github.com/ckcameron/spamalot/blob/main/docs/COMMANDS.md\n\nSource directory ↗ — https://github.com/ckcameron/spamalot/blob/main/SOURCES.md\n\nPython packaging ↗ — https://github.com/ckcameron/spamalot/blob/main/pyproject.toml\n",
       "preview": "Spamalot\n========\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA local registry supports the consenting recipient: review a source, personally decide what to submit at its publisher, and record the result. No service is hosted and this is not a third-party signup engine.\n"
     },
-    "Development/Repositories/Spamalot/Languages": {
+    "Development/Repositories/Project guides/Spamalot/Languages": {
       "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n",
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n"
     },
-    "Development/Repositories/Spamalot/Technologies": {
+    "Development/Repositories/Project guides/Spamalot/Technologies": {
       "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python CLI and standard library\n\n• Local SQLite registry, JSON receipts\n\n• Interactive publisher signup and removal documentation\n\nDetails → — https://www.ckcameron.net/software-spamalot.html\n\nGitHub ↗ — https://github.com/ckcameron/spamalot\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Local SQLite registry, JSON receipts\n• Interactive publisher signup and removal documentation\n"
     },
-    "Development/Repositories/Spamalot/What it explores": {
+    "Development/Repositories/Project guides/Spamalot/What it explores": {
       "readme": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nRead project scope and disclaimers before use. No automated outreach or third-party enrollment is initiated from this site.\n\nSubdirectories:\n  Languages\n  Technologies\n",
       "preview": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nRead project scope and disclaimers before use. No automated outreach or third-party enrollment is initiated from this site.\n\nSubdirectories:\n  Languages\n  Technologies\n"
     },
-    "Development/Repositories/Spamalot/What it explores/Languages": {
+    "Development/Repositories/Project guides/Spamalot/What it explores/Languages": {
       "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n",
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n"
     },
-    "Development/Repositories/Spamalot/What it explores/Technologies": {
+    "Development/Repositories/Project guides/Spamalot/What it explores/Technologies": {
       "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python CLI and standard library\n\n• Local SQLite registry, JSON receipts\n\n• Interactive publisher signup and removal documentation\n\nSource on GitHub ↗ — https://github.com/ckcameron/spamalot\n\nBack to projects — https://www.ckcameron.net/software.html\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-spamalot.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Local SQLite registry, JSON receipts\n• Interactive publisher signup and removal documentation\n"
     },
-    "Development/Repositories/XNUBSD": {
-      "readme": "XNUBSD\n======\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nExploring the feasibility of running XNU compatibility components within FreeBSD on ARM64.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nXNUBSD\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
+    "Development/Repositories/Project guides/XNUBSD": {
+      "readme": "XNUBSD\n======\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nXNUBSD\n\nExploring the feasibility of running XNU compatibility components within FreeBSD on ARM64.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
       "preview": "XNUBSD\n======\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nExploring the feasibility of running XNU compatibility components within FreeBSD on ARM64.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n"
     },
-    "Development/Repositories/XNUBSD/Architecture & reproducible build": {
+    "Development/Repositories/Project guides/XNUBSD/Architecture & reproducible build": {
       "readme": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  XNUBSD\n",
       "preview": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEarly two-module prototype: hosted-XNU bootstrap consumer requests host capabilities and preliminary memory services from an FKI provider. XNU execution and activation of page translations are not implemented.\n\nSubdirectories:\n  XNUBSD\n"
     },
-    "Development/Repositories/XNUBSD/Architecture & reproducible build/XNUBSD": {
+    "Development/Repositories/Project guides/XNUBSD/Architecture & reproducible build/XNUBSD": {
       "readme": "XNUBSD\n======\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nXNU bootstrap KLD\n\nHost-neutral FKI\n\nFreeBSD / arm64 host KLD\n\nEarly two-module prototype: hosted-XNU bootstrap consumer requests host capabilities and preliminary memory services from an FKI provider. XNU execution and activation of page translations are not implemented.\n\nBuild instructions ↗ — https://github.com/ckcameron/XNUBSD/blob/main/README.md#build-and-checks\n\nFKI porting map ↗ — https://github.com/ckcameron/XNUBSD/blob/main/docs/xnulinux-fki-v5.md\n\nARM64 translation design ↗ — https://github.com/ckcameron/XNUBSD/blob/main/docs/arm64-translation-maintenance.md\n\nValidation checklist ↗ — https://github.com/ckcameron/XNUBSD/blob/main/docs/validation-matrix.md\n\nKernel Makefile ↗ — https://github.com/ckcameron/XNUBSD/blob/main/Makefile\n",
       "preview": "XNUBSD\n======\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEarly two-module prototype: hosted-XNU bootstrap consumer requests host capabilities and preliminary memory services from an FKI provider. XNU execution and activation of page translations are not implemented.\n"
     },
-    "Development/Repositories/XNUBSD/Languages": {
+    "Development/Repositories/Project guides/XNUBSD/Languages": {
       "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C\n\n• Shell\n\n• Makefile\n",
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C\n• Shell\n• Makefile\n"
     },
-    "Development/Repositories/XNUBSD/Technologies": {
+    "Development/Repositories/Project guides/XNUBSD/Technologies": {
       "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• FreeBSD 16-CURRENT / ARM64\n\n• KLD modules and FKI interface\n\n• PAC, memory geometry and translation-table research\n\nDetails → — https://www.ckcameron.net/software-xnubsd.html\n\nGitHub ↗ — https://github.com/ckcameron/XNUBSD\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• PAC, memory geometry and translation-table research\n"
     },
-    "Development/Repositories/XNUBSD/What it explores": {
+    "Development/Repositories/Project guides/XNUBSD/What it explores": {
       "readme": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe project investigates kernel integration, memory-management and Darwin compatibility boundaries inspired by XNU-Linux. It is an experimental port, not a claim of complete macOS compatibility.\n\nSubdirectories:\n  Languages\n  Technologies\n",
       "preview": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe project investigates kernel integration, memory-management and Darwin compatibility boundaries inspired by XNU-Linux. It is an experimental port, not a claim of complete macOS compatibility.\n\nSubdirectories:\n  Languages\n  Technologies\n"
     },
-    "Development/Repositories/XNUBSD/What it explores/Languages": {
+    "Development/Repositories/Project guides/XNUBSD/What it explores/Languages": {
       "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C\n\n• Shell\n\n• Makefile\n",
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• C\n• Shell\n• Makefile\n"
     },
-    "Development/Repositories/XNUBSD/What it explores/Technologies": {
+    "Development/Repositories/Project guides/XNUBSD/What it explores/Technologies": {
       "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• FreeBSD 16-CURRENT / ARM64\n\n• KLD modules and FKI interface\n\n• PAC, memory geometry and translation-table research\n\nSource on GitHub ↗ — https://github.com/ckcameron/XNUBSD\n\nBack to projects — https://www.ckcameron.net/software.html\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-xnubsd.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• PAC, memory geometry and translation-table research\n"
     },
-    "Development/Repositories/ckcameron.net": {
-      "readme": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nCyberpunk six-face portfolio with a real browser-local Linux/Zsh environment, public activity and reproducible AWS infrastructure.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nckcameron.net\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
+    "Development/Repositories/Project guides/ckcameron.net": {
+      "readme": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDevelopment — https://www.ckcameron.net/software.html\n\nckcameron.net\n\nCyberpunk six-face portfolio with a real browser-local Linux/Zsh environment, public activity and reproducible AWS infrastructure.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n",
       "preview": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nCyberpunk six-face portfolio with a real browser-local Linux/Zsh environment, public activity and reproducible AWS infrastructure.\n\nSubdirectories:\n  Architecture & reproducible build\n  Languages\n  Technologies\n  What it explores\n"
     },
-    "Development/Repositories/ckcameron.net/Architecture & reproducible build": {
+    "Development/Repositories/Project guides/ckcameron.net/Architecture & reproducible build": {
       "readme": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n\n\nSubdirectories:\n  ckcameron.net\n",
       "preview": "Architecture & reproducible build\n=================================\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic-source ingestion and checked static build produce versioned private S3 objects in us-west-2, replicated to us-east-2 and served by CloudFront. Zsh VM runs locally in a browser worker; Kagi has a separate, bounded optional cloud architecture.\n\nSubdirectories:\n  ckcameron.net\n"
     },
-    "Development/Repositories/ckcameron.net/Architecture & reproducible build/ckcameron.net": {
+    "Development/Repositories/Project guides/ckcameron.net/Architecture & reproducible build/ckcameron.net": {
       "readme": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic sources + CI build\n\nS3 (west → east replica)\n\nCloudFront + browser-local VM\n\nPublic-source ingestion and checked static build produce versioned private S3 objects in us-west-2, replicated to us-east-2 and served by CloudFront. Zsh VM runs locally in a browser worker; Kagi has a separate, bounded optional cloud architecture.\n\nSource and IaC ↗ — https://github.com/ckcameron/ckcameron.net/blob/main/README.md\n\nEdge CloudFormation ↗ — https://github.com/ckcameron/ckcameron.net/blob/main/infrastructure/site.yaml\n\nStorage CloudFormation ↗ — https://github.com/ckcameron/ckcameron.net/blob/main/infrastructure/storage.yaml\n\nTerraform modules ↗ — https://github.com/ckcameron/ckcameron.net/tree/main/infrastructure/terraform\n\nBrowser VM guide ↗ — https://github.com/ckcameron/ckcameron.net/blob/main/docs/browser-zsh.md\n",
       "preview": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic-source ingestion and checked static build produce versioned private S3 objects in us-west-2, replicated to us-east-2 and served by CloudFront. Zsh VM runs locally in a browser worker; Kagi has a separate, bounded optional cloud architecture.\n"
     },
-    "Development/Repositories/ckcameron.net/Languages": {
+    "Development/Repositories/Project guides/ckcameron.net/Languages": {
       "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n\n• JavaScript\n\n• HTML/CSS\n\n• Shell\n\n• HCL\n",
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n• JavaScript\n• HTML/CSS\n"
     },
-    "Development/Repositories/ckcameron.net/Technologies": {
+    "Development/Repositories/Project guides/ckcameron.net/Technologies": {
       "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• CloudFront, S3 cross-region replication, AWS WAF\n\n• CloudFormation, Terraform, GitHub Actions OIDC\n\n• v86 / WebAssembly, Linux / Zsh\n\nDetails → — https://www.ckcameron.net/software-portfolio.html\n\nGitHub ↗ — https://github.com/ckcameron/ckcameron.net\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• CloudFront, S3 cross-region replication, AWS WAF\n• CloudFormation, Terraform, GitHub Actions OIDC\n"
     },
-    "Development/Repositories/ckcameron.net/What it explores": {
+    "Development/Repositories/Project guides/ckcameron.net/What it explores": {
       "readme": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDeterministic static build, CloudFront/S3 delivery with replicated static assets, no visitor shell on AWS. Optional Kagi native sandbox is separate and gated.\n\nSubdirectories:\n  Languages\n  Technologies\n",
       "preview": "What it explores\n================\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nDeterministic static build, CloudFront/S3 delivery with replicated static assets, no visitor shell on AWS. Optional Kagi native sandbox is separate and gated.\n\nSubdirectories:\n  Languages\n  Technologies\n"
     },
-    "Development/Repositories/ckcameron.net/What it explores/Languages": {
+    "Development/Repositories/Project guides/ckcameron.net/What it explores/Languages": {
       "readme": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n\n• JavaScript\n\n• HTML/CSS\n\n• Shell\n\n• HCL\n",
       "preview": "Languages\n=========\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• Python\n• JavaScript\n• HTML/CSS\n"
     },
-    "Development/Repositories/ckcameron.net/What it explores/Technologies": {
+    "Development/Repositories/Project guides/ckcameron.net/What it explores/Technologies": {
       "readme": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• CloudFront, S3 cross-region replication, AWS WAF\n\n• CloudFormation, Terraform, GitHub Actions OIDC\n\n• v86 / WebAssembly, Linux / Zsh\n\nSource on GitHub ↗ — https://github.com/ckcameron/ckcameron.net\n\nProject site ↗ — https://www.ckcameron.net/\n\nBack to projects — https://www.ckcameron.net/software.html\n",
       "preview": "Technologies\n============\nPublic site: https://www.ckcameron.net/software-portfolio.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\n• CloudFront, S3 cross-region replication, AWS WAF\n• CloudFormation, Terraform, GitHub Actions OIDC\n"
+    },
+    "Development/Templates": {
+      "readme": "Templates\n=========\nPublic site: https://www.ckcameron.net/software.html#infrastructure-templates\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEach project directory explains infrastructure boundaries, build and deployment resources. Local utilities do not imply a cloud stack. No templates are executed in the offline guest.\n\nSubdirectories:\n  CommonWealth Collective\n  FreeBSD Linuxulator\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  XNUBSD\n  ckcameron.net\n",
+      "preview": "Templates\n=========\nPublic site: https://www.ckcameron.net/software.html#infrastructure-templates\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEach project directory explains infrastructure boundaries, build and deployment resources. Local utilities do not imply a cloud stack. No templates are executed in the offline guest.\n\nSubdirectories:\n  CommonWealth Collective\n  FreeBSD Linuxulator\n  Kagi Object Store\n  Python Blocklists\n  Spamalot\n  XNUBSD\n  ckcameron.net\n"
+    },
+    "Development/Templates/CommonWealth Collective": {
+      "readme": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic React site and separately protected volunteer/administrative workflows; target Cognito authentication and Aurora PostgreSQL Global Database, isolated media/recording storage. Source, test deployment and production launch are separate milestones.\n\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n\nArchitecture map — https://github.com/CommonWealth-Collective/CommonWealth-Collective/blob/main/docs/architecture-map.md\n\nEditable diagram — https://github.com/CommonWealth-Collective/CommonWealth-Collective/blob/main/docs/diagrams/system-map.dot\n\nProduction plan — https://github.com/CommonWealth-Collective/CommonWealth-Collective/blob/main/docs/production-architecture.md\n\nAurora Terraform module — https://github.com/CommonWealth-Collective/CommonWealth-Collective/tree/main/infra/aws/aurora-global\n\nDatabase schema — https://github.com/CommonWealth-Collective/CommonWealth-Collective/tree/main/database/aurora\n",
+      "preview": "CommonWealth Collective\n=======================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic React site and separately protected volunteer/administrative workflows; target Cognito authentication and Aurora PostgreSQL Global Database, isolated media/recording storage. Source, test deployment and production launch are separate milestones.\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n"
+    },
+    "Development/Templates/FreeBSD Linuxulator": {
+      "readme": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.\n\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n\nSource roadmap — https://github.com/ckcameron/freebsd-src/blob/main/README.md\n\nKernel tree — https://github.com/ckcameron/freebsd-src/blob/main/sys/README.md\n\nBuild instructions — https://github.com/ckcameron/freebsd-src/blob/main/Makefile\n\nRelease tooling — https://github.com/ckcameron/freebsd-src/tree/main/release\n",
+      "preview": "FreeBSD Linuxulator\n===================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nThe upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n"
+    },
+    "Development/Templates/Kagi Object Store": {
+      "readme": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nClient interfaces route to authoritative Raft metadata and failure-aware placement; distributed fragments live on storage nodes. The planner derives a candidate layout. Experimental disposable cluster, not production proof.\n\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n\nArchitecture — https://github.com/ckcameron/kagi-object-store/blob/main/docs/ARCHITECTURE.md\n\nPlanner — https://github.com/ckcameron/kagi-object-store/blob/main/docs/MONTECARLO.md\n\nContainer demo guide — https://github.com/ckcameron/kagi-object-store/blob/main/deploy/demo/README.md\n\nLab script — https://github.com/ckcameron/kagi-object-store/blob/main/kagi-lab.py\n\nBuild validation — https://github.com/ckcameron/kagi-object-store/blob/main/BUILD-VALIDATION.md\n",
+      "preview": "Kagi Object Store\n=================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nClient interfaces route to authoritative Raft metadata and failure-aware placement; distributed fragments live on storage nodes. The planner derives a candidate layout. Experimental disposable cluster, not production proof.\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n"
+    },
+    "Development/Templates/Python Blocklists": {
+      "readme": "Python Blocklists\n=================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMixed feeds are parsed and optionally resolved, then deduplicated into lists and self-contained installer bundles. Enforcement is separate and opt-in, with documented recovery.\n\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n\nGetting started — https://github.com/ckcameron/python-blocklists/blob/main/docs/wiki/Getting-Started.md\n\nDeployment guide — https://github.com/ckcameron/python-blocklists/blob/main/docs/wiki/Deployment.md\n\neBPF docs — https://github.com/ckcameron/python-blocklists/blob/main/docs/wiki/eBPF.md\n\nCLI entry — https://github.com/ckcameron/python-blocklists/blob/main/blocklists\n",
+      "preview": "Python Blocklists\n=================\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nMixed feeds are parsed and optionally resolved, then deduplicated into lists and self-contained installer bundles. Enforcement is separate and opt-in, with documented recovery.\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n"
+    },
+    "Development/Templates/Spamalot": {
+      "readme": "Spamalot\n========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA local registry supports the consenting recipient: review a source, personally decide what to submit at its publisher, and record the result. No service is hosted and this is not a third-party signup engine.\n\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n\nScope and installation — https://github.com/ckcameron/spamalot/blob/main/README.md\n\nCommand reference — https://github.com/ckcameron/spamalot/blob/main/docs/COMMANDS.md\n\nSource directory — https://github.com/ckcameron/spamalot/blob/main/SOURCES.md\n\nPython packaging — https://github.com/ckcameron/spamalot/blob/main/pyproject.toml\n",
+      "preview": "Spamalot\n========\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nA local registry supports the consenting recipient: review a source, personally decide what to submit at its publisher, and record the result. No service is hosted and this is not a third-party signup engine.\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n"
+    },
+    "Development/Templates/XNUBSD": {
+      "readme": "XNUBSD\n======\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEarly two-module prototype: hosted-XNU bootstrap consumer requests host capabilities and preliminary memory services from an FKI provider. XNU execution and activation of page translations are not implemented.\n\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n\nBuild instructions — https://github.com/ckcameron/XNUBSD/blob/main/README.md#build-and-checks\n\nFKI porting map — https://github.com/ckcameron/XNUBSD/blob/main/docs/xnulinux-fki-v5.md\n\nARM64 translation design — https://github.com/ckcameron/XNUBSD/blob/main/docs/arm64-translation-maintenance.md\n\nValidation checklist — https://github.com/ckcameron/XNUBSD/blob/main/docs/validation-matrix.md\n\nKernel Makefile — https://github.com/ckcameron/XNUBSD/blob/main/Makefile\n",
+      "preview": "XNUBSD\n======\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nEarly two-module prototype: hosted-XNU bootstrap consumer requests host capabilities and preliminary memory services from an FKI provider. XNU execution and activation of page translations are not implemented.\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n"
+    },
+    "Development/Templates/ckcameron.net": {
+      "readme": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic-source ingestion and checked static build produce versioned private S3 objects in us-west-2, replicated to us-east-2 and served by CloudFront. Zsh VM runs locally in a browser worker; Kagi has a separate, bounded optional cloud architecture.\n\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n\nSource and IaC — https://github.com/ckcameron/ckcameron.net/blob/main/README.md\n\nEdge CloudFormation — https://github.com/ckcameron/ckcameron.net/blob/main/infrastructure/site.yaml\n\nStorage CloudFormation — https://github.com/ckcameron/ckcameron.net/blob/main/infrastructure/storage.yaml\n\nTerraform modules — https://github.com/ckcameron/ckcameron.net/tree/main/infrastructure/terraform\n\nBrowser VM guide — https://github.com/ckcameron/ckcameron.net/blob/main/docs/browser-zsh.md\n",
+      "preview": "ckcameron.net\n=============\nPublic site: https://www.ckcameron.net/software.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPublic-source ingestion and checked static build produce versioned private S3 objects in us-west-2, replicated to us-east-2 and served by CloudFront. Zsh VM runs locally in a browser worker; Kagi has a separate, bounded optional cloud architecture.\nConsult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.\n"
     },
     "Personal": {
       "readme": "Personal\n========\nPublic site: https://www.ckcameron.net/about.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nHello, I’m CK.\n\nEngineer, scientist, autistic humanist, cat dad, romantic and lifelong troublemaker. Based in LA, originally from the People's Republic of Portland, Oregon.\n\nSubdirectories:\n  Connect and explore\n  Interests\n  Learning with others\n  More than the job title\n  Values and worldview\n",
@@ -1227,5 +1271,371 @@
       "readme": "Systems migrations\n==================\nPublic site: https://www.ckcameron.net/services.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPlan and carry out modernization and workload migrations.\n\n• Discovery, dependency mapping and target architecture\n\n• Migration sequencing, rollback and data-integrity validation\n\n• Operational handover and deployment automation\n",
       "preview": "Systems migrations\n==================\nPublic site: https://www.ckcameron.net/services.html\nOffline release snapshot; current site may have newer activity/calendar entries.\n\nPlan and carry out modernization and workload migrations.\n• Discovery, dependency mapping and target architecture\n"
     }
-  }
+  },
+  "development_projects": [
+    {
+      "id": "kagi",
+      "name": "Kagi Object Store",
+      "url": "https://github.com/ckcameron/kagi-object-store",
+      "status": "Experimental",
+      "language": "Rust",
+      "summary": "A distributed, S3-compatible object storage system with failure-domain-aware placement, Raft metadata consensus, erasure coding, lifecycle and WORM retention, object and block interfaces, and an embedded operations console.",
+      "details": "The accompanying Monte Carlo planner explores durability, failure domains and protection geometries. Actual disposable-cluster tests and demo GIFs are linked in the README; neither those labs nor this portfolio assert production-scale performance.",
+      "tags": [
+        "Distributed systems",
+        "Erasure coding",
+        "Raft",
+        "PQ crypto",
+        "CUDA",
+        "Rust"
+      ],
+      "languages": [
+        "Rust (core)",
+        "C/C++ and CUDA (native acceleration)",
+        "Python, Go and Shell (tools)",
+        "JavaScript, CSS and HTML (console)",
+        "SysML (models)"
+      ],
+      "technologies": [
+        "Raft consensus, failure-domain placement, erasure coding",
+        "S3-compatible interfaces, virtual block paths",
+        "CUDA/native codecs, Linux eBPF, container tooling"
+      ],
+      "architecture": "Client interfaces route to authoritative Raft metadata and failure-aware placement; distributed fragments live on storage nodes. The planner derives a candidate layout. Experimental disposable cluster, not production proof.",
+      "flow": [
+        "S3 / namespace / block",
+        "Raft metadata + placement",
+        "Distributed storage nodes"
+      ],
+      "resources": [
+        [
+          "Architecture",
+          "docs/ARCHITECTURE.md"
+        ],
+        [
+          "Planner",
+          "docs/MONTECARLO.md"
+        ],
+        [
+          "Container demo guide",
+          "deploy/demo/README.md"
+        ],
+        [
+          "Lab script",
+          "kagi-lab.py"
+        ],
+        [
+          "Build validation",
+          "BUILD-VALIDATION.md"
+        ]
+      ]
+    },
+    {
+      "id": "xnubsd",
+      "name": "XNUBSD",
+      "url": "https://github.com/ckcameron/XNUBSD",
+      "status": "Research / work in progress",
+      "language": "C",
+      "summary": "Exploring the feasibility of running XNU compatibility components within FreeBSD on ARM64.",
+      "details": "The project investigates kernel integration, memory-management and Darwin compatibility boundaries inspired by XNU-Linux. It is an experimental port, not a claim of complete macOS compatibility.",
+      "tags": [
+        "Kernel",
+        "FreeBSD",
+        "XNU",
+        "ARM64"
+      ],
+      "languages": [
+        "C",
+        "Shell",
+        "Makefile"
+      ],
+      "technologies": [
+        "FreeBSD 16-CURRENT / ARM64",
+        "KLD modules and FKI interface",
+        "PAC, memory geometry and translation-table research"
+      ],
+      "architecture": "Early two-module prototype: hosted-XNU bootstrap consumer requests host capabilities and preliminary memory services from an FKI provider. XNU execution and activation of page translations are not implemented.",
+      "flow": [
+        "XNU bootstrap KLD",
+        "Host-neutral FKI",
+        "FreeBSD / arm64 host KLD"
+      ],
+      "resources": [
+        [
+          "Build instructions",
+          "README.md#build-and-checks"
+        ],
+        [
+          "FKI porting map",
+          "docs/xnulinux-fki-v5.md"
+        ],
+        [
+          "ARM64 translation design",
+          "docs/arm64-translation-maintenance.md"
+        ],
+        [
+          "Validation checklist",
+          "docs/validation-matrix.md"
+        ],
+        [
+          "Kernel Makefile",
+          "Makefile"
+        ]
+      ]
+    },
+    {
+      "id": "linuxulator",
+      "name": "FreeBSD Linuxulator",
+      "url": "https://github.com/ckcameron/freebsd-src",
+      "status": "Upstream fork / research",
+      "language": "C",
+      "summary": "A fork of the FreeBSD source tree used to investigate newer Linux syscall support in the Linuxulator.",
+      "details": "It is an upstream FreeBSD fork, not an original FreeBSD distribution; changes focus on compatibility work and must be reviewed against upstream.",
+      "tags": [
+        "FreeBSD",
+        "Linux ABI",
+        "Kernel"
+      ],
+      "languages": [
+        "C (kernel compatibility)",
+        "C++, Assembly, Shell, Makefile and other languages (upstream tree)"
+      ],
+      "technologies": [
+        "FreeBSD kernel, Linux ABI",
+        "Syscall compatibility, native build tooling",
+        "Upstream FreeBSD tests and release infrastructure"
+      ],
+      "architecture": "The upstream FreeBSD tree provides the Linux compatibility ABI inside the kernel, beneath userland. This fork investigates newer syscall support, not a separate distribution. Use an isolated test system.",
+      "flow": [
+        "Linux userland calls",
+        "FreeBSD Linuxulator",
+        "FreeBSD kernel services"
+      ],
+      "resources": [
+        [
+          "Source roadmap",
+          "README.md"
+        ],
+        [
+          "Kernel tree",
+          "sys/README.md"
+        ],
+        [
+          "Build instructions",
+          "Makefile"
+        ],
+        [
+          "Release tooling",
+          "release/"
+        ]
+      ]
+    },
+    {
+      "id": "blocklists",
+      "name": "Python Blocklists",
+      "url": "https://github.com/ckcameron/python-blocklists",
+      "status": "Open source",
+      "language": "Python",
+      "summary": "Parse domain and IP blocklists, resolve associations and produce consolidated lists for local filtering.",
+      "details": "The project focuses on repeatable, efficient network policy generation and documented integration with filtering tools.",
+      "tags": [
+        "DNS",
+        "Networking",
+        "Python",
+        "Automation"
+      ],
+      "languages": [
+        "Python",
+        "C (eBPF)",
+        "Shell"
+      ],
+      "technologies": [
+        "DNS enrichment, IPv4/IPv6 optimization",
+        "FireHOL iprange, ipset/iptables",
+        "Unbound, dnscrypt-proxy, TCP Wrappers, TC eBPF"
+      ],
+      "architecture": "Mixed feeds are parsed and optionally resolved, then deduplicated into lists and self-contained installer bundles. Enforcement is separate and opt-in, with documented recovery.",
+      "flow": [
+        "IP/domain feeds",
+        "Parser + DNS + optimizer",
+        "Lists + inspected installers"
+      ],
+      "resources": [
+        [
+          "Getting started",
+          "docs/wiki/Getting-Started.md"
+        ],
+        [
+          "Deployment guide",
+          "docs/wiki/Deployment.md"
+        ],
+        [
+          "eBPF docs",
+          "docs/wiki/eBPF.md"
+        ],
+        [
+          "CLI entry",
+          "blocklists"
+        ]
+      ]
+    },
+    {
+      "id": "spamalot",
+      "name": "Spamalot",
+      "url": "https://github.com/ckcameron/spamalot",
+      "status": "Personal utility",
+      "language": "Python",
+      "summary": "A postal-mail management utility for consensual, self-directed use, with source documentation and unsubscribe-management capabilities.",
+      "details": "Read project scope and disclaimers before use. No automated outreach or third-party enrollment is initiated from this site.",
+      "tags": [
+        "CLI",
+        "Python",
+        "Documentation"
+      ],
+      "languages": [
+        "Python"
+      ],
+      "technologies": [
+        "Python CLI and standard library",
+        "Local SQLite registry, JSON receipts",
+        "Interactive publisher signup and removal documentation"
+      ],
+      "architecture": "A local registry supports the consenting recipient: review a source, personally decide what to submit at its publisher, and record the result. No service is hosted and this is not a third-party signup engine.",
+      "flow": [
+        "Local source registry",
+        "Human-reviewed publisher page",
+        "Local result receipt"
+      ],
+      "resources": [
+        [
+          "Scope and installation",
+          "README.md"
+        ],
+        [
+          "Command reference",
+          "docs/COMMANDS.md"
+        ],
+        [
+          "Source directory",
+          "SOURCES.md"
+        ],
+        [
+          "Python packaging",
+          "pyproject.toml"
+        ]
+      ]
+    },
+    {
+      "id": "commonwealth",
+      "name": "CommonWealth Collective",
+      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective",
+      "site": "https://commonwealthcollective.website/",
+      "status": "Founding / test site",
+      "language": "TypeScript",
+      "summary": "A community volunteer platform and collective organized around mutual aid, service documentation, transparent governance and skills exchange.",
+      "details": "The software supports public organizational information, schedules, volunteer workflows and administrative tools. The current site is a test environment, not a claim of established tax-exempt status.",
+      "tags": [
+        "Mutual aid",
+        "Web platform",
+        "AWS",
+        "Privacy",
+        "Community"
+      ],
+      "languages": [
+        "TypeScript / JavaScript",
+        "Python",
+        "PL/pgSQL",
+        "HCL, Shell, CSS, HTML"
+      ],
+      "technologies": [
+        "React 19, Vite, Lucide",
+        "AWS Cognito, Aurora PostgreSQL (target)",
+        "AWS S3 media and archives, Terraform, CI"
+      ],
+      "architecture": "Public React site and separately protected volunteer/administrative workflows; target Cognito authentication and Aurora PostgreSQL Global Database, isolated media/recording storage. Source, test deployment and production launch are separate milestones.",
+      "flow": [
+        "Public/volunteer routes",
+        "Auth + API boundary",
+        "Aurora and private storage (target)"
+      ],
+      "resources": [
+        [
+          "Architecture map",
+          "docs/architecture-map.md"
+        ],
+        [
+          "Editable diagram",
+          "docs/diagrams/system-map.dot"
+        ],
+        [
+          "Production plan",
+          "docs/production-architecture.md"
+        ],
+        [
+          "Aurora Terraform module",
+          "infra/aws/aurora-global/"
+        ],
+        [
+          "Database schema",
+          "database/aurora/"
+        ]
+      ]
+    },
+    {
+      "id": "portfolio",
+      "name": "ckcameron.net",
+      "url": "https://github.com/ckcameron/ckcameron.net",
+      "site": "https://www.ckcameron.net/",
+      "status": "Live portfolio · original work all rights reserved",
+      "language": "Python / JavaScript",
+      "summary": "Cyberpunk six-face portfolio with a real browser-local Linux/Zsh environment, public activity and reproducible AWS infrastructure.",
+      "details": "Deterministic static build, CloudFront/S3 delivery with replicated static assets, no visitor shell on AWS. Optional Kagi native sandbox is separate and gated.",
+      "tags": [
+        "AWS",
+        "Static builds",
+        "Virtualization",
+        "IaC"
+      ],
+      "languages": [
+        "Python",
+        "JavaScript",
+        "HTML/CSS",
+        "Shell",
+        "HCL"
+      ],
+      "technologies": [
+        "CloudFront, S3 cross-region replication, AWS WAF",
+        "CloudFormation, Terraform, GitHub Actions OIDC",
+        "v86 / WebAssembly, Linux / Zsh"
+      ],
+      "architecture": "Public-source ingestion and checked static build produce versioned private S3 objects in us-west-2, replicated to us-east-2 and served by CloudFront. Zsh VM runs locally in a browser worker; Kagi has a separate, bounded optional cloud architecture.",
+      "flow": [
+        "Public sources + CI build",
+        "S3 (west → east replica)",
+        "CloudFront + browser-local VM"
+      ],
+      "resources": [
+        [
+          "Source and IaC",
+          "README.md"
+        ],
+        [
+          "Edge CloudFormation",
+          "infrastructure/site.yaml"
+        ],
+        [
+          "Storage CloudFormation",
+          "infrastructure/storage.yaml"
+        ],
+        [
+          "Terraform modules",
+          "infrastructure/terraform/"
+        ],
+        [
+          "Browser VM guide",
+          "docs/browser-zsh.md"
+        ]
+      ]
+    }
+  ]
 }

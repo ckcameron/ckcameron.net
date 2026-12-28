@@ -21,5 +21,7 @@ does not alter any rights or obligations under those third-party licenses.
 
 Complete corresponding source for the distributed guest runtime:
 https://ckcameron.net/downloads/portfolio-zsh-corresponding-source-05538a5823559df8.tar
+Mandoc (ISC and other retained upstream notices) is redistributed only under its own license.
+
 See docs/browser-zsh.md, site/assets/zsh/SOURCES.html, and
 site/assets/zsh/source-archive.json for attribution and verification.
