@@ -1,5 +1,6 @@
 """Task entry point. No inbound listener; DDB is an authenticated command mailbox."""
 import os
+import json
 import signal
 import sys
 import threading
@@ -109,6 +110,56 @@ class Worker:
             self.stop.set()
             self.runtime.close()
 
+def local_viewer_smoke(runtime):
+    """Operator-only real native viewer gate with finite non-secret diagnostics."""
+    from console_view import diagnostic_code
+    if runtime.console_nodes!=list(CONSOLE_NODES):
+        failed=getattr(runtime,"console_probe_failure",None)
+        if failed and failed[0] in CONSOLE_NODES:
+            print(f"Native viewer probe failed: node={failed[0]} reason={failed[1]}",file=sys.stderr,flush=True)
+        raise RuntimeError("Native node console probe failed")
+
+    def read(node,view):
+        try:
+            value=runtime.command({"command":"console","node":node,"view":view})
+            result=json.loads(value)
+            if (result.get("type")!="kagi-console-view-v1" or result.get("node")!=node
+                    or result.get("view")!=view or not isinstance(result.get("data"),dict)):
+                raise ValueError("Invalid native projected envelope")
+            print(f"Native viewer read passed: node={node} view={view} bytes={len(value.encode('ascii'))}",flush=True)
+            return result["data"]
+        except Exception as exc:
+            print(f"Native viewer read failed: node={node} view={view} reason={diagnostic_code(exc)}",file=sys.stderr,flush=True)
+            raise
+
+    for node in CONSOLE_NODES:
+        if read(node,"summary").get("local",{}).get("id")!=node:
+            raise RuntimeError("Native summary identity mismatch")
+    leader=runtime.leader
+    if leader not in CONSOLE_NODES:
+        raise RuntimeError("Native viewer smoke requires a verified leader")
+    follower=next(node for node in CONSOLE_NODES if node!=leader)
+    key="demo/viewer-smoke"
+    runtime.command({"command":"put","key":key,"value":"Native viewer smoke"})
+    try:
+        for node in (leader,follower):
+            data=read(node,"cluster")
+            if data.get("viewer") is not True or data.get("quorum")!=4 or set(data.get("voters",[]))!=set(CONSOLE_NODES):
+                raise RuntimeError("Native viewer Raft projection mismatch")
+            data=read(node,"telemetry")
+            if data.get("sampleUnixMs") is None:
+                raise RuntimeError("Native viewer latest telemetry sample absent")
+            data=read(node,"objects")
+            if not any(x.get("key")==key for x in data.get("objects",[])):
+                raise RuntimeError("Native viewer object projection omitted smoke object")
+            read(node,"buckets")
+    finally:
+        runtime.command({"command":"delete","key":key})
+    for node in (leader,follower):
+        if any(x.get("key")==key for x in read(node,"objects").get("objects",[])):
+            raise RuntimeError("Native viewer object projection retained deleted smoke object")
+    print("Verified seven native viewer consoles, five bounded live views and follower-safe reads.",flush=True)
+
 def main():
     if sys.argv[1:]==["--local-smoke"]:
         # Operator-only, no AWS calls or cloud credentials required.
@@ -119,17 +170,7 @@ def main():
         try:
             print(runtime.start(lambda stage: print(STAGE_LABELS[stage],flush=True)))
             print(runtime.smoke())
-            # Release requires seven real authenticated native WebUI listeners.
-            if runtime.console_nodes!=list(CONSOLE_NODES):
-                raise RuntimeError("Native node console probe failed")
-            for node in CONSOLE_NODES:
-                runtime.command({"command":"console","node":node,"view":"summary"})
-            for view in CONSOLE_VIEWS:
-                runtime.command({"command":"console","node":CONSOLE_NODES[0],"view":view})
-            for node in (CONSOLE_NODES[0],CONSOLE_NODES[-1]):
-                for view in ("objects","buckets"):
-                    runtime.command({"command":"console","node":node,"view":view})
-            print("Verified seven native viewer consoles, five bounded live views and follower-safe reads.",flush=True)
+            local_viewer_smoke(runtime)
         finally: runtime.close(); timer.cancel()
         return
     if len(sys.argv)!=1: raise SystemExit("Invalid worker invocation")

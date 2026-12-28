@@ -3,7 +3,8 @@ import unittest
 from email.message import Message
 from unittest.mock import Mock, MagicMock, patch
 
-from console_view import native_get, project, MAX_NATIVE_JSON, NoRedirect
+from console_view import native_get, project, MAX_NATIVE_JSON, NoRedirect, ConsoleReadError, diagnostic_code
+from worker import local_viewer_smoke
 from protocol import command_payload, CONSOLE_NODES, CONSOLE_VIEWS, MAX_OUTPUT
 from runtime import NativeRuntime, create_viewer
 from pathlib import Path
@@ -43,9 +44,9 @@ class ConsoleViewTests(unittest.TestCase):
         opener.open.return_value.__enter__.return_value=response
         with patch("console_view.ssl.create_default_context") as ssl_context, \
              patch("console_view.urllib.request.build_opener",return_value=opener) as make:
-            self.assertEqual(native_get(OTHER,"privatepass","/private/ca.pem","telemetry",get_time=lambda:100),{"nodes":[]})
+            self.assertEqual(native_get(OTHER,"privatepass","/private/ca.pem","telemetry"),{"nodes":[]})
             request=opener.open.call_args.args[0]
-            self.assertEqual(request.full_url,"https://127.0.0.1:17402/ui/api/telemetry?after_ms=85000")
+            self.assertEqual(request.full_url,"https://127.0.0.1:17402/ui/api/summary")
             self.assertEqual(request.get_method(),"GET")
             self.assertTrue(request.headers["Authorization"].startswith("Basic "))
             self.assertNotIn("privatepass",request.full_url)
@@ -56,7 +57,7 @@ class ConsoleViewTests(unittest.TestCase):
             self.assertIsNone(make.call_args.args[-1].redirect_request(None))
             response.read.assert_called_with(MAX_NATIVE_JSON+1)
             response.headers["Content-Length"]=str(MAX_NATIVE_JSON+1)
-            with self.assertRaises(ValueError): native_get(NODE,"pass","ca","summary")
+            with self.assertRaisesRegex(ConsoleReadError,"response-limit"): native_get(NODE,"pass","ca","telemetry")
             del response.headers["Content-Length"]
             response.read.return_value=b"x"*(MAX_NATIVE_JSON+1)
             with self.assertRaises(ValueError): native_get(NODE,"pass","ca","summary")
@@ -94,13 +95,20 @@ class ConsoleViewTests(unittest.TestCase):
         with self.assertRaises(ValueError): project(NODE,"cluster",{**view,"can_admin":True})
 
     def test_telemetry_objects_and_buckets(self):
-        result=json.loads(project(NODE,"telemetry",{"nodes":[{"node":NODE,"samples":[
-            {"unix_ms":1000,"total_read_iops":1},
-            {"unix_ms":2000,"total_read_iops":2.5,"total_write_iops":float("inf"),"device_path":"/secret/device"}]}]}))
+        # This is the exact shape of the pinned native summary's local current sample.
+        # Aggregated peer history is intentionally not fetched or projected.
+        result=json.loads(project(NODE,"telemetry",{"local":{"node_id":NODE,"telemetry":
+            {"node":NODE,"unix_ms":2000,"total_read_iops":2.5,"total_write_iops":float("inf"),"device_path":"/secret/device"}},
+            "nodes":[{"node_id":OTHER,"telemetry":{"node":OTHER,"unix_ms":9999}}]}))
         self.assertEqual(result["data"]["sampleUnixMs"],2000)
         self.assertEqual(result["data"]["metrics"]["readIops"],2.5)
         self.assertIsNone(result["data"]["metrics"]["writeIops"])
-        with self.assertRaises(ValueError): project(OTHER,"telemetry",{"nodes":[{"node":NODE}]})
+        with self.assertRaises(ValueError): project(OTHER,"telemetry",{"local":{"node_id":NODE}})
+        with self.assertRaises(ConsoleReadError): project(NODE,"telemetry",{"local":{"node_id":NODE,"telemetry":{"node":OTHER,"unix_ms":3333}}})
+        self.assertNotIn("device_path",json.dumps(result))
+        absent=json.loads(project(NODE,"telemetry",{"local":{"node_id":NODE,"telemetry":None}}))["data"]
+        self.assertIsNone(absent["sampleUnixMs"])
+        self.assertTrue(all(value is None for value in absent["metrics"].values()))
         objects=[{"key":"demo/"+str(i),"bytes":10,"object_id":"private"} for i in range(20)]
         objects.append({"key":"not-demo/secret","bytes":10})
         raw=project(NODE,"objects",objects);result=json.loads(raw)["data"]
@@ -145,3 +153,42 @@ class ConsoleViewTests(unittest.TestCase):
             private.write_text("preexisting")
             with self.assertRaises(FileExistsError): create_viewer(directory,"session-only-password")
             self.assertEqual(private.read_text(),"preexisting")
+
+    def test_safe_diagnostic_categories_do_not_leak_response_or_credentials(self):
+        import urllib.error, ssl
+        for exc,expected in [(ConsoleReadError("response-limit"),"response-limit"),
+            (ConsoleReadError("secret-must-not-leak"),"console-read"),
+            (urllib.error.HTTPError("https://secret.invalid",503,"private",{},None),"http-503"),
+            (ssl.SSLError("private"),"tls-error"),(TimeoutError("secret"),"timeout"),
+            (urllib.error.URLError("private"),"transport-error"),
+            (ValueError("secret"),"invalid-projection"),(RuntimeError("secret"),"unexpected-error")]:
+            self.assertEqual(diagnostic_code(exc),expected)
+
+    def test_local_viewer_gate_uses_actual_leader_and_follower_and_nonsecret_failure(self):
+        import io
+        from contextlib import redirect_stdout,redirect_stderr
+        runtime=Mock(console_nodes=list(CONSOLE_NODES),leader=OTHER)
+        seen=[];present=False
+        def command(req):
+            nonlocal present
+            seen.append(req)
+            if req["command"]=="put":present=True;return "{}"
+            if req["command"]=="delete":present=False;return "{}"
+            node,view=req["node"],req["view"]
+            data={"summary":{"local":{"id":node}},"cluster":{"viewer":True,"quorum":4,"voters":list(CONSOLE_NODES)},"telemetry":{"sampleUnixMs":1},"objects":{"objects":[{"key":"demo/viewer-smoke"}] if present else []},"buckets":{"buckets":[]}}[view]
+            return json.dumps({"type":"kagi-console-view-v1","node":node,"view":view,"data":data})
+        runtime.command.side_effect=command
+        output=io.StringIO()
+        with redirect_stdout(output):local_viewer_smoke(runtime)
+        self.assertIn("Verified seven native viewer consoles",output.getvalue())
+        self.assertEqual({c["node"] for c in seen if c.get("view")=="summary"},set(CONSOLE_NODES))
+        self.assertEqual({c["node"] for c in seen if c.get("view")=="telemetry"},{OTHER,NODE})
+        self.assertFalse(present)
+        runtime.command.side_effect=ConsoleReadError("response-limit")
+        output=io.StringIO()
+        with redirect_stderr(output),self.assertRaises(ConsoleReadError):local_viewer_smoke(runtime)
+        self.assertEqual(output.getvalue(),"Native viewer read failed: node=demo-host-1 view=summary reason=response-limit\n")
+        runtime.console_nodes=[];runtime.console_probe_failure=(NODE,"http-401")
+        output=io.StringIO()
+        with redirect_stderr(output),self.assertRaises(RuntimeError):local_viewer_smoke(runtime)
+        self.assertEqual(output.getvalue(),"Native viewer probe failed: node=demo-host-1 reason=http-401\n")

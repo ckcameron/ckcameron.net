@@ -18,7 +18,7 @@ import urllib.error
 import urllib.parse
 import uuid
 from protocol import command_payload, safe_output, MAX_IMPORT, parse_url, CONSOLE_NODES
-from console_view import VIEWER, native_get, project
+from console_view import VIEWER, native_get, project, diagnostic_code
 
 ROOT = Path("/opt/visitor-demo")
 STATE = Path("/opt/kagi-demo")
@@ -77,6 +77,7 @@ class NativeRuntime:
         self.processes=[]
         self.viewer_passwords={}
         self.console_nodes=[]
+        self.console_probe_failure=None
         self.demo=self.module.Demo(STATE,timeout=55)
         self.demo.plan=self.plan
         self.demo.hosts=self.hosts
@@ -128,8 +129,10 @@ class NativeRuntime:
             for ident in CONSOLE_NODES:
                 native_get(ident,self.viewer_passwords[ident],STATE/"ca.pem","probe")
             self.console_nodes=list(CONSOLE_NODES)
-        except (ValueError, OSError, urllib.error.HTTPError):
+        except (ValueError, OSError, urllib.error.HTTPError) as exc:
             self.console_nodes=[]
+            # Operator-only fixed category and fixed node ID; not a browser payload.
+            self.console_probe_failure=(ident,diagnostic_code(exc))
         return self.status()
 
     def ensure_live(self):

@@ -54,7 +54,7 @@ No claims of complete data on failure or capped results.
 | --- | --- | --- |
 | summary | /ui/api/summary | Actual local identity/role/leader/site/rack/term/commit, aggregate object/byte/fragment/health counts and I/O rates, fixed roster |
 | cluster | /ui/api/cluster | Viewer role, actual Raft leader/voters/quorum/term/commit/apply, roster and node task counts only |
-| telemetry | /ui/api/telemetry | Latest selected-node aggregate sample in fixed recent 15s worker window |
+| telemetry | /ui/api/summary | Selected node’s `local.telemetry` current sample and aggregate I/O rates, not accumulated histories |
 | objects | /ui/api/objects?prefix=demo%2F | Up to 12 allowed demo-key names, versions/sizes/shard counts, explicit truncation flag |
 | buckets | /ui/api/buckets | Up to 12 safe bucket names, versioning, retention/hold fields, explicit truncation flag |
 
@@ -101,3 +101,9 @@ changes. Full admin UI, SSE, additional budget or public node ports requires
 separate security and cost review. Native OCI image smoke, scan and separately
 approved cloud validation remain predeployment gates; mock browser smoke alone
 is not native runtime verification.
+
+### Native telemetry read bound
+
+The pinned native summary embeds `TelemetryStore::current()`, a single latest sample per node. The initial `/ui/api/telemetry` implementation returned fleet-wide histories and exceeded the 128 KiB worker-only JSON cap on an actual seven-process smoke. The corrected telemetry view reads the same fixed native summary, verifies both requested node identity and the nested sample identity, and projects only timestamp and four aggregate rates. It never fetches the growing history; the number of current samples remains independent of the 30-minute lease. The 128 KiB private read cap, 4 KiB browser output cap, TLS, role, timeout, session and shared command budgets are unchanged. Missing samples are reported as null. Local release smoke emits only fixed node/view labels, bounded response size, and a controlled error category or HTTP status; it never logs raw responses, credentials, device names or paths. It verifies every node summary and all five views including real object visibility and deletion through a verified leader and distinct follower.
+
+Offline reproduction used the verified native binaries from the earlier immutable Kagi image and the exact pinned upstream revision. Seven authenticated HTML probes, seven native summaries, and all five views on a real leader/follower passed. With more native telemetry history accumulated between reads, measured maximum raw current-sample response was 29,074 bytes on the seven-process test; projected viewer response remained approximately 203 bytes for Performance and at most 1,620 bytes for all tested views. This local result does not replace a fresh immutable image scan or deployed service smoke.
