@@ -35,12 +35,15 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libexpat1)" ge 2.5.0-1+deb12u6 \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' util-linux)" ge 2.38.1-5+deb12u4 \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --system --uid 10001 --home-dir /demo --shell /usr/sbin/nologin demo \
-    && mkdir -p /demo /opt/visitor-demo && chown demo:demo /demo /opt/visitor-demo
+    && useradd --system --uid 10001 --home-dir /opt/kagi-demo --shell /usr/sbin/nologin demo \
+    && mkdir -p /opt/kagi-demo /opt/visitor-demo \
+    && if [ -d /demo ]; then rmdir /demo; fi \
+    && ln -s /opt/kagi-demo /demo \
+    && chown demo:demo /opt/kagi-demo /opt/visitor-demo && chmod 0700 /opt/kagi-demo
 COPY --from=python-build /opt/visitor-python /opt/visitor-python
 ENV PATH="/opt/visitor-python/bin:${PATH}" AWS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
 WORKDIR /opt/visitor-demo
-COPY --chown=demo:demo protocol.py broker.py runtime.py worker.py https_import.py upstream-kagi-demo topology.json ./
+COPY --chown=demo:demo protocol.py broker.py runtime.py worker.py https_import.py console_view.py upstream-kagi-demo topology.json ./
 USER 10001:10001
 # Precompute one genuine validated CPU placement plan during image build.
 # Never bake the temporary planner admission key or per-visitor keys into a layer.

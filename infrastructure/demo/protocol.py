@@ -17,7 +17,9 @@ MAX_OUTPUT = 4096
 SESSION_RE = re.compile(r"^s([0-3])-[0-9a-f]{32}$")
 KEY_RE = re.compile(r"^demo/[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{43}$")
-COMMANDS = {"status", "put", "get", "delete", "scrub", "repair", "smoke", "import", "download"}
+CONSOLE_NODES = tuple(f"demo-host-{n}" for n in range(1,8))
+CONSOLE_VIEWS = ("summary","cluster","telemetry","objects","buckets")
+COMMANDS = {"console", "status", "put", "get", "delete", "scrub", "repair", "smoke", "import", "download"}
 TERMINAL = {"closing", "closed", "failed"}
 # Fixed stage IDs only; no user values or arbitrary build output.
 STARTUP_STAGES = (
@@ -95,11 +97,17 @@ def parse_url(url):
     return host,path
 
 def command_payload(body):
-    if not isinstance(body, dict) or set(body) - {"command", "key", "value", "url"}:
+    if not isinstance(body, dict) or set(body) - {"command", "key", "value", "url", "node", "view"}:
         raise ValueError("Expected an allowlisted command object")
     name = body.get("command")
     if not isinstance(name, str) or name not in COMMANDS:
         raise ValueError("Unsupported command")
+    if name == "console":
+        if (set(body)!={"command","node","view"} or not isinstance(body["node"],str)
+                or body["node"] not in CONSOLE_NODES or not isinstance(body["view"],str)
+                or body["view"] not in CONSOLE_VIEWS):
+            raise ValueError("Unsupported console node or read-only view")
+        return body
     expected = {"command"} if name in {"status", "smoke"} else {"command","key"}
     if name == "import":
         expected.add("url")

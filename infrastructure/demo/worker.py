@@ -71,7 +71,10 @@ class Worker:
             notice("worker-started")
             result=self.runtime.start(notice)
             ready=extend_startup(history,"ready",self.clock()-int(row["createdAt"]))
-            if not self.store.change(row,{"state":"ready","output":safe_output(result),"startupStages":ready},
+            updates={"state":"ready","output":safe_output(result),"startupStages":ready}
+            if getattr(self.runtime,"console_nodes",None)==list(CONSOLE_NODES):
+                updates["consoleNodes"]=list(CONSOLE_NODES)
+            if not self.store.change(row,updates,
                         "#state = :starting AND #stages = :previous AND expiresAt > :now AND idleUntil > :now",
                         {":starting":"starting",":previous":history,":now":int(self.clock())}):
                 return
@@ -110,10 +113,23 @@ def main():
     if sys.argv[1:]==["--local-smoke"]:
         # Operator-only, no AWS calls or cloud credentials required.
         runtime=NativeRuntime()
-        timer=threading.Timer(100,lambda:os._exit(1))
+        timer=threading.Timer(150,lambda:os._exit(1))
         timer.daemon=True
         timer.start()
-        try: print(runtime.start(lambda stage: print(STAGE_LABELS[stage],flush=True))); print(runtime.smoke())
+        try:
+            print(runtime.start(lambda stage: print(STAGE_LABELS[stage],flush=True)))
+            print(runtime.smoke())
+            # Release requires seven real authenticated native WebUI listeners.
+            if runtime.console_nodes!=list(CONSOLE_NODES):
+                raise RuntimeError("Native node console probe failed")
+            for node in CONSOLE_NODES:
+                runtime.command({"command":"console","node":node,"view":"summary"})
+            for view in CONSOLE_VIEWS:
+                runtime.command({"command":"console","node":CONSOLE_NODES[0],"view":view})
+            for node in (CONSOLE_NODES[0],CONSOLE_NODES[-1]):
+                for view in ("objects","buckets"):
+                    runtime.command({"command":"console","node":node,"view":view})
+            print("Verified seven native viewer consoles, five bounded live views and follower-safe reads.",flush=True)
         finally: runtime.close(); timer.cancel()
         return
     if len(sys.argv)!=1: raise SystemExit("Invalid worker invocation")

@@ -88,6 +88,9 @@ class Store:
 def public(row):
     result={k:row[k] for k in ("sessionId","state","expiresAt","commandId","commandState","output",
                               "remainingCommands") if k in row}
+    if row["state"]=="ready" and row.get("consoleNodes")==list(CONSOLE_NODES):
+        result["consoleNodes"]=list(CONSOLE_NODES)
+        result["consoleViews"]=list(CONSOLE_VIEWS)
     if "startupStages" in row:
         result["startupStages"]=[{"id":item["id"],"elapsedSeconds":int(item["elapsedSeconds"])} for item in row["startupStages"]]
     if "provenance" in row:
@@ -206,6 +209,8 @@ class Broker:
         try: command=command_payload(body)
         except (ValueError,UnicodeError) as exc: return error(400,str(exc))
         if row["state"]!="ready": return error(409,"Kagi is still starting.")
+        if command["command"]=="console" and row.get("consoleNodes")!=list(CONSOLE_NODES):
+            return error(409,"Native console views are not verified for this session.")
         if row.get("commandState") in {"queued","running"}:
             return error(409,"Another command is in flight.")
         if row["remainingCommands"]<=0: return error(429,"Session command limit reached.")

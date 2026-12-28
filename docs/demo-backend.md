@@ -87,9 +87,7 @@ STOPPED the sweeper closes the session and eventually releases the slot; a
 visitor may explicitly start a new session subject to the existing quotas.
 The portfolio's static/release artifact backup in us-east-2 is deliberately
 separate; the live demo mailbox, credentials, user inputs, and temporary
-objects are not copied to the backup region. There is no browser access to
-the native Kagi admin, S3, cluster membership, filesystem, block or internal
-RPC interfaces.
+objects are not copied to the backup region. There is no raw browser access to the native Kagi admin, S3, cluster membership mutation, filesystem, block or internal RPC interfaces.
 
 Tasks have nonroot UID 10001, no added Linux capabilities, no SSH, no container
 runtime socket, no mount of the website bucket, no load balancer or public
@@ -388,3 +386,5 @@ operator's host before deployment. No AWS resource was created; live TLS
 validation remains untested.
 
 The terminal includes an explicitly labeled, collapsible educational build walkthrough beside the actual startup journal. Its four explanatory source/compile/validate/publish stages are simulated; no source checkout, compile, image scan or new image is triggered for the visitor. When available the separately displayed source commit and image digest are the actual cached release identity, not simulated values. The walkthrough is informational and neither delays nor advances actual session readiness. Visitors can collapse it and reduced-motion preferences disable the illustration animation.
+
+The [native node-view backend foundation](node-view-boundary.md) defines strict viewer projections and task-private `/opt/kagi-demo` state with `/demo` compatibility symlink. The complete upstream UI remains a separate reviewed frontend integration; no public ports are exposed.

@@ -1,0 +1,121 @@
+import json
+import unittest
+from email.message import Message
+from unittest.mock import Mock, MagicMock, patch
+
+from console_view import native_get, project, MAX_NATIVE_JSON, NoRedirect
+from protocol import command_payload, CONSOLE_NODES, CONSOLE_VIEWS, MAX_OUTPUT
+from runtime import NativeRuntime
+
+NODE=CONSOLE_NODES[0]
+OTHER=CONSOLE_NODES[1]
+
+class ConsoleViewTests(unittest.TestCase):
+    def test_fixed_grammar(self):
+        for node in CONSOLE_NODES:
+            for view in CONSOLE_VIEWS:
+                request={"command":"console","node":node,"view":view}
+                self.assertEqual(command_payload(request),request)
+        for invalid in [
+            {"node":"https://127.0.0.1:17401","view":"summary"},
+            {"node":"demo-host-8","view":"summary"},
+            {"node":NODE,"view":"logs"},
+            {"node":NODE,"view":"/internal/v1/ui/node"},
+            {"node":NODE,"view":"summary","url":"https://example.org"},
+            {"node":NODE,"view":"summary","method":"POST"},
+            {"node":NODE,"view":"summary","headers":{"Authorization":"evil"}},
+            {"node":NODE,"view":"summary","key":"demo/file"},
+            {"node":NODE,"view":"telemetry","after_ms":0},
+            {"node":[NODE],"view":"summary"},
+        ]:
+            with self.assertRaises(ValueError):
+                command_payload({"command":"console",**invalid})
+
+    def test_private_http_fixed_mapping_tls_and_bounded_read(self):
+        response=Mock(status=200,headers=Message())
+        response.headers["Content-Type"]="application/json"
+        response.read.return_value=b'{"nodes":[]}'
+        opener=MagicMock()
+        opener.open.return_value.__enter__.return_value=response
+        with patch("console_view.ssl.create_default_context") as ssl_context, \
+             patch("console_view.urllib.request.build_opener",return_value=opener) as make:
+            self.assertEqual(native_get(OTHER,"privatepass","/private/ca.pem","telemetry",get_time=lambda:100),{"nodes":[]})
+            request=opener.open.call_args.args[0]
+            self.assertEqual(request.full_url,"https://127.0.0.1:17402/ui/api/telemetry?after_ms=85000")
+            self.assertEqual(request.get_method(),"GET")
+            self.assertTrue(request.headers["Authorization"].startswith("Basic "))
+            self.assertNotIn("privatepass",request.full_url)
+            self.assertFalse(make.call_args.args[0].proxies)
+            import ssl
+            self.assertEqual(ssl_context.return_value.minimum_version,ssl.TLSVersion.TLSv1_3)
+            self.assertIsInstance(make.call_args.args[-1],NoRedirect)
+            self.assertIsNone(make.call_args.args[-1].redirect_request(None))
+            response.read.assert_called_with(MAX_NATIVE_JSON+1)
+            response.headers["Content-Length"]=str(MAX_NATIVE_JSON+1)
+            with self.assertRaises(ValueError): native_get(NODE,"pass","ca","summary")
+            del response.headers["Content-Length"]
+            response.read.return_value=b"x"*(MAX_NATIVE_JSON+1)
+            with self.assertRaises(ValueError): native_get(NODE,"pass","ca","summary")
+            response.read.return_value=b"{}";response.status=302
+            with self.assertRaises(ValueError): native_get(NODE,"pass","ca","summary")
+            with self.assertRaises(ValueError): native_get("169.254.169.254","pass","ca","summary")
+
+    def test_native_probe_only_actual_html(self):
+        response=Mock(status=200,headers=Message())
+        response.headers["Content-Type"]="text/html"
+        response.read.return_value=b"<title>Kagi Console</title>"
+        op=MagicMock()
+        op.open.return_value.__enter__.return_value=response
+        with patch("console_view.ssl.create_default_context"),patch("console_view.urllib.request.build_opener",return_value=op):
+            self.assertTrue(native_get(NODE,"pass","ca","probe"))
+            response.read.return_value=b"not the console"
+            with self.assertRaises(ValueError): native_get(NODE,"pass","ca","probe")
+
+    def test_summary_cluster_viewer_projection_no_raw_fields(self):
+        local={"node_id":NODE,"role":"leader","reachable":True,"leader":NODE,"term":2,
+               "commit_index":12,"site":"demo-site-1","rack":"demo-rack-1",
+               "telemetry":{"total_read_iops":3.2,"secret":"sensitive-private"},
+               "endpoint":"https://10.0.0.7:443","tasks":{"queued":[{"target":"secret-name"}]}}
+        out=project(NODE,"summary",{"local":local,"nodes":[local,{"node_id":"unexpected","x":"secret"}],
+                                    "cluster":{"objects":1,"capacity_bytes":42,"secret":"token"}})
+        self.assertEqual(json.loads(out)["data"]["local"]["id"],NODE)
+        self.assertNotIn("sensitive-private",out);self.assertNotIn("10.0.0.7",out)
+        self.assertNotIn("secret-name",out);self.assertNotIn("unexpected",out)
+        with self.assertRaises(ValueError): project(OTHER,"summary",{"local":local})
+        view={"can_admin":False,"raft":{"node_id":NODE,"leader":NODE,"voters":list(CONSOLE_NODES),"quorum":4},
+              "nodes":[local],"membership":{"endpoint":"https://10.2.3.4"}}
+        result=json.loads(project(NODE,"cluster",view))["data"]
+        self.assertEqual(result["quorum"],4);self.assertEqual(result["taskCounts"][NODE]["queued"],1)
+        self.assertNotIn("membership",result)
+        with self.assertRaises(ValueError): project(NODE,"cluster",{**view,"can_admin":True})
+
+    def test_telemetry_objects_and_buckets(self):
+        result=json.loads(project(NODE,"telemetry",{"nodes":[{"node":NODE,"samples":[
+            {"unix_ms":1000,"total_read_iops":1},
+            {"unix_ms":2000,"total_read_iops":2.5,"total_write_iops":float("inf"),"device_path":"/secret/device"}]}]}))
+        self.assertEqual(result["data"]["sampleUnixMs"],2000)
+        self.assertEqual(result["data"]["metrics"]["readIops"],2.5)
+        self.assertIsNone(result["data"]["metrics"]["writeIops"])
+        with self.assertRaises(ValueError): project(OTHER,"telemetry",{"nodes":[{"node":NODE}]})
+        objects=[{"key":"demo/"+str(i),"bytes":10,"object_id":"private"} for i in range(20)]
+        objects.append({"key":"not-demo/secret","bytes":10})
+        raw=project(NODE,"objects",objects);result=json.loads(raw)["data"]
+        self.assertEqual(len(result["objects"]),12);self.assertTrue(result["truncated"])
+        self.assertNotIn("object_id",raw);self.assertNotIn("not-demo",raw)
+        raw=project(NODE,"buckets",{"demo":{"versioning":True,"tags":{"secret":"private"},"default_worm":{"mode":"none"}}})
+        self.assertEqual(json.loads(raw)["data"]["buckets"][0]["name"],"demo")
+        self.assertNotIn("private",raw);self.assertLessEqual(len(raw),MAX_OUTPUT)
+
+    def test_worker_only_calls_exact_selected_node(self):
+        runtime=NativeRuntime.__new__(NativeRuntime)
+        runtime.console_nodes=list(CONSOLE_NODES)
+        runtime.viewer_passwords={OTHER:"local-only"}
+        runtime.ensure_live=Mock()
+        with patch("runtime.native_get",return_value={"local":{"node_id":OTHER}}) as get:
+            output=runtime.command({"command":"console","node":OTHER,"view":"summary"})
+            self.assertEqual(json.loads(output)["node"],OTHER)
+            self.assertEqual(get.call_args.args[0:2],(OTHER,"local-only"))
+            self.assertEqual(get.call_args.args[-1],"summary")
+            runtime.console_nodes=[]
+            with self.assertRaises(ValueError): runtime.command({"command":"console","node":OTHER,"view":"summary"})
+            self.assertEqual(get.call_count,1)
