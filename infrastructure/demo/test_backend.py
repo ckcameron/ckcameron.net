@@ -322,6 +322,7 @@ class BackendTests(unittest.TestCase):
         s=self.start()
         calls=[]
         class FakeRuntime:
+            console_nodes=list(CONSOLE_NODES)
             def start(self,notice):
                 for stage in STARTUP_STAGES[2:-1]: notice(stage)
                 notice("object-smoke-verified")
@@ -335,6 +336,7 @@ class BackendTests(unittest.TestCase):
             deadline=time.monotonic()+5
             while self.row(s)["state"]!="ready" and time.monotonic()<deadline: time.sleep(.05)
             self.assertEqual(self.row(s)["state"],"ready")
+            self.assertEqual(body(self.call(s,method="GET"))["consoleNodes"],list(CONSOLE_NODES))
             self.assertEqual([v["id"] for v in body(self.call(s,method="GET"))["startupStages"]],list(STARTUP_STAGES))
             r=self.call(s,"commands",data={"command":"get","key":"demo/test"})
             self.assertEqual(r["statusCode"],202,r)

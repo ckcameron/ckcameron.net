@@ -5,7 +5,11 @@ from unittest.mock import Mock, MagicMock, patch
 
 from console_view import native_get, project, MAX_NATIVE_JSON, NoRedirect
 from protocol import command_payload, CONSOLE_NODES, CONSOLE_VIEWS, MAX_OUTPUT
-from runtime import NativeRuntime
+from runtime import NativeRuntime, create_viewer
+from pathlib import Path
+import tempfile
+import subprocess
+import stat
 
 NODE=CONSOLE_NODES[0]
 OTHER=CONSOLE_NODES[1]
@@ -119,3 +123,25 @@ class ConsoleViewTests(unittest.TestCase):
             runtime.console_nodes=[]
             with self.assertRaises(ValueError): runtime.command({"command":"console","node":OTHER,"view":"summary"})
             self.assertEqual(get.call_count,1)
+
+    def test_viewer_password_file_is_private_ephemeral_and_not_in_arguments(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory=Path(tmp)
+            private=directory/"viewer.pass"
+            def verify(argv, **kwargs):
+                self.assertEqual(private.read_text(),"session-only-password\n")
+                self.assertEqual(stat.S_IMODE(private.stat().st_mode),0o600)
+                self.assertNotIn("session-only-password",argv)
+                self.assertEqual(argv[-2:],["--password-file",str(private)])
+                self.assertEqual(argv[argv.index("--role")+1],"viewer")
+                self.assertTrue(kwargs["check"])
+            with patch("runtime.subprocess.run",side_effect=verify):
+                create_viewer(directory,"session-only-password")
+            self.assertFalse(private.exists())
+            with patch("runtime.subprocess.run",side_effect=subprocess.CalledProcessError(1,"viewer")):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    create_viewer(directory,"session-only-password")
+            self.assertFalse(private.exists())
+            private.write_text("preexisting")
+            with self.assertRaises(FileExistsError): create_viewer(directory,"session-only-password")
+            self.assertEqual(private.read_text(),"preexisting")

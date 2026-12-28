@@ -49,6 +49,20 @@ def native_config(demo,node,project,join,join_hash,metadata,hosts,plan,state=STA
     cfg["web_console"]["object_unix_identities"]={VIEWER:{"uid":1000,"gids":[1000]}}
     return cfg
 
+def create_viewer(directory,password):
+    """Install a viewer hash using only an exclusive private password file."""
+    private=directory/"viewer.pass"
+    fd=os.open(private,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+    try:
+        with os.fdopen(fd,"w") as stream:
+            stream.write(password+"\n")
+        subprocess.run([KAGI,"--config",str(directory/"node.yaml"),
+                        "web-user-add",VIEWER,"--role","viewer",
+                        "--password-file",str(private)],check=True,timeout=10,
+                       stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    finally:
+        private.unlink(missing_ok=True)
+
 class NativeRuntime:
     def __init__(self):
         self.module=upstream_demo()
@@ -91,17 +105,7 @@ class NativeRuntime:
             self.module.write_json(directory/"node.yaml",native_config(
                 self.module,node,self.project,join,join_hash,metadata,self.hosts,self.plan))
             (directory/"password").unlink(missing_ok=True)
-            private=directory/"viewer.pass"
-            fd=os.open(private,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
-            try:
-                with os.fdopen(fd,"w") as stream:
-                    stream.write(password+"\n")
-                subprocess.run([KAGI,"--config",str(directory/"node.yaml"),
-                                "web-user-add",VIEWER,"--role","viewer",
-                                "--password-file",str(private)],check=True,timeout=10,
-                               stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-            finally:
-                private.unlink(missing_ok=True)
+            create_viewer(directory,password)
             self.viewer_passwords[host["id"]]=password
         for name in ("join.b64","join.hash","metadata.b64","password"):
             (STATE/name).unlink(missing_ok=True)
