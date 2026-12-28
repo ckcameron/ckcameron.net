@@ -685,7 +685,7 @@
             'whoami  pwd  ls [-a]  cd [path]  cat <file>  cats  echo <text>\n'+
             'open <page>  go <page>  architecture / arch  deploy  history  clear  date  uptime\n'+
             'hash [sha256] <text>  base64 encode|decode <text>  hex encode|decode <text>  rot13 <text>\n'+
-            'ports (toy example)  guess start|<1–20>  dice  coin  rps rock|paper|scissors  sudo\n'+
+            'ports  guess start|<1–20>  dice  coin  rps rock|paper|scissors\n'+
             'kagi help  — bounded live API + separately labelled local simulation\n'+
             '↑/↓ command history; Tab completes command names. Try ls -a.';
         case 'whoami':return 'guest (public portfolio visitor)\nHost: ckcameron.net | Owner: CK Cameron\nPrivileges: browser simulation only.';
