@@ -42,7 +42,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  const menu=page.getByRole('button',{name:'Show CK Cameron pages'});if(await menu.getAttribute('aria-expanded')!=='true')await menu.click();
  await page.locator('#nav-menu-profile').getByRole('link',{name:'Calendar',exact:true}).click();
  await page.waitForURL('**/profile.html#profile-calendar',{timeout:180000});await log.getByText(/CK Cameron \/ Calendar/).first().waitFor();await ready();
- assert.match(await log.innerText(),/Pacific Time \(America\/Los_Angeles\)/);assert.match(await log.innerText(),/\n\nusage:\ncalendar/);
+ assert.match(await log.innerText(),/Pacific Time \(America\/Los_Angeles\)/);assert.equal(await log.locator('.pt-native-row').filter({hasText:/^usage:$/}).last().evaluate(row=>row.previousElementSibling?.classList.contains('pt-native-row')&&row.previousElementSibling.textContent.trim()===''&&row.nextElementSibling?.textContent.startsWith('calendar YYYY-MM')),true,'usage is preceded by a real empty native row');
  for(const key of ['home','software','career','community','personal','profile'])await visit(key);
  assert.deepEqual(errors,[]);console.log('Verified early boot, arrows, Ctrl-L, draft preservation, busy latest intent, calendar and all six native faces');
  }catch(e){console.error('Navigation failure',e);throw e;}finally{await browser.close();}
