@@ -315,3 +315,31 @@
    alpha, and downloadable variants. Only displayed CK Cameron Media marks
    receive this local SVG transfer; all other UI accent colors remain intact. */
 .cube-site img[src*="ck-cameron-media"]{filter:url("brands/ck-cameron-blue.svg#gradient")}
+
+/* In native mode a single live guest travels between all six faces. The
+ * accessible static page is still available without booting the emulator. */
+.terminal-primary .cube-overview,.terminal-primary .cube-detail,.terminal-primary .cube-back{display:none!important}
+.terminal-primary .cube-face-body{display:flex;flex-direction:column;overflow:hidden;padding:0;min-height:0}
+.terminal-primary .cube-terminal-slot{display:flex;flex-direction:column;position:relative;flex:1;min-height:0;min-width:0}
+.cube-terminal-slot[hidden]{display:none!important}
+.terminal-primary .portfolio-terminal{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.terminal-primary .pt-log{flex:1;min-height:0;overflow:auto}
+
+.cube-ready.terminal-primary .cube-face .portfolio-terminal {flex:1;min-height:0;display:flex;flex-direction:column}
+.cube-ready.terminal-primary .cube-face .pt-log {flex:1;min-height:76px;max-height:none;height:auto}
+.cube-ready.terminal-primary .cube-face :is(.pt-window,.pt-native-keys,.pt-hint,.pt-zsh-source) {flex-shrink:0}
+.cube-site .terminal-primary .cube-face .portfolio-terminal{position:relative;z-index:1;--pt-bg:#030812b8;--pt-panel:#0b192ac9;background:var(--pt-bg);box-shadow:inset 0 0 0 2px #030508a0,0 0 20px #238bff30}
+.cube-site .terminal-primary .cube-face .portfolio-terminal .pt-window{background:linear-gradient(100deg,#0d2639db,#16132be0);border-bottom-color:#43a0c8}
+.cube-site .terminal-primary .cube-face .portfolio-terminal .pt-log{background:transparent}
+.terminal-primary .cube-face .portfolio-terminal{margin-top:3px}
+.cube-ready.terminal-primary .cube-face .cube-terminal-slot .portfolio-terminal{margin:0;flex:1;min-height:0}
+.cube-site .terminal-primary .cube-face .pt-window{padding:3px 5px;gap:5px}
+.cube-site .terminal-primary .cube-face .pt-log{padding:5px 7px}
+.cube-site .terminal-primary .cube-face .pt-zsh-source{font:10px var(--mono);padding:0;margin:0;color:#b4e9ff}
+.cube-site .terminal-primary .cube-face .pt-native-keys{padding:3px 5px;gap:3px}
+.cube-site .terminal-primary .cube-face .pt-title{display:none}
+.cube-site .terminal-primary .cube-face .pt-native-row{line-height:1.32;min-height:1.32em}
+@media(max-width:759px){.cube-ready.terminal-primary .cube-face{height:calc(100dvh - 165px);max-height:calc(100dvh - 165px)}.cube-ready.terminal-primary .cube-face .cube-face-heading{min-height:19px;margin-bottom:3px;padding:1px 2px 3px}.cube-site .terminal-primary .cube-face .pt-window .pt-run{min-height:28px;padding:3px 5px}.cube-site .terminal-primary .cube-face .pt-native-keys{flex-wrap:nowrap;overflow-x:auto}.cube-site .terminal-primary .cube-face .pt-native-keys .pt-chip{flex:none;min-height:36px;padding:3px 6px}.terminal-brand-ascii{inset:8% 0 auto auto}}
+@media(max-width:759px){.cube-site .terminal-primary .cube-face .portfolio-terminal{font-size:11px;line-height:1.3}.cube-site .terminal-primary .cube-face .pt-native-row{line-height:1.2;min-height:1.2em}.cube-site .terminal-primary .cube-face .pt-native-keys .pt-chip{min-height:34px}.cube-site .terminal-primary .cube-face .pt-lights{display:none}.cube-site .terminal-primary .cube-face .pt-profile-link{font-size:10px}.cube-site .terminal-primary .cube-face .pt-zsh-source{font-size:9px}}/* The explicit semantic document fallback must remain readable even on browser
+ * builds where the OS system-ui alias has no usable glyph metrics. */
+.cube-hub:not(.terminal-primary) .cube-face-body{font-family:Arial,"Liberation Sans","DejaVu Sans",monospace}

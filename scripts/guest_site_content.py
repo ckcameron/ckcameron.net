@@ -94,11 +94,14 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
     }.items():ensure(['CK Cameron',title],PUBLIC_ORIGIN+'terminal.html')['lines']=lines
     for label,page in EXTRA_TABS.items():add([label],pages[page][2],page)
     add(['Activism','CommonWealth Collective'],pages['commonwealth.html'][2],'commonwealth.html')
+    add(['CK Cameron','Privacy and attribution'],pages['privacy.html'][2],'privacy.html')
     for label,url in social_links:
         if url:ensure(['CK Cameron',label],url)['lines']=[f'Public profile: {label}',url,'Open this verified public link in your browser. The native guest intentionally has no network access.']
         else:ensure(['CK Cameron',label],PUBLIC_ORIGIN+'profile.html')['lines']=[f'{label}: public URL not supplied.']
     if 'CK Cameron/Recent Activity' in dirs:dirs['CK Cameron/Recent Activity']['source']=PUBLIC_ORIGIN+'profile.html#profile-activity'
-    if 'CK Cameron/Calendar' in dirs:dirs['CK Cameron/Calendar']['source']=PUBLIC_ORIGIN+'calendar.html#profile-calendar'
+    if 'CK Cameron/Calendar' in dirs:
+        dirs['CK Cameron/Calendar']['source']=PUBLIC_ORIGIN+'calendar.html#profile-calendar'
+        dirs['CK Cameron/Calendar']['lines']=['Native text-only personal calendar. Enter this directory or type calendar to show the selected month.','calendar next | prev | today | YYYY-MM | YYYY-MM-DD selects a month or day. UTC; only the verified public personal snapshot is included. No private or organizational calendars.']
     for page,(title,_,fragment) in pages.items():
         if page.startswith('career-'):root=['Career','Professional experience',dirname(title)]
         elif page in {'software-repositories.html','software-linuxulator.html'}:continue
@@ -180,7 +183,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
                    'OpenPGP: '+identity['gpg']['fingerprint'],
                    'Public key: '+urljoin(PUBLIC_ORIGIN,identity['gpg']['url'])+' | Discord: '+identity['discord_handle'],'',
                    *[label+': '+url for label,url in social_links if url],
-                   '', 'Public profile / original portrait: '+PUBLIC_ORIGIN+'profile.html',
+                   '', 'Public profile / original portrait: '+PUBLIC_ORIGIN+'profile.html?view=page',
                    'Explore: ls ~ | cd ~/Development | help']
     startup='\n'.join(startup_lines)+'\n'
     if len(startup)>18000:raise ValueError('Profile startup exceeds bounded output')

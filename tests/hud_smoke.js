@@ -45,7 +45,7 @@ const server=http.createServer((req,res)=>{
    const initial=await faceMatrix();
    if(viewport.width===1440){assert.match(initial,/matrix3d/);assert.equal(await page.locator('#cube-face-career .cube-face-body').evaluate(e=>getComputedStyle(e).visibility),'hidden');}
    if(out)await page.screenshot({path:path.join(out,'cube-landing-'+viewport.width+'.png')});
-   const select=async key=>{await page.locator('.cube-select[data-face-target='+key+']').click();assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),key);await page.locator('#cube-face-'+key).waitFor({state:'visible'});};
+   const select=async key=>{await page.locator('.cube-select[data-face-target='+key+']').click();await page.waitForFunction(k=>{const face=document.querySelector('#cube-face-'+k);return document.querySelector('#portfolio-cube').dataset.activeFace===k&&face.getAnimations().every(a=>a.playState!=='running'&&a.playState!=='pending')},key);await page.locator('#cube-face-'+key).waitFor({state:'visible'});};
    // Exact top-level disclosure links work by hover on desktop and tap
    // on mobile; keyboard disclosure and Escape are independent of hovering.
    const devItem=page.locator('.cube-nav-item').filter({has:page.locator('.cube-select[data-face-target=software]')});
@@ -67,20 +67,12 @@ const server=http.createServer((req,res)=>{
    assert.ok(await map.locator('details').count()<200,'lazy tree did not eagerly materialize all files');
    if(out)await page.screenshot({path:path.join(out,'sitemap-'+viewport.width+'.png')});
    await page.getByRole('button',{name:'Close site map'}).click();await map.waitFor({state:'hidden'});
-   await toggle.click();await map.waitFor();await development.getByRole('link',{name:'Open page ↗'}).first().click();await page.waitForURL('**/software.html');await map.waitFor({state:'hidden'});
-   await select('profile');
-
-   await select('profile');await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();
-   const mark=await page.locator('.terminal-brand-ascii').evaluate(el=>({hidden:el.getAttribute('aria-hidden'),visible:getComputedStyle(el).opacity,rect:el.getBoundingClientRect().toJSON(),term:document.querySelector('#portfolio-terminal').getBoundingClientRect().toJSON(),bg:getComputedStyle(document.querySelector('#portfolio-terminal')).backgroundColor}));
-   assert.equal(mark.hidden,'true');assert.ok(Number(mark.visible)>.4);assert.match(mark.bg,/rgba/);assert.ok(mark.rect.right>mark.term.left&&mark.rect.left<mark.term.right&&mark.rect.bottom>mark.term.top&&mark.rect.top<mark.term.bottom);
-   if(viewport.width===1440){await page.waitForTimeout(750);assert.equal(await faceMatrix(),initial);}
-   if(out)await page.screenshot({path:path.join(out,'cube-terminal-'+viewport.width+'.png')});
-   await select('profile');
-   assert.equal(await page.locator('#cube-face-home').evaluate(e=>e.inert),true);
-   assert.equal(await page.locator('#cube-face-profile').evaluate(e=>e.inert),false);
-   assert.match(await page.locator('#cube-face-profile').innerText(),/CK Cameron/);
-   assert.equal(await page.locator('.cube-select[data-face-target=profile]').innerText(),'CK Cameron');
-   await page.getByRole('link',{name:'Accessible profile',exact:true}).click();await page.waitForURL('**/profile.html');await page.locator('#profile-activity').waitFor();
+   // Primary navigation is covered by native serial browser tests. Here the
+   // same visual cube's explicitly accessible document fallback stays usable.
+   await page.goto(base+'/profile.html?view=page');await page.waitForSelector('.cube-ready');
+   assert.equal(await page.locator('.pt-badge').textContent(),'ZSH / DISCONNECTED');
+   await page.locator('#cube-face-profile .cube-detail #profile-activity').waitFor();
+   assert.equal(await page.locator('.terminal-primary').count(),0);
    assert.ok(await page.locator('#profile-activity .feed-row[data-source="GitHub"]').count()>0);
    assert.equal(await page.locator('#profile-activity .feed-row[data-source="Substack"]').count(),0);
    const workbench=page.locator('.calendar-workbench'),day=await page.locator('#profile-activity .feed-row[data-date]').first().getAttribute('data-date');
@@ -88,7 +80,7 @@ const server=http.createServer((req,res)=>{
    await dateButton.click();assert.equal(await dateButton.getAttribute('aria-pressed'),'true');
    assert.ok(await workbench.locator('#profile-activity .feed-row:not([hidden])').count()>0);
    assert.equal(await workbench.locator('#profile-activity .feed-row:not([hidden]):not([data-date="'+day+'"])').count(),0);
-   assert.match(await workbench.locator('[data-calendar-empty]').innerText(),/not configured/);
+   await page.waitForFunction(()=>{const el=document.querySelector('[data-calendar-empty]');return el?.textContent.includes('not configured')&&!el.classList.contains('hidden')});assert.match(await workbench.locator('[data-calendar-empty]').textContent(),/not configured/);
    await workbench.getByRole('button',{name:'Next month'}).click();assert.notEqual(await workbench.locator('[data-month-title]').innerText(),'December 2026');
    assert.equal(await workbench.locator('#profile-activity .feed-row:not([hidden])').count(),0);
    await workbench.getByRole('button',{name:'Previous month'}).click();
@@ -105,13 +97,13 @@ const server=http.createServer((req,res)=>{
    assert.equal(portrait.natural,460);assert.equal(portrait.width,portrait.height);assert.ok(portrait.width<=307);if(viewport.width>=760)assert.equal(portrait.width,307);
    assert.equal(await page.locator('.brand-ascii').getAttribute('aria-hidden'),'true');
    if(out)await page.screenshot({path:path.join(out,'cube-profile-'+viewport.width+'.png')});
-   await page.locator('#cube-face-profile').getByRole('link',{name:'Blog →',exact:true}).click();await page.waitForURL('**/blog.html');assert.match(await page.locator('.cube-detail[data-page="blog.html"]').innerText(),/Four role-focused resumes/);
+   await page.locator('#cube-face-profile').getByRole('link',{name:'Blog →',exact:true}).click();await page.waitForURL('**/blog.html?view=page');assert.match(await page.locator('.cube-detail[data-page="blog.html"]').innerText(),/Four role-focused resumes/);
    await select('community');await page.locator('#cube-face-community').getByRole('link',{name:'CommonWealth Collective',exact:true}).first().click();
-   await page.waitForURL('**/commonwealth.html');await page.locator('.cube-detail[data-page="commonwealth.html"] h1').waitFor();
+   await page.waitForURL('**/commonwealth.html?view=page');await page.locator('.cube-detail[data-page="commonwealth.html"] h1').waitFor();
    await select('personal');const personal=await page.locator('#cube-face-personal').innerText();assert.match(personal,/Meet the household/);assert.doesNotMatch(personal,/Values and worldview|More than the job title|Connect and explore|OpenPGP|Indie hipster shit/);assert.doesNotMatch(await page.locator('#cube-face-community').textContent(),/Anti-fascist organizing/);
    await page.getByRole('navigation',{name:'Choose a cube face'}).getByRole('link',{name:'Services Offered'}).click();
-   await page.waitForURL('**/services.html');await page.waitForFunction(()=>document.querySelector('.cube-select[data-face-target="home"]').getAttribute('aria-current')==='true');assert.match(await page.locator('#cube-face-home').innerText(),/Engineering leadership consulting/);assert.match(await page.locator('#cube-face-home').innerText(),/Enterprise cloud and systems architecture/);
-   await select('software');assert.match(await page.locator('#cube-face-software').innerText(),/Templates/);assert.match(await page.locator('#cube-face-software').innerText(),/Diagrams/);assert.match(await page.locator('#cube-face-software').innerText(),/kagi-demo up/);assert.match(await page.locator('#cube-face-software').innerText(),/Languages I write in/);
+   await page.waitForURL('**/services.html?view=page');await page.waitForFunction(()=>document.querySelector('.cube-select[data-face-target="home"]').getAttribute('aria-current')==='true');assert.match(await page.locator('#cube-face-home').innerText(),/Engineering leadership consulting/);assert.match(await page.locator('#cube-face-home').innerText(),/Enterprise cloud and systems architecture/);
+   await select('software');assert.match(await page.locator('#cube-face-software').innerText(),/Templates/);assert.match(await page.locator('#cube-face-software').innerText(),/Diagrams/);const guide=page.locator('#cube-face-software p').filter({hasText:'kagi-demo up'});await guide.waitFor({state:'visible'});assert.match(await guide.textContent(),/kagi-demo up/);assert.match(await page.locator('#cube-face-software').innerText(),/Languages I write in/);
    await select('career');
    const resumes=page.locator('#resume-downloads a[download][type="application/pdf"]');
    assert.equal(await resumes.count(),4);
@@ -120,16 +112,14 @@ const server=http.createServer((req,res)=>{
     for(const r of manifest){const response=await page.request.get(base+'/'+r.path);assert.equal(response.status(),200);assert.equal(response.headers()['content-type'],'application/pdf');assert.equal(require('node:crypto').createHash('sha256').update(await response.body()).digest('hex'),r.sha256);}
    }
    await page.locator('#cube-face-career').getByRole('link',{name:'View role & accomplishments →',exact:true}).first().click();
-   await page.waitForURL('**/career-graymatter.html');await page.locator('.cube-detail[data-page="career-graymatter.html"] h1').waitFor();
+   await page.waitForURL('**/career-graymatter.html?view=page');await page.locator('.cube-detail[data-page="career-graymatter.html"] h1').waitFor();
    assert.equal(await page.locator('#portfolio-terminal').count(),1);
-   await page.goBack();await page.waitForURL('**/index.html#face=career');await page.locator('#cube-face-career .cube-overview').waitFor();
+   await page.goBack();await page.waitForURL('**/index.html?view=page#face=career');await page.locator('#cube-face-career .cube-overview').waitFor();
    await select('software');await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'career');
-   await select('profile');await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();
-   await page.getByRole('button',{name:'Stop Zsh',exact:true}).click();await select('home');await select('profile');
-   await page.getByRole('button',{name:'Start Zsh',exact:true}).waitFor();
-   // A legitimate direct deep link renders its content on its correct face.
-   await page.goto(base+'/about.html#interests');await page.waitForSelector('.cube-ready');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'personal');await page.locator('#cube-face-personal #interests').waitFor();assert.equal(await page.locator('.pt-badge').textContent(),'ZSH / DISCONNECTED');
-   await select('profile');await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();
+   await select('profile');
+   assert.equal(await page.locator('.pt-badge').textContent(),'ZSH / DISCONNECTED','accessible documents never boot the VM');
+   // A legitimate direct accessible deep link renders the correct face.
+   await page.goto(base+'/about.html?view=page#interests');await page.waitForSelector('.cube-ready');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'personal');await page.locator('#cube-face-personal #interests').waitFor();assert.equal(await page.locator('.pt-badge').textContent(),'ZSH / DISCONNECTED');
    await page.goto(base+'/terminal.html');await page.waitForSelector('.cube-ready');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'profile');
    await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();
    if(viewport.width===1440){await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await faceMatrix(),'none');}
