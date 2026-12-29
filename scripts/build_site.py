@@ -5,7 +5,6 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from html import escape
 import json,sys
-from architecture import views
 ROOT=Path(__file__).resolve().parents[1]
 SITE=ROOT/"site"
 TZID=ROOT/"scripts/zsh/tzdata/America/Los_Angeles"
@@ -84,7 +83,7 @@ def render(fname,title,active,content):
 def nav_subpages(key):
     return {
         "profile":[("profile.html#profile-activity","Recent Activity"),("profile.html#profile-calendar","Calendar"),("blog.html","Blog")],
-        "software":[("software.html#kagi-demo","Kagi demo"),("software-repositories.html","Repositories"),("software.html#development-diagrams","Diagrams"),("software.html#infrastructure-templates","Templates"),("architecture.html","Architecture overview")],
+        "software":[("software.html#kagi-demo","Kagi demo"),*[(f"software-{row['id']}.html",row["name"]) for row in P["projects"]]],
         "career":[("career.html#professional-experience","Professional experience"),*[(f"career-{x['id']}.html",x['company']) for x in P["career"]],("leadership.html","Leadership & professional strengths"),("achievements.html","Major accomplishments"),("education.html","Education"),("skills.html","Technologies & skills"),("career.html#resume-downloads","Tailored resumes")],
         "community":[("commonwealth.html","CommonWealth Collective"),*[(f"advocacy.html#{x['id']}",x['name']) for x in P["advocacy"] if x['id']!="commonwealth"]],
         "personal":[("about.html#interests","Interests & hobbies"),("about.html#household","Cats & photographs")],
@@ -112,7 +111,7 @@ def render_document(fname,overview):
     page_title="CK Cameron Media, LLC" if fname=="index.html" else "CK Cameron Media, LLC | "+title
     logo=img("assets/brands/ck-cameron-media-horizontal-outline.png","CK Cameron Media, LLC","company-logo")
     ascii_mark=e((SITE/"assets/brands/interrobang-ascii.txt").read_text())
-    legal=fname=="privacy.html"
+    legal=fname in {"privacy.html","architecture.html","software-repositories.html","software-linuxulator.html"}
     body_content=PAGE_CONTENTS[fname][2] if legal else cube_hub(fname,overview)
     map_button='' if legal else '<button id="site-map-toggle" class="site-map-toggle" aria-label="Site map / guest files" aria-controls="site-map-drawer" aria-expanded="false" type="button">☰ Site map</button>'
     head=f'''<!doctype html>
@@ -174,24 +173,15 @@ terminal='<pre class="terminal-brand-ascii" aria-hidden="true">'+e((SITE/"assets
 render("index.html","CK Cameron","CK Cameron","")
 render("terminal.html","Interactive terminal","Terminal",terminal)
 render("calendar.html","Personal public calendar","Calendar",calendar_workbench())
-site_diagram,kagi_diagram,aws_diagram=views()
-architecture=desc("07 / architecture","Under the hood","Three logical diagrams reveal how the public portfolio, Kagi object store, and the proposed on-demand AWS sandbox work. Motion follows your browser’s reduced-motion preference.")
-architecture+=heading("01 / Portfolio build and delivery")+site_diagram+card("Multi-region static origin, dynamic public data","The build retrieves deliberately public data, generates static HTML, and validates it. CloudFront automatically scales global edge delivery and combines Shield Standard with WAF request filtering and rate limits. The primary private, versioned AES-256 encrypted S3 Standard origin in us-west-2 replicates new object versions asynchronously to us-east-2; CloudFront can fail over static reads to the replica on defined origin errors. Both buckets span at least three AZs. The custom-domain plan supports TLS 1.2 and 1.3; hybrid ML-KEM is available only on compatible TLS 1.3 clients. Live handshake, recovery and SSL Labs checks are required; no verified grade or complete post-quantum claim is made yet.")
-architecture+=heading("02 / Kagi logical storage architecture")+kagi_diagram+card("Object storage and consensus","Kagi's native and S3-compatible surfaces route operations through namespace/metadata consensus and failure-aware placement. Replication or erasure coding distributes data across storage nodes. This is a logical overview, not a performance claim.",buttons([("software-kagi.html","Kagi project"),(P["projects"][0]["url"],"Kagi source ↗")]))
-architecture+=heading("03 / Isolated visitor sandbox (proposed AWS deployment)")+aws_diagram+card("Real Kagi, not remote-shell access","The optional us-west-2 broker starts at most four disposable Fargate sessions, each limited to 30 minutes and a 90-second idle lease, across eligible AZ subnets. Every visitor has a tiny native cluster in one task and strictly allowlisted object commands; individual sessions do not survive task loss. Regional API Gateway, WAF, Lambda and DynamoDB handle request load within hard application session limits. A browser close is best effort; server-side expiration, a separately reserved sweeper and watchdog are authoritative. No visitor data is replicated to the static backup. Live service availability and admission are reported by the regional demo broker.")
-architecture+=heading("04 / Browser-local Zsh guest")+card("Real shell, no remote host access", "The CK Cameron face automatically boots a real Zsh 5.9 guest with Oh My Zsh and Powerlevel10k inside your browser. An offline Linux virtual machine runs in a dedicated Web Worker, with 256 MiB RAM, no NIC or host filesystem, bounded output and memory, and no persistent guest state. Fixed portfolio links, hidden cat art, games and explicit Kagi actions are available. Native Kagi uses a separately gated API; the shell remains offline.",buttons([("terminal.html","Try real Zsh →"),("assets/zsh/SOURCES.html","Guest source & licenses ↗")]))
-REPRODUCTION_LINES=[
-    "Reproduce the portfolio environment: the public source and infrastructure bundle is a reviewable starting point for your own deployment.",
-    "Contains the public site, profile data, generated HTML, Python and JavaScript sources, tests, deployment scripts, CloudFormation templates, Terraform wrappers, and documentation. Guest runtime binaries and the complete corresponding-source TAR are distributed separately; operator media, cloud credentials, and private calendar data are excluded.",
-    "Local preview: unzip portfolio-deployment.zip; cd portfolio; python3 scripts/build_site.py; python3 -m http.server --directory site 8080. Open http://localhost:8080/index.html?view=page.",
-    "For the real native terminal: clone the GitHub repository for its pinned runtime files, obtain the exact corresponding source identified by site/assets/zsh/source-archive.json, and place it at the manifest path. Run python3 scripts/verify_zsh_release.py before publishing.",
-    "AWS: authenticate to your dedicated workload account with short-lived credentials. Set PORTFOLIO_ACCOUNT_ID, PORTFOLIO_MANAGEMENT_ACCOUNT_ID (standalone only for an independent account), PORTFOLIO_STACK and PORTFOLIO_DOMAIN. Production requires a validated us-east-1 ACM certificate in PORTFOLIO_CERT_ARN. Review templates and costs, then run bash infrastructure/deploy-site.sh; choose the Terraform wrapper instead if it will own the stack. Run bash infrastructure/publish.sh only after the source gate passes. Registrar changes are manual. See README.md and docs/ha-deployment.md."
-]
-REPRODUCTION_LINKS=[("downloads/portfolio-deployment.zip","Download portfolio source and IaC"),(P["github"]+"/ckcameron.net","Portfolio GitHub repository")]
-architecture+='<section id="deploy">'+heading("05 / Reproduce the environment")+''.join('<p>'+e(line)+'</p>' for line in REPRODUCTION_LINES)+buttons(REPRODUCTION_LINKS)+'</section>'
-
-render("architecture.html","System architecture","Terminal",architecture)
-
+# Keep historical URLs functional without retaining duplicate documentation.
+# The CI publisher intentionally does not delete S3 keys.
+render("architecture.html","Architecture documentation moved","Development",
+       desc("Project source","Architecture documentation","Current architecture and deployment documentation live in the portfolio GitHub repository.")+
+       buttons([(P["github"]+"/ckcameron.net/blob/main/README.md#aws-architecture","Portfolio architecture on GitHub ↗"),
+                (P["github"]+"/ckcameron.net/blob/main/docs/ha-deployment.md","Deployment documentation on GitHub ↗"),
+                ("downloads/portfolio-deployment.zip","Download portfolio source and IaC"),
+                (P["projects"][0]["url"]+"/blob/main/docs/ARCHITECTURE.md","Kagi architecture on GitHub ↗"),
+                ("software.html","Development")]))
 def resume_cards():
     """Owner-approved public PDF downloads, never unbacked placeholder links."""
     if not RESUMES:return ""
@@ -226,39 +216,27 @@ for row in P["career"]:
     related=[case for case in CASES if case.get("related")==row["id"]]
     if related: content+=heading("Selected engagements")+case_cards(related)
     render("career-"+row["id"]+".html",row["company"],"Career",content)
-def project_stack(row):
-    return '<div class="project-stack"><h4>Languages</h4>'+bullets(row["languages"])+'<h4>Technologies</h4>'+bullets(row["technologies"])+'</div>'
-def project_resources(row):
-    def url(path):
-        if path.endswith("/"):return row["url"]+"/tree/main/"+path.rstrip("/")
-        return row["url"]+"/blob/main/"+path
-    return buttons([(url(path),label+" ↗") for label,path in row["resources"]])
-def project_flow(row):
-    return '<div class="project-flow" role="img" aria-label="'+e("Logical architecture: "+" to ".join(row["flow"]))+'">'+''.join('<span>'+e(step)+'</span>' for step in row["flow"])+'</div>'
-def project_arch(row):
-    return '<article class="card"><h3>'+e(row["name"])+'</h3>'+project_flow(row)+'<p>'+e(row["architecture"])+'</p>'+project_resources(row)+'</article>'
+featured=P["featured_kagi"]
 software=desc("02 / development","Development","My engineering interests range from distributed storage and systems programming to cloud architecture, reliability, infrastructure automation, cybersecurity, AI/ML, and open-source development.")
-software+='<section class="card"><h3>Languages, DSLs and formats I write in</h3>'+tags(P["programming_languages"])+'</section>'+buttons([(P["github"],"My GitHub profile ↗")])+'<section id="kagi-demo">'+heading("Featured software: Kagi Object Store")+card("Try a real Kagi demo","Explore my distributed object store. In the native Zsh interface, run kagi-demo up (or kagi demo) to request a separately hosted, temporary demonstration cluster. Browser confirmation and service availability are required; kagi-demo status checks it and kagi-demo down requests teardown. Type man kagi or man kagi-demo for the native manual.",buttons([("index.html","Open native Zsh"),("software-kagi.html","Kagi project and architecture")]))+"</section>"
-software+=heading("Repositories").replace('<div class="section-heading">','<div class="section-heading" id="repositories">')+card("Development / Repositories","Browse my selected public source repositories, real offline Git checkouts, and the CommonWealth Collective external project.",buttons([("software-repositories.html","Open Repositories →")]))
-repository_content='<div class="breadcrumbs">'+link("software.html","Development")+' / Repositories</div>'+desc("Development / Repositories","Repositories","Selected public projects, source links and technology summaries.")+'<div class="grid-2">'+''.join(f'<article class="card project-card"><div class="project-id">{e(row["status"])}</div><h3>{e(row["name"])}</h3><p>{e(row["summary"])}</p>{project_stack(row)}{buttons([("software-"+row["id"]+".html","Details →"),(row["url"],"GitHub ↗")])}</article>' for row in P["projects"])+'</div>'
-render("software-repositories.html","Repositories","Development",repository_content)
-# Replace the previously published URL with the repository directory without
-# preserving the excluded project on a stale CDN object.
-render("software-linuxulator.html","Repositories","Development",repository_content)
-software+='<section id="development-diagrams">'+heading("Diagrams")+'<p>Logical project architecture and component relationships. The diagrams are explanatory, not live topology telemetry.</p>'+buttons([("architecture.html","Full portfolio & Kagi architecture")])+''.join('<article class="card"><h3>'+e(row["name"])+'</h3>'+project_flow(row)+'<p>'+e(row["architecture"])+'</p></article>' for row in P["projects"])+'</section>'
-software+='<section id="infrastructure-templates">'+heading("Templates")+ '<p>Logical diagrams describe source boundaries or explicitly marked target architectures. Review licenses, prerequisites, security and costs before using a template. Local utilities have install instructions rather than fictitious cloud stacks.</p>'+buttons([("architecture.html","Full portfolio & Kagi architecture"),("architecture.html#deploy","Download portfolio deployment templates")])+''.join(project_arch(row) for row in P["projects"])+'</section>'
+software+='<section class="card"><h3>Languages, DSLs and formats I write in</h3>'+tags(P["programming_languages"])+'</section>'+buttons([(P["github"],"My GitHub profile ↗")])
+software+='<section id="kagi-demo">'+heading(featured["title"])+card("Try a real Kagi demo",featured["summary"],bullets(featured["features"])+
+    '<p>'+e(featured["visitor"])+'</p><p>'+e(featured["commands"])+'</p><p class="footnote">'+e(featured["limits"])+'</p>'+
+    buttons([("software-kagi.html","Kagi GitHub repository"),(featured["source"],"Source and documentation ↗")]))+"</section>"
+software+=heading("Public projects")+'<div class="links">'+''.join(link("software-"+row["id"]+".html",row["name"],"button") for row in P["projects"])+'</div>'
 render("software.html","Development","Development",software)
+# Old wrapper/excluded fork URLs no longer contain project listings or diagrams.
+for retired in ("software-repositories.html","software-linuxulator.html"):
+    render(retired,"Development","Development",desc("Project source","Development","Project links are now directly under Development.")+buttons([("software.html","Development")]))
 for row in P["projects"]:
-    content=f'<div class="breadcrumbs">{link("software.html","Development")} / {link("software-repositories.html","Repositories")} / {e(row["name"])}</div>'+desc("Development / "+row["status"],row["name"],row["summary"])+f'<div class="card detail-panel"><h3>What it explores</h3><p>{e(row["details"])}</p>{project_stack(row)}{buttons([(row["url"],"Source on GitHub ↗"),(row.get("site"),"Project site ↗"),("software-repositories.html","Back to repositories")])}</div>'+heading("Architecture & reproducible build")+project_arch(row)
-    if row["id"]=="kagi":content+=heading("See the project in action")+card("Authentic demo and benchmark recordings","Explore configuration, demo lifecycle, live console and measured workload recordings in the repository README.",buttons([(row["url"]+"#see-kagi-in-action","View recorded demos ↗")]))
-    render("software-"+row["id"]+".html",row["name"],"Development",content)
+    render("software-"+row["id"]+".html",row["name"],"Development",
+           desc("Development",row["name"],"")+f'<p>{link(row["url"],row["url"],"button")}</p>')
 adv=desc("03 / advocacy","Advocacy & activism","I care about community, open knowledge, queer and trans liberation, mutual aid, anti-racism and resisting oppression. Building systems for people is not separate from those values.")
 adv+='<div class="grid-2">'+''.join(f'<article id="{e(row["id"])}" class="card"><div class="job-card">{logo_link(row,"name")}<div><h3>{e(row["name"])}</h3><p class="job-date">{e(row["role"])}</p><p>{e(row["body"])}</p>{link(row["url"],"Organization ↗","button") if row["url"] else ""}</div></div></article>' for row in P["advocacy"])+'</div>'
 adv=buttons([("advocacy.html","Volunteering & activism"),("commonwealth.html","CommonWealth Collective")])+adv
 render("advocacy.html","Volunteering & activism","Activism",adv)
 collective=next(row for row in P["advocacy"] if row["id"]=="commonwealth")
 cw=buttons([("advocacy.html","Volunteering & activism"),("commonwealth.html","CommonWealth Collective")])+desc("Collective / mutual aid","CommonWealth Collective",collective["body"])
-cw+=card("Community platform and founding work","The Collective is being built around mutual aid, transparent governance, volunteer service documentation and skill exchange. The public website is a test environment; do not submit real personal information.",buttons([("https://commonwealthcollective.website/","Collective website ↗"),("software-commonwealth.html","Development & architecture"),("https://github.com/CommonWealth-Collective/CommonWealth-Collective","Project repository ↗"),("https://commonwealthcollective.website/fundraising","Fundraising roadmap ↗")]))
+cw+=card("Community platform and founding work","The Collective is being built around mutual aid, transparent governance, volunteer service documentation and skill exchange. The public website is a test environment; do not submit real personal information.",buttons([("https://commonwealthcollective.website/","Collective website ↗"),("https://github.com/CommonWealth-Collective/CommonWealth-Collective","Project repository ↗"),("https://commonwealthcollective.website/fundraising","Fundraising roadmap ↗")]))
 render("commonwealth.html","CommonWealth Collective","Activism",cw)
 leader=desc("04 / leadership","Leadership is engineering, too.",P["leadership"]["summary"])
 leader+=f'<div class="metrics"><div class="metric"><b>{e(P["leadership"]["team_scope"])}</b><span>Smallest team I’ve led</span></div><div class="metric"><b>{e(P["leadership"]["department_scale"])}</b><span>Department headcount built with CTO</span></div><div class="metric"><b>{e(P["leadership"]["direct_manager_reports"])}</b><span>Direct engineering-manager reports</span></div><div class="metric"><b>8</b><span>Global systems support and solutions groups</span></div><div class="metric"><b>−65%</b><span>Scality support resolution time</span></div></div>'
@@ -346,7 +324,7 @@ guest_overview={**overview,"profile":profile_overview}
 for fname in PAGE_CONTENTS:render_document(fname,overview)
 if "--guest-content" in sys.argv:
     from guest_site_content import generate
-    generate(guest_overview,PAGE_CONTENTS,CUBE_FACES,ROOT/"scripts/zsh/site-content.json",A.get("checked_at"),SOCIAL_LINKS,P["projects"],P["github"],identity=P,blog_posts=BLOG,activity_entries=A.get("entries",[]),activity_statuses=A.get("statuses",{}),reproduction_lines=REPRODUCTION_LINES,reproduction_links=REPRODUCTION_LINKS)
+    generate(guest_overview,PAGE_CONTENTS,CUBE_FACES,ROOT/"scripts/zsh/site-content.json",A.get("checked_at"),SOCIAL_LINKS,P["projects"],P["github"],identity=P,blog_posts=BLOG,activity_entries=A.get("entries",[]),activity_statuses=A.get("statuses",{}))
     (ROOT/"scripts/zsh/public-key.asc").write_bytes((SITE/P["gpg"]["url"]).read_bytes())
 
 # Static HTTPS hosting artifacts: no private dates, API credentials or source configuration are published.

@@ -63,7 +63,7 @@ class TextBlocks(HTMLParser):
                 self.blocks.append((t,value))
 def read_sections(html):
     parser=TextBlocks();parser.feed(html);return parser.blocks
-def generate(overview,pages,faces,output,checked_at=None,social_links=(),projects=(),github=None,*,identity,blog_posts=(),activity_entries=(),activity_statuses=None,reproduction_lines=(),reproduction_links=()):
+def generate(overview,pages,faces,output,checked_at=None,social_links=(),projects=(),github=None,*,identity,blog_posts=(),activity_entries=(),activity_statuses=None):
     dirs={}
     def ensure(path,origin):
         key='/'.join(path);dirs.setdefault(key,{'source':origin,'lines':[]});return dirs[key]
@@ -129,78 +129,33 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
     for page,(title,_,fragment) in pages.items():
         if page.startswith('career-'):root=['Career','Professional experience',dirname(title)]
         elif page in {'software-repositories.html','software-linuxulator.html'}:continue
-        elif page.startswith('software-'):root=['Development','Repositories','Project guides',dirname(title)]
+        elif page.startswith('software-'):continue
         elif page.startswith('case-'):root=['Career','Major projects & accomplishments',dirname(title)]
-        elif page in {'leadership.html','achievements.html','education.html','skills.html','architecture.html','blog.html'}:
-            root={'leadership.html':['Career','Leadership philosophy'],'achievements.html':['Career','Major accomplishments'],'education.html':['Career','Education details'],'skills.html':['Career','Technologies & skills'],'architecture.html':['Development','Diagrams','System architecture'],'blog.html':['CK Cameron','Blog']}[page]
+        elif page in {'leadership.html','achievements.html','education.html','skills.html','blog.html'}:
+            root={'leadership.html':['Career','Leadership philosophy'],'achievements.html':['Career','Major accomplishments'],'education.html':['Career','Education details'],'skills.html':['Career','Technologies & skills'],'blog.html':['CK Cameron','Blog']}[page]
         else:continue
         add(root,fragment,page)
-    # Keep presentation material separate from real Git worktree aliases.
-    # The native builder verifies each linked file against the pinned archive.
+    # The Development tab's children are real direct repository link pages.
+    # Architecture/templates and project-owned graphics remain in upstream
+    # repositories, not duplicated in this portfolio.
     if projects:
-        legacy=[key for key in dirs if key.startswith('Development/Repositories/') and not key.startswith('Development/Repositories/Project guides')]
-        for key in legacy:
-            target=key.replace('Development/Repositories/','Development/Repositories/Project guides/',1)
-            old=dirs.pop(key)
-            record=dirs.setdefault(target,{'source':old['source'],'lines':[]})
-            for line in old['lines']:
-                if line not in record['lines']:record['lines'].append(line)
-        repositories=ensure(['Development','Repositories'],PUBLIC_ORIGIN+'software-repositories.html')
-        repositories['source']=PUBLIC_ORIGIN+'software-repositories.html'
-        repositories['lines']=[
-            'Real pinned repository checkout aliases are listed here. Use git status and git --no-pager log -1 locally; guest networking is disabled.',
-            *[(project['url'].rstrip('/').split('/')[-1]+' — '+project['url']) for project in projects if project['id']!='commonwealth'],
-            'CommonWealth Collective — external organization repository (not a personal checkout).',
-            'Project guides contains descriptive site pages for each selected repository.'
-        ]
-        ensure(['Development','Repositories','Project guides'],PUBLIC_ORIGIN+'software-repositories.html')['source']=PUBLIC_ORIGIN+'software-repositories.html'
-        ensure(['Development','Diagrams'],PUBLIC_ORIGIN+'software.html#development-diagrams')['lines']=[
-            'Project architecture diagrams and logical component relationships. Native text diagrams are generated from the same reviewed public project descriptions; exact upstream graphics are linked where shipped.'
-        ]
-        ensure(['Development','Templates'],PUBLIC_ORIGIN+'software.html#infrastructure-templates')['lines']=[
-            'Each project directory explains infrastructure boundaries, build and deployment resources. Local utilities do not imply a cloud stack. No templates are executed in the offline guest.'
-        ]
-        for section,anchor in [('Diagrams','development-diagrams'),('Templates','infrastructure-templates')]:
-            dirs['Development/'+section]['source']=PUBLIC_ORIGIN+'software.html#'+anchor
-        # One discoverable Kagi demo directory instead of a redundant nested
-        # heading generated from the accessible page.
         for key in list(dirs):
-            if key.startswith('Development/Featured software Kagi Object Store'):
-                del dirs[key]
-        demo=ensure(['Development','Kagi demo'],PUBLIC_ORIGIN+'software.html#kagi-demo')
-        demo['lines']=[
-            'Explore the Kagi Object Store visitor demo.',
-            'Run kagi-demo up (or kagi demo) to request a separately hosted temporary demonstration cluster. Browser confirmation and service availability are required.',
-            'Use kagi-demo status to check the admitted cluster and kagi-demo down to request teardown.',
-            'Read man kagi, man kagi-demo and man kagi-config for the native manuals. The offline guest contains source and documentation, not a cluster daemon.',
-            'Use kagi sim start for the explicitly labelled simulation.',
-            'Kagi project and architecture: '+PUBLIC_ORIGIN+'software-kagi.html'
-        ]
+            if key.startswith('Development/'):del dirs[key]
+        featured=identity['featured_kagi']
         root=ensure(['Development'],PUBLIC_ORIGIN+'software.html')
         root['lines']=[
             'My engineering interests include distributed storage, systems programming, cloud architecture, reliability, automation, AI/ML, cybersecurity, and open-source development.',
             'Languages, DSLs and formats I write in: '+', '.join(identity['programming_languages'])+'.',
             'GitHub profile: '+github,
-            'FEATURED: Kagi Object Store. Run kagi-demo up (or kagi demo) to request a temporary remote cluster. The browser asks for explicit confirmation; the cluster runs outside this offline VM and is subject to availability.',
-            'Use kagi-demo status, kagi-demo down, man kagi, man kagi-demo and ls /opt/kagi. The native guest has no network access; run kagi sim start for the explicitly labelled simulation.'
+            featured['title'],featured['summary'],*featured['features'],featured['visitor'],featured['commands'],featured['limits'],
+            'Project source and documentation: '+featured['source']
         ]
+        demo=ensure(['Development','Kagi demo'],PUBLIC_ORIGIN+'software.html#kagi-demo')
+        demo['lines']=['Explore the Kagi Object Store visitor demo.',featured['summary'],*featured['features'],featured['visitor'],featured['commands'],featured['limits'],featured['source']]
         for project in projects:
             label=dirname(project['name'])
-            source=PUBLIC_ORIGIN+'software-'+project['id']+'.html'
-            ensure(['Development','Diagrams',label],source)['lines']=[
-                project['architecture'],'Logical architecture: '+' -> '.join(project['flow']),
-                'Source repository: '+project['url']
-            ]
-            ensure(['Development','Templates',label],source)['lines']=[
-                project['architecture'],'Consult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.',
-                *[title+' — '+project['url']+('/tree/main/' if path.endswith('/') else '/blob/main/')+path.rstrip('/') for title,path in project['resources']]
-            ]
-    reproduce='Development/Diagrams/System architecture/05 Reproduce the environment'
-    for key in list(dirs):
-        if key.startswith(reproduce+'/'):del dirs[key]
-    record=ensure(reproduce.split('/'),PUBLIC_ORIGIN+'architecture.html#deploy')
-    record['source']=PUBLIC_ORIGIN+'architecture.html#deploy'
-    record['lines']=[*map(clean,reproduction_lines),*[clean(label)+': '+urljoin(PUBLIC_ORIGIN,url) for url,label in reproduction_links]]
+            leaf=ensure(['Development',label],PUBLIC_ORIGIN+'software-'+project['id']+'.html')
+            leaf['lines']=[project['url']]
     for key,label in identity.get('interests',[]):
         if key=='cats':continue
         ensure(['Personal','Interests',dirname(label)],PUBLIC_ORIGIN+'about.html#interests')['lines']=[
