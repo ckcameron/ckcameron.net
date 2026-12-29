@@ -48,12 +48,16 @@ class TestSite(unittest.TestCase):
     self.assertIn('assets/interests/'+key+'.svg',html)
     self.assertTrue((SITE/'assets/interests'/f'{key}.svg').is_file())
   self.assertIn('chase@ckcameron.net',html);self.assertIn('Japan',html)
+  for title in ('OpenPGP contact key','More than the job title','Connect and explore','Values and worldview','Indie hipster shit','Anti-fascist organizing'):
+   self.assertNotIn(title,html)
+  self.assertNotIn('Anti-fascist organizing',(SITE/'advocacy.html').read_text())
+  self.assertIn('Enterprise cloud and systems architecture',(SITE/'services.html').read_text())
  def test_public_identity(self):
   profile=json.loads((ROOT/'data/profile.json').read_text())
   self.assertEqual(profile['name'],'CK Cameron')
   self.assertEqual(profile['email'],'chase@ckcameron.net')
   self.assertEqual(profile['media_title'],'Owner of CK Cameron Media, LLC')
-  for page in ('profile.html','about.html'):
+  for page in ('profile.html',):
    self.assertIn(html.escape(profile['public_identity_roles']),(SITE/page).read_text())
   for page in SITE.glob('*.html'):
    source=page.read_text()
@@ -63,7 +67,7 @@ class TestSite(unittest.TestCase):
    self.assertNotIn('ck@ckcameron.net',source,page.name)
  def test_architecture_and_contact_key(self):
   profile=json.loads((ROOT/'data/profile.json').read_text())
-  self.assertIn('3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB',(SITE/'about.html').read_text())
+  self.assertIn('3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB',(SITE/'profile.html').read_text())
   self.assertTrue((SITE/profile['gpg']['url']).read_text().startswith('-----BEGIN PGP PUBLIC KEY BLOCK-----'))
   html=(SITE/'architecture.html').read_text()
   self.assertEqual(html.count('<svg role="img"'),3)

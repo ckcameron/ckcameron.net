@@ -550,14 +550,6 @@
       "logo": null,
       "role": "Developer · long-time contributor",
       "body": "I believe in open tooling, peer review, reproducibility, sharing knowledge and giving credit to the people whose work makes other projects possible."
-    },
-    {
-      "id": "antifascism",
-      "name": "Anti-fascist organizing",
-      "url": null,
-      "logo": null,
-      "role": "Community activism",
-      "body": "My past anti-fascist activism included undercover work against the white supremacist movement. I oppose racist and authoritarian organizing, and support the safety and autonomy of the communities it targets. I do not publish operational details or identify others involved."
     }
   ],
   "skills": {
@@ -678,27 +670,6 @@
     "Machine learning and robotics",
     "Open hardware, networks and resilient communities"
   ],
-  "values": [
-    "Anti-capitalist",
-    "Anti-racist",
-    "Punk",
-    "Anarchist",
-    "Collectivist",
-    "Romantic",
-    "Anti-fascist",
-    "Anti-theist",
-    "Decolonizing",
-    "Anti-ableist",
-    "Autistic",
-    "Humanist",
-    "Utilitarian",
-    "Scientist",
-    "Engineer",
-    "Pro-trans",
-    "Radically queer",
-    "Materialist atheist",
-    "Non-theistic Satanist"
-  ],
   "interests": [
     [
       "cats",
@@ -715,10 +686,6 @@
     [
       "punk",
       "Punk"
-    ],
-    [
-      "indie",
-      "Indie hipster shit"
     ],
     [
       "carnivorous",

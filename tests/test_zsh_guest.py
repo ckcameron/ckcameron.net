@@ -92,13 +92,18 @@ class GuestTests(unittest.TestCase):
   data=json.loads((ROOT/'scripts/zsh/site-content.json').read_text())
   roots={k for k in data['directories'] if '/' not in k}
   self.assertEqual(roots,{'CK Cameron','Development','Career','Activism','Personal','Services Offered'})
-  for path in ('CK Cameron/Calendar','CK Cameron/Recent Activity','CK Cameron/Blog','CK Cameron/LinkedIn','CK Cameron/GitHub','CK Cameron/CommonWealth Collective','CK Cameron/Substack','CK Cameron/Patreon','Development/Repositories/Project guides/Kagi Object Store','Career/Professional experience/GrayMatter Robotics','Activism/CommonWealth Collective','CK Cameron/Terminal commands','Personal/Values and worldview'):
+  for path in ('CK Cameron/Calendar','CK Cameron/Recent Activity','CK Cameron/Blog','CK Cameron/LinkedIn','CK Cameron/GitHub','CK Cameron/CommonWealth Collective','CK Cameron/Substack','CK Cameron/Patreon','Development/Repositories/Project guides/Kagi Object Store','Career/Professional experience/GrayMatter Robotics','Activism/CommonWealth Collective','CK Cameron/Terminal commands','Personal/Interests','CK Cameron/OpenPGP contact key','Services Offered/Enterprise cloud and systems architecture'):
    self.assertIn('srv/'+path+'/README.txt',fs.entries)
    self.assertIn('srv/'+path+'/.portfolio-preview.txt',fs.entries)
    self.assertIn('srv/'+path+'/HELP.txt',fs.entries)
    self.assertIn(b'cd /srv',fs.entries['srv/'+path+'/HELP.txt'][3])
   self.assertIn('https://www.ckcameron.net/commonwealth.html',data['directories']['Activism/CommonWealth Collective']['preview'])
   self.assertNotIn('CommonWealth Collective',roots)
+  for path in data['directories']:
+   self.assertNotIn('Anti-fascist organizing',path)
+   if path.startswith('Personal'):
+    for phrase in ('Values and worldview','More than the job title','Connect and explore','OpenPGP','Indie hipster shit'):
+     self.assertNotIn(phrase,data['directories'][path]['readme'])
   self.assertIn('add-zsh-hook chpwd _portfolio_directory_preview',(ROOT/'scripts/zsh/zshrc').read_text())
   self.assertIn('Public profile',data['startup']);self.assertIn('chase@ckcameron.net',data['startup']);self.assertIn('+1(213)875-1186',data['startup']);self.assertIn('Discord: ckcameron',data['startup']);self.assertIn('https://patreon.com/CKCameron',data['startup']);self.assertIn('Founder & Executive Director @ CommonWealth Collective LA',data['startup'])
   for path,title in [('Resolutions Northwest','Court-appointed family mediator'),('Sexual & Gender Minority Youth Resource Center SMYRC','Youth leader'),('PSU Queer Resource Center','Coordinator and Founder'),('Noisebridge','Senior Volunteer and Community Educator'),('Pride Northwest','Board member'),('Q Center','Board member'),('Cascade AIDS Project','Board member')]:
