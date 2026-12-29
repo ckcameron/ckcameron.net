@@ -69,6 +69,16 @@ const server=http.createServer((req,res)=>{
    await page.locator('#site-map-feedback').waitFor();assert.match(await page.locator('#site-map-feedback').innerText(),/cd -- '\/home\/ckguest\/Development'/);
    const repoRoot=map.locator('details.map-directory').filter({has:page.getByText('repos/',{exact:true})}).first();await repoRoot.locator('summary').first().click();
    const kagi=repoRoot.locator('details.map-directory').filter({has:page.getByText('kagi-object-store/',{exact:true})}).first();await kagi.locator('summary').first().click();await kagi.getByText('Cargo.toml',{exact:true}).waitFor();
+   const foldersFirst=await map.locator('#site-map-tree').evaluate(root=>[...root.querySelectorAll('.map-children')].every(container=>{
+    let fileSeen=false;
+    for(const row of container.children){
+     const directory=row.classList.contains('map-directory')||(row.classList.contains('map-file')&&row.querySelector('code')?.textContent.endsWith('/'));
+     if(directory&&fileSeen)return false;if(!directory)fileSeen=true;
+    }
+    return true;
+   }));
+   assert.equal(foldersFirst,true,'site map groups actual directories and directory symlinks before files');
+
    assert.ok(await map.locator('details').count()<200,'lazy tree did not eagerly materialize all files');
    if(out)await page.screenshot({path:path.join(out,'sitemap-'+viewport.width+'.png')});
    await page.getByRole('button',{name:'Close site map'}).click();await map.waitFor({state:'hidden'});
@@ -125,6 +135,24 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('.pt-badge').textContent(),'ZSH / DISCONNECTED','accessible documents never boot the VM');
    // A legitimate direct accessible deep link renders the correct face.
    await page.goto(base+'/about.html?view=page#interests');await page.waitForSelector('.cube-ready');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'personal');await page.locator('#cube-face-personal #interests').waitFor();assert.equal(await page.locator('.pt-badge').textContent(),'ZSH / DISCONNECTED');
+   if(viewport.width===390){
+    await page.goto(base+'/software.html?view=page&lang=de');
+    await page.waitForFunction(()=>document.querySelector('.cube-select[data-face-target=software]').textContent==='Entwicklung');
+    assert.equal(await page.locator('html').getAttribute('lang'),'de');
+    await page.locator('[data-portfolio-language=es]').click();
+    await page.waitForFunction(()=>document.querySelector('.cube-select[data-face-target=software]').textContent==='Desarrollo');
+    assert.match(page.url(),/lang=es/);
+    await page.locator('.cube-select[data-face-target=career]').click();
+    await page.waitForFunction(()=>document.querySelector('#portfolio-cube').dataset.activeFace==='career');
+    assert.match(page.url(),/lang=es/);
+    await page.locator('[data-portfolio-language=ja]').click();
+    await page.waitForFunction(()=>document.querySelector('.cube-select[data-face-target=career]').textContent==='キャリア');
+    assert.equal(await page.locator('html').getAttribute('lang'),'ja');
+    await page.locator('[data-portfolio-language=en]').click();
+    await page.waitForFunction(()=>document.querySelector('.cube-select[data-face-target=career]').textContent==='Career');
+    assert.equal(await page.locator('html').getAttribute('lang'),'en');
+    assert.equal(await page.locator('.pt-badge').textContent(),'ZSH / DISCONNECTED');
+   }
    await page.goto(base+'/terminal.html');await page.waitForSelector('.cube-ready');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'profile');
    await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();
    if(viewport.width===1440){await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await faceMatrix(),'none');}

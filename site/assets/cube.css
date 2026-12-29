@@ -417,3 +417,8 @@ body::before{background:radial-gradient(ellipse at 24% 8%,#2743ef32,transparent 
   height:calc(40 * 1.2em + 18px);min-height:calc(40 * 1.2em + 18px);max-height:calc(40 * 1.2em + 18px)
  }
 }
+
+/* Language links are actual local alternative views, not external services. */
+.footer .locale-links{display:flex;flex-wrap:wrap;align-items:center;gap:5px;justify-content:center;flex:1 1 100%;font:12px var(--mono)}
+.footer .locale-links a{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
+.footer .locale-links a[aria-current=true]{color:var(--chartreuse);font-weight:700}

@@ -141,9 +141,9 @@ export function visitorClockSettings(zone,offset){
  return {zone:safeZone,offset:Number.isInteger(offset)&&Math.abs(offset)<=840?offset:0};
 }
 export class BrowserZsh{
- constructor({workerUrl=new URL('worker.js',import.meta.url),createWorker,onOutput=()=>{},onPartial=()=>{},onTerminal=null,onState=()=>{},onBridge=()=>{},onPortrait=()=>{},onImage=()=>{},onDirectory=()=>{},onPrompt=()=>{},onClose=()=>{}}={}){
+ constructor({workerUrl=new URL('worker.js',import.meta.url),createWorker,onOutput=()=>{},onPartial=()=>{},onTerminal=null,onState=()=>{},onBridge=()=>{},onPortrait=()=>{},onImage=()=>{},onLanguage=()=>{},onDirectory=()=>{},onPrompt=()=>{},onClose=()=>{}}={}){
   this.workerUrl=workerUrl;this.createWorker=createWorker||(url=>new Worker(url,{type:'module',name:'portfolio-zsh'}));
-  Object.assign(this,{onOutput,onPartial,onTerminal,onState,onBridge,onPortrait,onImage,onDirectory,onPrompt,onClose,state:'idle',worker:null,timers:[],bridges:0});
+  Object.assign(this,{onOutput,onPartial,onTerminal,onState,onBridge,onPortrait,onImage,onLanguage,onDirectory,onPrompt,onClose,state:'idle',worker:null,timers:[],bridges:0});
  }
  start(){
   if(this.worker)return;this.state='booting';this.bridges=0;this.onState(this.state);
@@ -166,6 +166,7 @@ export class BrowserZsh{
   const directory=decodeCwdLine(line);if(directory!==null){if(directory&&this.state==='ready')this.onDirectory(directory);return;}
   if(line===PROFILE_PORTRAIT){if(this.state==='ready')this.onPortrait();return;}
   // The parent renderer independently checks an exact immutable image ID map.
+  if(line.startsWith('PORTFOLIO_LANGUAGE ')){const language=line.slice(19);if(this.state==='ready'&&['en','de','ja','es'].includes(language))this.onLanguage(language);return;}
   if(line.startsWith('PORTFOLIO_IMAGE ')){const id=line.slice(16);if(this.state==='ready'&&/^[a-z0-9-]{1,64}$/.test(id))this.onImage(id);return;}
   if(line===EXIT&&this.worker){this.close('Guest exited; RAM session discarded.');return;}
   if(line.startsWith(PREFIX)){

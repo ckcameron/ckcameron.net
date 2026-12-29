@@ -46,11 +46,12 @@ async function start(){
  if(dead)return;
  let zone;try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone;}catch(_){}
  const clock=visitorClockSettings(zone,new Date().getTimezoneOffset());
+ const requested=new URL(self.location.href).searchParams.get('lang');const language=['en','de','ja','es'].includes(requested)?requested:'en';
  vm=new V86({wasm_path:new URL('v86.wasm',BASE).href,memory_size:256*1024*1024,vga_memory_size:2*1024*1024,autostart:true,
    disable_keyboard:true,disable_mouse:true,disable_speaker:true,
    // Pinned v86 instantiates a NIC only for ne2k and virtio; verified loopback-only.
    net_device:{type:'none'},bios,vga_bios:vga,bzimage:kernel,initrd:guestRamdisk,
-   cmdline:'console=ttyS0,115200n8 loglevel=3 rdinit=/init panic=1 portfolio.tz='+clock.zone+' portfolio.tzoffset='+clock.offset});
+   cmdline:'console=ttyS0,115200n8 loglevel=3 rdinit=/init panic=1 portfolio.tz='+clock.zone+' portfolio.tzoffset='+clock.offset+' portfolio.language='+language});
  vm.add_listener('serial0-output-byte',byte=>{
    if(dead)return;if(++count>MAX_OUTPUT)return fatal('Guest output quota exhausted; session discarded.');
    pending.push(byte);if(pending.length>=4096)flush();else if(!timer)timer=setTimeout(flush,35);

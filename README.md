@@ -60,6 +60,10 @@ The demo stack's regional REST API selects the documented `SecurityPolicy_TLS13_
 
 Validation CI runs the Python site checks, Node terminal tests, CloudFormation lints, and isolated backend tests (Moto DynamoDB and a fake ECS service plus real pinned upstream configuration generation). The manually triggered `real Kagi visitor container smoke` workflow is a separate real-image build and seven-process loopback quorum/object round trip; it must pass before cloud enablement. Neither a mocked test nor a terminal display alone proves that the OCI image works.
 
+### Localized portfolio
+
+Language links in the footer offer English, German, Japanese and Spanish public copies. Automatic translations are precomputed locally; no visitor text or requests go to a translation provider. The native Zsh guest reads localized portfolio prose with the original commands, paths, URLs and identities unchanged. See [the browser guest documentation](docs/browser-zsh.md) for exact pinned translation models and regeneration.
+
 ### Real browser-local Zsh
 
 The console automatically boots genuine Zsh 5.9 with Oh My Zsh, Powerlevel10k, fast-syntax-highlighting, autosuggestions and history substring search in an offline ephemeral Alpine Linux VM. [Guest architecture, tests and corresponding-source release](docs/browser-zsh.md). No visitor shell runs on AWS.

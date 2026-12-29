@@ -32,7 +32,10 @@
  }
  function pathAction(path,directory){const b=make('button','map-copy',directory?'Copy cd':'Copy path');b.type='button';b.setAttribute('aria-label',(directory?'Copy cd command for ':'Copy path for ')+path);b.addEventListener('click',()=>copy(path,directory));return b;}
  function renderChildren(path,container){
-  for(const item of state.nodes[path]||[]){
+  const children=state.nodes[path]||[];
+  // Stable folder-first partition preserves the builder's Career chronology.
+  const directory=item=>item?.kind==='directory'||item?.kind==='symlink'&&item.directory_target===true;
+  for(const item of [...children.filter(directory),...children.filter(item=>!directory(item))]){
    if(!item||!allowedPath(item.path)||typeof item.name!=='string'||item.name!==item.path.split('/').at(-1)||!/^(directory|file|symlink|program)$/.test(item.kind))continue;
    if(item.kind==='directory'){
     const details=make('details','map-directory'),summary=make('summary','','▸ '+item.name+'/');summary.textContent=item.name+'/';details.append(summary);
@@ -45,7 +48,7 @@
     details.addEventListener('toggle',()=>{if(details.open&&!contents.dataset.loaded){contents.dataset.loaded='true';renderChildren(item.path,contents);}});
     container.append(details);
    }else{
-    const row=make('div','map-file');const label=make('code','',(item.kind==='program'?'$ ':item.kind==='symlink'?'↳ ':'')+item.name);row.append(label,pathAction(item.path,false));container.append(row);
+    const row=make('div','map-file');const label=make('code','',(item.kind==='program'?'$ ':item.kind==='symlink'?'↳ ':'')+item.name);if(item.kind==='symlink'&&item.directory_target===true)label.textContent+='/' ;row.append(label,pathAction(item.path,item.kind==='symlink'&&item.directory_target===true));container.append(row);
    }
   }
  }

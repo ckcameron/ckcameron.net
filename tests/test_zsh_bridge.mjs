@@ -203,3 +203,13 @@ test('published image markers are hidden and cannot carry guest URLs or file pat
  for(const bad of ['https://evil.invalid/a.svg','../x.svg','/etc/passwd','a.svg','kagi-architecture extra','x'.repeat(65)])serial('PORTFOLIO_IMAGE '+bad);
  assert.deepEqual(images,['kagi-architecture']);assert.equal(output.join(''),'');guest.close();
 });
+
+test('native locale token is fixed, private and accepted only in ready state',()=>{
+ const states=[],output=[],worker={postMessage(){},terminate(){}};
+ const guest=new BrowserZsh({createWorker:()=>worker,onLanguage:v=>states.push(v),onTerminal:v=>output.push(v)});
+ guest.start();const serial=v=>worker.onmessage({data:{type:'serial',bytes:new TextEncoder().encode(v+'\n')}});
+ serial('PORTFOLIO_LANGUAGE de');assert.deepEqual(states,[]);
+ serial('PORTFOLIO_ZSH_READY');for(const language of ['en','de','ja','es'])serial('PORTFOLIO_LANGUAGE '+language);
+ for(const bad of ['en; echo nope','../../etc/passwd','de extra','fr',''])serial('PORTFOLIO_LANGUAGE '+bad);
+ assert.deepEqual(states,['en','de','ja','es']);assert.equal(output.join(''),'');guest.close();
+});
