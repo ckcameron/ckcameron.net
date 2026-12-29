@@ -5,6 +5,27 @@ set -e
 /bin/busybox mount -t sysfs sysfs /sys
 /bin/busybox mount -t devtmpfs devtmpfs /dev
 /bin/busybox hostname portfolio
+# Browser-local time metadata only; no external service or network request.
+visitor_zone=none
+visitor_offset=0
+for arg in $(/bin/busybox cat /proc/cmdline); do
+  case "$arg" in
+    portfolio.tz=*) visitor_zone=${arg#portfolio.tz=};;
+    portfolio.tzoffset=*) visitor_offset=${arg#portfolio.tzoffset=};;
+  esac
+done
+case "$visitor_zone" in ''|/*|*..*|*[!A-Za-z0-9_+/-]*) visitor_zone=none;; esac
+if [ -f "/usr/share/zoneinfo/$visitor_zone" ]; then
+  TZ=$visitor_zone
+else
+  case "$visitor_offset" in -*) sign=-; minutes=${visitor_offset#-};; *) sign=+; minutes=$visitor_offset;; esac
+  case "$minutes" in ''|*[!0-9]*) minutes=0; sign=+;; esac
+  if [ "${#minutes}" -gt 3 ] || [ "$minutes" -gt 840 ]; then minutes=0; sign=+; fi
+  # POSIX TZ offsets and JS getTimezoneOffset both describe minutes west of UTC.
+  TZ=$(/bin/busybox printf 'LOC%s%02d:%02d' "$sign" "$((minutes / 60))" "$((minutes % 60))")
+fi
+export TZ
+/bin/busybox printf '%s\n' "$TZ" > /run/portfolio-timezone
 export HOME=/home/ckguest USER=ckguest LOGNAME=ckguest TERM=xterm-256color PATH=/bin:/usr/bin ZDOTDIR=/home/ckguest
 cd "$HOME"
 ulimit -u 32

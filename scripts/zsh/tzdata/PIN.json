@@ -1,0 +1,13 @@
+{
+  "version": "2026c",
+  "source_url": "https://data.iana.org/time-zones/releases/tzdata2026c.tar.gz",
+  "source_sha256": "e4a178a4477f3d0ea77cc31828ff72aa38feff8d61aa13e7e99e142e9d902be4",
+  "zone": "America/Los_Angeles",
+  "tzif_sha256": "200d05754f6d83a371cf408d7085125797657b3b0bebeba1e508cffe86a3e5c8",
+  "compiler": "zic (Debian GLIBC 2.41-12+deb13u6) 2.41",
+  "compile_args": "-b slim",
+  "zoneinfo_sha256": "f6e55a28a573c8f6408957df712265ccc143d1803f047564de1f2756d4987d8f",
+  "zoneinfo_size_bytes": 100520,
+  "zoneinfo_files": 597,
+  "zoneinfo_unpacked_bytes": 346809
+}

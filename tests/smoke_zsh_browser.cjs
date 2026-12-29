@@ -8,7 +8,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  if(process.env.CHROMIUM_NO_SANDBOX==='1')launch.args=['--no-sandbox','--disable-dev-shm-usage','--single-process'];
  const browser=await pw.chromium.launch(launch);
  try{
- const page=await browser.newPage({viewport:{width:1100,height:900}}),origin=new URL(url).origin,errors=[],external=[];
+ const page=await browser.newPage({viewport:{width:1100,height:900},timezoneId:"Asia/Kathmandu"}),origin=new URL(url).origin,errors=[],external=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(origin+'/')&&!r.url().startsWith('blob:'+origin+'/'))external.push(r.url());});
  await page.route(origin+'/api/inspect',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ip:'203.0.113.7'}),headers:{'Cache-Control':'private, no-store'}}));
  await page.goto(url,{waitUntil:'domcontentloaded'});
@@ -48,7 +48,9 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  const font=await log.evaluate(async el=>{await document.fonts.load('400 14px "MesloLGS NF"');await document.fonts.load('700 14px "MesloLGS NF"');return {family:getComputedStyle(el).fontFamily,regular:document.fonts.check('400 14px "MesloLGS NF"'),bold:document.fonts.check('700 14px "MesloLGS NF"'),faces:[...document.fonts].filter(f=>f.family.includes('MesloLGS NF')).map(f=>f.status)}});
  assert.match(font.family,/MesloLGS NF/);assert.equal(font.regular,true);assert.equal(font.bold,true);assert.deepEqual(font.faces,['loaded','loaded']);
  await send('print -r -- "$POWERLEVEL9K_LEFT_PROMPT_ELEMENTS|$POWERLEVEL9K_MULTILINE_FIRST_PROMPT_GAP_CHAR"','os_icon dir vcs newline prompt_char\\|·');
- await send('stty size','24 160');
+ await send('stty size','48 160');
+ await send('echo $TZ; date +%z','Asia/(Kathmandu|Katmandu)');
+ await log.getByText('+0545',{exact:true}).waitFor();
  const physical=async(line,result)=>{
   await ready();
   assert.equal(await input.evaluate(e=>e===document.activeElement),true,'physical keys must target native keyboard');
@@ -63,11 +65,26 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  assert.notEqual(await input.evaluate(e=>e===document.activeElement),true,'explicit keyboard escape releases focus');
  // A real pointer click must retain the keyboard focus after default focus.
  // locator.fill() would focus by itself and mask the reported regression.
- await log.click({position:{x:35,y:45}});
+ // The expanded 48-row 3D face can be taller than the viewport. Select
+ // an actual visible point, prove its native hit target and use a trusted
+ // pointer click, rather than an element-local coordinate clipped by scrolling.
+ const clickVisibleLog=async()=>{
+  await log.evaluate(el=>el.scrollIntoView({block:'start',inline:'nearest'}));
+  const point=await log.evaluate(el=>{
+   const r=el.getBoundingClientRect(),left=Math.max(0,r.left),right=Math.min(innerWidth,r.right),top=Math.max(0,r.top),bottom=Math.min(innerHeight,r.bottom);
+   const points=[.5,.2,.8].flatMap(fx=>[.5,.2,.8].map(fy=>{const x=left+(right-left)*fx,y=top+(bottom-top)*fy,target=document.elementFromPoint(x,y);return {x,y,hit:el.contains(target),interactive:!!target?.closest('a,button,input,textarea,select')};}));
+   const choice=points.find(p=>p.hit&&!p.interactive);
+   return {...choice,hit:left<right&&top<bottom&&!!choice&&points.every(p=>p.hit),inside:r.left>=0&&r.right<=innerWidth};
+  });
+  assert.equal(point.inside,true,'expanded desktop console does not clip its first columns');
+  assert.equal(point.hit,true,'all nine ordinary visible native log points are valid real pointer targets');
+  await page.mouse.click(point.x,point.y);
+ };
+ await clickVisibleLog();
  await physical('echo KEYBOARD_TRUSTED_CLICK','KEYBOARD_TRUSTED_CLICK');
  await ready();
  await page.keyboard.type('echo KEYBOARD_EDITx',{delay:20});
- await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('KEYBOARD_EDITx'),{},{timeout:60000});
+ await page.waitForFunction(()=>(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('KEYBOARD_EDITx')})(),{},{timeout:60000});
  await page.keyboard.press('Backspace');
  await page.waitForFunction(v=>{const caret=document.querySelector('.pt-native-row .pt-native-caret');if(!caret)return false;let prefix='';for(let n=caret.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;const rows=[...document.querySelectorAll('.pt-native-row')],i=rows.indexOf(caret.closest('.pt-native-row'));return (rows.slice(Math.max(0,i-3),i).map(el=>el.textContent).join('')+prefix).trimEnd().endsWith(v.trimEnd().slice(-20))},'KEYBOARD_EDIT',{timeout:60000});
  await page.keyboard.press('Enter');
@@ -78,7 +95,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  const longText='0123456789abcdef'.repeat(12);
  const longLine="printf %s '"+longText+"' | sha256sum";
  const expectedHash=require('node:crypto').createHash('sha256').update(longText).digest('hex');
- await ready();await page.keyboard.press('Shift+Escape');await log.click({position:{x:35,y:45}});
+ await ready();await page.keyboard.press('Shift+Escape');await clickVisibleLog();
  assert.equal(await input.evaluate(e=>e===document.activeElement),true);
  await page.keyboard.type(longLine,{delay:20});
  await page.waitForFunction(v=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;const rows=[...document.querySelectorAll('.pt-native-row')],i=rows.indexOf(c.closest('.pt-native-row'));return (rows.slice(Math.max(0,i-4),i).map(el=>el.textContent).join('')+prefix).trimEnd().endsWith(v.trimEnd().slice(-20))},longLine,{timeout:60000});
@@ -87,10 +104,19 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  console.log('Long physical keyboard command verified by native SHA-256');
 
  await send('help');
- await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('REAL ZSH 5.9 / Oh My Zsh')&&document.querySelector('#portfolio-terminal-log').textContent.includes('standard input'),{},{timeout:60000});
- assert.doesNotMatch(await log.innerText(),/exit \(discard local VM\)|sudo \(harmless|fictional example, not a scan|CommonWealth Collective is under Activism/);
- // Native pager must withhold a later section until a real paging keystroke.
- await page.keyboard.press('Space');await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('exit (discard local VM)')&&document.querySelector('#portfolio-terminal-log').textContent.includes('(END)'),{},{timeout:60000});
+ // With 48 native rows the 34-line help fits one screen, but remains in
+ // genuine less until q. Separately exercise actual paging on longer input.
+ await page.waitForFunction(()=>{const t=document.querySelector('#portfolio-terminal-log').textContent;return t.includes('REAL ZSH 5.9 / Oh My Zsh')&&(t.includes('standard input')||t.includes('(END)'))},{},{timeout:60000});
+ if(!(await log.innerText()).includes('exit (discard local VM)'))await page.keyboard.press('Space');
+ await log.locator('.pt-native-row').filter({hasText:/^exit \(discard local VM\)$/}).last().waitFor({timeout:60000});
+ assert.doesNotMatch(await log.innerText(),/sudo \(harmless|fictional example, not a scan|CommonWealth Collective is under Activism/);
+ await page.keyboard.press('q');await ready();
+ await send("seq 1 120 | sed 's/^/PAGER_ROW_/' | less -X");
+ const pagerHas=n=>page.waitForFunction(n=>[...document.querySelectorAll('.pt-native-row')].some(row=>row.textContent.trim()==='PAGER_ROW_'+n),n,{timeout:60000});
+ await pagerHas(40);
+ assert.equal(await log.locator('.pt-native-row').filter({hasText:/^PAGER_ROW_80$/}).count(),0);
+ await page.keyboard.press('Space');await pagerHas(80);
+ assert.equal(await log.locator('.pt-native-row').filter({hasText:/^PAGER_ROW_120$/}).count(),0);
  await page.keyboard.press('q');await ready();
  await send('help | tail -n 1','exit \\(discard local VM\\)');assert.doesNotMatch(await log.innerText(),/opt-in local diagnostics|inspect location|sudo \(harmless/);
  for(const [line,pattern] of [
@@ -150,13 +176,13 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  // Native ZLE owns completion and history, not a browser-side history list.
  await send('[[ -o zle ]] && echo NATIVE_ZLE_READY','NATIVE_ZLE_READY$');
  await send('cd ~');await ready();
- await page.keyboard.type('cd proj',{delay:20});await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('cd proj'),{},{timeout:60000});
- await page.keyboard.press('Tab');await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('cd projects'),{},{timeout:60000});
+ await page.keyboard.type('cd proj',{delay:20});await page.waitForFunction(()=>(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('cd proj')})(),{},{timeout:60000});
+ await page.keyboard.press('Tab');await page.waitForFunction(()=>(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return /cd projects\/?$/.test(prefix.trimEnd())})(),{},{timeout:60000});
  await page.keyboard.press('Enter');
  await send('pwd','/home/ckguest/projects$');
  await send('echo NATIVE_HISTORY_MARKER','NATIVE_HISTORY_MARKER$');
  const count=await log.locator('.pt-native-row').filter({hasText:/^NATIVE_HISTORY_MARKER$/}).count();
- await ready();await page.keyboard.press('ArrowUp');await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('echo NATIVE_HISTORY_MARKER'),{},{timeout:60000});
+ await ready();await page.keyboard.press('ArrowUp');await page.waitForFunction(()=>(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('echo NATIVE_HISTORY_MARKER')})(),{},{timeout:60000});
  await page.keyboard.press('Enter');
  await page.waitForFunction(n=>Array.from(document.querySelectorAll('.pt-native-row')).filter(el=>el.textContent==='NATIVE_HISTORY_MARKER').length>n,count,{timeout:25000});
  await send('open about');await page.getByRole('link',{name:'Open about ↗'}).waitFor();

@@ -8,7 +8,7 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
 (async()=>{
  const browser=await webkit.launch({headless:true});
  try{
-  const opts={...devices['iPhone 13'],reducedMotion:'reduce'};
+  const opts={...devices['iPhone 13'],reducedMotion:'reduce',timezoneId:'Asia/Kathmandu'};
   const old=await browser.newPage(opts),oldErrors=[];
   old.on('console',m=>{if(m.type()==='error')oldErrors.push(m.text());});
   old.on('pageerror',e=>oldErrors.push(e.message));
@@ -46,7 +46,8 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    assert.equal(await log.locator('.pt-native-portrait + .pt-native-row').innerText(),'(he/him/his)');
    const nativeReady=()=>page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
    const nativeCommand=async(line,result)=>{await nativeReady();await page.keyboard.type(line,{delay:25});await page.waitForFunction(v=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith(v)},line,{timeout:60000});await page.keyboard.press('Enter');await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].some(e=>e.textContent.trim()===v),result,{timeout:60000});};
-   await nativeCommand('stty size','24 160');
+   await nativeCommand('stty size','48 160');
+   await nativeCommand('date +%z','+0545');
    await nativeCommand('whoami','ckguest');await nativeCommand('pwd','/home/ckguest');
    await nativeCommand('test -d ~/Career && test ! -L ~/Career && echo HOME_DIRECTORY','HOME_DIRECTORY');
    assert.doesNotMatch(await log.innerText(),/prompt_vcs:\d+:.*function.*not found/i);

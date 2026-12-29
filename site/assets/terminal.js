@@ -1082,7 +1082,7 @@
       if(!prankOpen)return;
       prankOpen=false;prank.hidden=true;resetPrankMedia();
       for(const [el,inert] of savedInert)el.inert=inert;savedInert.clear();
-      focusInput();
+      focusInput();drainDirectory();
     }
     function showSudo(){
       if(prankOpen)return;
@@ -1106,20 +1106,51 @@
     let autoAttempted=false,focusAfterBoot=false;
     const cube=root.closest('#portfolio-cube');
     const terminalVisible=()=>!cube||root.closest('.cube-face')?.dataset.face===cube.dataset.activeFace&&!root.closest('.cube-terminal-slot')?.hidden;
-    let pendingDirectory=null;
+    let pendingDirectory=null,promptReady=false,revision=0,probeRevision=null,probeTimer=null,retryTimer=null;
+    const navStatus=make('p','pt-hint-output pt-navigation-status');navStatus.setAttribute('role','status');navStatus.hidden=true;
+    function navigationStatus(message=''){navStatus.textContent=message;navStatus.hidden=!message;}
+    function resetDirectoryProbe(){clearTimeout(probeTimer);clearTimeout(retryTimer);probeTimer=retryTimer=null;probeRevision=null;promptReady=false;revision++;}
+    function inputChanged(key){
+      revision++;
+      if(key==='Enter'||key==='Ctrl+C'){promptReady=false;navigationStatus(pendingDirectory?'Navigation queued until the current command finishes.':'');}
+      // Don't issue a probe during an unfinished IME composition or while keys
+      // are arriving. The probe reply must match this exact input revision.
+      clearTimeout(retryTimer);retryTimer=setTimeout(drainDirectory,120);
+    }
     root.requestNativeDirectory=path=>{
       if(typeof path!=='string'||!(path==='/home/ckguest'||path.startsWith('/home/ckguest/'))||/[\x00-\x1f\x7f]/.test(path)||path.split('/').some(x=>x==='.'||x==='..'))return false;
       const quote="'"+path.replaceAll("'","'\\''")+"'";
       const command='_portfolio_open_page '+quote;
       if(new TextEncoder().encode(command).length>512)return false;
-      pendingDirectory=command;drainDirectory();return true;
+      pendingDirectory={path,command};
+      navigationStatus(zshState==='ready'?'Navigation queued; checking the native prompt.':'Navigation queued until Zsh is ready.');
+      drainDirectory();return true;
     };
     function drainDirectory(){
-      if(!pendingDirectory||!screen||zshState!=='ready'||!zsh||!draftKnown||draft||prankOpen)return;
-      const prefix=screen.lines[screen.row]?.cells.slice(0,screen.col).map(c=>c.text).join('')||'';
-      if(prefix.trim()!=='❯')return;
-      const command=pendingDirectory;pendingDirectory=null;
-      zsh.send(command);
+      if(!pendingDirectory||!promptReady||zshState!=='ready'||!zsh||prankOpen||composing||probeRevision!==null)return;
+      probeRevision=revision;
+      if(!zsh.probeDirectory()){probeRevision=null;return;}
+      // Do not automatically flood a busy or overridden keymap with probes.
+      clearTimeout(probeTimer);probeTimer=setTimeout(()=>{
+        navigationStatus('Navigation queued. Finish the current command to return to a fresh native prompt.');
+      },10000);
+    }
+    function directoryPrompt(signal){
+      if(signal==='ready'){
+        clearTimeout(probeTimer);probeRevision=null;promptReady=true;
+        // Let buffered native prompt bytes / queued UI input settle before probe.
+        clearTimeout(retryTimer);retryTimer=setTimeout(drainDirectory,120);return;
+      }
+      if(probeRevision===null)return;
+      const checked=probeRevision;probeRevision=null;clearTimeout(probeTimer);
+      if(!pendingDirectory||!promptReady)return;
+      if(checked!==revision||composing){clearTimeout(retryTimer);retryTimer=setTimeout(drainDirectory,120);return;}
+      if(signal==='draft'){navigationStatus('Navigation queued. Finish the current command or clear the line (Ctrl-U); your input is preserved.');return;}
+      if(signal==='empty'&&!prankOpen){
+        const next=pendingDirectory;pendingDirectory=null;promptReady=false;
+        if(zsh.send(next.command)){navigationStatus('Opening '+next.path.split('/').at(-1)+'…');revision++;}
+        else{pendingDirectory=next;navigationStatus('Navigation queued; retry when the terminal is ready.');}
+      }
     }
     const coarsePointer=()=>matchMedia('(pointer:coarse)').matches||matchMedia('(hover:none)').matches;
     function focusInput(){
@@ -1180,11 +1211,13 @@
       if(zshState!=='ready'||prankOpen||!zsh)return false;
       const sent=screen?.bracketedPaste&&Array.from(value).length>1?zsh.paste(value):zsh.text(value);
       if(!sent)return false;
+      inputChanged();
       if(draftKnown){draft+=value;if(draft.length>MAX_LINE)draftKnown=false;}
       log.scrollTop=log.scrollHeight;return true;
     }
     function sendKey(key){
       if(zshState!=='ready'||prankOpen||!zsh?.key(key))return false;
+      inputChanged(key);
       if(key==='Enter'){
         // Direct, unedited sudo retains the user-activation opportunity.
         // All other editing/history/completion paths rely on the guest bridge.
@@ -1196,7 +1229,7 @@
       log.scrollTop=log.scrollHeight;return true;
     }
     function updateZsh(state){
-      zshState=state;const active=state!=='idle';
+      zshState=state;if(state!=='ready')resetDirectoryProbe();const active=state!=='idle';
       badge.textContent=state==='ready'?'REAL ZSH / OFFLINE VM':active?'BOOTING ZSH':'ZSH / DISCONNECTED';
       startZsh.textContent=active?'Stop Zsh':'Start Zsh';
       startZsh.setAttribute('aria-pressed',String(active));interruptZsh.hidden=state!=='ready';
@@ -1254,9 +1287,10 @@
         if(launch!==generation)return;
         guestShell=new Shell({api:root.dataset.kagiApi||'',notify:message=>{if(generation===launch)append(message,'pt-output');}});
         screen=new TerminalScreen({render:renderRow,remove:id=>{rows.get(id)?.remove();rows.delete(id);},clear:clearNativeRows});
-        zsh=new BrowserZsh({onTerminal:raw=>{if(generation===launch){const follow=log.scrollHeight-log.clientHeight-log.scrollTop<40||document.activeElement===input;screen.write(raw);drainDirectory();if(follow)log.scrollTop=log.scrollHeight;}},onOutput:(value,segments)=>append(value,'pt-output',segments),onPartial:setPartial,onState:updateZsh,
+        zsh=new BrowserZsh({onTerminal:raw=>{if(generation===launch){const follow=log.scrollHeight-log.clientHeight-log.scrollTop<40||document.activeElement===input;screen.write(raw);if(follow)log.scrollTop=log.scrollHeight;}},onOutput:(value,segments)=>append(value,'pt-output',segments),onPartial:setPartial,onState:updateZsh,
           onBridge:request=>handleBridge(request,launch),
-          onDirectory:path=>{if(generation===launch)root.dispatchEvent(new CustomEvent('portfolio:cwd',{bubbles:true,detail:path}));},
+          onPrompt:signal=>{if(generation===launch)directoryPrompt(signal);},
+          onDirectory:path=>{if(generation===launch){if(!pendingDirectory)navigationStatus();root.dispatchEvent(new CustomEvent('portfolio:cwd',{bubbles:true,detail:path}));}},
           onPortrait:()=>{if(generation===launch&&zshState==='ready')renderNativePortrait();},
           onClose:message=>{zsh=null;generation++;discardGuestBrowserState();append(message,'pt-hint-output');}});
         zsh.start();
@@ -1311,7 +1345,7 @@
       if(selection&&!selection.isCollapsed&&log.contains(selection.anchorNode))return;
       focusInput();
     });
-    root.replaceChildren(header,log,keybar,hint,prank);
+    root.replaceChildren(header,navStatus,log,keybar,hint,prank);
     append('Starting Zsh…','pt-hint-output');
     // Defer the first launch until cube routing has resolved a direct deep link.
     // A visitor who explicitly stops/exits will never be restarted automatically.

@@ -134,10 +134,16 @@ export class SerialDecoder{
   const p=clean(this.buffer),hidden=this.truncated||p.startsWith('PORTFOLIO_');this.partial(hidden?'':p,hidden?[]:ansiSegments(this.buffer));
  }
 }
+// Only a local timezone ID and bounded UTC offset reach the disposable VM.
+// Neither value is requested from nor sent to any remote service.
+export function visitorClockSettings(zone,offset){
+ const safeZone=typeof zone==='string'&&zone.length<=128&&/^[A-Za-z0-9_+\-]+(?:\/[A-Za-z0-9_+\-]+)*$/.test(zone)?zone:'none';
+ return {zone:safeZone,offset:Number.isInteger(offset)&&Math.abs(offset)<=840?offset:0};
+}
 export class BrowserZsh{
- constructor({workerUrl=new URL('worker.js',import.meta.url),createWorker,onOutput=()=>{},onPartial=()=>{},onTerminal=null,onState=()=>{},onBridge=()=>{},onPortrait=()=>{},onDirectory=()=>{},onClose=()=>{}}={}){
+ constructor({workerUrl=new URL('worker.js',import.meta.url),createWorker,onOutput=()=>{},onPartial=()=>{},onTerminal=null,onState=()=>{},onBridge=()=>{},onPortrait=()=>{},onDirectory=()=>{},onPrompt=()=>{},onClose=()=>{}}={}){
   this.workerUrl=workerUrl;this.createWorker=createWorker||(url=>new Worker(url,{type:'module',name:'portfolio-zsh'}));
-  Object.assign(this,{onOutput,onPartial,onTerminal,onState,onBridge,onPortrait,onDirectory,onClose,state:'idle',worker:null,timers:[],bridges:0});
+  Object.assign(this,{onOutput,onPartial,onTerminal,onState,onBridge,onPortrait,onDirectory,onPrompt,onClose,state:'idle',worker:null,timers:[],bridges:0});
  }
  start(){
   if(this.worker)return;this.state='booting';this.bridges=0;this.onState(this.state);
@@ -155,6 +161,8 @@ export class BrowserZsh{
   if(line===READY&&this.state==='booting'){this.state='ready';this.timers.forEach(clearTimeout);this.timers.length=0;this.onState(this.state);return;}
   // Fixed local portrait signal: no arguments, external URL, general image
   // protocol or remote/browser action quota. Exact line only, in ready state.
+  const prompt=({PORTFOLIO_PROMPT_READY:'ready',PORTFOLIO_PROMPT_EMPTY:'empty',PORTFOLIO_PROMPT_DRAFT:'draft'})[line];
+  if(['ready','empty','draft'].includes(prompt)){if(this.state==='ready')this.onPrompt(prompt);return;}
   const directory=decodeCwdLine(line);if(directory!==null){if(directory&&this.state==='ready')this.onDirectory(directory);return;}
   if(line===PROFILE_PORTRAIT){if(this.state==='ready')this.onPortrait();return;}
   if(line===EXIT&&this.worker){this.close('Guest exited; RAM session discarded.');return;}
@@ -165,6 +173,10 @@ export class BrowserZsh{
   }
   if(clean(line)===HIDDEN_HELP)return;
   if(!this.onTerminal)this.onOutput(clean(line),ansiSegments(line));
+ }
+ probeDirectory(){
+  if(this.state!=='ready'||!this.worker)return false;
+  this.worker.postMessage({type:'directory-probe'});return true;
  }
  send(line){
   if(this.state!=='ready'||!this.worker||typeof line!=='string'||/[\x00-\x1f\x7f]/.test(line)||new TextEncoder().encode(line).length>MAX_BYTES)return false;
