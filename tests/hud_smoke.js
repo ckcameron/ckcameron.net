@@ -113,9 +113,9 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('.brand-ascii').getAttribute('aria-hidden'),'true');
    if(out)await page.screenshot({path:path.join(out,'cube-profile-'+viewport.width+'.png')});
    await page.locator('#cube-face-profile').getByRole('link',{name:'Blog →',exact:true}).click();await page.waitForURL('**/blog.html?view=page');assert.match(await page.locator('.cube-detail[data-page="blog.html"]').innerText(),/Four role-focused resumes/);
-   await select('community');await page.locator('#cube-face-community').getByRole('link',{name:'CommonWealth Collective',exact:true}).first().click();
+   await select('community');assert.deepEqual(await page.locator('#nav-menu-community a').allTextContents(),['CommonWealth Collective']);await page.locator('#cube-face-community').getByRole('link',{name:'CommonWealth Collective',exact:true}).first().click();
    await page.waitForURL('**/commonwealth.html?view=page');await page.locator('.cube-detail[data-page="commonwealth.html"] h1').waitFor();
-   await select('personal');const personal=await page.locator('#cube-face-personal').innerText();assert.match(personal,/Meet the household/);assert.doesNotMatch(personal,/Values and worldview|More than the job title|Connect and explore|OpenPGP|Indie hipster shit/);assert.doesNotMatch(await page.locator('#cube-face-community').textContent(),/Anti-fascist organizing/);
+   await select('personal');const personal=await page.locator('#cube-face-personal').innerText();assert.match(personal,/Interests and Hobbies/);assert.doesNotMatch(personal,/hover \/ focus \/ tap to preview/);assert.doesNotMatch(personal,/Values and worldview|More than the job title|Connect and explore|OpenPGP|Indie hipster shit/);assert.doesNotMatch(await page.locator('#cube-face-community').textContent(),/Anti-fascist organizing/);
    await page.getByRole('navigation',{name:'Choose a cube face'}).getByRole('link',{name:'Services Offered'}).click();
    await page.waitForURL('**/services.html?view=page');await page.waitForFunction(()=>document.querySelector('.cube-select[data-face-target="home"]').getAttribute('aria-current')==='true');assert.match(await page.locator('#cube-face-home').innerText(),/Engineering leadership consulting/);assert.match(await page.locator('#cube-face-home').innerText(),/Enterprise cloud and systems architecture/);
    await select('software');assert.match(await page.locator('#cube-face-software').innerText(),/60-bit planned keyspace/);assert.match(await page.locator('#cube-face-software').innerText(),/4 simultaneous sessions/);const guide=page.locator('#cube-face-software p').filter({hasText:'kagi-demo up'});await guide.waitFor({state:'visible'});assert.match(await guide.textContent(),/kagi-demo up/);assert.match(await page.locator('#cube-face-software').innerText(),/Languages, DSLs and formats I write in/);
@@ -134,7 +134,7 @@ const server=http.createServer((req,res)=>{
    await select('profile');
    assert.equal(await page.locator('.pt-badge').textContent(),'ZSH / DISCONNECTED','accessible documents never boot the VM');
    // A legitimate direct accessible deep link renders the correct face.
-   await page.goto(base+'/about.html?view=page#interests');await page.waitForSelector('.cube-ready');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'personal');await page.locator('#cube-face-personal #interests').waitFor();assert.equal(await page.locator('.pt-badge').textContent(),'ZSH / DISCONNECTED');
+   await page.goto(base+'/personal-interests.html?view=page');await page.waitForSelector('.cube-ready');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'personal');await page.locator('.cube-detail[data-page=\"personal-interests.html\"] h1').waitFor();assert.equal(await page.locator('.pt-badge').textContent(),'ZSH / DISCONNECTED');
    if(viewport.width===390){
     await page.goto(base+'/software.html?view=page&lang=de');
     await page.waitForFunction(()=>document.querySelector('.cube-select[data-face-target=software]').textContent==='Entwicklung');

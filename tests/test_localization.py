@@ -37,7 +37,7 @@ class LocaleTests(unittest.TestCase):
         catalogs=load_catalogs()
         self.assertEqual(tuple(catalogs),LANGS)
         for lang,term in [('de','Entwicklung'),('ja','開発'),('es','Desarrollo')]:
-            c=catalogs[lang];self.assertEqual(c['Development'],term);self.assertGreater(len(c),1000)
+            c=catalogs[lang];self.assertEqual(c['Development'],term);self.assertGreater(len(c),0.7*len(corpus()));self.assertIn("Leadership and Accomplishments",c);self.assertIn("Organizations I have worked for or with",c)
             self.assertFalse(any('\x1b' in v or v.startswith('PORTFOLIO_') for v in c.values()))
             self.assertTrue(all(isinstance(x,str) for x in c.values()))
 if __name__=='__main__':unittest.main()

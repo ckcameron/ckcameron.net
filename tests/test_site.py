@@ -14,7 +14,7 @@ class Parser(html.parser.HTMLParser):
   if tag=='img' and 'src' in a:self.images.append(a['src'])
 class TestSite(unittest.TestCase):
  def test_all_routes_and_assets(self):
-  profile=json.loads((ROOT/"data/profile.json").read_text());pages=list(SITE.glob('*.html'));self.assertEqual(len(pages),19+len(profile["career"])+len(profile["projects"])+len(profile.get("case_studies",[])))
+  profile=json.loads((ROOT/"data/profile.json").read_text());pages=list(SITE.glob('*.html'));self.assertEqual(len(pages),21+len(profile["career"])+len(profile["projects"])+len(profile.get("case_studies",[])))
   for p in pages:
    q=Parser();q.feed(p.read_text());self.assertIn('main',q.ids,p)
    for u in q.links+q.images:
@@ -55,7 +55,8 @@ class TestSite(unittest.TestCase):
   self.assertIn('last-mile delivery telematics',index.lower())
   self.assertIn('American Genetics',index)
  def test_profile_interests_and_social(self):
-  html=(SITE/'about.html').read_text()
+  personal=(SITE/'about.html').read_text();html=personal+(SITE/'personal-interests.html').read_text()+(SITE/'personal-cats.html').read_text()
+  self.assertNotIn('hover / focus / tap to preview',html);self.assertNotIn('assets/cats/',personal);self.assertNotIn('assets/interests/',personal)
   for key,label in json.loads((ROOT/'data/profile.json').read_text())['interests']:
    if key=='cats':
     for slug in ('ayka','cattywampas'):
@@ -102,7 +103,7 @@ class TestSite(unittest.TestCase):
   for title in ('Court-appointed family mediator','Youth leader','Coordinator and Founder','wrote its constitution','Senior Volunteer and Community Educator','Pride Northwest','Q Center','Cascade AIDS Project','Board member'):
    self.assertIn(title,pages['advocacy.html'])
   career=pages['career.html'];menu=career.split('id="nav-menu-career"',1)[1].split('</div>',1)[0]
-  self.assertTrue(menu.rfind('Tailored resumes')>menu.rfind('Technologies & skills'))
+  self.assertTrue(menu.rfind('Tailored resumes')>menu.rfind('Leadership and Accomplishments'))
   self.assertEqual([r['company'] for r in p['career']],['GrayMatter Robotics','Amazon Web Services','Scality','Cloudmark'])
  def test_public_url_boundary(self):
   for u in ['http://localhost','https://user:pass@github.com','https://github.com.evil.invalid/','javascript:alert(1)']:

@@ -81,6 +81,8 @@ _portfolio_directory_preview() {
   file=$(_portfolio_local_file "$real/README.txt")
   [[ -f "$file" && ! -L "$file" ]] || return 0
   /bin/head -c 18000 "$file"
+  # Separate the service page content from the navigation instructions.
+  [[ "$relative" == "Services Offered/"* ]] && printf '\n'
   print -r -- "Read: cat README.txt | Help: cat HELP.txt | Explore: ls"
   _portfolio_directory_images
 }
