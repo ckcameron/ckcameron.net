@@ -86,6 +86,15 @@ def build(cache):
     add_repositories(fs,cache)
     add_site_navigation(fs)
     add_development(fs)
+    # The local calendar is an original native Zsh CLI over a narrow, checked
+    # public-personal-only snapshot. Nothing is read from a private calendar.
+    import importlib.util
+    spec=importlib.util.spec_from_file_location("portfolio_native_calendar",CONFIG/"calendar.py")
+    calendar=importlib.util.module_from_spec(spec);spec.loader.exec_module(calendar)
+    snapshot=calendar.public_snapshot(json.loads((ROOT/"data/activity.json").read_text()))
+    fs.file("opt/portfolio/calendar.zsh",(CONFIG/"calendar.zsh").read_bytes())
+    rows=[snapshot["mode"],snapshot["checked_at"] or "unknown",*[row["date"][:16].replace("T"," ")+"\t"+row["title"] for row in snapshot["events"]]]
+    fs.file("opt/portfolio/public-calendar.tsv","\n".join(rows)+"\n")
     write_ramdisk(gzip.compress(fs.newc(),mtime=0),OUTPUT)
     for n in ("vmlinuz-lts","seabios.bin","vgabios.bin"):shutil.copyfile(files[n],OUTPUT/("kernel.bin" if n=="vmlinuz-lts" else n))
     with tarfile.open(files["v86-0.5.530.tgz"],"r:gz") as v86:

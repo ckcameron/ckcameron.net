@@ -70,6 +70,19 @@ export function decodeBridgeLine(line){
   return {args,command,confirmation:args[0]==='kagi'||args[0]==='inspect'};
  }catch(_){return false;}
 }
+// Directory reports are metadata only. They never grant a browser action.
+export function decodeCwdLine(line){
+ const prefix='PORTFOLIO_CWD ';
+ if(!line.startsWith(prefix))return null;
+ const frame=line.slice(prefix.length);
+ if(!frame||frame.length>MAX_FRAME||! /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(frame))return false;
+ try{
+  const bytes=Uint8Array.from(atob(frame),c=>c.charCodeAt(0));
+  if(bytes.length>480)return false;
+  const path=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+  return (path==='/home/ckguest'||path.startsWith('/home/ckguest/'))&&!/[\x00-\x1f\x7f]/.test(path)&&!path.split('/').some(x=>x==='.'||x==='..')?path:false;
+ }catch(_){return false;}
+}
 // The guest receives only bounded printable text and explicitly named terminal
 // keys. The worker enforces the same allowlist before writing to the isolated NIC-less VM.
 export const TERMINAL_KEYS=Object.freeze({
@@ -122,9 +135,9 @@ export class SerialDecoder{
  }
 }
 export class BrowserZsh{
- constructor({workerUrl=new URL('worker.js',import.meta.url),createWorker,onOutput=()=>{},onPartial=()=>{},onTerminal=null,onState=()=>{},onBridge=()=>{},onPortrait=()=>{},onClose=()=>{}}={}){
+ constructor({workerUrl=new URL('worker.js',import.meta.url),createWorker,onOutput=()=>{},onPartial=()=>{},onTerminal=null,onState=()=>{},onBridge=()=>{},onPortrait=()=>{},onDirectory=()=>{},onClose=()=>{}}={}){
   this.workerUrl=workerUrl;this.createWorker=createWorker||(url=>new Worker(url,{type:'module',name:'portfolio-zsh'}));
-  Object.assign(this,{onOutput,onPartial,onTerminal,onState,onBridge,onPortrait,onClose,state:'idle',worker:null,timers:[],bridges:0});
+  Object.assign(this,{onOutput,onPartial,onTerminal,onState,onBridge,onPortrait,onDirectory,onClose,state:'idle',worker:null,timers:[],bridges:0});
  }
  start(){
   if(this.worker)return;this.state='booting';this.bridges=0;this.onState(this.state);
@@ -142,6 +155,7 @@ export class BrowserZsh{
   if(line===READY&&this.state==='booting'){this.state='ready';this.timers.forEach(clearTimeout);this.timers.length=0;this.onState(this.state);return;}
   // Fixed local portrait signal: no arguments, external URL, general image
   // protocol or remote/browser action quota. Exact line only, in ready state.
+  const directory=decodeCwdLine(line);if(directory!==null){if(directory&&this.state==='ready')this.onDirectory(directory);return;}
   if(line===PROFILE_PORTRAIT){if(this.state==='ready')this.onPortrait();return;}
   if(line===EXIT&&this.worker){this.close('Guest exited; RAM session discarded.');return;}
   if(line.startsWith(PREFIX)){

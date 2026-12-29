@@ -73,7 +73,9 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
   // true geometric transforms and hiding only inactive surface contents.
   const desktop=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
   await desktop.goto(new URL('/software.html',current).href,{waitUntil:'domcontentloaded'});
-  const expected={software:'Development',career:'Curriculum vitae',community:'Advocacy & activism',personal:'Interests',home:'Services Offered',profile:'CK Cameron'};
+  const expected={software:'Development',career:'Career',community:'Activism',personal:'Personal',home:'Services Offered',profile:'CK Cameron'};
+  await desktop.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
+  await desktop.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('My engineering interests'),{},{timeout:60000});
   for(const key of ['software','career','community','personal','home','profile']){
    if(key!=='software')await desktop.locator('.cube-select[data-face-target="'+key+'"]').click();
    await desktop.waitForFunction(k=>{const cube=document.querySelector('#portfolio-cube'),face=document.querySelector('#cube-face-'+k);return cube.dataset.activeFace===k&&face.getAnimations().every(a=>a.playState!=='running'&&a.playState!=='pending')&&face.getBoundingClientRect().width>=face.offsetWidth*.85&&face.getBoundingClientRect().height>=face.offsetHeight*.85},key,{timeout:15000});

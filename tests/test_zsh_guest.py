@@ -109,7 +109,7 @@ class GuestTests(unittest.TestCase):
    if path.startswith('Personal'):
     for phrase in ('Values and worldview','More than the job title','Connect and explore','OpenPGP','Indie hipster shit'):
      self.assertNotIn(phrase,data['directories'][path]['readme'])
-  self.assertIn('add-zsh-hook chpwd _portfolio_directory_preview',(ROOT/'scripts/zsh/zshrc').read_text())
+  self.assertIn('add-zsh-hook chpwd _portfolio_chpwd',(ROOT/'scripts/zsh/zshrc').read_text())
   self.assertIn('Public profile',data['startup']);self.assertIn('chase@ckcameron.net',data['startup']);self.assertIn('+1(213)875-1186',data['startup']);self.assertIn('Discord: ckcameron',data['startup']);self.assertIn('https://patreon.com/CKCameron',data['startup']);self.assertIn('Founder & Executive Director @ CommonWealth Collective LA',data['startup'])
   for path,title in [('Resolutions Northwest','Court-appointed family mediator'),('Sexual & Gender Minority Youth Resource Center SMYRC','Youth leader'),('PSU Queer Resource Center','Coordinator and Founder'),('Noisebridge','Senior Volunteer and Community Educator'),('Pride Northwest','Board member'),('Q Center','Board member'),('Cascade AIDS Project','Board member')]:
    self.assertIn(title,data['directories']['Activism/'+path]['readme'])
@@ -136,6 +136,8 @@ class GuestTests(unittest.TestCase):
   for root in ('CK Cameron','Development','Career','Activism','Personal','Services Offered','repos'):
    path='home/ckguest/'+root;self.assertTrue(stat.S_ISDIR(fs.entries[path][0]));self.assertEqual(fs.entries[path][1:3],(1000,1000));self.assertNotIn('srv/'+root,fs.entries)
   self.assertNotIn('home/guest',fs.entries)
+  self.assertEqual(fs.entries['opt/portfolio/calendar.zsh'][3],(ROOT/'scripts/zsh/calendar.zsh').read_bytes())
+  self.assertEqual(fs.entries['opt/portfolio/public-calendar.tsv'][3].splitlines()[0], b'unconfigured')
   self.assertEqual(fs.entries['opt/kagi/source'][3],b'/home/ckguest/repos/kagi-object-store');self.assertEqual(fs.entries['opt/kagi/diagrams'][3],b'/home/ckguest/Development/Diagrams/Kagi Object Store')
  def test_exact_guest_file_tree(self):
   import sys
@@ -144,6 +146,9 @@ class GuestTests(unittest.TestCase):
   actual=tree();tracked=json.loads((ROOT/'site/assets/guest-tree.json').read_text())
   self.assertEqual(actual,tracked)
   nodes=actual['nodes']
+  for route,path in actual['routes'].items():self.assertIn(path,nodes,route)
+  self.assertEqual(actual['routes']['profile.html#profile-calendar'],'/home/ckguest/CK Cameron/Calendar')
+  self.assertEqual(actual['routes']['career.html#resume-downloads'],'/home/ckguest/Career/Tailored resumes')
   self.assertTrue(any(x['name']=='Cargo.toml' for x in nodes['/home/ckguest/repos/kagi-object-store']))
   self.assertTrue(any(x['name']=='git' and x['kind']=='program' for x in nodes['/usr/bin']))
   self.assertFalse(any('/.git/' in p for p in nodes))

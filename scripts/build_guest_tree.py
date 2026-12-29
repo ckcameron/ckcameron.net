@@ -2,6 +2,8 @@
 import gzip,hashlib,json,stat
 from pathlib import Path,PurePosixPath
 from urllib.parse import urlsplit
+from guest_site_content import dirname
+import re
 ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/'site/assets/zsh'
 SNAPSHOT=ROOT/'scripts/zsh/site-content.json'
@@ -59,5 +61,42 @@ def tree():
     chronology=[row['company'] for row in json.loads((ROOT/'data/profile.json').read_text())['career']]
     career=nodes.get('/home/ckguest/Career/Professional experience',[])
     career.sort(key=lambda item:(item['kind']!='directory',chronology.index(item['name']) if item['name'] in chronology else len(chronology),item['name'].casefold()))
-    return {'version':1,'ramdisk_sha256':plan['sha256'],'roots':['/home/ckguest','/bin','/usr/bin','/opt'],'nodes':nodes}
+    prefix='/home/ckguest/'
+    routes={}
+    for directory in sorted(snapshot,key=lambda p:(p.count('/'),p)):
+        key=page(directory)
+        if key and re.fullmatch(r'[a-z0-9-]+\.html(?:#[a-z0-9-]+)?',key):
+            routes.setdefault(key,prefix+directory)
+    explicit={
+      'index.html':'CK Cameron','terminal.html':'CK Cameron','profile.html':'CK Cameron',
+      'profile.html#profile-activity':'CK Cameron/Recent Activity','profile.html#profile-calendar':'CK Cameron/Calendar',
+      'calendar.html':'CK Cameron/Calendar','profile.html#contact-key':'CK Cameron/OpenPGP contact key',
+      'profile.html#profile-connect':'CK Cameron/CK Cameron Connect','privacy.html':'CK Cameron/Privacy and attribution',
+      'software.html':'Development','architecture.html':'Development/Diagrams/System architecture',
+      'career.html':'Career','career.html#professional-experience':'Career/Professional experience',
+      'career.html#resume-downloads':'Career/Tailored resumes','leadership.html':'Career/Leadership philosophy',
+      'achievements.html':'Career/Major accomplishments','education.html':'Career/Education details',
+      'skills.html':'Career/Technologies & skills','advocacy.html':'Activism','about.html':'Personal',
+      'about.html#interests':'Personal/Interests','about.html#household':'Personal/Interests/Meet the household',
+      'services.html':'Services Offered',
+    }
+    profile=json.loads((ROOT/'data/profile.json').read_text())
+    for row in profile['career']:explicit['career-'+row['id']+'.html']='Career/Professional experience/'+dirname(row['company'])
+    for row in profile['advocacy']:explicit['advocacy.html#'+row['id']]='Activism/'+dirname(row['name'])
+    for path in snapshot:
+        if path.startswith('Services Offered/') and path.count('/')==1:
+            slug=re.sub(r'[^a-z0-9]+','-',path.split('/')[-1].lower()).strip('-')
+            explicit['services.html#service-'+slug]=path
+    for key,path in explicit.items():
+        if prefix+path in nodes:routes[key]=prefix+path
+    routes['services.html#service-contact']=prefix+'Services Offered/Discuss a project'
+    links=[]
+    for record in snapshot.values():
+        for line in record['readme'].splitlines():
+            match=re.fullmatch(r'(.*?)(https://[^\s]+|mailto:[^\s]+)',line)
+            if match and len(line)<=160 and not any(ord(c)<32 for c in line):
+                label,url=match.groups()
+                if urlsplit(url).scheme in {'https','mailto'}:links.append([label,url,''])
+    links=[list(link) for link in sorted({tuple(link) for link in links})]
+    return {'version':1,'ramdisk_sha256':plan['sha256'],'roots':['/home/ckguest','/bin','/usr/bin','/opt'],'nodes':nodes,'routes':routes,'links':links}
 if __name__=='__main__':OUT.write_text(json.dumps(tree(),ensure_ascii=False,separators=(',',':'))+'\n')
