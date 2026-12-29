@@ -60,8 +60,8 @@ const server=http.createServer((req,res)=>{
    await toggle.click();await map.waitFor();await map.getByText('Development/',{exact:true}).waitFor();
    const development=map.locator('details.map-directory').filter({has:page.getByText('Development/',{exact:true})}).first();
    await development.locator('summary').first().click();await development.getByText('Repositories/',{exact:true}).waitFor();
-   await development.getByRole('button',{name:'Copy cd command for /srv/Development',exact:true}).click();
-   await page.locator('#site-map-feedback').waitFor();assert.match(await page.locator('#site-map-feedback').innerText(),/cd -- '\/srv\/Development'/);
+   await development.getByRole('button',{name:'Copy cd command for /home/ckguest/Development',exact:true}).click();
+   await page.locator('#site-map-feedback').waitFor();assert.match(await page.locator('#site-map-feedback').innerText(),/cd -- '\/home\/ckguest\/Development'/);
    const repoRoot=map.locator('details.map-directory').filter({has:page.getByText('repos/',{exact:true})}).first();await repoRoot.locator('summary').first().click();
    const kagi=repoRoot.locator('details.map-directory').filter({has:page.getByText('kagi-object-store/',{exact:true})}).first();await kagi.locator('summary').first().click();await kagi.getByText('Cargo.toml',{exact:true}).waitFor();
    assert.ok(await map.locator('details').count()<200,'lazy tree did not eagerly materialize all files');

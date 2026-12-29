@@ -52,9 +52,11 @@ class RepositoryInstallerTests(unittest.TestCase):
         with patch.object(repos, "REPOSITORIES", config), patch.object(repos, "NAMES", {"demo"}):
             self.assertEqual(repos.verify_repository_archive(self.cache), path)
             repos.add_repositories(fs, self.cache)
-            fs.file.assert_any_call("srv/repos/demo/README.md", b"example", 0o755, uid=1000, gid=1000)
-            fs.directory.assert_any_call("srv/repos/demo/.git", 0o755, uid=1000, gid=1000)
-            self.assertEqual(fs.add.call_count, 3)
+            fs.file.assert_any_call("home/ckguest/repos/demo/README.md", b"example", 0o755, uid=1000, gid=1000)
+            fs.directory.assert_any_call("home/ckguest/repos/demo/.git", 0o755, uid=1000, gid=1000)
+            self.assertEqual(fs.add.call_count, 2)
+            fs.directory.assert_any_call("home/ckguest/repos", uid=1000, gid=1000)
+            self.assertTrue(any(call.args[0] == "home/ckguest/demo" and call.args[2] == b"repos/demo" for call in fs.add.call_args_list))
             self.assertTrue(any("README.txt" in call.args[0] for call in fs.file.call_args_list))
             path.write_bytes(b"corrupted")
             with self.assertRaisesRegex(ValueError, "mismatched"):
