@@ -519,3 +519,15 @@ test('object version is exact uint64 text before JSON parsing, including legacy 
  assert.equal(consoleResult(withVersion('1798432384285557879'),expected,'1798432384285557879'),null);
  assert.equal(consoleResult(raw.replace('demo/hello','demo/se\\u0063ret'),expected,'secret'),null);
 });
+
+test('native image allowlist matches the reviewed static inventory, with no external URL',()=>{
+ const {NATIVE_IMAGES}=require('../site/assets/terminal.js');
+ const records=require('../scripts/zsh/public-images.json');
+ assert.deepEqual(NATIVE_IMAGES,Object.fromEntries(records.map(r=>[r.id,[r.asset,r.caption]])));
+ for(const [path,caption] of Object.values(NATIVE_IMAGES)){
+  assert.match(path,/^(native-images\/[a-z0-9-]+\.svg|cats\/(ayka-1|cattywampas-1|together)\.jpg)$/);
+  assert.ok(caption.length>0);
+ }
+ assert.equal(Object.hasOwn(NATIVE_IMAGES,'https://evil.invalid'),false);
+ assert.equal(Object.hasOwn(NATIVE_IMAGES,'__proto__'),false);
+});

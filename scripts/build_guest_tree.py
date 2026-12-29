@@ -73,6 +73,7 @@ def tree():
       'calendar.html':'CK Cameron/Calendar','profile.html#contact-key':'CK Cameron/OpenPGP contact key',
       'profile.html#profile-connect':'CK Cameron/CK Cameron Connect','privacy.html':'CK Cameron/Privacy and attribution',
       'software.html':'Development','architecture.html':'Development/Diagrams/System architecture',
+      'architecture.html#deploy':'Development/Diagrams/System architecture/05 Reproduce the environment',
       'career.html':'Career','career.html#professional-experience':'Career/Professional experience',
       'career.html#resume-downloads':'Career/Tailored resumes','leadership.html':'Career/Leadership philosophy',
       'achievements.html':'Career/Major accomplishments','education.html':'Career/Education details',

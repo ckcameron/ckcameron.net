@@ -872,6 +872,8 @@
     ['Public key: ','https://www.ckcameron.net/assets/ck-cameron-public.asc',' | Discord: ck'],
     ['Public profile / original portrait: ','https://www.ckcameron.net/profile.html?view=page','']
   ].map(Object.freeze));
+  // Exact approved image identifiers, never guest-controlled URLs or HTML.
+  const NATIVE_IMAGES=Object.freeze({"flow-kagi":["native-images/flow-kagi.svg","Kagi Object Store — logical architecture"],"flow-xnubsd":["native-images/flow-xnubsd.svg","XNUBSD — logical architecture"],"flow-blocklists":["native-images/flow-blocklists.svg","Python Blocklists — logical architecture"],"flow-spamalot":["native-images/flow-spamalot.svg","Spamalot — logical architecture"],"flow-commonwealth":["native-images/flow-commonwealth.svg","CommonWealth Collective — logical architecture"],"flow-portfolio":["native-images/flow-portfolio.svg","ckcameron.net — logical architecture"],"system-edge":["native-images/system-edge.svg","Global edge with multi-region content"],"system-kagi":["native-images/system-kagi.svg","Kagi logical architecture"],"system-aws":["native-images/system-aws.svg","Ephemeral multi-AZ AWS demo reference architecture"],"visual-development":["native-images/visual-development.svg","Distributed systems"],"visual-career":["native-images/visual-career.svg","Engineering leadership and architecture"],"visual-activism":["native-images/visual-activism.svg","Community and mutual aid"],"interest-goth":["native-images/interest-goth.svg","Goth"],"interest-synth":["native-images/interest-synth.svg","Synthpop"],"interest-punk":["native-images/interest-punk.svg","Punk"],"interest-carnivorous":["native-images/interest-carnivorous.svg","Carnivorous plants"],"interest-cacti":["native-images/interest-cacti.svg","Cacti"],"interest-food":["native-images/interest-food.svg","Growing food"],"interest-leather":["native-images/interest-leather.svg","Leatherworking"],"interest-martial":["native-images/interest-martial.svg","Martial arts"],"interest-motorcycle":["native-images/interest-motorcycle.svg","Motorcycles"],"interest-euc":["native-images/interest-euc.svg","Electric unicycles"],"interest-whiskey":["native-images/interest-whiskey.svg","Good whiskey"],"interest-travel":["native-images/interest-travel.svg","Travel"],"interest-hikes":["native-images/interest-hikes.svg","Trail hikes"],"interest-resist":["native-images/interest-resist.svg","Sticking it to the man"],"kagi-architecture":["native-images/kagi-architecture.svg","Kagi — architecture (CC BY-NC-SA 4.0)"],"kagi-demo-lifecycle":["native-images/kagi-demo-lifecycle.svg","Kagi — demo lifecycle (CC BY-NC-SA 4.0)"],"kagi-kagi-banner":["native-images/kagi-kagi-banner.svg","Kagi — kagi banner (CC BY-NC-SA 4.0)"],"kagi-operations-progress":["native-images/kagi-operations-progress.svg","Kagi — operations progress (CC BY-NC-SA 4.0)"],"kagi-planner-flow":["native-images/kagi-planner-flow.svg","Kagi — planner flow (CC BY-NC-SA 4.0)"],"kagi-quorum":["native-images/kagi-quorum.svg","Kagi — quorum (CC BY-NC-SA 4.0)"],"cat-ayka-1":["cats/ayka-1.jpg","Ayka"],"cat-cattywampas-1":["cats/cattywampas-1.jpg","The Cattywampas"],"cat-together":["cats/together.jpg","Ayka & The Cattywampas"]});
   function nativeMotdLink(text){return MOTD_LINKS.find(([label,url,suffix])=>text===label+url+suffix)||null;}
   function mount(root, scriptUrl){
     if(!root||root.dataset.terminalMounted==='true')return;
@@ -1191,6 +1193,20 @@
       log.insertBefore(row,rows.get(current?.id)||input);log.scrollTop=log.scrollHeight;
     }
 
+    function renderNativeImage(id){
+      if(!Object.hasOwn(NATIVE_IMAGES,id))return;
+      const [asset,caption]=NATIVE_IMAGES[id];
+      const row=make('div','pt-output pt-native-image');
+      row.dataset.imageId=id;
+      const image=make('img','');image.src=new URL('assets/'+asset,siteBase).href;image.alt=caption;image.decoding='async';
+      image.addEventListener('error',()=>{image.remove();row.append(make('span','pt-error','Published image unavailable.'));},{once:true});
+      row.append(image,make('div','pt-image-caption',caption));
+      const current=screen?.lines[screen.row];log.insertBefore(row,rows.get(current?.id)||input);
+      // Bounded image history prevents malicious guest redraws from growing DOM.
+      while(log.querySelectorAll('.pt-native-image').length>16)log.querySelector('.pt-native-image').remove();
+      log.scrollTop=log.scrollHeight;
+    }
+
     function renderRow(id,cells,cursor){
       let row=rows.get(id);
       if(!row){row=make('div','pt-output pt-native-row');rows.set(id,row);log.insertBefore(row,input);}
@@ -1301,6 +1317,7 @@
           onPrompt:signal=>{if(generation===launch)directoryPrompt(signal);},
           onDirectory:path=>{if(generation===launch){if(!pendingDirectory)navigationStatus();root.dispatchEvent(new CustomEvent('portfolio:cwd',{bubbles:true,detail:path}));}},
           onPortrait:()=>{if(generation===launch&&zshState==='ready')renderNativePortrait();},
+          onImage:id=>{if(generation===launch&&zshState==='ready')renderNativeImage(id);},
           onClose:message=>{zsh=null;generation++;discardGuestBrowserState();append(message,'pt-hint-output');}});
         zsh.start();
         if(document.hidden)zsh.pause(true);
@@ -1369,7 +1386,7 @@
     document.addEventListener('visibilitychange',()=>{zsh?.pause(document.hidden);maybeAutoStart();});
 
   }
-  const exported={nativeMotdLink,Shell,Simulation,LiveDemo,createNodeView,consoleCapability,consoleResult,CONSOLE_NODES,CONSOLE_VIEWS,validatedStages,verifiedProvenance,buildWalkthrough,STARTUP_IDS,tokenize,resolvePath,kagiRequest,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,keyboardEligible,keyboardFocusDecision,keyboardHint,COMMANDS,PAGES};
+  const exported={nativeMotdLink,NATIVE_IMAGES,Shell,Simulation,LiveDemo,createNodeView,consoleCapability,consoleResult,CONSOLE_NODES,CONSOLE_VIEWS,validatedStages,verifiedProvenance,buildWalkthrough,STARTUP_IDS,tokenize,resolvePath,kagiRequest,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,keyboardEligible,keyboardFocusDecision,keyboardHint,COMMANDS,PAGES};
   if(typeof module!=='undefined'&&module.exports)module.exports=exported;
   if(typeof document!=='undefined'){
     const scriptUrl=document.currentScript?.src;

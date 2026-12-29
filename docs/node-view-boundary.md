@@ -35,7 +35,7 @@ Content-Type: application/json
 
 Authenticated session GET returns `consoleNodes` and `consoleViews` only when
 READY and all seven native probes succeeded. An older backend omits capability;
-show unavailable rather than fabricate links. Every read shares the same
+show unavailable when backend link data is absent. Every read shares the same
 24-command total, one-command-at-a-time gate, 90-second idle and 30-minute
 absolute lease, four simultaneous tasks and 24 daily starts. Unsupported views
 are rejected before consuming budget. Capability is absent while closing.
