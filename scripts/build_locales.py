@@ -14,6 +14,29 @@ LANGS=('de','ja','es')
 MODELS=json.loads((ROOT/'data/translation-models.json').read_text())['models']
 # These short UI labels are intentionally human-readable, not model guesses.
 LABELS={
+ 'Kagi demo':('Kagi-Demo', 'Kagi デモ', 'Demostración de Kagi'),
+ 'Explore the Kagi Object Store visitor demo.':('Entdecken Sie die Besucherdemo des Kagi Object Store.', 'Kagi Object Store のビジター向けデモを試してください。', 'Explore la demostración para visitantes de Kagi Object Store.'),
+ 'Run kagi-demo up (or kagi demo) to request a separately hosted temporary demonstration cluster. Browser confirmation and service availability are required.':('Mit kagi-demo up (oder kagi demo) fordern Sie einen separat gehosteten temporären Demo-Cluster an. Browserbestätigung und Dienstverfügbarkeit sind erforderlich.', 'kagi-demo up（または kagi demo）で別途ホストされる一時デモクラスターをリクエストできます。ブラウザーでの確認とサービスの可用性が必要です。', 'Ejecute kagi-demo up (o kagi demo) para solicitar un clúster de demostración temporal alojado por separado. Se requiere confirmación en el navegador y disponibilidad del servicio.'),
+ 'Use kagi-demo status to check the admitted cluster and kagi-demo down to request teardown.':('Mit kagi-demo status prüfen Sie den zugelassenen Cluster; kagi-demo down fordert dessen Abbau an.', 'kagi-demo status で承認されたクラスターを確認し、kagi-demo down で終了をリクエストします。', 'Use kagi-demo status para comprobar el clúster admitido y kagi-demo down para solicitar su cierre.'),
+ 'Read man kagi, man kagi-demo and man kagi-config for the native manuals. The offline guest contains source and documentation, not a cluster daemon.':('Lesen Sie man kagi, man kagi-demo und man kagi-config für die nativen Handbücher. Der Offline-Gast enthält Quellcode und Dokumentation, keinen Cluster-Daemon.', 'ネイティブマニュアルは man kagi、man kagi-demo、man kagi-config を参照してください。オフラインゲストにあるのはソースとドキュメントであり、クラスターのデーモンではありません。', 'Consulte man kagi, man kagi-demo y man kagi-config para los manuales nativos. El invitado sin conexión contiene código fuente y documentación, no un demonio de clúster.'),
+ 'Use kagi sim start for the explicitly labelled simulation.':('Mit kagi sim start starten Sie die ausdrücklich gekennzeichnete Simulation.', '明示的にラベル付けされたシミュレーションには kagi sim start を使用します。', 'Use kagi sim start para la simulación identificada explícitamente.'),
+ 'Type help or man portfolio for native commands and navigation.':('Mit help oder man portfolio erhalten Sie Hilfe zu nativen Befehlen und Navigation.', 'ネイティブコマンドとナビゲーションについては help または man portfolio を入力してください。', 'Escriba help o man portfolio para consultar los comandos nativos y la navegación.'),
+ 'Browser Zsh: source and attribution':('Browser-Zsh: Quellcode und Quellenangaben', 'ブラウザー版 Zsh：ソースと出典', 'Zsh en el navegador: código fuente y atribución'),
+ 'Browser Zsh source and attribution | CK Cameron':('Browser-Zsh: Quellcode und Quellenangaben | CK Cameron', 'ブラウザー版 Zsh：ソースと出典 | CK Cameron', 'Código fuente y atribución de Zsh en el navegador | CK Cameron'),
+ 'Complete corresponding source':('Vollständiger korrespondierender Quellcode', '完全な対応ソースコード', 'Código fuente correspondiente completo'),
+ 'Download complete guest source (tar)':('Vollständigen Gast-Quellcode herunterladen (tar)', '完全なゲストのソースコードをダウンロード (tar)', 'Descargar código fuente completo del invitado (tar)'),
+ 'Exact upstream source archives and packaging patches, configurations and guest assembly scripts; this large separate bundle is never downloaded automatically at guest startup.':('Exakte Upstream-Quellcodearchive, Paketierungspatches, Konfigurationen und Skripte zum Erstellen des Gastsystems; dieses große separate Paket wird beim Gaststart niemals automatisch heruntergeladen.', '正確なアップストリームのソースアーカイブ、パッケージ用のパッチ、設定、ゲスト構築スクリプト。この大きな別個のバンドルはゲスト起動時に自動ダウンロードされません。', 'Archivos fuente originales exactos, parches de empaquetado, configuraciones y scripts de creación del invitado; este gran paquete separado nunca se descarga automáticamente al iniciar el invitado.'),
+ 'The automatically launched console runs genuine upstream Zsh with Oh My Zsh, Powerlevel10k, native ZLE plugins and The Fuck in an offline local Linux guest. Third-party software retains its own licenses.':('Die automatisch gestartete Konsole führt echtes Upstream-Zsh mit Oh My Zsh, Powerlevel10k, nativen ZLE-Plugins und The Fuck in einem lokalen Offline-Linux-Gast aus. Drittanbietersoftware behält ihre eigenen Lizenzen.', '自動起動するコンソールでは、オフラインのローカル Linux ゲストで、本物のアップストリーム Zsh、Oh My Zsh、Powerlevel10k、ネイティブ ZLE プラグイン、The Fuck が動作します。第三者のソフトウェアにはそれぞれのライセンスが適用されます。', 'La consola que se inicia automáticamente ejecuta Zsh original con Oh My Zsh, Powerlevel10k, complementos ZLE nativos y The Fuck en un invitado Linux local sin conexión. El software de terceros conserva sus propias licencias.'),
+ 'Archive checksum and size':('Archiv-Prüfsumme und Größe', 'アーカイブのチェックサムとサイズ', 'Suma de comprobación y tamaño del archivo'),
+ 'Pinned runtime inputs and license details':('Festgelegte Laufzeit-Eingaben und Lizenzdetails', '固定されたランタイム入力とライセンス詳細', 'Entradas de ejecución fijadas y detalles de licencias'),
+ 'Portfolio source and deployment recipes':('Portfolio-Quellcode und Bereitstellungsanleitungen', 'ポートフォリオのソースコードとデプロイ手順', 'Código fuente del portafolio e instrucciones de despliegue'),
+ 'Upstream license and source credits':('Upstream-Lizenzen und Quellenangaben', 'アップストリームのライセンスと出典', 'Licencias y créditos de fuentes originales'),
+ 'Exact prompt and plugin upstream source pins':('Exakte Upstream-Quellcodeversionen von Prompt und Plugins', 'プロンプトとプラグインの正確なアップストリームソース固定情報', 'Versiones exactas de las fuentes originales del prompt y los complementos'),
+ 'Verified ramdisk part plan':('Verifizierter Plan der RAM-Disk-Teile', '検証済み RAM ディスク分割情報', 'Plan verificado de partes del disco RAM'),
+ 'previous corresponding source':('früherer korrespondierender Quellcode', '以前の対応ソースコード', 'código fuente correspondiente anterior'),
+ 'Return to terminal':('Zurück zum Terminal', 'ターミナルに戻る', 'Volver al terminal'),
+ 'No endorsement is implied.':('Eine Befürwortung ist nicht impliziert.', '推奨を意味するものではありません。', 'No implica respaldo alguno.'),
+ 'Local public Git worktrees':('Lokale öffentliche Git-Arbeitsbäume', 'ローカルの公開 Git ワークツリー', 'Árboles de trabajo Git públicos locales'),
  'Development':('Entwicklung','開発','Desarrollo'),
  'Career':('Karriere','キャリア','Trayectoria profesional'),
  'Professional experience':('Berufserfahrung','職務経験','Experiencia profesional'),
@@ -120,6 +143,7 @@ def native_piece(line):
 def corpus():
     parser=TextCorpus()
     for page in sorted((ROOT/'site').glob('*.html')):parser.feed(page.read_text())
+    parser.feed((ROOT/'site/assets/zsh/SOURCES.html').read_text())
     values=parser.values|set(LABELS)
     snapshot=json.loads((ROOT/'scripts/zsh/site-content.json').read_text())
     for text in [snapshot['startup'],*[record[field] for record in snapshot['directories'].values() for field in ('readme','preview')]]:

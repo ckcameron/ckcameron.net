@@ -10,3 +10,12 @@ main{padding:42px 0 55px;min-height:65vh}.terminal-line,.eyebrow,.section-kicker
 
 /* Owner-provided logo is deliberately set against a light inset so the black lettering reads on the dark theme. */
 .brand-box.media-brand{display:flex;width: min(100%, 170px);min-height:0;aspect-ratio:3 / 2;padding:0;margin:8px 0;border:1px solid #b9c4ce;background:#f0f3f7;overflow:hidden}.brand-box.media-brand img{width:100%;height:100%;object-fit:contain}.profile-hero .brand-box.media-brand{width:min(100%,220px)}
+
+/* Standalone source and licensing document: native page scrolling, safe long
+   hashes and responsive footer controls even in narrow popup viewports. */
+html.legal-page{scroll-behavior:auto}
+.legal-page main{overflow-wrap:anywhere}
+.legal-page .footer{position:relative;z-index:1}
+.legal-page .footer .locale-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1 1 100%;line-height:1.8}
+.legal-page .footer .locale-links a{text-decoration:underline;min-height:24px;display:inline-flex;align-items:center}
+.legal-page .footer .locale-links a[aria-current=true]{font-weight:bold;color:var(--teal)}

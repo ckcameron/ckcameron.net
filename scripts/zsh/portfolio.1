@@ -1,0 +1,52 @@
+.Dd December 29, 2026
+.Dt PORTFOLIO 1
+.Os
+.Sh NAME
+.Nm portfolio
+.Nd navigate the CK Cameron portfolio's native guest
+.Sh DESCRIPTION
+This is a disposable, offline Linux guest running genuine Zsh.
+The active site tabs and shell share the same directory tree.
+Use
+.Ic cd ~
+and
+.Ic ls
+to view the six sibling page directories.
+Inside
+.Pa "~/CK Cameron"
+the three subdirectories are Calendar, Recent Activity, and Blog.
+Use quoted paths, tab completion, and
+.Ic cd ..
+to navigate.
+Use
+.Ic cat README.txt
+for full page content,
+.Ic cat HELP.txt
+for directory navigation,
+and
+.Ic clear
+or Ctrl-L to redraw the current directory.
+.Sh COMMANDS
+Run
+.Ic help
+for supported commands in the native pager; q exits, Space pages.
+Public repository worktrees are under
+.Pa ~/repos ,
+with home shortcuts. Use
+.Ic git status ,
+.Ic git --no-pager log -1
+and
+.Ic git ls-files --sparse .
+Guest networking is disabled.
+For illustrations and diagrams, enter their directories or use
+.Ic open illustration.svg .
+The calendar uses Pacific time; run
+.Ic calendar next ,
+.Ic calendar prev
+or
+.Ic calendar today .
+The website footer links to privacy, licenses and complete corresponding source.
+.Sh SEE ALSO
+.Xr kagi 1 ,
+.Xr kagi-demo 1 ,
+.Xr kagi-config 1

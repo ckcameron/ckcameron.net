@@ -2,6 +2,7 @@
  * native guest output, user input, filesystem names, scripts or code. */
 (() => {
  'use strict';
+ const catalogBase=new URL('./',document.currentScript.src);
  const allowed=new Set(['en','de','ja','es']);
  const parse=url=>{try{const l=new URL(url,location.href).searchParams.get('lang');return allowed.has(l)?l:'en';}catch(_){return 'en';}};
  let lang=parse(location.href),catalog={},generation=0,scheduled=false,titleState=null,available=true;
@@ -37,6 +38,7 @@
   document.documentElement.lang=available?lang:'en';
   const note=document.querySelector('[data-locale-status]');
   if(note){if(note.hidden!==available)note.hidden=available;const status=available?'':'Translation unavailable; English interface shown.';if(note.textContent!==status)note.textContent=status;}
+  for(const a of document.querySelectorAll('a[data-locale-link]')){const url=new URL(a.href,location.href);if(url.origin===location.origin){if(lang==='en')url.searchParams.delete('lang');else url.searchParams.set('lang',lang);a.href=url.href;}}
   for(const a of document.querySelectorAll('[data-portfolio-language]'))a.setAttribute('aria-current',String(a.dataset.portfolioLanguage===lang));
  }
  function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(walk);}}
@@ -47,7 +49,7 @@
   if(next==='en')return;
   try{
    if(!cache.has(next)){
-    const response=await fetch(new URL('assets/locales/'+next+'.json',location.href),{credentials:'omit',redirect:'error'});
+    const response=await fetch(new URL('locales/'+next+'.json',catalogBase),{credentials:'omit',redirect:'error'});
     if(!response.ok)throw Error('Translation unavailable');
     const raw=await response.text();if(raw.length>1000000)throw Error('Translation exceeds bound');
     const data=JSON.parse(raw);
@@ -63,7 +65,8 @@
   const next=link.dataset.portfolioLanguage;if(!allowed.has(next))return;
   event.preventDefault();event.stopPropagation();
   const url=new URL(location.href);url.searchParams.set('lang',next);
-  window.dispatchEvent(new CustomEvent('portfolio:language-request',{detail:url.href}));
+  if(document.querySelector('.cube-hub'))window.dispatchEvent(new CustomEvent('portfolio:language-request',{detail:url.href}));
+  else{history.replaceState({},'',url.href);void activate(next);}
  },true);
  // Native serial redraws can be frequent; never rescan static page content
  // because of guest output. English mode has no translation work to do.

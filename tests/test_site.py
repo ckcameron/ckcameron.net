@@ -27,6 +27,22 @@ class TestSite(unittest.TestCase):
     if target not in optional_photos: self.assertTrue((SITE/target).is_file(),(p.name,u))
     if target.endswith('.html') and anchor and not anchor.startswith('face='):
      a=Parser();a.feed((SITE/target).read_text());self.assertIn(anchor,a.ids,(p.name,u))
+ def test_privacy_and_guest_source_are_footer_resources(self):
+  for page in SITE.glob('*.html'):
+   body=page.read_text()
+   footer=body.split('<footer class="footer">',1)[1]
+   self.assertIn('href="privacy.html" target="_blank" rel="noopener" data-locale-link',footer)
+   self.assertIn('href="assets/zsh/SOURCES.html" target="_blank" rel="noopener" data-locale-link',footer)
+   self.assertNotIn('profile-connect',body)
+   self.assertNotIn('CK Cameron · Connect',body)
+  privacy=(SITE/'privacy.html').read_text()
+  self.assertNotIn('id="portfolio-terminal"',privacy)
+  self.assertIn('Public data only',privacy)
+  source=(SITE/'assets/zsh/SOURCES.html').read_text()
+  self.assertIn('data-portfolio-language="ja"',source)
+  self.assertIn('data-portfolio-language="de"',source)
+  self.assertIn('data-portfolio-language="es"',source)
+  self.assertIn('src="../locale.js"',source)
  def test_case_studies_and_organizations(self):
   data=json.loads((ROOT/'data/profile.json').read_text())
   index=(SITE/'achievements.html').read_text()

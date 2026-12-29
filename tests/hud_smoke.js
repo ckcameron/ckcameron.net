@@ -56,7 +56,7 @@ const server=http.createServer((req,res)=>{
    const devItem=page.locator('.cube-nav-item').filter({has:page.locator('.cube-select[data-face-target=software]')});
    if(viewport.width>=760){await devItem.hover();await devItem.locator('.cube-dropdown').waitFor();}
    else{await devItem.getByRole('button',{name:'Show Development pages'}).click();await devItem.locator('.cube-dropdown').waitFor();}
-   assert.ok(await devItem.locator('.cube-dropdown a[href="software-repositories.html"]').count());assert.equal(await devItem.locator('.cube-dropdown a[href="software-kagi.html"]').count(),0);
+   assert.ok(await devItem.locator('.cube-dropdown a[href="software.html#kagi-demo"]').count());assert.ok(await devItem.locator('.cube-dropdown a[href="software-repositories.html"]').count());assert.equal(await devItem.locator('.cube-dropdown a[href="software-kagi.html"]').count(),0);
    if(out)await page.screenshot({path:path.join(out,'dropdown-'+viewport.width+'.png')});
    await devItem.getByRole('button',{name:'Show Development pages'}).focus();await page.keyboard.press('Escape');
    await devItem.locator('.cube-dropdown').waitFor({state:'hidden'});
@@ -148,6 +148,26 @@ const server=http.createServer((req,res)=>{
     await page.locator('[data-portfolio-language=ja]').click();
     await page.waitForFunction(()=>document.querySelector('.cube-select[data-face-target=career]').textContent==='キャリア');
     assert.equal(await page.locator('html').getAttribute('lang'),'ja');
+    // Footer legal resources open standalone translated documents, never
+    // navigating or rebooting the currently displayed portfolio guest.
+    const openLegal=async(selector,heading)=>{
+      const footerLink=page.locator('footer '+selector);
+      await footerLink.waitFor();assert.match(await footerLink.getAttribute('href'),/lang=ja/);
+      const [document]=await Promise.all([page.waitForEvent('popup'),footerLink.click()]);
+      await document.waitForFunction(heading=>document.querySelector('h1')?.textContent.includes(heading),heading);
+      assert.equal(await document.locator('#portfolio-terminal').count(),0);
+      assert.equal(await document.locator('html').getAttribute('lang'),'ja');
+      return document;
+    };
+    const legal=await openLegal('a[href*="privacy.html"]','プライバシーと出典');
+    await legal.close();
+    const sources=await openLegal('a[href*="SOURCES.html"]','ブラウザー版 Zsh：ソースと出典');
+    const complete=sources.locator('a[href*="portfolio-zsh-corresponding-source-"][href$=".tar"]');
+    assert.equal(await complete.count(),1);
+    await sources.locator('[data-portfolio-language=de]').click();
+    await sources.waitForFunction(()=>document.querySelector('h1').textContent.includes('Browser-Zsh: Quellcode'));
+    assert.match(sources.url(),/lang=de/);
+    await sources.close();
     await page.locator('[data-portfolio-language=en]').click();
     await page.waitForFunction(()=>document.querySelector('.cube-select[data-face-target=career]').textContent==='Career');
     assert.equal(await page.locator('html').getAttribute('lang'),'en');

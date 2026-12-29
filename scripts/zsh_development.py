@@ -107,7 +107,7 @@ def add_development(fs):
                 count += 1
     if count < 10:
         raise ValueError("Pinned Kagi manual pages missing")
-    for name in ("kagi.1", "kagi-demo.1"):
+    for name in ("kagi.1", "kagi-demo.1", "portfolio.1"):
         fs.file("usr/share/man/man1/" + name, (CONFIG / name).read_bytes())
     fs.file("opt/kagi/bin/kagi-demo", (CONFIG / "kagi-demo.sh").read_bytes(), 0o755)
     fs.symlink("usr/bin/kagi-demo", "/opt/kagi/bin/kagi-demo")
