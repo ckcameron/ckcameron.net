@@ -215,7 +215,7 @@ for row in P["career"]:
     render("career-"+row["id"]+".html",row["company"],"Career",content)
 featured=P["featured_kagi"]
 software=desc("02 / development","Development","My engineering interests range from distributed storage and systems programming to cloud architecture, reliability, infrastructure automation, cybersecurity, AI/ML, and open-source development.")
-software+='<section class="card"><h3>Languages, DSLs and formats I write in</h3>'+tags(P["programming_languages"])+'</section>'+buttons([(P["github"],"My GitHub profile ↗")])
+software+='<section class="card"><h3>Languages, DSLs and formats I write in</h3>'+tags(P["programming_languages"])+'<p>'+e(P["cloud_provider_skills"])+'</p></section>'+buttons([(P["github"],"My GitHub profile ↗")])
 kagi_demo=desc("Development","Kagi demo","Explore the Kagi Object Store visitor demo.")+'<section id="kagi-demo">'+heading(featured["title"])+card("Try a real Kagi demo",featured["summary"],bullets(featured["features"])+
     '<p>'+e(featured["visitor"])+'</p><p>'+e(featured["commands"])+'</p><p class="footnote">'+e(featured["limits"])+'</p>'+
     buttons([("software-kagi.html","Kagi GitHub repository"),(featured["source"],"Source and documentation ↗")]))+"</section>"

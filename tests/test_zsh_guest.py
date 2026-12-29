@@ -129,6 +129,7 @@ class GuestTests(unittest.TestCase):
    for line in rows:
     self.assertLessEqual(len(line),160);self.assertLessEqual(abs(len(line)-len(line.lstrip())-(160-len(line))),1);self.assertIn(' '*8,line.strip())
   self.assertIn('SysML v2',data['directories']['Development']['readme'])
+  self.assertIn('Cloud provider skills: AWS: 5/5,  GCP: 4/5,  Azure: 3.5/5',data['directories']['Development']['readme'])
   for field in ('readme','preview'):
    self.assertNotIn('FEATURED: Kagi Object Store',data['directories']['Development'][field])
    self.assertNotIn('Run kagi-demo up',data['directories']['Development'][field])
@@ -298,6 +299,7 @@ class GuestTests(unittest.TestCase):
    self.assertIn('https://www.ckcameron.net/assets/ck-cameron-public.asc',startup)
    self.assertIn('  CK Cameron | Development | Career | Activism | Personal | Services Offered',startup)
    self.assertEqual(dev,wrap_native(localize_native(data['directories']['Development']['readme'],catalogs[lang])))
+   self.assertIn('Cloud provider skills: AWS: 5/5,  GCP: 4/5,  Azure: 3.5/5',dev)
    self.assertIn('home/ckguest/CK Cameron/Blog/2026-12-27/README.'+lang+'.txt',fs.entries)
   self.assertIn(b'portfolio.language=',fs.entries['init'][3])
  def test_worker_only_csp(self):

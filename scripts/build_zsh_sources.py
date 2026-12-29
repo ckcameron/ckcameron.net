@@ -50,6 +50,8 @@ def inputs(cache):
     for name,info in APPS.items():yield cache/"python-apps"/name,[info["url"]],"sha256",info["sha256"]
     b=PINS["seabios"];yield cache/"seabios"/"seabios-1.16.2.tar.gz",[b["url"]],"sha256",b["sha256"]
 def add(archive,path,filename):
+    # Normalize ownership, timestamps and modes so identical inputs yield
+    # an identical public source TAR, independent of the builder workstation.
     info=archive.gettarinfo(str(path),filename)
     if not info.isfile():raise ValueError("Source must be a regular file")
     info.uid=info.gid=info.mtime=0;info.mode=0o644;info.uname=info.gname=""
@@ -57,6 +59,8 @@ def add(archive,path,filename):
 def main():
     p=argparse.ArgumentParser();p.add_argument("--cache",type=Path,required=True);p.add_argument("--output",type=Path,required=True);args=p.parse_args()
     targets=list(inputs(args.cache))
+    # The repository bundle is part of the guest inputs, not a later clone
+    # from a mutable branch. Retain the same revision and exact checked bytes.
     repositories=verify_repository_archive(args.cache)
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
         futures=[pool.submit(fetch,*target) for target in targets];errors=[]

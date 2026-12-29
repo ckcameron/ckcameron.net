@@ -41,6 +41,7 @@ def title(value):
     return " ".join(value.split())[:220]
 
 class RestrictedRedirect(urlrequest.HTTPRedirectHandler):
+    """Follow redirects only within the already approved public source hosts."""
     def __init__(self, hosts): self.hosts=hosts
     def redirect_request(self,req,fp,code,msg,headers,newurl):
         if not safe_url(newurl,self.hosts): raise ValueError("redirect outside public source")
@@ -59,6 +60,8 @@ def get_json(url,hosts):
     return json.loads(request(url,hosts))
 
 def entry(source,name,date,url,detail=""):
+    # Normalize and validate data at ingestion: the renderers consume plain
+    # text records, never an upstream HTML body or author contact information.
     d=iso(date);u=safe_url(url);t=title(name)
     if not (d and u and t): return None
     return {"source":source,"title":t,"date":d,"url":u,"detail":title(detail)}

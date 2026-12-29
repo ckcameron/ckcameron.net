@@ -13,6 +13,7 @@ MANIFEST=json.loads((CONFIG/"manifest.json").read_text())["files"]
 MANIFEST.update(THEMES)
 MANIFEST.update(APPS)
 def download(cache,name):
+    """Materialize an exact pinned byte stream; cache hits are verified too."""
     info=MANIFEST[name];p=cache/name
     if not p.is_file():
         q=urllib.request.Request(info["url"],headers={"User-Agent":"ckcameron-guest-builder/1"})
@@ -21,6 +22,7 @@ def download(cache,name):
     if hashlib.sha256(p.read_bytes()).hexdigest()!=info["sha256"]:raise ValueError("Hash mismatch "+name)
     return p
 class Ramdisk:
+    """In-memory newc inventory, isolated from host paths and package scripts."""
     def __init__(self):self.entries={}
     def add(self,path,mode,data=b"",uid=0,gid=0,major=0,minor=0):
         p=PurePosixPath(path)

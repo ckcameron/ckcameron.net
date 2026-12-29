@@ -1,4 +1,11 @@
-/* Real Zsh in a disposable offline VM. Browser helpers are allowlisted; Kagi API separately gated. */
+/* Real Zsh in a disposable offline VM.
+ * Trust boundaries:
+ *  - Native serial cells are untrusted text, not host commands or HTML.
+ *  - The client bridge accepts only fixed helper arguments and known routes.
+ *  - A real visitor Kagi lease is a separate, bounded remote session; its
+ *    browser capability never enters the guest filesystem or terminal output.
+ * The simulation model is used only for explicitly labeled local practice.
+ */
 (() => {
   'use strict';
 

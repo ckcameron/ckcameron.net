@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 750" role="img" aria-labelledby="title desc">
+  <title id="title">ckcameron.net — portfolio architecture and trust boundaries</title>
+  <desc id="desc">The visitor browser contains an offline WebAssembly Zsh guest and first-party terminal renderer. CloudFront delivers static content from encrypted west-2 S3 with east-2 replication and failover. An explicit visitor request can reach the separate regional Kagi broker and one bounded Fargate task with seven loopback nodes. Reviewed GitHub Actions delivery uses scoped OIDC and verifies replicas; the operator stages the immutable corresponding-source archive separately.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0a132b"/><stop offset="1" stop-color="#050a12"/></linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#52dbff"/></marker>
+    <marker id="green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#c4ff4c"/></marker>
+    <marker id="purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#e3afff"/></marker>
+    <style>
+      text{font-family:ui-monospace,Consolas,monospace;fill:#e6f2ff}
+      .title{font-size:26px;font-weight:bold;fill:#8eeaff}
+      .heading{font-size:17px;font-weight:bold;fill:#8eeaff}
+      .small{font-size:13px;fill:#b8cde1}
+      .label{font-size:13px;fill:#b7cfe6}
+      .note{font-size:12px;fill:#c4ff4c}
+      .panel{fill:#0e2040;stroke:#3469bf;stroke-width:1.6}
+      .bound{fill:#0b1730;stroke:#6a8dca;stroke-width:1.5;stroke-dasharray:6 4}
+      .node{fill:#102a3f;stroke:#48d6ff;stroke-width:1.3}
+      .edge{fill:none;stroke:#52dbff;stroke-width:2;marker-end:url(#arrow)}
+      .stage{fill:none;stroke:#c4ff4c;stroke-width:2;marker-end:url(#green)}
+      .optional{fill:none;stroke:#e3afff;stroke-width:2;stroke-dasharray:7 5;marker-end:url(#purple)}
+    </style>
+  </defs>
+  <rect width="1100" height="750" rx="14" fill="url(#bg)"/>
+  <text x="32" y="43" class="title">ckcameron.net / execution &amp; delivery</text>
+  <text x="32" y="68" class="small">Actual boundaries · portfolio has no server-side visitor shell</text>
+
+  <rect x="30" y="99" width="348" height="250" rx="10" class="bound"/>
+  <text x="49" y="125" class="heading">VISITOR BROWSER</text>
+  <rect x="49" y="143" width="310" height="70" rx="6" class="node"/>
+  <text x="64" y="166" class="heading">3D cube + native terminal</text>
+  <text x="64" y="188" class="small">first-party DOM · fixed actions</text>
+  <rect x="49" y="237" width="310" height="92" rx="6" class="node"/>
+  <text x="64" y="261" class="heading">Web Worker / v86 WASM</text>
+  <text x="64" y="285" class="small">Alpine Linux + genuine Zsh · 256 MiB</text>
+  <text x="64" y="307" class="note">RAM ONLY · NO NIC · NO HOST SHELL</text>
+  <path d="M204 213 V237" class="edge"/>
+  <text x="215" y="229" class="label">serial</text>
+
+  <rect x="440" y="99" width="270" height="105" rx="8" class="panel"/>
+  <text x="459" y="125" class="heading">CLOUDFRONT GLOBAL</text>
+  <text x="459" y="149" class="small">ACM TLS · WAF · Shield Standard</text>
+  <text x="459" y="171" class="small">OAC · CSP · fixed shortcuts</text>
+  <text x="392" y="145" class="label">HTTPS</text>
+  <path d="M378 163 H440" class="edge"/>
+
+  <rect x="770" y="99" width="300" height="105" rx="8" class="panel"/>
+  <text x="789" y="125" class="heading">S3 PRIMARY / us-west-2</text>
+  <text x="789" y="149" class="small">private · versioned · SSE-S3</text>
+  <text x="789" y="171" class="small">static site, runtime, source TAR</text>
+  <path d="M710 163 H770" class="edge"/>
+  <text x="720" y="145" class="label">OAC</text>
+  <rect x="770" y="255" width="300" height="89" rx="8" class="panel"/>
+  <text x="789" y="281" class="heading">S3 REPLICA / us-east-2</text>
+  <text x="789" y="305" class="small">versioned cross-region copy</text>
+  <text x="789" y="326" class="small">read-only origin failover</text>
+  <path d="M920 204 V255" class="stage"/>
+  <text x="931" y="233" class="note">CRR</text>
+  <path d="M710 184 H740 V300 H770" class="edge"/>
+  <text x="716" y="278" class="label">HA</text>
+
+  <rect x="30" y="389" width="348" height="267" rx="10" class="panel"/>
+  <text x="49" y="416" class="heading">REVIEWED RELEASE PIPELINE</text>
+  <rect x="49" y="434" width="310" height="70" rx="6" class="node"/>
+  <text x="64" y="458" class="heading">GitHub Actions / main</text>
+  <text x="64" y="480" class="small">tests · coverage · CodeQL · OIDC</text>
+  <rect x="49" y="524" width="310" height="66" rx="6" class="node"/>
+  <text x="64" y="547" class="heading">Operator source staging</text>
+  <text x="64" y="569" class="small">exact immutable TAR + SHA-256</text>
+  <text x="49" y="614" class="note">Both buckets verified before invalidation.</text>
+  <text x="49" y="635" class="small">CI cannot deploy infrastructure or media.</text>
+  <path d="M359 469 H407 V219 H825 V204" class="stage"/>
+
+  <rect x="440" y="389" width="630" height="267" rx="10" class="bound"/>
+  <text x="459" y="416" class="heading">OPTIONAL REMOTE KAGI DEMO / us-west-2</text>
+  <path d="M575 204 V389" class="optional"/>
+  <text x="588" y="246" class="label">explicit visitor action</text>
+  <text x="588" y="268" class="label">HTTPS bearer /api/demo/*</text>
+  <rect x="459" y="438" width="189" height="77" rx="6" class="node"/>
+  <text x="474" y="461" class="heading">REST API + WAF</text>
+  <text x="474" y="486" class="small">regional throttles</text>
+  <rect x="672" y="438" width="181" height="77" rx="6" class="node"/>
+  <text x="687" y="461" class="heading">Broker Lambda</text>
+  <text x="687" y="486" class="small">DynamoDB leases</text>
+  <path d="M648 477 H672" class="optional"/>
+  <rect x="877" y="438" width="174" height="77" rx="6" class="node"/>
+  <text x="892" y="461" class="heading">ECS Fargate</text>
+  <text x="892" y="486" class="small">one isolated task</text>
+  <path d="M853 477 H877" class="optional"/>
+  <rect x="877" y="537" width="174" height="98" rx="6" class="node"/>
+  <text x="892" y="562" class="heading">7 Kagi nodes</text>
+  <text x="892" y="585" class="small">loopback only</text>
+  <text x="892" y="608" class="small">42 modeled disks</text>
+  <path d="M964 515 V537" class="optional"/>
+  <text x="459" y="545" class="note">4 concurrent sessions / 24 daily admissions</text>
+  <text x="459" y="568" class="small">30-min maximum · 90-sec idle · 24 commands</text>
+  <text x="459" y="589" class="small">EventBridge + sweeper release stopped slots.</text>
+  <text x="459" y="612" class="small">No visitor state replicates to the S3 backup.</text>
+  <line x1="35" y1="690" x2="1070" y2="690" stroke="#345b88"/>
+  <path d="M48 713 H87" class="edge"/><text x="97" y="718" class="label">static/read path</text>
+  <path d="M289 713 H328" class="stage"/><text x="338" y="718" class="label">reviewed release / replication</text>
+  <path d="M674 713 H713" class="optional"/><text x="723" y="718" class="label">separate visitor demo</text>
+</svg>
