@@ -930,10 +930,6 @@
     }
     const hint=make('p','pt-hint pt-sr-only','The local Zsh guest boots automatically when the CK Cameron face opens. No remote shell or persistent state.');
     hint.id='portfolio-terminal-hint';
-    const sourceNotice=make('a','pt-link pt-zsh-source','Source & licenses ↗');
-    sourceNotice.setAttribute('aria-label','Zsh guest source and licenses');
-    sourceNotice.href=new URL('zsh/SOURCES.html',scriptUrl).href;
-    header.append(sourceNotice);
     let partialRow=null;
     function appendAnsi(row,segments){
       // Guest-controlled text and bounded numeric CSS classes only. No innerHTML.
