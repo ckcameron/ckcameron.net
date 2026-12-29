@@ -23,6 +23,11 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('.company-brand img').getAttribute('alt'),'CK Cameron Media, LLC');
    assert.equal(await page.locator('.company-brand').innerText(),'');
    assert.equal(await page.locator('#motion-toggle').count(),0);
+   // Face status remains an accessible live region but must not consume visual space.
+   const faceStatus=page.locator('#cube-status');
+   assert.equal(await faceStatus.getAttribute('aria-live'),'polite');
+   assert.deepEqual(await faceStatus.evaluate(el=>{const cs=getComputedStyle(el);return {position:cs.position,clip:cs.clipPath,width:el.offsetWidth,height:el.offsetHeight,hidden:el.getAttribute('aria-hidden')}}),{position:'absolute',clip:'inset(50%)',width:1,height:1,hidden:null});
+   assert.match(await faceStatus.textContent(),/Face 01 \/ 06/);
    const logo=await page.locator('.company-brand img').evaluate(img=>({loaded:img.complete&&img.naturalWidth>0,fit:getComputedStyle(img).objectFit,filter:getComputedStyle(img).filter,rect:img.getBoundingClientRect().toJSON(),parent:img.closest('.company-header').getBoundingClientRect().toJSON()}));
    assert.match(logo.filter,/ck-cameron-blue\.svg#gradient/);
    assert.ok(logo.loaded&&logo.fit==='contain'&&logo.rect.left>=logo.parent.left&&logo.rect.right<=logo.parent.right&&logo.rect.top+logo.rect.height*201/724>=logo.parent.top&&logo.rect.top+logo.rect.height*528/724<=logo.parent.bottom,'complete logo fits header');
@@ -94,7 +99,7 @@ const server=http.createServer((req,res)=>{
    for(const mark of await page.locator('img[src$="ck-cameron-media.png"]').all())assert.match(await mark.evaluate(img=>getComputedStyle(img).filter),/ck-cameron-blue\.svg#gradient/);
 
    const portrait=await page.locator('#cube-face-profile .profile-json .portrait').evaluate(img=>({width:img.offsetWidth,height:img.offsetHeight,natural:img.naturalWidth}));
-   assert.equal(portrait.natural,460);assert.equal(portrait.width,portrait.height);assert.ok(portrait.width<=307);if(viewport.width>=760)assert.equal(portrait.width,307);
+   assert.equal(portrait.natural,460);assert.equal(portrait.width,portrait.height);assert.ok(portrait.width<=205);if(viewport.width>=760)assert.equal(portrait.width,205);
    assert.equal(await page.locator('.brand-ascii').getAttribute('aria-hidden'),'true');
    if(out)await page.screenshot({path:path.join(out,'cube-profile-'+viewport.width+'.png')});
    await page.locator('#cube-face-profile').getByRole('link',{name:'Blog →',exact:true}).click();await page.waitForURL('**/blog.html?view=page');assert.match(await page.locator('.cube-detail[data-page="blog.html"]').innerText(),/Four role-focused resumes/);
