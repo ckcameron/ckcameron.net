@@ -27,13 +27,23 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
   page.on('request',r=>{if(!r.url().startsWith(origin+'/')&&!r.url().startsWith('blob:'+origin+'/'))external.push(r.url());});
   await page.goto(current,{waitUntil:'domcontentloaded'});
   const log=page.locator('#portfolio-terminal-log'),input=page.locator('#portfolio-command');
+  const tapVisibleLog=async()=>{
+   await log.evaluate(el=>el.scrollIntoView({block:'start',inline:'nearest'}));
+   const point=await log.evaluate(el=>{
+    const r=el.getBoundingClientRect(),left=Math.max(1,r.left),right=Math.min(innerWidth-1,r.right),top=Math.max(1,r.top),bottom=Math.min(innerHeight-1,r.bottom);
+    const points=[.5,.2,.8].flatMap(fx=>[.5,.2,.8].map(fy=>{const x=left+(right-left)*fx,y=top+(bottom-top)*fy,target=document.elementFromPoint(x,y);return {x,y,hit:el.contains(target),interactive:!!target?.closest('a,button,input,textarea,select')};}));
+    return points.find(p=>p.hit&&!p.interactive)||null;
+   });
+   assert.ok(point,'visible touch terminal hit target');await page.touchscreen.tap(point.x,point.y);
+  };
+
   try{
    await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
    assert.equal(await input.evaluate(e=>e.disabled),false);
    await page.waitForSelector('#portfolio-terminal[data-terminal-font=meslo]',{timeout:60000});
    const fonts=await log.evaluate(el=>({family:getComputedStyle(el).fontFamily,faces:[...document.fonts].filter(f=>f.family.includes('MesloLGS NF')).map(f=>f.status)}));assert.match(fonts.family,/MesloLGS NF/);assert.deepEqual(fonts.faces,['loaded','loaded']);
    assert.equal(await input.evaluate(e=>document.activeElement===e),false,'touch guest does not asynchronously summon keyboard');
-   await log.tap({position:{x:30,y:30}});
+   await tapVisibleLog();
    assert.equal(await input.evaluate(e=>document.activeElement===e),true,'trusted touch focuses actual native capture');
    await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
    await page.keyboard.type('echo WEBKIT_NATIVE_OK',{delay:30});
@@ -64,6 +74,23 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')&&images[0].offsetWidth<=205&&images[0].offsetWidth===images[0].offsetHeight&&images[0].nextElementSibling?.textContent==='CK Cameron'},{},{timeout:60000});
    await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
    assert.equal(await log.locator('a.pt-native-public-link').count(),7);
+   // A shared 48-row guest must retain the same visible viewport even when
+   // the actual native terminal moves among face-specific DOM containers.
+   const dimensions=async label=>{
+    await nativeCommand('stty size','48 160');
+    const d=await log.evaluate(el=>({height:el.clientHeight,rowHeight:parseFloat(getComputedStyle(el.querySelector('.pt-native-row')).lineHeight)}));
+    assert.ok(d.height>=48*d.rowHeight,label+' must expose all 48 native rows');
+   };
+   for(const face of ['home','software','career','community','personal','profile']){
+    await page.locator('.cube-select[data-face-target='+face+']').tap();
+    await page.waitForFunction(f=>document.querySelector('#portfolio-cube').dataset.activeFace===f,face,{timeout:60000});
+    await nativeReady();await tapVisibleLog();await dimensions(face);
+   }
+   const profileMenu=page.getByRole('button',{name:'Show CK Cameron pages'});
+   if(await profileMenu.getAttribute('aria-expanded')!=='true')await profileMenu.tap();
+   await page.locator('#nav-menu-profile').getByRole('link',{name:'Calendar',exact:true}).tap();
+   await page.waitForURL('**/profile.html#profile-calendar');await nativeReady();await tapVisibleLog();await dimensions('calendar');
+
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
    if(process.env.HUD_SCREENSHOTS)await page.screenshot({path:process.env.HUD_SCREENSHOTS+'/webkit-native-mobile.png'});
    console.log('Real WebKit iPhone-emulated native Zsh boot, trusted touch and physical command passed');
