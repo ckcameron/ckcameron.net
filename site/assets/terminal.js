@@ -15,7 +15,7 @@
     'history','clear','date','uptime','echo','hash','base64','hex','rot13','ports','inspect','guess','dice','coin','rps','sudo','kagi'];
   const PAGES = Object.freeze({
     home:'index.html', about:'about.html', experience:'career.html', career:'career.html',
-    skills:'skills.html', education:'education.html', leadership:'leadership.html', achievements:'achievements.html',
+    skills:'career.html#career-skills', education:'career.html#career-education', leadership:'achievements.html', achievements:'achievements.html',
     software:'software.html', kagi:'software-kagi.html', architecture:'https://github.com/ckcameron/ckcameron.net/blob/main/README.md#aws-architecture', arch:'https://github.com/ckcameron/ckcameron.net/blob/main/README.md#aws-architecture',
     deploy:'downloads/portfolio-deployment.zip', commonwealth:'software-commonwealth.html',
     advocacy:'advocacy.html', privacy:'privacy.html', terminal:'terminal.html'

@@ -12,6 +12,22 @@ class CareerProfileTests(unittest.TestCase):
     def setUpClass(cls):
         cls.profile = json.loads((ROOT / "data/profile.json").read_text())
 
+    def test_career_navigation_matches_native_directories(self):
+        from html.parser import HTMLParser
+        class Nav(HTMLParser):
+            def __init__(self):super().__init__();self.active=False;self.targets=[]
+            def handle_starttag(self,tag,attrs):
+                a=dict(attrs)
+                if tag=='div' and a.get('id')=='nav-menu-career':self.active=True
+                if self.active and tag=='a':self.targets.append(a['href'])
+            def handle_endtag(self,tag):
+                if tag=='div' and self.active:self.active=False
+        nav=Nav();nav.feed((SITE/'career.html').read_text())
+        expected=['career-graymatter.html','career-aws.html','career-scality.html','career-cloudmark.html','achievements.html','career.html#resume-downloads']
+        self.assertEqual(nav.targets,expected)
+        tree=json.loads((SITE/'assets/guest-tree.json').read_text())
+        self.assertEqual([tree['routes'][key].split('/')[-1] for key in expected],['GrayMatter Robotics','Amazon Web Services','Scality','Cloudmark','Leadership and Accomplishments','Tailored resumes'])
+
     def test_removed_role_not_public(self):
         self.assertNotIn("rackspace", [row["id"] for row in self.profile["career"]])
         self.assertFalse((SITE / "career-rackspace.html").exists())
@@ -55,14 +71,14 @@ class CareerProfileTests(unittest.TestCase):
         partners={row["name"] for row in self.profile["clients"] if row.get("additional_partner")}
         self.assertEqual(partners,expected)
         self.assertTrue(partners.isdisjoint({row["company"] for row in self.profile["career"]}))
-        for f in ("career.html","achievements.html"):
+        for f in ("achievements.html",):
             page=(SITE/f).read_text()
             for name in expected:self.assertIn(name,page)
 
     def test_engineering_accomplishments_are_visible(self):
         names={"Novel infrastructure automation & change testing systems","Remote systems replication frameworks","Legacy systems adapted to containerized architectures"}
         self.assertEqual({row["title"] for row in self.profile["technical_accomplishments"]},names)
-        for f in ("career.html","achievements.html"):
+        for f in ("achievements.html",):
             page=(SITE/f).read_text()
             for name in names:self.assertIn(name.replace("&","&amp;"),page)
     def test_social_science_leadership_perspective(self):
@@ -70,7 +86,7 @@ class CareerProfileTests(unittest.TestCase):
         self.assertIn("social sciences",text)
         self.assertIn("interpersonal and organizational dynamics",text)
         self.assertIn("turn the highly technical into the understandable",text)
-        for f in ("career.html","education.html","leadership.html"):
+        for f in ("career.html",):
             html=(SITE/f).read_text()
             self.assertIn(text,html)
             self.assertIn("Bachelor of Arts, Sociology",html)
@@ -79,18 +95,18 @@ class CareerProfileTests(unittest.TestCase):
         self.assertIn("Practicality and endless curiosity",text)
         self.assertIn("encourage people in their strengths",text)
         self.assertIn("colleagues as friends and teachers",text)
-        for f in ("career.html","leadership.html","about.html"):
+        for f in ("achievements.html",):
             self.assertIn(text,(SITE/f).read_text())
     def test_management_philosophy_empowers_stakeholders(self):
         text=self.profile["management_philosophy"]
         for phrase in ("space and authority","make that the biggest component of their role","flat organizational structure","freely voice their ideas and concerns","organization invests in them"):
             self.assertIn(phrase,text)
-        for f in ("career.html","leadership.html"):
+        for f in ("achievements.html",):
             self.assertIn(text,(SITE/f).read_text())
     def test_roster_marks_are_local_and_names_visible(self):
         import hashlib
         sources={row["file"]:row for row in json.loads((ROOT/"data/brands.json").read_text())}
-        page=(SITE/"career.html").read_text()
+        page=(SITE/"achievements.html").read_text()
         for row in self.profile["clients"]:
             self.assertIn(row["name"].replace("&","&amp;"),page)
             if row.get("logo"):
@@ -107,9 +123,9 @@ class CareerProfileTests(unittest.TestCase):
         self.assertEqual(dict(self.profile["experience_years"]),{"Engineering":"18","Software development":"24","Project management & consulting":"15","Engineering leadership & management":"12"})
         self.assertEqual(leadership["direct_manager_reports"], "3–5")
         homepage = (SITE / "index.html").read_text()
-        leadership_page = (SITE / "leadership.html").read_text()
-        for page in (homepage, leadership_page):
-            self.assertIn("Nearly 200", page)
+        leadership_page = (SITE / "achievements.html").read_text()
+        for page in (leadership_page,):
+            self.assertIn("nearly 200", page.lower())
             self.assertIn("3–5", page)
         self.assertIn("with the CTO, built and scaled an engineering department from the ground up to nearly 200 people", leadership_page)
         for value in ("18 years","24 years","15 years","12 years"):

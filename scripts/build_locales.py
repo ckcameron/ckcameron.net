@@ -14,6 +14,22 @@ LANGS=('de','ja','es')
 MODELS=json.loads((ROOT/'data/translation-models.json').read_text())['models']
 # These short UI labels are intentionally human-readable, not model guesses.
 LABELS={
+ 'Interests and Hobbies':('Interessen und Hobbys','興味と趣味','Intereses y aficiones'),
+ 'Cats & Photographs':('Katzen und Fotos','猫と写真','Gatos y fotografías'),
+ 'My interests and hobbies.':('Meine Interessen und Hobbys.','私の興味と趣味。','Mis intereses y aficiones.'),
+
+ 'Leadership and Accomplishments':('Führung und Erfolge','リーダーシップと実績','Liderazgo y logros'),
+ 'Organizations I have worked for or with':('Organisationen, für und mit denen ich gearbeitet habe','勤務・協業した組織','Organizaciones para las que he trabajado o con las que he colaborado'),
+ 'Professional strengths':('Berufliche Stärken','専門的な強み','Fortalezas profesionales'),
+ 'Technologies & skills':('Technologien und Fähigkeiten','技術とスキル','Tecnologías y competencias'),
+ 'Education':('Ausbildung','学歴','Educación'),
+ 'Tailored resumes':('Spezialisierte Lebensläufe','職種別の履歴書','Currículos especializados'),
+ 'Professional experience (most recent first):':('Berufserfahrung (neueste zuerst):','職歴（新しい順）：','Experiencia profesional (más reciente primero):'),
+ 'Available directly on the Career page.':('Direkt auf der Karriereseite verfügbar.','キャリアページで直接閲覧できます。','Disponible directamente en la página de trayectoria profesional.'),
+ 'Selected major accomplishments and projects.':('Ausgewählte wichtige Erfolge und Projekte.','主な実績とプロジェクトの抜粋。','Selección de logros y proyectos destacados.'),
+
+ 'Jul 2017 – Oct 2022':('Juli 2017 – Okt. 2022', '2017年7月～2022年10月', 'jul 2017 – oct 2022'),
+ 'Career / Jul 2017 – Oct 2022':('Karriere / Juli 2017 – Okt. 2022', '職歴 / 2017年7月～2022年10月', 'Trayectoria profesional / jul 2017 – oct 2022'),
  'FEATURED: Kagi Object Store':('IM FOKUS: Kagi Object Store', '注目のプロジェクト：Kagi Object Store', 'DESTACADO: Kagi Object Store'),
  'Experimental distributed object storage written in Rust; not production-ready.':('Experimenteller verteilter Objektspeicher in Rust; nicht produktionsreif.', 'Rust で書かれた実験的な分散オブジェクトストレージ。本番運用向けではありません。', 'Almacenamiento de objetos distribuido experimental escrito en Rust; no está listo para producción.'),
  'Deterministic 60-bit planned keyspace across failure domains; Raft commits authoritative metadata.':('Deterministisch geplanter 60-Bit-Schlüsselraum über Ausfalldomänen hinweg; Raft bestätigt maßgebliche Metadaten.', '障害ドメインをまたぐ決定論的な 60 ビットの計画キー空間。Raft が権威あるメタデータをコミットします。', 'Espacio de claves determinista planificado de 60 bits entre dominios de fallo; Raft confirma los metadatos autoritativos.'),
@@ -128,7 +144,6 @@ LABELS={
  'Terminal output':('Terminalausgabe','端末出力','Salida del terminal'),
  'Type':('Eingabe','入力','Escribir'),
  'Typing':('Eingabe aktiv','入力中','Escribiendo'),
- 'Public site:':('Öffentliche Website:','公開サイト:','Sitio público:'),
  'Subdirectories:':('Unterverzeichnisse:','サブディレクトリ:','Subdirectorios:'),
  'usage:':('Aufruf:','使用方法:','uso:'),
 }
