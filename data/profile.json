@@ -361,7 +361,7 @@
       "id": "commonwealth",
       "name": "CommonWealth Collective",
       "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective",
-      "site": "https://commonwealthcollective.website/",
+      "site": "https://commonwealthcollective.org/",
       "status": "Founding / test site",
       "language": "TypeScript",
       "summary": "A community volunteer platform and collective organized around mutual aid, service documentation, transparent governance and skills exchange.",
@@ -474,7 +474,7 @@
     {
       "id": "commonwealth",
       "name": "CommonWealth Collective",
-      "url": "https://commonwealthcollective.website/",
+      "url": "https://commonwealthcollective.org/",
       "logo": "commonwealth.svg",
       "role": "Founder & Executive Director",
       "body": "Building a community-centered volunteer organization that connects people, records volunteer work, promotes skills exchange and mutual aid, and makes organizational governance and finances transparent. I oppose punitive work requirements that make poverty more difficult without addressing its causes."

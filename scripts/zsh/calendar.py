@@ -49,7 +49,7 @@ def public_url(value):
         url = urlsplit(value)
         return (url.scheme == 'https' and bool(url.hostname) and url.port in (None, 443)
                 and not url.username and not url.password
-                and url.hostname.lower().rstrip('.') not in {'commonwealthcollective.website', 'www.commonwealthcollective.website'})
+                and url.hostname.lower().rstrip('.') not in {'commonwealthcollective.org', 'www.commonwealthcollective.org', 'commonwealthcollective.website', 'www.commonwealthcollective.website'})
     except (ValueError, UnicodeError):
         return False
 

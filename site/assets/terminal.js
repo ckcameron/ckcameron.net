@@ -864,17 +864,30 @@
   const MOTD_LINKS=Object.freeze([
     ['LinkedIn: ','https://www.linkedin.com/in/ckcameron',''],
     ['GitHub: ','https://github.com/ckcameron',''],
-    ['CommonWealth Collective: ','https://commonwealthcollective.website/',''],
+    ['CommonWealth Collective: ','https://commonwealthcollective.org/',''],
     ['Substack: ','https://substack.com/@ckcameron',''],
     ['Patreon: ','https://patreon.com/CKCameron',''],
     ['Public key: ','https://www.ckcameron.net/assets/ck-cameron-public.asc',' | Discord: ckcameron'],
     // The real 80-column guest wraps the handle after its first two letters.
-    ['Public key: ','https://www.ckcameron.net/assets/ck-cameron-public.asc',' | Discord: ck'],
-    ['Public profile / original portrait: ','https://www.ckcameron.net/profile.html?view=page','']
+    ['Public key: ','https://www.ckcameron.net/assets/ck-cameron-public.asc',' | Discord: ck']
   ].map(Object.freeze));
   // Exact approved image identifiers, never guest-controlled URLs or HTML.
   const NATIVE_IMAGES=Object.freeze({"visual-development":["native-images/visual-development.svg","Distributed systems"],"visual-career":["native-images/visual-career.svg","Engineering leadership and architecture"],"visual-activism":["native-images/visual-activism.svg","Community and mutual aid"],"interest-goth":["native-images/interest-goth.svg","Goth"],"interest-synth":["native-images/interest-synth.svg","Synthpop"],"interest-punk":["native-images/interest-punk.svg","Punk"],"interest-carnivorous":["native-images/interest-carnivorous.svg","Carnivorous plants"],"interest-cacti":["native-images/interest-cacti.svg","Cacti"],"interest-food":["native-images/interest-food.svg","Growing food"],"interest-leather":["native-images/interest-leather.svg","Leatherworking"],"interest-martial":["native-images/interest-martial.svg","Martial arts"],"interest-motorcycle":["native-images/interest-motorcycle.svg","Motorcycles"],"interest-euc":["native-images/interest-euc.svg","Electric unicycles"],"interest-whiskey":["native-images/interest-whiskey.svg","Good whiskey"],"interest-travel":["native-images/interest-travel.svg","Travel"],"interest-hikes":["native-images/interest-hikes.svg","Trail hikes"],"interest-resist":["native-images/interest-resist.svg","Sticking it to the man"],"cat-ayka-1":["cats/ayka-1.jpg","Ayka"],"cat-cattywampas-1":["cats/cattywampas-1.jpg","The Cattywampas"],"cat-together":["cats/together.jpg","Ayka & The Cattywampas"]});
   function nativeMotdLink(text){return MOTD_LINKS.find(([label,url,suffix])=>text===label+url+suffix)||null;}
+  // Match the entire centered contact row, not a URL-looking substring.
+  // These fixed groups mirror the canonical guest's 160-column formatter;
+  // 8 spaces are a terminal-safe tab-width separation with no hidden OSC.
+  const CONTACT_ROWS=Object.freeze([[0,2],[1,3,4]].map(indices=>{
+    const group=indices.map(i=>MOTD_LINKS[i]);
+    const width=group.map(([label,url,suffix])=>label+url+suffix).join(' '.repeat(8)).length;
+    const parts=group.map(([label,url,suffix],i)=>Object.freeze([' '.repeat(i?8:Math.floor((160-width)/2))+label,url,suffix]));
+    return Object.freeze({text:parts.map(part=>part.join('')).join(''),parts:Object.freeze(parts)});
+  }));
+  function nativeMotdLinks(text){
+    const row=CONTACT_ROWS.find(item=>text===item.text);if(row)return row.parts;
+    const one=nativeMotdLink(text);return one?[one]:null;
+  }
+
   function mount(root, scriptUrl){
     if(!root||root.dataset.terminalMounted==='true')return;
     root.dataset.terminalMounted='true';
@@ -1218,13 +1231,16 @@
         text+=cell.text;
       }
       flush();
-      const link=cursor==null?(nativeMotdLink(row.textContent)||root.nativeLinks?.find(([label,url,suffix])=>row.textContent===label+url+suffix)):null;
-      if(link){const [label,url,suffix]=link;const anchor=make('a','pt-native-public-link',url);const known=new URL(url);
+      const single=cursor==null?root.nativeLinks?.find(([label,url,suffix])=>row.textContent===label+url+suffix):null;
+      const links=cursor==null?(nativeMotdLinks(row.textContent)||(single?[single]:null)):null;
+      if(links){const content=[];for(const [label,url,suffix] of links){const anchor=make('a','pt-native-public-link',url);const known=new URL(url);
         if(known.origin==='https://www.ckcameron.net'&&/^[\/][a-z0-9-]+\.html$/.test(known.pathname)&&!known.search){
           anchor.href=new URL(known.pathname.slice(1)+known.hash,siteBase).href;
         }else{anchor.href=url;anchor.target='_blank';anchor.rel='noopener noreferrer';}
-        row.replaceChildren(document.createTextNode(label),anchor,document.createTextNode(suffix));}
+        content.push(document.createTextNode(label),anchor,document.createTextNode(suffix));}
+        row.replaceChildren(...content);}
     }
+
     function sendText(value){
       if(zshState!=='ready'||prankOpen||!zsh)return false;
       const sent=screen?.bracketedPaste&&Array.from(value).length>1?zsh.paste(value):zsh.text(value);
@@ -1385,7 +1401,7 @@
     document.addEventListener('visibilitychange',()=>{zsh?.pause(document.hidden);maybeAutoStart();});
 
   }
-  const exported={nativeMotdLink,NATIVE_IMAGES,Shell,Simulation,LiveDemo,createNodeView,consoleCapability,consoleResult,CONSOLE_NODES,CONSOLE_VIEWS,validatedStages,verifiedProvenance,buildWalkthrough,STARTUP_IDS,tokenize,resolvePath,kagiRequest,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,keyboardEligible,keyboardFocusDecision,keyboardHint,COMMANDS,PAGES};
+  const exported={nativeMotdLink,nativeMotdLinks,NATIVE_IMAGES,Shell,Simulation,LiveDemo,createNodeView,consoleCapability,consoleResult,CONSOLE_NODES,CONSOLE_VIEWS,validatedStages,verifiedProvenance,buildWalkthrough,STARTUP_IDS,tokenize,resolvePath,kagiRequest,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,keyboardEligible,keyboardFocusDecision,keyboardHint,COMMANDS,PAGES};
   if(typeof module!=='undefined'&&module.exports)module.exports=exported;
   if(typeof document!=='undefined'){
     const scriptUrl=document.currentScript?.src;

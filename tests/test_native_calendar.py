@@ -36,7 +36,7 @@ class CalendarTest(unittest.TestCase):
             with self.assertRaises(ValueError): cal.select(value, jan, today)
 
     def test_public_filter_and_terminal_control_removal(self):
-        snapshot = self.snapshot(events=[EVENT, {**EVENT, 'title':'Collective', 'source':'CommonWealth'}, {**EVENT,'title':'Private', 'source':'Private calendar'}, {**EVENT,'title':'Org','url':'https://commonwealthcollective.website/events'}, {**EVENT,'title':'No timezone','date':'2027-01-01T12:00:00'}, EVENT])
+        snapshot = self.snapshot(events=[EVENT, {**EVENT, 'title':'Collective', 'source':'CommonWealth'}, {**EVENT,'title':'Private', 'source':'Private calendar'}, {**EVENT,'title':'Org','url':'https://commonwealthcollective.org/events'}, {**EVENT,'title':'Legacy Org','url':'https://commonwealthcollective.website/events'}, {**EVENT,'title':'No timezone','date':'2027-01-01T12:00:00'}, EVENT])
         self.assertEqual(len(snapshot['events']), 1)
         self.assertNotIn('url', snapshot['events'][0])
         text = cal.render(dt.date(2026, 12, 31), snapshot)

@@ -12,17 +12,17 @@ refresh=importlib.util.module_from_spec(spec);spec.loader.exec_module(refresh)
 
 EVENT={'title':'Public personal talk','date':'2099-01-01T09:00:00Z','url':'https://example.org/events/talk'}
 FEED='https://example.org/public-events.json'
-COLLECTIVE={'source':'CommonWealth','title':'Collective meeting','date':'2099-01-01T09:00:00+00:00','url':'https://commonwealthcollective.website/calendar','detail':'Organization event'}
+COLLECTIVE={'source':'CommonWealth','title':'Collective meeting','date':'2099-01-01T09:00:00+00:00','url':'https://commonwealthcollective.org/calendar','detail':'Organization event'}
 STALE={'source':'Public calendar',**EVENT,'detail':'Previously public appearance'}
 
 class CalendarTests(unittest.TestCase):
     def test_collective_announcements_only(self):
         data={'announcements':[{'title':'Collective notice','publish_at':EVENT['date']},{'title':'Fake','publish_at':EVENT['date'],'is_test':True}]}
         with patch.object(refresh,'get_json',return_value=data) as fetch:
-            entries,events=refresh.commonwealth({'commonwealth_api':'https://commonwealthcollective.website/api/public'})
+            entries,events=refresh.commonwealth({'commonwealth_api':'https://commonwealthcollective.org/api/public'})
         self.assertEqual([x['title'] for x in entries],['Collective notice'])
         self.assertEqual(events,[])
-        fetch.assert_called_once_with('https://commonwealthcollective.website/api/public/announcements',{'commonwealthcollective.website','www.commonwealthcollective.website'})
+        fetch.assert_called_once_with('https://commonwealthcollective.org/api/public/announcements',{'commonwealthcollective.org','www.commonwealthcollective.org'})
 
     def test_unverified_feed_never_fetched(self):
         with patch.object(refresh,'get_json') as fetch:
@@ -38,7 +38,7 @@ class CalendarTests(unittest.TestCase):
         self.assertEqual({x['source'] for x in events},{'Public calendar'})
 
     def test_reject_nonpublic_url_and_collective_feed(self):
-        for url in ('http://example.org/events','https://user:password@example.org/events','https://example.org/events?token=secret','https://example.org/events#secret','https://commonwealthcollective.website/api/public/events'):
+        for url in ('http://example.org/events','https://user:password@example.org/events','https://example.org/events?token=secret','https://example.org/events#secret','https://commonwealthcollective.org/api/public/events','https://commonwealthcollective.website/api/public/events'):
             with self.subTest(url=url),patch.object(refresh,'get_json') as fetch:
                 with self.assertRaises(ValueError):
                     refresh.calendar({'public_calendar_json':url,'public_calendar_verified_public':True})

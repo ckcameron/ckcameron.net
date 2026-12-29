@@ -49,7 +49,7 @@ def tree():
         if not isinstance(value,str):return None
         u=urlsplit(value)
         profile=json.loads((ROOT/'data/profile.json').read_text())
-        if value in {profile.get('github'),profile.get('linkedin'),profile.get('substack'),profile.get('patreon'),'https://commonwealthcollective.website/'}:return value
+        if value in {profile.get('github'),profile.get('linkedin'),profile.get('substack'),profile.get('patreon'),'https://commonwealthcollective.org/'}:return value
         if u.scheme=='https' and u.netloc=='www.ckcameron.net' and u.path.endswith('.html') and '/' not in u.path.lstrip('/'):return u.path.lstrip('/')+('#'+u.fragment if u.fragment else '')
         return None
     for name,mode in sorted(actual.items()):

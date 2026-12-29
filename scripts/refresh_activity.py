@@ -101,7 +101,7 @@ def github(c):
     return items,[]
 
 def commonwealth(c):
-    base=c["commonwealth_api"].rstrip("/");hosts={"commonwealthcollective.website","www.commonwealthcollective.website"};root="https://commonwealthcollective.website"
+    base=c["commonwealth_api"].rstrip("/");hosts={"commonwealthcollective.org","www.commonwealthcollective.org"};root="https://commonwealthcollective.org"
     a=get_json(base+"/announcements",hosts)
     entries=[]
     for row in a.get("announcements",[]):
@@ -141,7 +141,7 @@ def calendar(c):
     if url and c.get("public_calendar_verified_public") is True:
         parsed=urlparse.urlsplit(url)
         hostname=parsed.hostname
-        if not safe_url(url,{hostname}) or parsed.query or parsed.fragment or hostname in {"commonwealthcollective.website","www.commonwealthcollective.website"}:
+        if not safe_url(url,{hostname}) or parsed.query or parsed.fragment or hostname in {"commonwealthcollective.org","www.commonwealthcollective.org","commonwealthcollective.website","www.commonwealthcollective.website"}:
             raise ValueError("Expected an explicitly verified public personal calendar URL")
         rows.extend(get_json(url,{hostname}).get("events",[]))
     return [],[x for r in rows if isinstance(r,dict) and (x:=entry("Public calendar",r.get("title"),r.get("date"),r.get("url"),"Public appearance"))]

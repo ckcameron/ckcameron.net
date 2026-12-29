@@ -40,6 +40,22 @@ class ResumeTests(unittest.TestCase):
                 self.assertNotIn('Jul 2017 – Nov 2020',text)
                 self.assertNotIn('Rackspace',text)
                 self.assertTrue(any((link.get('uri') or '').rstrip('/') in {'https://www.ckcameron.net','https://ckcameron.net'} for page in pdf for link in page.get_links()))
+    def test_every_resume_has_full_clickable_contact_header(self):
+        rows=json.loads((ROOT/'data/resumes.json').read_text())
+        for row in rows:
+            with self.subTest(path=row['path']), fitz.open(ROOT/'site'/row['path']) as pdf:
+                text=pdf[0].get_text()
+                for token in ('Los Angeles, CA','+1 (213) 875-1186','chase@ckcameron.net','www.ckcameron.net','github.com/ckcameron','linkedin.com/in/ckcameron','CommonWealth Collective'):
+                    self.assertIn(token,text)
+                keys={link.get('uri') for link in pdf[0].get_links() if link['from'].y0<200}
+                self.assertTrue({'mailto:chase@ckcameron.net','https://www.ckcameron.net/','https://github.com/ckcameron','https://www.linkedin.com/in/ckcameron','https://commonwealthcollective.org/','tel:+12138751186'} <= keys)
+                collective=[link.get('uri') for page in pdf for link in page.get_links() if 'commonwealthcollective' in (link.get('uri') or '')]
+                self.assertEqual(collective,['https://commonwealthcollective.org/','https://commonwealthcollective.org/'])
+                for metric in ('24 years software development','18 years engineering','15 years project management & consulting','12 years engineering leadership & management'):
+                    self.assertIn(metric,text)
+                if 'Engineering_Leadership' in row['path']:
+                    for phrase in ('space and authority','coach and mentor','flat structures','open stakeholder voice','investment in people','evidence-based accountability','complex institutional dynamics'):
+                        self.assertIn(phrase,' '.join(text.split()))
     def test_live_verifies_bytes_and_mime(self):
         def response(url,timeout):
             return Response(url,(ROOT/'site'/url.split('www.ckcameron.net/',1)[1]).read_bytes())
