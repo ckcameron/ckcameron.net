@@ -23,8 +23,8 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  await visit('career');
  await loading.waitFor({state:'hidden'});console.log('Early boot career resolved');
  const command=async(line,result)=>{await ready();await input.fill(line);await beforeCaret(line);await input.press('Enter');await log.locator('.pt-native-row').filter({hasText:new RegExp('^'+result+'$')}).last().waitFor({timeout:60000});await ready();};
- await command('stty size','40 160');await command('date +%z','\\+0545');
- assert.ok(await log.evaluate(el=>el.clientHeight>=40*parseFloat(getComputedStyle(el.querySelector('.pt-native-row')).lineHeight)),'40 visible terminal rows');
+ await command('stty size','36 160');await command('date +%z','\\+0545');
+ assert.ok(await log.evaluate(el=>el.clientHeight>=36*parseFloat(getComputedStyle(el.querySelector('.pt-native-row')).lineHeight)),'36 visible terminal rows');
  // Empty editing keys must never poison directory navigation.
  await input.focus();await page.keyboard.press('ArrowLeft');await page.keyboard.press('ArrowRight');await visit('personal');
  await input.focus();await page.keyboard.press('Control+l');await visit('software');
@@ -46,7 +46,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  await page.locator('#nav-menu-profile').getByRole('link',{name:'Calendar',exact:true}).click();
  await page.waitForURL('**/profile.html#profile-calendar',{timeout:180000});await log.getByText(/CK Cameron \/ Calendar/).first().waitFor();await ready();
  assert.match(await log.innerText(),/Pacific Time \(America\/Los_Angeles\)/);assert.equal(await log.locator('.pt-native-row').filter({hasText:/^usage:$/}).last().evaluate(row=>row.previousElementSibling?.classList.contains('pt-native-row')&&row.previousElementSibling.textContent.trim()===''&&row.nextElementSibling?.textContent.startsWith('calendar YYYY-MM')),true,'usage is preceded by a real empty native row');
- const dimensions=async label=>{await command('stty size','40 160');const d=await log.evaluate(el=>({height:el.clientHeight,rowHeight:parseFloat(getComputedStyle(el.querySelector('.pt-native-row')).lineHeight)}));assert.ok(d.height>=40*d.rowHeight&&d.height<43*d.rowHeight,label+' must expose the compact 40-row terminal viewport: '+JSON.stringify(d));};
+ const dimensions=async label=>{await command('stty size','36 160');const d=await log.evaluate(el=>({height:el.clientHeight,rowHeight:parseFloat(getComputedStyle(el.querySelector('.pt-native-row')).lineHeight)}));assert.ok(d.height>=36*d.rowHeight&&d.height<39*d.rowHeight,label+' must expose the compact 36-row terminal viewport: '+JSON.stringify(d));};
  await dimensions('calendar');
  for(const key of ['home','software','career','community','personal','profile']){await visit(key);await dimensions(key);}
  // Real locale switch shares the same draft-safe native directory queue.

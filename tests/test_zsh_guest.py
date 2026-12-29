@@ -52,7 +52,7 @@ class GuestTests(unittest.TestCase):
   for required in ("vcs_info","Backends/VCS_INFO_detect_git","Backends/VCS_INFO_get_data_git"):
    self.assertGreater(len(entries["usr/share/zsh/5.9/functions/VCS_Info/"+required]),0,required)
   rc=entries["home/ckguest/.zshrc"]
-  self.assertIn(b"stty -echo cols 160 rows 40",rc)
+  self.assertIn(b"stty -echo cols 160 rows 36",rc)
   for v in (b"COMPLETION_WAITING_DOTS=true",b"HIST_STAMPS='dd/mm/yyyy'",b"extended_history",b"ZSH_THEME=powerlevel10k/powerlevel10k"):
    self.assertIn(v,rc)
   p10k=entries["home/ckguest/.p10k.zsh"]
@@ -97,7 +97,8 @@ class GuestTests(unittest.TestCase):
   data=json.loads((ROOT/'scripts/zsh/site-content.json').read_text())
   roots={k for k in data['directories'] if '/' not in k}
   self.assertEqual(roots,{'CK Cameron','Development','Career','Activism','Personal','Services Offered'})
-  for path in ('CK Cameron/Calendar','CK Cameron/Recent Activity','CK Cameron/Blog','CK Cameron/LinkedIn','CK Cameron/GitHub','CK Cameron/CommonWealth Collective','CK Cameron/Substack','CK Cameron/Patreon','Development/Repositories/Project guides/Kagi Object Store','Career/Professional experience/GrayMatter Robotics','Activism/CommonWealth Collective','CK Cameron/Terminal commands','Personal/Interests','CK Cameron/OpenPGP contact key','Services Offered/Enterprise cloud and systems architecture'):
+  self.assertEqual({k.split('/')[-1] for k in data['directories'] if k.startswith('CK Cameron/') and k.count('/')==1},{'Calendar','Recent Activity','Blog'})
+  for path in ('CK Cameron/Calendar','CK Cameron/Recent Activity','CK Cameron/Blog','Development/Kagi demo','Development/Repositories/Project guides/Kagi Object Store','Career/Professional experience/GrayMatter Robotics','Activism/CommonWealth Collective','Personal/Interests','Services Offered/Enterprise cloud and systems architecture'):
    self.assertIn('home/ckguest/'+path+'/README.txt',fs.entries)
    self.assertIn('home/ckguest/'+path+'/.portfolio-preview.txt',fs.entries)
    self.assertIn('home/ckguest/'+path+'/HELP.txt',fs.entries)
@@ -218,6 +219,10 @@ class GuestTests(unittest.TestCase):
   self.assertIn('CK Cameron/Blog/2026-12-27/Four role-focused resumes',dirs)
   self.assertIn('Navigation: /home/ckguest',data['startup'])
   self.assertIn('CK Cameron subdirectories:',data['startup'])
+  self.assertIn('man portfolio',data['startup'])
+  for phrase in ('CK Cameron Connect','Working with repositories','Guest source and licenses','Terminal commands','Privacy and attribution'):
+   self.assertNotIn(phrase,data['startup'])
+   self.assertFalse(any(phrase in path for path in dirs))
   dev=dirs['Development']['readme']
   for phrase in ('AI/ML','cybersecurity','Blood','Brainfuck','Ada/SPARK','CloudFormation','PineScript','Subdirectories:'):
    self.assertIn(phrase,dev)

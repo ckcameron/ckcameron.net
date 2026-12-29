@@ -88,18 +88,15 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
                 ensure(path,origin)['lines'].append(('• ' if kind=='li' else '')+value)
     for key,_,label,_ in faces:
         add([label],overview[key],TAB_PAGES[key])
-    for title,lines in {
-        'Terminal commands':['Real offline Zsh inside a disposable Linux browser VM. Type help for built-in tools.','Use cd, ls, cat README.txt, pwd, grep, git status and other native commands. Tab completes directory and filename paths.','Use help, cats, open projects, architecture, or kagi help for supported portfolio tools.'],
-        'Working with repositories':['Public revision-pinned worktrees are under ~/repos, with matching direct home shortcuts.','Use git status, git --no-pager log -1, or git ls-files --sparse. Guest networking is disabled.'],
-        'Guest source and licenses':['Complete corresponding source and original licenses: '+PUBLIC_ORIGIN+'assets/zsh/SOURCES.html'],
-        'Kagi demo':['The native guest is offline. Kagi live actions require explicit approval and use the separately gated visitor service. Kagi sim is explicitly simulated. Use kagi help.']
-    }.items():ensure(['CK Cameron',title],PUBLIC_ORIGIN+'terminal.html')['lines']=lines
     for label,page in EXTRA_TABS.items():add([label],pages[page][2],page)
     add(['Activism','CommonWealth Collective'],pages['commonwealth.html'][2],'commonwealth.html')
-    add(['CK Cameron','Privacy and attribution'],pages['privacy.html'][2],'privacy.html')
-    for label,url in social_links:
-        if url:ensure(['CK Cameron',label],url)['lines']=[f'Public profile: {label}',url,'Open this verified public link in your browser. The native guest intentionally has no network access.']
-        else:ensure(['CK Cameron',label],PUBLIC_ORIGIN+'profile.html')['lines']=[f'{label}: public URL not supplied.']
+    # CK Cameron's real children match its three visible dropdowns. Identity,
+    # contact links and public key remain in the MOTD, while legal notices
+    # and corresponding source are website footer resources.
+    profile_children={'Calendar','Recent Activity','Blog'}
+    for key in list(dirs):
+        if key.startswith('CK Cameron/') and key.split('/',2)[1] not in profile_children:
+            del dirs[key]
     recent='CK Cameron/Recent Activity'
     for key in list(dirs):
         if key.startswith(recent+'/'):del dirs[key]
@@ -165,6 +162,20 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
         ]
         for section,anchor in [('Diagrams','development-diagrams'),('Templates','infrastructure-templates')]:
             dirs['Development/'+section]['source']=PUBLIC_ORIGIN+'software.html#'+anchor
+        # One discoverable Kagi demo directory instead of a redundant nested
+        # heading generated from the accessible page.
+        for key in list(dirs):
+            if key.startswith('Development/Featured software Kagi Object Store'):
+                del dirs[key]
+        demo=ensure(['Development','Kagi demo'],PUBLIC_ORIGIN+'software.html#kagi-demo')
+        demo['lines']=[
+            'Explore the Kagi Object Store visitor demo.',
+            'Run kagi-demo up (or kagi demo) to request a separately hosted temporary demonstration cluster. Browser confirmation and service availability are required.',
+            'Use kagi-demo status to check the admitted cluster and kagi-demo down to request teardown.',
+            'Read man kagi, man kagi-demo and man kagi-config for the native manuals. The offline guest contains source and documentation, not a cluster daemon.',
+            'Use kagi sim start for the explicitly labelled simulation.',
+            'Kagi project and architecture: '+PUBLIC_ORIGIN+'software-kagi.html'
+        ]
         root=ensure(['Development'],PUBLIC_ORIGIN+'software.html')
         root['lines']=[
             'My engineering interests include distributed storage, systems programming, cloud architecture, reliability, automation, AI/ML, cybersecurity, and open-source development.',
@@ -236,7 +247,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
         'Blog':'Published announcements and writing, organized by date.',
         'Calendar':'Personal public calendar in Pacific Time.',
         'Recent Activity':'Dated public updates from GitHub, LinkedIn and CommonWealth Collective.',
-        'Featured software Kagi Object Store':'Kagi demonstration, native manual and project information.',
+        'Kagi demo':'Kagi demonstration, native manual and project information.',
         'Languages DSLs and formats I write in':'Programming languages, DSLs and formats used in CK’s work.',
         'Professional experience':'Employer history and selected responsibilities in reverse chronological order.',
         'Professional strengths':'Leadership, systems engineering and cross-functional strengths.',
@@ -297,10 +308,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
                           '',
                           'CK Cameron subdirectories:',
                           '  Blog — posts by date; Calendar — Pacific calendar; Recent Activity — public updates.',
-                          '  GitHub, LinkedIn, Patreon, Substack, CommonWealth Collective — verified public links.',
-                          '  CK Cameron Connect, OpenPGP contact key — contact and public key.',
-                          '  Terminal commands, Working with repositories, Kagi demo — native tools and guides.',
-                          '  Guest source and licenses, Privacy and attribution, Navigation — site information.'])
+                          'Type help or man portfolio for native commands and navigation.'])
     startup='\n'.join(startup_lines)+'\n'
     if len(startup)>18000:raise ValueError('Profile startup exceeds bounded output')
     output.write_text(json.dumps({'version':1,'public_activity_checked_at':checked_at,'startup':startup,'directories':result,'development_projects':list(projects)},ensure_ascii=False,indent=2)+'\n')
