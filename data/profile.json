@@ -1376,5 +1376,19 @@
   "public_phone_uri": "tel:+12138751186",
   "public_identity_roles": "Sr. Staff Engineer @ Graymatter Robotics | Owner @ CK Cameron Media, LLC | Founder & Executive Director @ CommonWealth Collective LA | Enterprise Systems Architect | Engineering Leader",
   "discord_handle": "ckcameron",
-  "social_profile_source": "https://api.github.com/users/ckcameron/social_accounts"
+  "social_profile_source": "https://api.github.com/users/ckcameron/social_accounts",
+  "featured_kagi": {
+    "title": "FEATURED: Kagi Object Store",
+    "summary": "Experimental distributed object storage written in Rust; not production-ready.",
+    "features": [
+      "Deterministic 60-bit planned keyspace across failure domains; Raft commits authoritative metadata.",
+      "Replication or erasure coding protects fragments; object, namespace and virtual block interfaces share the underlying store.",
+      "S3-compatible interfaces, a Monte Carlo placement and durability planner, CPU/CUDA acceleration paths, lifecycle and immutability controls, and an embedded operations console.",
+      "The repository documents implementation status, design constraints, authenticated demo I/O, recovery tests and measured lab workloads."
+    ],
+    "visitor": "Run kagi-demo up (or kagi demo) to request a separately hosted real temporary cluster. Browser confirmation and service availability are required.",
+    "commands": "Use kagi-demo status, kagi-demo down, and man kagi-demo. The native visitor guest remains offline; kagi sim start is an explicitly labelled simulation.",
+    "limits": "Visitor limits: 4 simultaneous sessions, 24 admissions per UTC day; 30-minute absolute lease, 90-second inactivity lease, 24 commands per session. Never submit sensitive data.",
+    "source": "https://github.com/ckcameron/kagi-object-store"
+  }
 }

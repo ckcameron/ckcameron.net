@@ -43,7 +43,7 @@ const server=http.createServer((req,res)=>{
    await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();
    assert.equal(await page.locator('#cube-face-profile #portfolio-terminal').count(),1);
    assert.equal(await page.locator('#development-activity').count(),0);
-   assert.equal(await page.locator('#nav-menu-software a[href="software-repositories.html"]').count(),1);
+   assert.equal(await page.locator('#nav-menu-software a[href="software-repositories.html"]').count(),0);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),viewport.width,'horizontal overflow');
    if(viewport.width===1440)await page.waitForTimeout(750);
    const faceMatrix=()=>page.locator('#cube-face-profile').evaluate(e=>getComputedStyle(e).transform);
@@ -56,7 +56,7 @@ const server=http.createServer((req,res)=>{
    const devItem=page.locator('.cube-nav-item').filter({has:page.locator('.cube-select[data-face-target=software]')});
    if(viewport.width>=760){await devItem.hover();await devItem.locator('.cube-dropdown').waitFor();}
    else{await devItem.getByRole('button',{name:'Show Development pages'}).click();await devItem.locator('.cube-dropdown').waitFor();}
-   assert.ok(await devItem.locator('.cube-dropdown a[href="software.html#kagi-demo"]').count());assert.ok(await devItem.locator('.cube-dropdown a[href="software-repositories.html"]').count());assert.equal(await devItem.locator('.cube-dropdown a[href="software-kagi.html"]').count(),0);
+   assert.ok(await devItem.locator('.cube-dropdown a[href="software.html#kagi-demo"]').count());assert.equal(await devItem.locator('.cube-dropdown a[href="software-repositories.html"]').count(),0);assert.equal(await devItem.locator('.cube-dropdown a[href="software-kagi.html"]').count(),1);assert.equal(await devItem.locator('.cube-dropdown a').count(),7);
    if(out)await page.screenshot({path:path.join(out,'dropdown-'+viewport.width+'.png')});
    await devItem.getByRole('button',{name:'Show Development pages'}).focus();await page.keyboard.press('Escape');
    await devItem.locator('.cube-dropdown').waitFor({state:'hidden'});
@@ -64,7 +64,7 @@ const server=http.createServer((req,res)=>{
    const map=page.locator('#site-map-drawer'),toggle=page.getByRole('button',{name:'Site map / guest files'});
    await toggle.click();await map.waitFor();await map.getByText('Development/',{exact:true}).waitFor();
    const development=map.locator('details.map-directory').filter({has:page.getByText('Development/',{exact:true})}).first();
-   await development.locator('summary').first().click();await development.getByText('Repositories/',{exact:true}).waitFor();
+   await development.locator('summary').first().click();await development.getByText('Kagi Object Store/',{exact:true}).waitFor();assert.equal(await development.getByText('Repositories/',{exact:true}).count(),0);assert.equal(await development.getByText('Diagrams/',{exact:true}).count(),0);assert.equal(await development.getByText('Templates/',{exact:true}).count(),0);
    await development.getByRole('button',{name:'Copy cd command for /home/ckguest/Development',exact:true}).click();
    await page.locator('#site-map-feedback').waitFor();assert.match(await page.locator('#site-map-feedback').innerText(),/cd -- '\/home\/ckguest\/Development'/);
    const repoRoot=map.locator('details.map-directory').filter({has:page.getByText('repos/',{exact:true})}).first();await repoRoot.locator('summary').first().click();
@@ -118,7 +118,7 @@ const server=http.createServer((req,res)=>{
    await select('personal');const personal=await page.locator('#cube-face-personal').innerText();assert.match(personal,/Meet the household/);assert.doesNotMatch(personal,/Values and worldview|More than the job title|Connect and explore|OpenPGP|Indie hipster shit/);assert.doesNotMatch(await page.locator('#cube-face-community').textContent(),/Anti-fascist organizing/);
    await page.getByRole('navigation',{name:'Choose a cube face'}).getByRole('link',{name:'Services Offered'}).click();
    await page.waitForURL('**/services.html?view=page');await page.waitForFunction(()=>document.querySelector('.cube-select[data-face-target="home"]').getAttribute('aria-current')==='true');assert.match(await page.locator('#cube-face-home').innerText(),/Engineering leadership consulting/);assert.match(await page.locator('#cube-face-home').innerText(),/Enterprise cloud and systems architecture/);
-   await select('software');assert.match(await page.locator('#cube-face-software').innerText(),/Templates/);assert.match(await page.locator('#cube-face-software').innerText(),/Diagrams/);const guide=page.locator('#cube-face-software p').filter({hasText:'kagi-demo up'});await guide.waitFor({state:'visible'});assert.match(await guide.textContent(),/kagi-demo up/);assert.match(await page.locator('#cube-face-software').innerText(),/Languages, DSLs and formats I write in/);
+   await select('software');assert.match(await page.locator('#cube-face-software').innerText(),/60-bit planned keyspace/);assert.match(await page.locator('#cube-face-software').innerText(),/4 simultaneous sessions/);const guide=page.locator('#cube-face-software p').filter({hasText:'kagi-demo up'});await guide.waitFor({state:'visible'});assert.match(await guide.textContent(),/kagi-demo up/);assert.match(await page.locator('#cube-face-software').innerText(),/Languages, DSLs and formats I write in/);
    await select('career');
    const resumes=page.locator('#resume-downloads a[download][type="application/pdf"]');
    assert.equal(await resumes.count(),4);

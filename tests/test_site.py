@@ -88,7 +88,9 @@ class TestSite(unittest.TestCase):
   self.assertIn('3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB',(SITE/'profile.html').read_text())
   self.assertTrue((SITE/profile['gpg']['url']).read_text().startswith('-----BEGIN PGP PUBLIC KEY BLOCK-----'))
   html=(SITE/'architecture.html').read_text()
-  self.assertEqual(html.count('<svg role="img"'),3)
+  self.assertEqual(html.count('<svg role="img"'),0)
+  self.assertNotIn('id="portfolio-terminal"',html)
+  self.assertIn('github.com/ckcameron/ckcameron.net/blob/main/README.md#aws-architecture',html)
   self.assertIn('downloads/portfolio-deployment.zip',html)
   self.assertTrue((SITE/'downloads/portfolio-deployment.zip').is_file())
   for page in ('index.html','terminal.html'):
@@ -96,7 +98,7 @@ class TestSite(unittest.TestCase):
  def test_curated_repository_and_activism_content(self):
   p=json.loads((ROOT/'data/profile.json').read_text());pages={k:html.unescape((SITE/k).read_text()) for k in ('software.html','software-repositories.html','software-linuxulator.html','advocacy.html','career.html','profile.html')}
   self.assertNotIn('FreeBSD Linuxulator',pages['software-repositories.html']);self.assertNotIn('github.com/ckcameron/freebsd-src',pages['software-repositories.html']);self.assertNotIn('Latest GitHub activity',pages['software.html'])
-  self.assertIn('Development / Repositories',pages['software-repositories.html']);self.assertIn('Development / Repositories',pages['software-linuxulator.html']);self.assertIn('Recent Activity',pages['profile.html'])
+  self.assertNotIn('id="portfolio-terminal"',pages['software-repositories.html']);self.assertNotIn('id="portfolio-terminal"',pages['software-linuxulator.html']);self.assertIn('Recent Activity',pages['profile.html'])
   for title in ('Court-appointed family mediator','Youth leader','Coordinator and Founder','wrote its constitution','Senior Volunteer and Community Educator','Pride Northwest','Q Center','Cascade AIDS Project','Board member'):
    self.assertIn(title,pages['advocacy.html'])
   career=pages['career.html'];menu=career.split('id="nav-menu-career"',1)[1].split('</div>',1)[0]

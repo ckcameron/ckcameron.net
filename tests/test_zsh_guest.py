@@ -98,7 +98,7 @@ class GuestTests(unittest.TestCase):
   roots={k for k in data['directories'] if '/' not in k}
   self.assertEqual(roots,{'CK Cameron','Development','Career','Activism','Personal','Services Offered'})
   self.assertEqual({k.split('/')[-1] for k in data['directories'] if k.startswith('CK Cameron/') and k.count('/')==1},{'Calendar','Recent Activity','Blog'})
-  for path in ('CK Cameron/Calendar','CK Cameron/Recent Activity','CK Cameron/Blog','Development/Kagi demo','Development/Repositories/Project guides/Kagi Object Store','Career/Professional experience/GrayMatter Robotics','Activism/CommonWealth Collective','Personal/Interests','Services Offered/Enterprise cloud and systems architecture'):
+  for path in ('CK Cameron/Calendar','CK Cameron/Recent Activity','CK Cameron/Blog','Development/Kagi demo','Development/Kagi Object Store','Career/Professional experience/GrayMatter Robotics','Activism/CommonWealth Collective','Personal/Interests','Services Offered/Enterprise cloud and systems architecture'):
    self.assertIn('home/ckguest/'+path+'/README.txt',fs.entries)
    self.assertIn('home/ckguest/'+path+'/.portfolio-preview.txt',fs.entries)
    self.assertIn('home/ckguest/'+path+'/HELP.txt',fs.entries)
@@ -142,7 +142,7 @@ class GuestTests(unittest.TestCase):
   self.assertNotIn('home/guest',fs.entries)
   self.assertEqual(fs.entries['opt/portfolio/calendar.zsh'][3],(ROOT/'scripts/zsh/calendar.zsh').read_bytes())
   self.assertEqual(fs.entries['opt/portfolio/public-calendar.tsv'][3].splitlines()[0], b'unconfigured')
-  self.assertEqual(fs.entries['opt/kagi/source'][3],b'/home/ckguest/repos/kagi-object-store');self.assertEqual(fs.entries['opt/kagi/diagrams'][3],b'/home/ckguest/Development/Diagrams/Kagi Object Store')
+  self.assertEqual(fs.entries['opt/kagi/source'][3],b'/home/ckguest/repos/kagi-object-store');self.assertNotIn('opt/kagi/diagrams',fs.entries);self.assertNotIn('opt/kagi/templates',fs.entries)
  def test_exact_guest_file_tree(self):
   import sys
   sys.path.insert(0,str(ROOT/'scripts'))
@@ -165,7 +165,10 @@ class GuestTests(unittest.TestCase):
   self.assertNotIn('/home/ckguest/.cats',nodes)
   self.assertTrue(any(x['name']=='kagi-demo' and x['kind']=='program' for x in nodes['/usr/bin']))
   self.assertTrue(any(x['name']=='man' and x['kind']=='program' for x in nodes['/usr/bin']))
-  self.assertTrue(any(x['name']=='kagi-object-store' and x['kind']=='symlink' for x in nodes['/home/ckguest/Development/Repositories']))
+  self.assertEqual({x['name'] for x in nodes['/home/ckguest/Development'] if x['kind']=='directory'},{'Kagi demo','Kagi Object Store','XNUBSD','Python Blocklists','Spamalot','CommonWealth Collective','ckcameron.net'})
+  self.assertEqual(actual['routes']['software-kagi.html'],'/home/ckguest/Development/Kagi Object Store')
+  self.assertNotIn('architecture.html',actual['routes'])
+  self.assertNotIn('software-repositories.html',actual['routes'])
  def test_regenerate_exact_native_public_directory_content(self):
   # Exercise the actual generation pipeline within coverage and require every
   # derived byte to remain identical to the released snapshot.
@@ -211,10 +214,16 @@ class GuestTests(unittest.TestCase):
   self.assertNotIn('CK Cameron/Recent Activity/Recent public activity',dirs)
   self.assertIn('Recent public activity from GitHub',dirs['CK Cameron/Recent Activity']['readme'])
   self.assertIn('Most recent posts:',dirs['CK Cameron/Blog']['readme'])
-  leaf='Development/Diagrams/System architecture/05 Reproduce the environment'
-  self.assertFalse(any(key.startswith(leaf+'/') for key in dirs))
-  self.assertIn('https://www.ckcameron.net/downloads/portfolio-deployment.zip',dirs[leaf]['readme'])
-  self.assertIn('https://github.com/ckcameron/ckcameron.net',dirs[leaf]['readme'])
+  profile=json.loads((ROOT/'data/profile.json').read_text())
+  from guest_site_content import dirname
+  for project in profile['projects']:
+   leaf='Development/'+dirname(project['name'])
+   self.assertFalse(any(key.startswith(leaf+'/') for key in dirs))
+   self.assertIn(project['url'],dirs[leaf]['readme'])
+  self.assertFalse(any(k.startswith(('Development/Repositories','Development/Templates','Development/Diagrams')) for k in dirs))
+  self.assertFalse(any(item['id'].startswith(('flow-','system-','kagi-')) for item in records))
+  for phrase in ('60-bit','Raft','erasure coding','Monte Carlo','4 simultaneous sessions','24 admissions','30-minute','90-second','24 commands'):
+   self.assertIn(phrase,dirs['Development/Kagi demo']['readme'])
   self.assertIn('CK Cameron/Blog/2026-12-27/A portfolio you can inspect',dirs)
   self.assertIn('CK Cameron/Blog/2026-12-27/Four role-focused resumes',dirs)
   self.assertIn('Navigation: /home/ckguest',data['startup'])

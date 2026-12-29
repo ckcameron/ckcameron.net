@@ -3,14 +3,37 @@
     "date": "2026-12-27",
     "title": "A portfolio you can inspect",
     "category": "Site announcement",
-    "body": ["This portfolio is designed to be explored, not just read. The browser-local Linux and Zsh guest is a real, isolated environment, and the site source and infrastructure documentation are available for inspection.", "The public guest source and license page explains the exact corresponding-source release. The architecture page describes the deployment and the separate bounded Kagi demonstration."],
-    "links": [["terminal.html", "Explore the terminal"], ["architecture.html", "Architecture and templates"], ["assets/zsh/SOURCES.html", "Guest source and licenses"]]
+    "body": [
+      "This portfolio is designed to be explored, not just read. The browser-local Linux and Zsh guest is a real, isolated environment, and the site source and infrastructure documentation are available for inspection.",
+      "The public guest source and license page explains the exact corresponding-source release. Architecture and deployment documentation are maintained in the portfolio repository."
+    ],
+    "links": [
+      [
+        "terminal.html",
+        "Explore the terminal"
+      ],
+      [
+        "https://github.com/ckcameron/ckcameron.net/blob/main/README.md#aws-architecture",
+        "Portfolio architecture on GitHub"
+      ],
+      [
+        "assets/zsh/SOURCES.html",
+        "Guest source and licenses"
+      ]
+    ]
   },
   {
     "date": "2026-12-27",
     "title": "Four role-focused resumes",
     "category": "Career announcement",
-    "body": ["The Career page offers separate PDF resumes focused on engineering leadership, systems architecture, site reliability engineering, and storage engineering. Each version emphasizes relevant aspects of the same professional experience."],
-    "links": [["career.html#resume-downloads", "Download resumes"]]
+    "body": [
+      "The Career page offers separate PDF resumes focused on engineering leadership, systems architecture, site reliability engineering, and storage engineering. Each version emphasizes relevant aspects of the same professional experience."
+    ],
+    "links": [
+      [
+        "career.html#resume-downloads",
+        "Download resumes"
+      ]
+    ]
   }
 ]

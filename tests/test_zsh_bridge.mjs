@@ -198,10 +198,10 @@ test('published image markers are hidden and cannot carry guest URLs or file pat
  const images=[],output=[],worker={postMessage(){},terminate(){}};
  const guest=new BrowserZsh({createWorker:()=>worker,onTerminal:v=>output.push(v),onImage:id=>images.push(id)});
  const serial=line=>worker.onmessage({data:{type:'serial',bytes:new TextEncoder().encode(line+'\n')}});
- guest.start();serial('PORTFOLIO_IMAGE kagi-architecture');assert.deepEqual(images,[]);
- serial('PORTFOLIO_ZSH_READY');serial('PORTFOLIO_IMAGE kagi-architecture');
- for(const bad of ['https://evil.invalid/a.svg','../x.svg','/etc/passwd','a.svg','kagi-architecture extra','x'.repeat(65)])serial('PORTFOLIO_IMAGE '+bad);
- assert.deepEqual(images,['kagi-architecture']);assert.equal(output.join(''),'');guest.close();
+ guest.start();serial('PORTFOLIO_IMAGE interest-goth');assert.deepEqual(images,[]);
+ serial('PORTFOLIO_ZSH_READY');serial('PORTFOLIO_IMAGE interest-goth');
+ for(const bad of ['https://evil.invalid/a.svg','../x.svg','/etc/passwd','a.svg','interest-goth extra','x'.repeat(65)])serial('PORTFOLIO_IMAGE '+bad);
+ assert.deepEqual(images,['interest-goth']);assert.equal(output.join(''),'');guest.close();
 });
 
 test('native locale token is fixed, private and accepted only in ready state',()=>{

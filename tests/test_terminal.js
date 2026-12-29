@@ -26,8 +26,8 @@ test('strict parser, virtual paths and hidden cat assets',async()=>{
 
 test('navigation, games, crypto and bounded local exercises',async()=>{
   const shell=new Shell({random:()=>.4,now:()=>100000});
-  assert.deepEqual(await shell.execute('arch'),{link:'architecture.html',label:'Open architecture and system diagrams'});
-  assert.equal((await shell.execute('deploy')).link,'architecture.html#deploy');
+  assert.deepEqual(await shell.execute('arch'),{link:'https://github.com/ckcameron/ckcameron.net/blob/main/README.md#aws-architecture',label:'Portfolio architecture documentation on GitHub'});
+  assert.equal((await shell.execute('deploy')).link,'downloads/portfolio-deployment.zip');
   assert.deepEqual(await shell.execute('go about'),{link:'about.html',label:'Open about',navigate:true});
   assert.deepEqual(await shell.execute('sudo rm -rf /'),{sudo:true});
   assert.equal(await shell.execute('base64 encode hello'),'aGVsbG8=');

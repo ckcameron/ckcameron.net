@@ -53,14 +53,22 @@ _portfolio_report_directory() {
 # Native calendar uses Zsh arithmetic to avoid emulated Python startup latency.
 source /opt/portfolio/calendar.zsh
 _portfolio_directory_preview() {
-  local real base relative root file
+  local real base relative root file repo_page
   real=${PWD:A}
   base=${HOME:A}
   if [[ "$real" == "$base" ]]; then /bin/cat "$(_portfolio_local_file "$base/.portfolio-preview.txt")"; return 0; fi
   [[ "$real" == "$base"/* ]] || return 0
   relative=${real#"$base"/}
   if [[ "$relative" == repos/* && "${relative#repos/}" != */* ]]; then
-    file=$(_portfolio_local_file "$base/Development/Repositories/.portfolio-repo-previews/${relative#repos/}.txt")
+    case "${relative#repos/}" in
+      kagi-object-store) repo_page="Kagi Object Store" ;;
+      python-blocklists) repo_page="Python Blocklists" ;;
+      spamalot) repo_page="Spamalot" ;;
+      XNUBSD) repo_page="XNUBSD" ;;
+      ckcameron.net) repo_page="ckcameron.net" ;;
+      *) return 0 ;;
+    esac
+    file=$(_portfolio_local_file "$base/Development/$repo_page/.portfolio-preview.txt")
     [[ -f "$file" ]] && /bin/head -c 1200 "$file"
     return 0
   fi
@@ -205,7 +213,7 @@ fast syntax highlighting. The Fuck suggests corrections: fuck (confirm before ru
 
 PORTFOLIO COMMANDS
 open <page> / go <page> / arch / architecture / deploy (click generated links)
-open illustration.svg | open architecture.svg (approved local images and diagrams)
+open illustration.svg (approved local portfolio illustrations)
 cats / cat ~/.cats/byte.svg / cat ~/.cats/packet.svg
 hash sha256 <text> / base64 encode|decode <text> / hex encode|decode <text>
 rot13 <text> / ports

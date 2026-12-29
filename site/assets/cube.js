@@ -92,7 +92,7 @@
     if(page==='commonwealth.html')return {face:'community',page,anchor:hash};
     if(page==='software.html')return {face:'software',page:null,anchor:hash};
     if(page==='career.html')return {face:'career',page:null,anchor:hash};
-    if(page==='architecture.html'||/^software(?:-[a-z0-9-]+)?\.html$/.test(page))return {face:'software',page,anchor:hash};
+    if(/^software(?:-[a-z0-9-]+)?\.html$/.test(page)&&!['software-repositories.html','software-linuxulator.html'].includes(page))return {face:'software',page,anchor:hash};
     if(/^(career(?:-[a-z0-9-]+)?|case-[a-z0-9-]+|leadership|education|achievements|skills|services)\.html$/.test(page))return {face:'career',page,anchor:hash};
     return null;
   }
