@@ -52,7 +52,7 @@ class GuestTests(unittest.TestCase):
   for required in ("vcs_info","Backends/VCS_INFO_detect_git","Backends/VCS_INFO_get_data_git"):
    self.assertGreater(len(entries["usr/share/zsh/5.9/functions/VCS_Info/"+required]),0,required)
   rc=entries["home/ckguest/.zshrc"]
-  self.assertIn(b"stty -echo cols 160 rows 40",rc)
+  self.assertIn(b"stty -echo cols 160 rows 36",rc)
   for v in (b"COMPLETION_WAITING_DOTS=true",b"HIST_STAMPS='dd/mm/yyyy'",b"extended_history",b"ZSH_THEME=powerlevel10k/powerlevel10k"):
    self.assertIn(v,rc)
   p10k=entries["home/ckguest/.p10k.zsh"]

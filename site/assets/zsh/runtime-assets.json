@@ -84,15 +84,15 @@
     "size_bytes": 13638
   },
   "display.js": {
-    "sha256": "d2ba70e3a7181ae88f617fdd3af0502e05962d0cc2f3883e4165a36574998e4b",
+    "sha256": "9044ca9998590dfdbf378843ba4e83fd87d7111ac2bad11fce2f18770b8dac51",
     "size_bytes": 7020
   },
   "kernel.bin": {
     "sha256": "90b1bf42ca7d1ff28c6a32962747a1e3083294629607ce62e7a1734de04af13e",
     "size_bytes": 8237568
   },
-  "ramdisk-000-bb62c7e6f82141a8.bin": {
-    "sha256": "bb62c7e6f82141a88dcba56d744874f198ef80666c6b3cc62f19207f893b07bd",
+  "ramdisk-000-3aa8b17d3172f0a6.bin": {
+    "sha256": "3aa8b17d3172f0a6ce9cc5406244b41d39fa6847db04446d7f58f8e40aafe06a",
     "size_bytes": 1572864
   },
   "ramdisk-001-a3e95af0155f673a.bin": {
@@ -147,12 +147,12 @@
     "sha256": "8160161965fd499391fd931a8a987606828cbd1a37b048a1707bfac2cf5fcd6a",
     "size_bytes": 1572864
   },
-  "ramdisk-014-9c910e27650987b9.bin": {
-    "sha256": "9c910e27650987b9c78832736e3a5a994ef61df58c7036c529780ec85ae27b2e",
+  "ramdisk-014-cf3d6c965ed337ff.bin": {
+    "sha256": "cf3d6c965ed337ff2eadd067f27d77e50bdd1709a41a1ef089932d5133bddb7f",
     "size_bytes": 1173016
   },
   "ramdisk-parts.json": {
-    "sha256": "54c813518db2ad8ec4685f1e694d5c2a4fef67aa563a4e46868ac5b93427c630",
+    "sha256": "9ef2f6c453693f203fd228573c08a7adcf45aba384b759ed0ba62d0199564e5c",
     "size_bytes": 2767
   },
   "seabios.bin": {
