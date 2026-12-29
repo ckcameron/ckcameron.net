@@ -14,6 +14,30 @@ calendar() {
   local snapshot=/opt/portfolio/public-calendar.tsv
   local selected=${PORTFOLIO_CALENDAR_DATE:-$(TZ=America/Los_Angeles date +%F)} value=${1:-${PORTFOLIO_CALENDAR_DATE:-today}}
   local -a months=(January February March April May June July August September October November December)
+  local days=' Mon  Tue  Wed  Thu  Fri  Sat  Sun'
+  local calendar_title='CK Cameron / Calendar' timezone_label='Pacific Time (America/Los_Angeles) · offline public personal calendar'
+  local selected_label='Selected' checked_label='Snapshot checked' event_key='[ ] selected · * public event' event_list='Public events this month:'
+  local unconfigured='No verified public personal calendar configured.'
+  local unavailable='Public feed unavailable; only explicitly curated public entries may appear.'
+  local empty='No public personal events listed for this month in the offline snapshot.'
+  local invalid='Public calendar snapshot unavailable or invalid.'
+  case "${PORTFOLIO_LANGUAGE:-en}" in
+    de)
+      months=(Januar Februar März April Mai Juni Juli August September Oktober November Dezember)
+      days='  Mo   Di   Mi   Do   Fr   Sa   So'; calendar_title='CK Cameron / Kalender'
+      timezone_label='Pazifikzeit (America/Los_Angeles) · öffentlicher persönlicher Kalender'; selected_label='Ausgewählt'; checked_label='Stand'; event_key='[ ] ausgewählt · * öffentlicher Termin'
+      unconfigured='Kein bestätigter öffentlicher persönlicher Kalender eingerichtet.'; unavailable='Öffentlicher Kalender derzeit nicht verfügbar.'; empty='Keine öffentlichen persönlichen Termine für diesen Monat.'; invalid='Kalenderstand nicht verfügbar oder ungültig.'; event_list='Öffentliche Termine dieses Monats:';;
+    ja)
+      months=(1月 2月 3月 4月 5月 6月 7月 8月 9月 10月 11月 12月)
+      days='  月   火   水   木   金   土   日'; calendar_title='CK Cameron / カレンダー'
+      timezone_label='太平洋時間 (America/Los_Angeles) · 個人の公開カレンダー'; selected_label='選択日'; checked_label='確認日時'; event_key='[ ] 選択日 · * 公開イベント'
+      unconfigured='確認済みの個人公開カレンダーは設定されていません。'; unavailable='公開カレンダーは現在利用できません。'; empty='今月の個人公開イベントはありません。'; invalid='カレンダーのデータが利用できないか無効です。'; event_list='今月の公開イベント:';;
+    es)
+      months=(enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre)
+      days='  Lu   Ma   Mi   Ju   Vi   Sá   Do'; calendar_title='CK Cameron / Calendario'
+      timezone_label='Hora del Pacífico (America/Los_Angeles) · calendario personal público'; selected_label='Selección'; checked_label='Última consulta'; event_key='[ ] seleccionado · * evento público'
+      unconfigured='No hay un calendario personal público verificado configurado.'; unavailable='Calendario público no disponible.'; empty='No hay eventos personales públicos para este mes.'; invalid='Datos del calendario no disponibles o no válidos.'; event_list='Eventos públicos del mes:';;
+  esac
   local -a parts
   local y m d max sy sm offset cell day mark event_date event_title mode=unknown checked=unknown REPLY
   local -A event_days
@@ -55,9 +79,9 @@ calendar() {
   (( sy=y, sm=m ))
   if (( sm < 3 )); then (( sm+=12, sy-- )); fi
   (( offset=(1+13*(sm+1)/5+sy+sy/4-sy/100+sy/400+5)%7 ))
-  printf 'CK Cameron / Calendar — %s %d\n' "${months[m]}" $y
-  print -r -- 'Pacific Time (America/Los_Angeles) · offline public personal calendar'
-  print -r -- ' Mon  Tue  Wed  Thu  Fri  Sat  Sun'
+  printf '%s — %s %d\n' "$calendar_title" "${months[m]}" $y
+  print -r -- "$timezone_label"
+  print -r -- "$days"
   for (( cell=0; cell<offset; cell++ )); do printf '     '; done
   for (( day=1; day<=max; day++ )); do
     printf -v event_date '%02d' $day; mark=' '
@@ -66,14 +90,14 @@ calendar() {
     (( ++cell % 7 == 0 )) && printf '\n'
   done
   (( cell % 7 != 0 )) && printf '\n'
-  printf '\nSelected: %s    [ ] selected · * public event\nSnapshot checked: %s\n' "$selected" "$checked"
+  printf '\n%s: %s    %s\n%s: %s\n' "$selected_label" "$selected" "$event_key" "$checked_label" "$checked"
   case $mode in
-    unconfigured) print -r -- 'No verified public personal calendar configured.';;
-    unavailable) print -r -- 'Public feed unavailable; only explicitly curated public entries may appear.';;
-    current|empty) (( ${#entries} )) || print -r -- 'No public personal events listed for this month in the offline snapshot.';;
-    *) print -r -- 'Public calendar snapshot unavailable or invalid.';;
+    unconfigured) print -r -- "$unconfigured";;
+    unavailable) print -r -- "$unavailable";;
+    current|empty) (( ${#entries} )) || print -r -- "$empty";;
+    *) print -r -- "$invalid";;
   esac
-  if (( ${#entries} )); then print -r -- 'Public events this month:'; for event_title in "${entries[@]}"; do print -r -- "$event_title"; done; fi
+  if (( ${#entries} )); then print -r -- "$event_list"; for event_title in "${entries[@]}"; do print -r -- "$event_title"; done; fi
   printf '\nusage:\n'
   print -r -- 'calendar YYYY-MM[-DD] | next | prev | today'
 }

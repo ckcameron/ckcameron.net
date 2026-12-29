@@ -49,6 +49,23 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  const dimensions=async label=>{await command('stty size','40 160');const d=await log.evaluate(el=>({height:el.clientHeight,rowHeight:parseFloat(getComputedStyle(el.querySelector('.pt-native-row')).lineHeight)}));assert.ok(d.height>=40*d.rowHeight&&d.height<43*d.rowHeight,label+' must expose the compact 40-row terminal viewport: '+JSON.stringify(d));};
  await dimensions('calendar');
  for(const key of ['home','software','career','community','personal','profile']){await visit(key);await dimensions(key);}
+ // Real locale switch shares the same draft-safe native directory queue.
+ await visit('software');await input.fill('echo LOCALE_DRAFT_UNSUBMITTED');await beforeCaret('echo LOCALE_DRAFT_UNSUBMITTED');
+ await page.locator('[data-portfolio-language=de]').click();
+ await page.waitForFunction(()=>document.querySelector('.pt-navigation-status')?.textContent.includes('your input is preserved'),{},{timeout:60000});
+ assert.equal(await page.locator('#portfolio-terminal').getAttribute('data-guest-language'),'en');
+ await beforeCaret('echo LOCALE_DRAFT_UNSUBMITTED');await input.focus();await page.keyboard.press('Control+u');
+ await page.waitForFunction(()=>document.querySelector('#portfolio-terminal').dataset.guestLanguage==='de'&&document.querySelector('#portfolio-terminal-log').textContent.includes('Meine technischen Interessen'),{},{timeout:90000});await ready();
+ assert.match(page.url(),/lang=de/);
+ await page.locator('[data-portfolio-language=ja]').click();
+ await page.waitForFunction(()=>document.querySelector('#portfolio-terminal').dataset.guestLanguage==='ja'&&document.querySelector('#portfolio-terminal-log').textContent.includes('分散ストレージ'),{},{timeout:90000});await ready();
+ await command('echo LOCALE_NATIVE_RAW','LOCALE_NATIVE_RAW');assert.match(page.url(),/lang=ja/);
+ await page.locator('[data-portfolio-language=es]').click();
+ await page.waitForFunction(()=>document.querySelector('#portfolio-terminal').dataset.guestLanguage==='es'&&document.querySelector('#portfolio-terminal-log').textContent.includes('Mis intereses de ingeniería'),{},{timeout:90000});await ready();
+ await visit('career');assert.match(page.url(),/lang=es/);assert.equal(await log.getAttribute('lang'),'es');
+ await page.locator('[data-portfolio-language=en]').click();
+ await page.waitForFunction(()=>document.querySelector('#portfolio-terminal').dataset.guestLanguage==='en'&&document.querySelector('#portfolio-terminal-log').textContent.includes('Professional experience'),{},{timeout:90000});await ready();
+ await dimensions('career English restored');console.log('Verified all three actual guest locales, preserved typed draft, native command and same session locale navigation');
  assert.deepEqual(errors,[]);console.log('Verified early boot, arrows, Ctrl-L, draft preservation, busy latest intent, calendar and all six native faces');
  }catch(e){console.error('Navigation failure',e);throw e;}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

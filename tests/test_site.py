@@ -1,5 +1,6 @@
 from pathlib import Path
 import json, unittest, html.parser, importlib.util
+from urllib.parse import urlsplit,parse_qs
 ROOT=Path(__file__).resolve().parents[1]
 SITE=ROOT/'site'
 spec=importlib.util.spec_from_file_location('refresh',ROOT/'scripts/refresh_activity.py')
@@ -18,7 +19,8 @@ class TestSite(unittest.TestCase):
    q=Parser();q.feed(p.read_text());self.assertIn('main',q.ids,p)
    for u in q.links+q.images:
     if ':' in u or u.startswith('#'):continue
-    target,_,anchor=u.partition('#')
+    parsed=urlsplit(u);target=parsed.path or p.name;anchor=parsed.fragment
+    if parsed.query and 'lang' in parse_qs(parsed.query):self.assertIn(parse_qs(parsed.query)['lang'][0],('en','de','ja','es'))
     # These exact five operator-supplied photos are absent in the public
     # source package by design, and must be staged separately on deployment.
     optional_photos={f'assets/cats/{name}-{n}.jpg' for name in ('ayka','cattywampas') for n in (1,2)}|{'assets/cats/together.jpg'}

@@ -18,6 +18,8 @@
   const roots={profile:'CK Cameron',software:'Development',career:'Career',community:'Activism',personal:'Personal',home:'Services Offered'};
   const prefix='/home/ckguest';
   let pending=null,nativeTree=null,lastNativePath=null;
+  const localeAPI=window.PortfolioLocale;
+  const carryLocale=(url,{push=true}={})=>{if(push&&!url.searchParams.has('lang')&&(localeAPI?.current()||'en')!=='en')url.searchParams.set('lang',localeAPI.current());return url;};
   const allowedPath=p=>typeof p==='string'&&p.length<=480&&(p===prefix||p.startsWith(prefix+'/'))&&!/[\x00-\x1f\x7f]/.test(p)&&!p.split('/').some(x=>x==='.'||x==='..');
   const treeLoading=nativePrimary?fetch(new URL('assets/guest-tree.json',base),{credentials:'omit',redirect:'error'}).then(async r=>{
     if(!r.ok)throw Error('Filesystem index unavailable');const raw=await r.text();
@@ -38,15 +40,18 @@
     slot.hidden=false;select(face);
     terminal.dispatchEvent(new Event('portfolio:visible'));
     const accessible=new URL(path===prefix||path===prefix+'/CK Cameron'?'profile.html':url.href,base);accessible.searchParams.set('view','page');
+    const language=localeAPI?.parse(url.href)||'en';if(language!=='en')accessible.searchParams.set('lang',language);
     terminal.querySelector('.pt-profile-link').href=accessible.href;
     if(push&&url.href!==location.href)history.pushState({},'',url.href);
+    void localeAPI?.activate(localeAPI.parse(url.href));
     if(focused)terminal.querySelector('textarea:not([disabled])')?.focus({preventScroll:true});
   }
   function nativeURL(path){
     const entry=Object.entries(nativeTree.routes).find(([k,v])=>v===path);
-    return new URL(entry?.[0]||(path===prefix?'index.html':'index.html#dir='+encodeURIComponent(path)),base);
+    return carryLocale(new URL(entry?.[0]||(path===prefix?'index.html':'index.html#dir='+encodeURIComponent(path)),base));
   }
   async function nativeNavigate(url,{push=true}={}){
+    carryLocale(url,{push});
     const launch=++navigation;const data=await treeLoading;
     if(!data||launch!==navigation)return false;
     const selected=route(url);if(!selected)return false;
@@ -54,15 +59,15 @@
     if(url.hash.startsWith('#dir=')){try{path=decodeURIComponent(url.hash.slice(5));}catch(_){return false;}}
     else path=(url.hash.startsWith('#face=')?null:data.routes[filename(url)+url.hash])||prefix+'/'+roots[selected.face];
     if(!allowedPath(path)||!Object.hasOwn(data.nodes,path))return false;
-    pending={path,url,push};
-    if(!terminal.requestNativeDirectory?.(path)){pending=null;return false;}return true;
+    pending={path,url,push,language:localeAPI?.parse(url.href)||'en'};
+    if(!terminal.requestNativeDirectory?.(path,localeAPI?.parse(url.href)||'en')){pending=null;return false;}return true;
   }
   if(nativePrimary){
     hub.classList.add('terminal-primary');for(const panel of hub.querySelectorAll('.cube-overview,.cube-detail,.cube-back'))panel.hidden=true;wrapper.hidden=false;
     terminal.addEventListener('portfolio:cwd',event=>{
       const path=event.detail;if(!nativeTree||!allowedPath(path)||!Object.hasOwn(nativeTree.nodes,path))return;
-      if(pending&&path===pending.path){const next=pending;pending=null;displayNative(path,next.url,next.push);}
-      else displayNative(path,nativeURL(path),lastNativePath!==null&&path!==lastNativePath);
+      if(pending&&path===pending.path&&(!terminal.dataset.guestLanguage||terminal.dataset.guestLanguage===pending.language)){const next=pending;pending=null;displayNative(path,next.url,next.push);}
+      else if(!pending||path!==pending.path)displayNative(path,nativeURL(path),lastNativePath!==null&&path!==lastNativePath);
       lastNativePath=path;
     });
     hub.addEventListener('portfolio:navigate',event=>{
@@ -123,6 +128,7 @@
   }
   async function navigate(url,{push=true,focus=false}={}){
     if(nativePrimary)return nativeNavigate(url,{push,focus});
+    carryLocale(url,{push});void localeAPI?.activate(localeAPI.parse(url.href));
     url.searchParams.set('view','page');
     const target=route(url);if(!target)return false;
     const launch=++navigation;request?.abort();request=null;
@@ -204,6 +210,7 @@
     }
   });
   scene.addEventListener('pointercancel',()=>{gesture=null;});
+  window.addEventListener('portfolio:language-request',event=>{try{const url=new URL(event.detail);if(url.origin===location.origin&&route(url))void navigate(url);}catch(_){}});
   window.addEventListener('popstate',()=>void navigate(new URL(location.href),{push:false}));
   hub.classList.add('cube-ready');select(cube.dataset.activeFace);
   const initial=route(new URL(location.href));

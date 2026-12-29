@@ -8,10 +8,12 @@ set -e
 # Browser-local time metadata only; no external service or network request.
 visitor_zone=none
 visitor_offset=0
+visitor_language=en
 for arg in $(/bin/busybox cat /proc/cmdline); do
   case "$arg" in
     portfolio.tz=*) visitor_zone=${arg#portfolio.tz=};;
     portfolio.tzoffset=*) visitor_offset=${arg#portfolio.tzoffset=};;
+    portfolio.language=*) visitor_language=${arg#portfolio.language=};;
   esac
 done
 case "$visitor_zone" in ''|/*|*..*|*[!A-Za-z0-9_+/-]*) visitor_zone=none;; esac
@@ -25,6 +27,9 @@ else
   TZ=$(/bin/busybox printf 'LOC%s%02d:%02d' "$sign" "$((minutes / 60))" "$((minutes % 60))")
 fi
 export TZ
+# Language is a fixed public-content choice, not host locale or visitor input.
+case "$visitor_language" in en|de|ja|es) ;; *) visitor_language=en;; esac
+/bin/busybox printf '%s\n' "$visitor_language" > /run/portfolio-language
 /bin/busybox printf '%s\n' "$TZ" > /run/portfolio-timezone
 export HOME=/home/ckguest USER=ckguest LOGNAME=ckguest TERM=xterm-256color PATH=/bin:/usr/bin ZDOTDIR=/home/ckguest
 cd "$HOME"

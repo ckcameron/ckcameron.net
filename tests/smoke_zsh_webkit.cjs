@@ -98,6 +98,15 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    if(await profileMenu.getAttribute('aria-expanded')!=='true')await profileMenu.tap();
    await page.locator('#nav-menu-profile').getByRole('link',{name:'Calendar',exact:true}).tap();
    await page.waitForURL('**/profile.html#profile-calendar');await nativeReady();await tapVisibleLog();await dimensions('calendar');
+   // Actual touch-native locale choice retains the same guest and Pacific
+   // calendar; Japanese native output uses real Unicode, not fake DOM text.
+   await page.locator('[data-portfolio-language=ja]').tap();
+   await page.waitForFunction(()=>document.querySelector('#portfolio-terminal').dataset.guestLanguage==='ja'&&document.querySelector('#portfolio-terminal-log').textContent.includes('CK Cameron / カレンダー'),{},{timeout:90000});
+   assert.match(await log.innerText(),/America\/Los_Angeles/);assert.equal(await log.getAttribute('lang'),'ja');
+   await nativeReady();await tapVisibleLog();await nativeCommand('echo WEBKIT_LOCALE_RAW','WEBKIT_LOCALE_RAW');
+   await page.locator('[data-portfolio-language=en]').tap();
+   await page.waitForFunction(()=>document.querySelector('#portfolio-terminal').dataset.guestLanguage==='en'&&document.querySelector('#portfolio-terminal-log').textContent.includes('CK Cameron / Calendar'),{},{timeout:90000});await nativeReady();
+
 
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
    if(process.env.HUD_SCREENSHOTS)await page.screenshot({path:process.env.HUD_SCREENSHOTS+'/webkit-native-mobile.png'});

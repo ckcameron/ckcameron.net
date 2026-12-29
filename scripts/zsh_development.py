@@ -40,6 +40,10 @@ def build_project_resources(fs, project):
         if not link_existing(fs, DEVELOPMENT + "/Repositories/.portfolio-repo-previews/" + repo + ".txt",
                              guide + "/.portfolio-preview.txt"):
             raise ValueError("Expected repository guide missing")
+        for lang in ('de','ja','es'):
+            if not link_existing(fs, DEVELOPMENT + "/Repositories/.portfolio-repo-previews/" + repo + "." + lang + ".txt",
+                                 guide + "/.portfolio-preview." + lang + ".txt"):
+                raise ValueError("Expected localized repository guide missing")
         link_existing(fs, guide + "/source", worktree)
     else:
         fs.directory(alias, uid=1000, gid=1000)
