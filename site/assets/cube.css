@@ -310,3 +310,8 @@
 /* Only face headings reserve horizontal swipe for navigation; real terminal
    scrollback retains native horizontal and vertical touch panning. */
 .cube-ready .pt-log{touch-action:pan-x pan-y}
+
+/* Owner's blue-only logo palette: preserve original PNG shape, lettering,
+   alpha, and downloadable variants. Only displayed CK Cameron Media marks
+   receive this local SVG transfer; all other UI accent colors remain intact. */
+.cube-site img[src*="ck-cameron-media"]{filter:url("brands/ck-cameron-blue.svg#gradient")}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
+  <defs>
+    <!-- Linear sRGB transfer maps the original chartreuse and electric-blue
+         endpoints to ultramarine #2743EF and electric blue #00A7FF.
+         Each RGB row sums to one, preserving neutral black/white artwork;
+         alpha and original geometry are untouched. -->
+    <filter id="gradient" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feColorMatrix type="matrix" values="1.344602 -0.761329 0.416727 0 0
+        0.277281 0.073449 0.649270 0 0
+        -0.690693 1.409671 0.281022 0 0
+        0 0 0 1 0"/>
+    </filter>
+  </defs>
+</svg>

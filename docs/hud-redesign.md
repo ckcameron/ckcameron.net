@@ -34,9 +34,9 @@ separately rendered text. The PNG art is displayed in its original aspect
 ratio; negative block margins absorb transparent padding without clipping the
 artwork. Four original company artwork variants are in `site/assets/brands/`:
 
-- `ck-cameron-media-horizontal-outline.png`: transparent, chartreuse/electric-blue outline; live masthead.
+- `ck-cameron-media-horizontal-outline.png`: transparent original outline; live masthead uses the local SVG ultramarine/electric-blue color transfer.
 - `ck-cameron-media-horizontal-black-text.png`: transparent, solid black lettering for light surfaces.
-- `ck-cameron-media-horizontal-black-background.png`: black background, gradient outline lettering.
+- `ck-cameron-media-horizontal-black-background.png`: black background, gradient outline lettering; on-site CK Cameron Media marks receive the same local blue transfer.
 - `ck-cameron-media-horizontal-white-text.png`: black background, solid white lettering.
 
 Motion follows the operating system's reduced-motion preference; the header no
