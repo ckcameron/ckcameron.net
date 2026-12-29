@@ -161,6 +161,26 @@ class GuestTests(unittest.TestCase):
   self.assertTrue(any(x['name']=='kagi-demo' and x['kind']=='program' for x in nodes['/usr/bin']))
   self.assertTrue(any(x['name']=='man' and x['kind']=='program' for x in nodes['/usr/bin']))
   self.assertTrue(any(x['name']=='kagi-object-store' and x['kind']=='symlink' for x in nodes['/home/ckguest/Development/Repositories']))
+ def test_regenerate_exact_native_public_directory_content(self):
+  # Exercise the actual generation pipeline within coverage and require every
+  # derived byte to remain identical to the released snapshot.
+  import runpy,sys,contextlib,io
+  generated=ROOT/'scripts/zsh/site-content.json'
+  before=generated.read_bytes()
+  html={p:p.read_bytes() for p in (ROOT/'site').glob('*.html')}
+  old=sys.argv[:]
+  try:
+   sys.argv=[str(ROOT/'scripts/build_site.py'),'--guest-content']
+   sys.path.insert(0,str(ROOT/'scripts'))
+   with contextlib.redirect_stdout(io.StringIO()):
+    runpy.run_path(str(ROOT/'scripts/build_site.py'),run_name='__main__')
+   self.assertEqual(generated.read_bytes(),before)
+   for path,raw in html.items():self.assertEqual(path.read_bytes(),raw,path)
+  finally:
+   sys.argv=old
+   # Do not leave modified release output after any failed assertion.
+   generated.write_bytes(before)
+   for path,raw in html.items():path.write_bytes(raw)
  def test_published_images_and_native_directory_content(self):
   import sys,stat,hashlib
   sys.path.insert(0,str(ROOT/'scripts'))
@@ -168,6 +188,8 @@ class GuestTests(unittest.TestCase):
   from zsh_theme import existing_ramdisk
   plan=json.loads((ASSETS/'ramdisk-parts.json').read_text())
   fs=existing_ramdisk(Ramdisk(),b''.join((ASSETS/p['name']).read_bytes() for p in plan['parts']))
+  from zsh_site_navigation import add_public_images
+  add_public_images(fs)
   records=json.loads((ROOT/'scripts/zsh/public-images.json').read_text())
   manifest=fs.entries['opt/portfolio/public-images.tsv'][3].decode()
   self.assertEqual(len(records),len(manifest.splitlines()))
