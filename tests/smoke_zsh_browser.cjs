@@ -65,7 +65,22 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  assert.notEqual(await input.evaluate(e=>e===document.activeElement),true,'explicit keyboard escape releases focus');
  // A real pointer click must retain the keyboard focus after default focus.
  // locator.fill() would focus by itself and mask the reported regression.
- await log.click({position:{x:35,y:45}});
+ // The expanded 48-row 3D face can be taller than the viewport. Select
+ // an actual visible point, prove its native hit target and use a trusted
+ // pointer click, rather than an element-local coordinate clipped by scrolling.
+ const clickVisibleLog=async()=>{
+  await log.evaluate(el=>el.scrollIntoView({block:'start',inline:'nearest'}));
+  const point=await log.evaluate(el=>{
+   const r=el.getBoundingClientRect(),left=Math.max(0,r.left),right=Math.min(innerWidth,r.right),top=Math.max(0,r.top),bottom=Math.min(innerHeight,r.bottom);
+   const points=[.5,.2,.8].flatMap(fx=>[.5,.2,.8].map(fy=>{const x=left+(right-left)*fx,y=top+(bottom-top)*fy,target=document.elementFromPoint(x,y);return {x,y,hit:el.contains(target),interactive:!!target?.closest('a,button,input,textarea,select')};}));
+   const choice=points.find(p=>p.hit&&!p.interactive);
+   return {...choice,hit:left<right&&top<bottom&&!!choice&&points.every(p=>p.hit),inside:r.left>=0&&r.right<=innerWidth};
+  });
+  assert.equal(point.inside,true,'expanded desktop console does not clip its first columns');
+  assert.equal(point.hit,true,'all nine ordinary visible native log points are valid real pointer targets');
+  await page.mouse.click(point.x,point.y);
+ };
+ await clickVisibleLog();
  await physical('echo KEYBOARD_TRUSTED_CLICK','KEYBOARD_TRUSTED_CLICK');
  await ready();
  await page.keyboard.type('echo KEYBOARD_EDITx',{delay:20});
@@ -80,7 +95,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  const longText='0123456789abcdef'.repeat(12);
  const longLine="printf %s '"+longText+"' | sha256sum";
  const expectedHash=require('node:crypto').createHash('sha256').update(longText).digest('hex');
- await ready();await page.keyboard.press('Shift+Escape');await log.click({position:{x:35,y:45}});
+ await ready();await page.keyboard.press('Shift+Escape');await clickVisibleLog();
  assert.equal(await input.evaluate(e=>e===document.activeElement),true);
  await page.keyboard.type(longLine,{delay:20});
  await page.waitForFunction(v=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;const rows=[...document.querySelectorAll('.pt-native-row')],i=rows.indexOf(c.closest('.pt-native-row'));return (rows.slice(Math.max(0,i-4),i).map(el=>el.textContent).join('')+prefix).trimEnd().endsWith(v.trimEnd().slice(-20))},longLine,{timeout:60000});
@@ -89,10 +104,19 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  console.log('Long physical keyboard command verified by native SHA-256');
 
  await send('help');
- await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('REAL ZSH 5.9 / Oh My Zsh')&&document.querySelector('#portfolio-terminal-log').textContent.includes('standard input'),{},{timeout:60000});
- assert.doesNotMatch(await log.innerText(),/exit \(discard local VM\)|sudo \(harmless|fictional example, not a scan|CommonWealth Collective is under Activism/);
- // Native pager must withhold a later section until a real paging keystroke.
- await page.keyboard.press('Space');await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('exit (discard local VM)')&&document.querySelector('#portfolio-terminal-log').textContent.includes('(END)'),{},{timeout:60000});
+ // With 48 native rows the 34-line help fits one screen, but remains in
+ // genuine less until q. Separately exercise actual paging on longer input.
+ await page.waitForFunction(()=>{const t=document.querySelector('#portfolio-terminal-log').textContent;return t.includes('REAL ZSH 5.9 / Oh My Zsh')&&(t.includes('standard input')||t.includes('(END)'))},{},{timeout:60000});
+ if(!(await log.innerText()).includes('exit (discard local VM)'))await page.keyboard.press('Space');
+ await log.locator('.pt-native-row').filter({hasText:/^exit \(discard local VM\)$/}).last().waitFor({timeout:60000});
+ assert.doesNotMatch(await log.innerText(),/sudo \(harmless|fictional example, not a scan|CommonWealth Collective is under Activism/);
+ await page.keyboard.press('q');await ready();
+ await send("seq 1 120 | sed 's/^/PAGER_ROW_/' | less -X");
+ const pagerHas=n=>page.waitForFunction(n=>[...document.querySelectorAll('.pt-native-row')].some(row=>row.textContent.trim()==='PAGER_ROW_'+n),n,{timeout:60000});
+ await pagerHas(40);
+ assert.equal(await log.locator('.pt-native-row').filter({hasText:/^PAGER_ROW_80$/}).count(),0);
+ await page.keyboard.press('Space');await pagerHas(80);
+ assert.equal(await log.locator('.pt-native-row').filter({hasText:/^PAGER_ROW_120$/}).count(),0);
  await page.keyboard.press('q');await ready();
  await send('help | tail -n 1','exit \\(discard local VM\\)');assert.doesNotMatch(await log.innerText(),/opt-in local diagnostics|inspect location|sudo \(harmless/);
  for(const [line,pattern] of [

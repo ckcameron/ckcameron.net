@@ -389,3 +389,9 @@ body::before{background:radial-gradient(ellipse at 24% 8%,#2743ef32,transparent 
  html:not(.motion-off) .terminal-primary.cube-ready .cube-object .cube-face{position:relative;transform:none;transition:none}
  html:not(.motion-off) .terminal-primary.cube-ready .cube-face[aria-hidden=true]{display:none}
 }
+/* At laptop widths, the enlarged perspective face projects left of its
+   mathematical center. Re-center the scene so even column one remains
+   physically reachable; the whole visible terminal retains pointer input. */
+@media(min-width:1024px) and (max-width:1239px) and (min-height:600px) and (prefers-reduced-motion:no-preference){
+ html:not(.motion-off) .terminal-primary.cube-ready .cube-scene{left:clamp(0px,calc(620px - 50vw),56px)}
+}
