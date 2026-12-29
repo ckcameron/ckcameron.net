@@ -3,7 +3,7 @@
 Every main push and pull request runs deterministic page/artwork generation,
 public source package creation, Python unit tests and branch-aware coverage,
 JavaScript terminal/bridge unit coverage, pinned Kagi backend tests and
-branch-aware coverage, CloudFormation lint, shell syntax checks, and Chromium
+branch-aware coverage, CloudFormation lint, shell syntax checks, and Chromium plus WebKit
 smoke tests. Native Zsh boots in a local offline VM with the production
 path-specific CSP. Desktop/mobile HUD, command handling, cat-gallery fallback,
 inspect and sudo playback lifecycle are checked without live Kagi calls.
@@ -58,8 +58,7 @@ protected archive or personal media. Versioned replication is verified before
 CloudFront invalidation. The read-back gate compares each release object’s
 local MD5 with single-part SSE-S3 ETags, lengths and replication state in both
 buckets. The job waits for invalidation then checks SHA-256 of the actual HTTPS
-homepage and terminal files on production www. Apex is advisory during the DNSSEC
-registrar hold; it is reported as matching only when its HTTPS bytes match. Existing custom-domain, security,
+homepage and terminal files on production www. Apex is advisory unless its HTTPS bytes match the verified www release. Existing custom-domain, security,
 source-archive, and visitor-demo resources are not modified.
 
 If a guest-runtime update changes its source archive, publish and verify the

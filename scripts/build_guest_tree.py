@@ -13,20 +13,33 @@ def tree():
     plan=json.loads((ASSETS/'ramdisk-parts.json').read_text())
     compressed=b''.join((ASSETS/p['name']).read_bytes() for p in plan['parts'])
     if hashlib.sha256(compressed).hexdigest()!=plan['sha256']:raise ValueError('Unexpected guest image')
-    raw=gzip.decompress(compressed);i=0;actual={};symlinks={}
-    while i<len(raw):
-        if raw[i:i+6]!=b'070701':raise ValueError('Unexpected newc format')
-        f=[int(raw[i+6+j*8:i+14+j*8],16) for j in range(13)];i+=110
-        name=raw[i:i+f[11]-1].decode();i=(i+f[11]+3)&~3
-        if name=='TRAILER!!!':break
-        actual[name]=f[1]
-        if stat.S_ISLNK(f[1]):symlinks[name]=raw[i:i+f[6]].decode()
-        i=(i+f[6]+3)&~3
+    # newc CPIO uses 110-byte headers followed by the NUL-terminated path
+    # and payload, independently padded to four-byte boundaries. Only inspect
+    # the verified packed bytes: never extract a guest path onto the host.
+    raw = gzip.decompress(compressed)
+    offset = 0
+    actual = {}
+    symlinks = {}
+    while offset < len(raw):
+        if raw[offset:offset+6] != b'070701':
+            raise ValueError('Unexpected newc format')
+        fields = [int(raw[offset+6+j*8:offset+14+j*8], 16) for j in range(13)]
+        mode, payload_size, name_size = fields[1], fields[6], fields[11]
+        offset += 110
+        name = raw[offset:offset+name_size-1].decode()
+        offset = (offset+name_size+3) & ~3
+        if name == 'TRAILER!!!':
+            break
+        actual[name] = mode
+        if stat.S_ISLNK(mode):
+            symlinks[name] = raw[offset:offset+payload_size].decode()
+        offset = (offset+payload_size+3) & ~3
     snapshot=json.loads(SNAPSHOT.read_text())['directories']
     home='home/ckguest/'
     roots={k for k in snapshot if '/' not in k}|{'repos','projects','readme.txt','skills.txt','README.txt','HELP.txt'}|{r['name'] for r in json.loads((ROOT/'scripts/zsh/repositories.json').read_text())['repositories']}
     nodes={'/home/ckguest':[],'/bin':[],'/usr/bin':[]}
     def directory_target(path):
+        # Resolve only image-local paths, with a strict hop bound for loops.
         candidate=path.lstrip('/')
         for _ in range(8):
             if stat.S_ISDIR(actual.get(candidate,0)):return True
@@ -52,6 +65,8 @@ def tree():
         if value in {profile.get('github'),profile.get('linkedin'),profile.get('substack'),profile.get('patreon'),'https://commonwealthcollective.org/'}:return value
         if u.scheme=='https' and u.netloc=='www.ckcameron.net' and u.path.endswith('.html') and '/' not in u.path.lstrip('/'):return u.path.lstrip('/')+('#'+u.fragment if u.fragment else '')
         return None
+    # Scope the public drawer to the advertised page directories, repositories
+    # and explicitly exposed programs. This is not a mutable VM inventory.
     for name,mode in sorted(actual.items()):
         if name.startswith(home):
             rel=name[len(home):]; parts=PurePosixPath(rel).parts
@@ -75,6 +90,8 @@ def tree():
     career=nodes.get('/home/ckguest/Career',[])
     career.sort(key=lambda item:(item['kind']!='directory',chronology.index(item['name']) if item['name'] in chronology else len(chronology),item['name'].casefold()))
     prefix='/home/ckguest/'
+    # Derive normal routes from the canonical snapshot, then make intentional
+    # compatibility aliases explicit. No guest-provided route is executable.
     routes={}
     for directory in sorted(snapshot,key=lambda p:(p.count('/'),p)):
         key=page(directory)
@@ -102,6 +119,8 @@ def tree():
     for key,path in explicit.items():
         if prefix+path in nodes:routes[key]=prefix+path
     routes['services.html#service-contact']=prefix+'Services Offered/Discuss a project'
+    # Linkification matches exact rendered rows, including line breaks introduced
+    # by locale-aware word wrapping; it never parses arbitrary terminal output.
     links=[]
     catalogs=load_catalogs()
     for record in snapshot.values():

@@ -43,6 +43,7 @@ class TestHUD(unittest.TestCase):
         self.assertNotIn('id="infrastructure-templates"',home)
         self.assertNotIn('FEATURED: Kagi Object Store',home)
         self.assertNotIn('Run kagi-demo up', (SITE/'software.html').read_text())
+        self.assertIn('Cloud provider skills: AWS: 5/5,  GCP: 4/5,  Azure: 3.5/5',(SITE/'software.html').read_text())
         demo=(SITE/'software-kagi-demo.html').read_text()
         self.assertIn('FEATURED: Kagi Object Store',demo);self.assertIn('Run kagi-demo up',demo)
         self.assertIn('software-kagi-demo.html',home)

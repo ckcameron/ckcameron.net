@@ -168,6 +168,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
         root['lines']=[
             'My engineering interests include distributed storage, systems programming, cloud architecture, reliability, automation, AI/ML, cybersecurity, and open-source development.',
             'Languages, DSLs and formats I write in: '+', '.join(identity['programming_languages'])+'.',
+            identity['cloud_provider_skills'],
             'GitHub profile: '+github
         ]
         demo=ensure(['Development','Kagi demo'],PUBLIC_ORIGIN+'software-kagi-demo.html')

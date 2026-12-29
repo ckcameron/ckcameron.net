@@ -179,7 +179,7 @@ def native_piece(line):
     if t.startswith(('Public site: ','LinkedIn: https:','GitHub: https:','CommonWealth Collective: https:','Substack: https:','Patreon: https:','Public key: https:','GPG keygrip (last 8): ')):
         return None
     # Shell commands and verified identity lines stay verbatim.
-    if t.startswith(('calendar YYYY-','Sr. Staff Engineer @','Owner @','OpenPGP:','chase@','Use ls to see directories; cd','  CK Cameron |')):return None
+    if t.startswith(('calendar YYYY-','Sr. Staff Engineer @','Owner @','OpenPGP:','Cloud provider skills:','chase@','Use ls to see directories; cd','  CK Cameron |')):return None
     if t=='(he/him/his)' or t=='Los Angeles, California':return None
     return t
 def corpus():

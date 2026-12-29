@@ -1,5 +1,8 @@
 /* Untrusted guest serial bridge; only bounded, fixed arguments are translated
  * to the existing portfolio interpreter. No eval, arbitrary URLs or HTML. */
+// These are independent limits: serial metadata frames, partial metadata,
+// one guest command and the bridge-action count. Native interactive output
+// is streamed separately; it must never be reclassified as a browser command.
 const MAX_FRAME=700,MAX_PARTIAL=4096,MAX_BYTES=512,MAX_BRIDGES=32;
 const BOOT_TIMEOUT=180000;
 // Exact old guest help line is an undisclosed Easter egg; preserve all other guest output.
