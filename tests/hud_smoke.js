@@ -27,8 +27,6 @@ const server=http.createServer((req,res)=>{
    assert.match(logo.filter,/ck-cameron-blue\.svg#gradient/);
    assert.ok(logo.loaded&&logo.fit==='contain'&&logo.rect.left>=logo.parent.left&&logo.rect.right<=logo.parent.right&&logo.rect.top+logo.rect.height*201/724>=logo.parent.top&&logo.rect.top+logo.rect.height*528/724<=logo.parent.bottom,'complete logo fits header');
    assert.equal(await page.locator('#portfolio-terminal').count(),1);
-   assert.ok(await page.locator('img[src$="ck-cameron-media.png"]').count()>0);
-   for(const mark of await page.locator('img[src$="ck-cameron-media.png"]').all())assert.match(await mark.evaluate(img=>getComputedStyle(img).filter),/ck-cameron-blue\.svg#gradient/);
    assert.equal(await page.locator('.terminal-identity').count(),0,'profile is native MOTD, never a separate card');
    assert.equal(await page.locator('.pt-hint:not(.pt-sr-only)').count(),0,'no explanatory footer steals terminal space');
    assert.equal(await page.locator('.cube-controls').getByRole('link',{name:'Services Offered'}).count(),1);
@@ -100,6 +98,9 @@ const server=http.createServer((req,res)=>{
    if(out)await page.screenshot({path:path.join(out,'calendar-'+viewport.width+'.png')});
 
    assert.match(await page.locator('#cube-face-profile').innerText(),/personal public calendar/i);
+   assert.ok(await page.locator('img[src$="ck-cameron-media.png"]').count()>0);
+   for(const mark of await page.locator('img[src$="ck-cameron-media.png"]').all())assert.match(await mark.evaluate(img=>getComputedStyle(img).filter),/ck-cameron-blue\.svg#gradient/);
+
    const portrait=await page.locator('#cube-face-profile .profile-json .portrait').evaluate(img=>({width:img.offsetWidth,height:img.offsetHeight,natural:img.naturalWidth}));
    assert.equal(portrait.natural,460);assert.equal(portrait.width,portrait.height);assert.ok(portrait.width<=307);if(viewport.width>=760)assert.equal(portrait.width,307);
    assert.equal(await page.locator('.brand-ascii').getAttribute('aria-hidden'),'true');
@@ -107,9 +108,9 @@ const server=http.createServer((req,res)=>{
    await page.locator('#cube-face-profile').getByRole('link',{name:'Blog →',exact:true}).click();await page.waitForURL('**/blog.html');assert.match(await page.locator('.cube-detail[data-page="blog.html"]').innerText(),/Four role-focused resumes/);
    await select('community');await page.locator('#cube-face-community').getByRole('link',{name:'CommonWealth Collective',exact:true}).first().click();
    await page.waitForURL('**/commonwealth.html');await page.locator('.cube-detail[data-page="commonwealth.html"] h1').waitFor();
-   await select('personal');assert.match(await page.locator('#cube-face-personal').innerText(),/Values and worldview/);
+   await select('personal');const personal=await page.locator('#cube-face-personal').innerText();assert.match(personal,/Meet the household/);assert.doesNotMatch(personal,/Values and worldview|More than the job title|Connect and explore|OpenPGP|Indie hipster shit/);assert.doesNotMatch(await page.locator('#cube-face-community').textContent(),/Anti-fascist organizing/);
    await page.getByRole('navigation',{name:'Choose a cube face'}).getByRole('link',{name:'Services Offered'}).click();
-   await page.waitForURL('**/services.html');await page.waitForFunction(()=>document.querySelector('.cube-select[data-face-target="home"]').getAttribute('aria-current')==='true');assert.match(await page.locator('#cube-face-home').innerText(),/Engineering leadership consulting/);
+   await page.waitForURL('**/services.html');await page.waitForFunction(()=>document.querySelector('.cube-select[data-face-target="home"]').getAttribute('aria-current')==='true');assert.match(await page.locator('#cube-face-home').innerText(),/Engineering leadership consulting/);assert.match(await page.locator('#cube-face-home').innerText(),/Enterprise cloud and systems architecture/);
    await select('software');assert.match(await page.locator('#cube-face-software').innerText(),/Templates/);assert.match(await page.locator('#cube-face-software').innerText(),/Diagrams/);assert.match(await page.locator('#cube-face-software').innerText(),/kagi-demo up/);assert.match(await page.locator('#cube-face-software').innerText(),/Languages I write in/);
    await select('career');
    const resumes=page.locator('#resume-downloads a[download][type="application/pdf"]');
@@ -121,15 +122,13 @@ const server=http.createServer((req,res)=>{
    await page.locator('#cube-face-career').getByRole('link',{name:'View role & accomplishments →',exact:true}).first().click();
    await page.waitForURL('**/career-graymatter.html');await page.locator('.cube-detail[data-page="career-graymatter.html"] h1').waitFor();
    assert.equal(await page.locator('#portfolio-terminal').count(),1);
-   assert.ok(await page.locator('img[src$="ck-cameron-media.png"]').count()>0);
-   for(const mark of await page.locator('img[src$="ck-cameron-media.png"]').all())assert.match(await mark.evaluate(img=>getComputedStyle(img).filter),/ck-cameron-blue\.svg#gradient/);
    await page.goBack();await page.waitForURL('**/index.html#face=career');await page.locator('#cube-face-career .cube-overview').waitFor();
    await select('software');await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'career');
    await select('profile');await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();
    await page.getByRole('button',{name:'Stop Zsh',exact:true}).click();await select('home');await select('profile');
    await page.getByRole('button',{name:'Start Zsh',exact:true}).waitFor();
    // A legitimate direct deep link renders its content on its correct face.
-   await page.goto(base+'/about.html#connect');await page.waitForSelector('.cube-ready');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'personal');await page.locator('#cube-face-personal #connect').waitFor();assert.equal(await page.locator('.pt-badge').textContent(),'ZSH / DISCONNECTED');
+   await page.goto(base+'/about.html#interests');await page.waitForSelector('.cube-ready');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'personal');await page.locator('#cube-face-personal #interests').waitFor();assert.equal(await page.locator('.pt-badge').textContent(),'ZSH / DISCONNECTED');
    await select('profile');await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();
    await page.goto(base+'/terminal.html');await page.waitForSelector('.cube-ready');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'profile');
    await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();
