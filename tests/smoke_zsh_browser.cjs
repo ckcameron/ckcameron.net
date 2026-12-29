@@ -49,7 +49,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  assert.match(font.family,/MesloLGS NF/);assert.equal(font.regular,true);assert.equal(font.bold,true);assert.deepEqual(font.faces,['loaded','loaded']);
  await send('print -r -- "$POWERLEVEL9K_LEFT_PROMPT_ELEMENTS|$POWERLEVEL9K_MULTILINE_FIRST_PROMPT_GAP_CHAR"','os_icon dir vcs newline prompt_char\\|·');
  await send('stty size','48 160');
- await send('echo $TZ; date +%z','Asia/Kathmandu');
+ await send('echo $TZ; date +%z','Asia/(Kathmandu|Katmandu)');
  await log.getByText('+0545',{exact:true}).waitFor();
  const physical=async(line,result)=>{
   await ready();
