@@ -54,7 +54,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  const font=await log.evaluate(async el=>{await document.fonts.load('400 14px "MesloLGS NF"');await document.fonts.load('700 14px "MesloLGS NF"');return {family:getComputedStyle(el).fontFamily,regular:document.fonts.check('400 14px "MesloLGS NF"'),bold:document.fonts.check('700 14px "MesloLGS NF"'),faces:[...document.fonts].filter(f=>f.family.includes('MesloLGS NF')).map(f=>f.status)}});
  assert.match(font.family,/MesloLGS NF/);assert.equal(font.regular,true);assert.equal(font.bold,true);assert.deepEqual(font.faces,['loaded','loaded']);
  await send('print -r -- "$POWERLEVEL9K_LEFT_PROMPT_ELEMENTS|$POWERLEVEL9K_MULTILINE_FIRST_PROMPT_GAP_CHAR"','os_icon dir vcs newline prompt_char\\|·');
- await send('stty size','36 160');
+ await send('stty size','34 160');
  await send('echo $TZ; date +%z','Asia/(Kathmandu|Katmandu)');
  await log.getByText('+0545',{exact:true}).waitFor();
  const physical=async(line,result)=>{
@@ -71,7 +71,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  assert.notEqual(await input.evaluate(e=>e===document.activeElement),true,'explicit keyboard escape releases focus');
  // A real pointer click must retain the keyboard focus after default focus.
  // locator.fill() would focus by itself and mask the reported regression.
- // The 36-row 3D face can be taller than the viewport. Select
+ // The 34-row 3D face can be taller than the viewport. Select
  // an actual visible point, prove its native hit target and use a trusted
  // pointer click, rather than an element-local coordinate clipped by scrolling.
  const clickVisibleLog=async()=>{
@@ -110,8 +110,8 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  console.log('Long physical keyboard command verified by native SHA-256');
 
  await send('help');
- // With 36 native rows, help fits one screen but remains in
- // genuine less until q. Separately exercise actual paging on longer input.
+ // Help remains in genuine less until q, even if it fits one screen.
+ // Separately exercise actual paging on longer input.
  await page.waitForFunction(()=>{const t=document.querySelector('#portfolio-terminal-log').textContent;return t.includes('REAL ZSH 5.9 / Oh My Zsh')&&(t.includes('standard input')||t.includes('(END)'))},{},{timeout:60000});
  if(!(await log.innerText()).includes('exit (discard local VM)'))await page.keyboard.press('Space');
  await log.locator('.pt-native-row').filter({hasText:/^exit \(discard local VM\)$/}).last().waitFor({timeout:60000});
@@ -119,9 +119,9 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await page.keyboard.press('q');await ready();
  await send("seq 1 120 | sed 's/^/PAGER_ROW_/' | less -X");
  const pagerHas=n=>page.waitForFunction(n=>[...document.querySelectorAll('.pt-native-row')].some(row=>row.textContent.trim()==='PAGER_ROW_'+n),n,{timeout:60000});
- await pagerHas(34);
+ await pagerHas(32);
  assert.equal(await log.locator('.pt-native-row').filter({hasText:/^PAGER_ROW_80$/}).count(),0);
- await page.keyboard.press('Space');await pagerHas(67);
+ await page.keyboard.press('Space');await pagerHas(63);
  assert.equal(await log.locator('.pt-native-row').filter({hasText:/^PAGER_ROW_120$/}).count(),0);
  await page.keyboard.press('q');await ready();
  await send('help | tail -n 1','exit \\(discard local VM\\)');assert.doesNotMatch(await log.innerText(),/opt-in local diagnostics|inspect location|sudo \(harmless/);
