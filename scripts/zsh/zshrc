@@ -29,13 +29,14 @@ autoload -Uz add-zsh-hook compinit
 # Normal Zsh chpwd hook: only the six public navigation roots, not Git
 # worktrees or arbitrary directories. Display data, never source it as code.
 _portfolio_directory_preview() {
-  local real relative root file
+  local real base relative root file
   real=${PWD:A}
-  if [[ "$real" == /srv ]]; then /bin/cat /srv/.portfolio-preview.txt; return 0; fi
-  [[ "$real" == /srv/* ]] || return 0
-  relative=${real#/srv/}
+  base=${HOME:A}
+  if [[ "$real" == "$base" ]]; then /bin/cat "$base/.portfolio-preview.txt"; return 0; fi
+  [[ "$real" == "$base"/* ]] || return 0
+  relative=${real#"$base"/}
   if [[ "$relative" == repos/* && "${relative#repos/}" != */* ]]; then
-    file="/srv/Development/Repositories/.portfolio-repo-previews/${relative#repos/}.txt"
+    file="$base/Development/Repositories/.portfolio-repo-previews/${relative#repos/}.txt"
     [[ -f "$file" ]] && /bin/head -c 1200 "$file"
     return 0
   fi
@@ -52,10 +53,10 @@ _portfolio_directory_preview() {
 }
 add-zsh-hook chpwd _portfolio_directory_preview
 _portfolio_render_current() {
-  if [[ "$PWD" == "$HOME" || "${PWD:A}" == "/srv/CK Cameron" ]]; then
+  if [[ "$PWD" == "$HOME" || "${PWD:A}" == "${HOME:A}/CK Cameron" ]]; then
     # Fixed private marker for the exact public portrait; never a guest URL.
     printf '\nPORTFOLIO_PROFILE_PORTRAIT\n'
-    /bin/cat "/srv/CK Cameron/STARTUP.txt"
+    /bin/cat "$HOME/CK Cameron/STARTUP.txt"
   else
     _portfolio_directory_preview
   fi
@@ -129,13 +130,13 @@ Native shell: echo $ZSH_VERSION, whoami, pwd, cd, ls, cat, variables,
 pipelines, grep, printf, history (fc -l). No NIC or host filesystem.
 
 SITE NAVIGATION
-Explore public site content: cd /srv, ls, cd "CK Cameron", cd Career, cd Development,
+Explore public site content: cd ~, ls, cd "CK Cameron", cd Career, cd Development,
 cd Activism, cd Personal,
 cd "Services Offered".
-Enter subfolders for previews; cat README.txt for full text and cat HELP.txt for navigation. Home folder shortcuts link into /srv.
+Enter subfolders for previews; cat README.txt for full text and cat HELP.txt for navigation. The six page directories are directly in /home/ckguest.
 
 TOOLS AND DEVELOPMENT
-Public Git worktrees: ls /srv/repos (~/repos shortcut), git status, git --no-pager log -1.
+Public Git worktrees: ls ~/repos, git status, git --no-pager log -1.
 Tab / arrow menu selection, history substring search, autosuggestions and
 fast syntax highlighting. The Fuck suggests corrections: fuck (confirm before running).
 

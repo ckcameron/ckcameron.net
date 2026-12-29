@@ -1,5 +1,5 @@
 """Add the generated, bounded public navigation tree to the offline initrd."""
-import json,unicodedata,stat
+import json,unicodedata
 from pathlib import Path,PurePosixPath
 CONFIG=Path(__file__).resolve().parent/'zsh'
 TABS={'CK Cameron','Development','Career','Activism','Personal','Services Offered'}
@@ -15,16 +15,15 @@ def add_site_navigation(fs):
         p=PurePosixPath(directory)
         if p.is_absolute() or p.parts[0] not in TABS or len(p.parts)>7 or '..' in p.parts or any(len(n)>100 or n.startswith('.') for n in p.parts):
             raise ValueError('Unsafe public navigation directory')
-        path='srv/'+p.as_posix()
+        path='home/ckguest/'+p.as_posix()
         fs.directory(path,uid=1000,gid=1000)
-        if len(p.parts)==1:fs.add('home/guest/'+p.parts[0],stat.S_IFLNK|0o777,('/srv/'+p.parts[0]).encode(),uid=1000,gid=1000)
         purpose=record['readme'].split('Public site:',1)[0].strip().splitlines()[0]
         help_text=(f'{purpose} — public portfolio page directory\n'
                    f'Canonical location: /{path}\n'
                    'This directory mirrors a public website page or subsection in the offline release snapshot.\n'
                    'ls lists child directories and real text files. Use cd "Subheading" to enter a child.\n'
                    'cat README.txt shows the complete local page text; cat HELP.txt explains navigation.\n'
-                   'Use cd .. to go back, cd /srv for the overview, or cd ~ for the guest home.\n'
+                   'Use cd .. to go back or cd ~ for the home overview.\n'
                    'clear or Ctrl-L redraws this directory preview without restarting the shell.\n')
         fs.file(path+'/HELP.txt',help_text,uid=1000,gid=1000)
         for field,name,limit in [('readme','README.txt',18000),('preview','.portfolio-preview.txt',1200)]:
@@ -35,14 +34,14 @@ def add_site_navigation(fs):
             if total>2*1024*1024:raise ValueError('Public navigation budget exhausted')
             fs.file(path+'/'+name,value.rstrip()+'\n',uid=1000,gid=1000)
 
-    fs.directory('srv',uid=0,gid=0)
-    overview=('Portfolio website filesystem — /srv\n'
+    fs.directory('home/ckguest',uid=1000,gid=1000)
+    overview=('Portfolio website filesystem — /home/ckguest\n'
               'Every public navigation tab has a real directory here. Enter any tab for its preview; ls lists subsections.\n'
               'Use cd "CK Cameron", cd Development, cd Career, cd Activism, cd Personal, cd "Services Offered".\n'
               'Use cat README.txt or cat HELP.txt in a page directory, cd .. to go back, and clear/Ctrl-L to redraw.\n'
-              'The repos subdirectory contains genuine public pinned Git checkouts. Home aliases are shortcuts to /srv.\n')
-    for n in ('README.txt','HELP.txt','.portfolio-preview.txt'):fs.file('srv/'+n,overview,uid=0,gid=0)
-    fs.file('srv/CK Cameron/STARTUP.txt',startup,uid=1000,gid=1000)
+              'The repos subdirectory contains genuine public pinned Git checkouts. All six page directories are directly in the ckguest home.\n')
+    for n in ('README.txt','HELP.txt','.portfolio-preview.txt'):fs.file('home/ckguest/'+n,overview,uid=1000,gid=1000)
+    fs.file('home/ckguest/CK Cameron/STARTUP.txt',startup,uid=1000,gid=1000)
     armored=(CONFIG/'public-key.asc').read_bytes()
     if len(armored)>8192 or not armored.startswith(b'-----BEGIN PGP PUBLIC KEY BLOCK-----') or b'PRIVATE KEY' in armored:raise ValueError('Unexpected public OpenPGP key')
-    fs.file('srv/CK Cameron/ck-cameron-public.asc',armored,uid=1000,gid=1000)
+    fs.file('home/ckguest/CK Cameron/ck-cameron-public.asc',armored,uid=1000,gid=1000)

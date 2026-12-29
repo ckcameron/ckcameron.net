@@ -47,6 +47,8 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    const nativeReady=()=>page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
    const nativeCommand=async(line,result)=>{await nativeReady();await page.keyboard.type(line,{delay:25});await page.waitForFunction(v=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith(v)},line,{timeout:60000});await page.keyboard.press('Enter');await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].some(e=>e.textContent.trim()===v),result,{timeout:60000});};
    await nativeCommand('stty size','24 160');
+   await nativeCommand('whoami','ckguest');await nativeCommand('pwd','/home/ckguest');
+   await nativeCommand('test -d ~/Career && test ! -L ~/Career && echo HOME_DIRECTORY','HOME_DIRECTORY');
    assert.doesNotMatch(await log.innerText(),/prompt_vcs:\d+:.*function.*not found/i);
    await nativeReady();await page.keyboard.type('cd ~/kagi-object-store',{delay:25});
    await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('cd ~/kagi-object-store')},{},{timeout:60000});await page.keyboard.press('Enter');

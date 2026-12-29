@@ -39,7 +39,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
   assert.equal(await log.locator('.pt-native-row').filter({hasText:/^CK Cameron \(he\/him\/his\)$/}).count(),0);
   // The two-line transient P10k prompt can become ready before the final
   // serial row has been linkified. Wait for all seven genuine MOTD links.
-  await page.waitForFunction(()=>document.querySelectorAll('#portfolio-terminal-log a.pt-native-public-link').length===7&&document.querySelector('#portfolio-terminal-log').textContent.includes('Explore: ls /srv | cd /srv/Development | help'),{},{timeout:60000});
+  await page.waitForFunction(()=>document.querySelectorAll('#portfolio-terminal-log a.pt-native-public-link').length===7&&document.querySelector('#portfolio-terminal-log').textContent.includes('Explore: ls ~ | cd ~/Development | help'),{},{timeout:60000});
   assert.equal(await log.locator('a.pt-native-public-link').count(),7);
  };
  await motd();
@@ -94,24 +94,25 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await page.keyboard.press('q');await ready();
  await send('help | tail -n 1','exit \\(discard local VM\\)');assert.doesNotMatch(await log.innerText(),/opt-in local diagnostics|inspect location|sudo \(harmless/);
  for(const [line,pattern] of [
- ['echo "VERSION=$ZSH_VERSION"','VERSION=5\\.9'],['whence -w fuck','fuck: function'],['whence -w _zsh_autosuggest_start history-substring-search-up','history-substring-search-up: function'],['whence -w omz p10k','p10k: function'],['print -r -- "$ZSH_THEME"','powerlevel10k/powerlevel10k'],['print -r -- "$COMPLETION_WAITING_DOTS|$HIST_STAMPS"','true\\|dd/mm/yyyy'],['id','uid=1000\\(guest\\)'],['pwd','/home/guest'],
+ ['echo "VERSION=$ZSH_VERSION"','VERSION=5\\.9'],['whence -w fuck','fuck: function'],['whence -w _zsh_autosuggest_start history-substring-search-up','history-substring-search-up: function'],['whence -w omz p10k','p10k: function'],['print -r -- "$ZSH_THEME"','powerlevel10k/powerlevel10k'],['print -r -- "$COMPLETION_WAITING_DOTS|$HIST_STAMPS"','true\\|dd/mm/yyyy'],['id','uid=1000\\(ckguest\\)'],['whoami','^ckguest$'],['pwd','/home/ckguest'],
  ['a=hello; print -r -- ${a:u}','HELLO'],['printf "a\\nb\\n" | wc -l','2$'],
- ['cd projects && ls','commonwealth\\.txt.*kagi\\.txt'],['print -r -- "$PWD"','/home/guest/projects'],
+ ['cd projects && ls','commonwealth\\.txt.*kagi\\.txt'],['print -r -- "$PWD"','/home/ckguest/projects'],
  ['cat kagi.txt','Kagi is an open-source'],['printf "GUEST_NICS="; /bin/ls /sys/class/net | tr "\\n" ","; echo','GUEST_NICS=lo,$'],
  ['fc -l','echo "VERSION=\\$ZSH_VERSION"'],['hash sha256 abc','ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'],
  ['base64 encode hi','aGk=$'],['base64 decode aGk=','hi$'],['hex encode hello','68656c6c6f$'],['hex decode 68656c6c6f','hello$'],['rot13 hello','uryyb$']
  ])await send(line,pattern);
  await send('thefuck --version','The Fuck 3\\.32',180000);
- await send('cd /srv','Portfolio website filesystem');
- await send('cd "/srv/CK Cameron"','Public site: https://www\\.ckcameron\\.net/index\\.html');
+ await send('cd ~','Portfolio website filesystem');
+ await send('test -d ~/Development && test ! -L ~/Development && test -d ~/Career && test ! -L ~/Career && test ! -e /srv/Development && echo HOME_TABS_NATIVE','HOME_TABS_NATIVE$');
+ await send('cd "/home/ckguest/CK Cameron"','Public site: https://www\\.ckcameron\\.net/index\\.html');
  await send('cd ~/Development/Repositories/"Project guides"/"Kagi Object Store"','Public site: https://www\\.ckcameron\\.net/software-kagi\\.html');
  await send('test -s README.txt && test -s HELP.txt && echo NATIVE_PAGE_FILE','NATIVE_PAGE_FILE');
- await send('cd /srv/Development','FEATURED: Kagi Object Store');
+ await send('cd /home/ckguest/Development','FEATURED: Kagi Object Store');
  await send('cd Repositories/kagi-object-store','Public site: https://www\\.ckcameron\\.net/software-kagi\\.html');
  await send('git status --porcelain >/tmp/kagi-repo-status && test ! -s /tmp/kagi-repo-status && echo DEVELOPMENT_GIT_CLEAN','DEVELOPMENT_GIT_CLEAN');
- await send('cd "/srv/Development/Diagrams/Kagi Object Store" && test -f architecture.svg && test -f architecture.txt && echo KAGI_DIAGRAMS','KAGI_DIAGRAMS');
+ await send('cd "/home/ckguest/Development/Diagrams/Kagi Object Store" && test -f architecture.svg && test -f architecture.txt && echo KAGI_DIAGRAMS','KAGI_DIAGRAMS');
  // Test markers must not use the guest bridge's reserved PORTFOLIO_ metadata prefix.
- await send('cd "/srv/Development/Templates/ckcameron.net" && test -s RESOURCES.txt && echo NATIVE_TEMPLATES_OK','NATIVE_TEMPLATES_OK');
+ await send('cd "/home/ckguest/Development/Templates/ckcameron.net" && test -s RESOURCES.txt && echo NATIVE_TEMPLATES_OK','NATIVE_TEMPLATES_OK');
  await send('MANPAGER=cat man kagi-demo | head -n 25','KAGI-DEMO');
  await send('MANPAGER=cat man kagi-config | head -n 15','KAGI-CONFIG');
  await send('test -x /opt/kagi/bin/kagi-demo && test -L /usr/bin/kagi-demo && echo KAGI_LAUNCHER','KAGI_LAUNCHER');
@@ -124,9 +125,9 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await send('cd ~/Activism/"CommonWealth Collective"','Public site: https://www\\.ckcameron\\.net/commonwealth\\.html');
  await send('cd ~/"Services Offered"','Public site: https://www\\.ckcameron\\.net/services\\.html');
  await send('cd ~/"CK Cameron"/"Terminal commands"','Public site: https://www\\.ckcameron\\.net/terminal\\.html');
- await send('cd /srv/Career/"Professional experience"/"GrayMatter Robotics"','Public site: https://www\\.ckcameron\\.net/career-graymatter\\.html');
+ await send('cd /home/ckguest/Career/"Professional experience"/"GrayMatter Robotics"','Public site: https://www\\.ckcameron\\.net/career-graymatter\\.html');
  await send('clear','Public site: https://www\\.ckcameron\\.net/career-graymatter\\.html');
- await send('pwd','/srv/Career/Professional experience/GrayMatter Robotics');
+ await send('pwd','/home/ckguest/Career/Professional experience/GrayMatter Robotics');
  await send('cd ~');
  await send('git --version','git version 2\\.49\\.1');
  await send('cd ~/kagi-object-store');await ready();
@@ -142,7 +143,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
   await send('git ls-files --sparse | head -n 1 | grep -q . && echo TRACKED_'+repo.name.replace(/[^A-Za-z0-9]/g,'_'),'TRACKED_'+repo.name.replace(/[^A-Za-z0-9]/g,'_'));
  }
  await send('git fetch origin || echo REMOTE_DISABLED','REMOTE_DISABLED');
- await send('test ! -e ~/freebsd-src && test ! -e /srv/repos/freebsd-src && echo EXCLUDED_REPO_ABSENT','EXCLUDED_REPO_ABSENT');
+ await send('test ! -e ~/freebsd-src && test ! -e /home/ckguest/repos/freebsd-src && echo EXCLUDED_REPO_ABSENT','EXCLUDED_REPO_ABSENT');
  await send('cd ~/kagi-object-store && test -f src/main.rs && test ! -e fuzz/target && echo KAGI_SOURCE_PRESENT','KAGI_SOURCE_PRESENT');
  await send('cd ~');
 
@@ -152,7 +153,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await page.keyboard.type('cd proj',{delay:20});await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('cd proj'),{},{timeout:60000});
  await page.keyboard.press('Tab');await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('cd projects'),{},{timeout:60000});
  await page.keyboard.press('Enter');
- await send('pwd','/home/guest/projects$');
+ await send('pwd','/home/ckguest/projects$');
  await send('echo NATIVE_HISTORY_MARKER','NATIVE_HISTORY_MARKER$');
  const count=await log.locator('.pt-native-row').filter({hasText:/^NATIVE_HISTORY_MARKER$/}).count();
  await ready();await page.keyboard.press('ArrowUp');await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('echo NATIVE_HISTORY_MARKER'),{},{timeout:60000});
@@ -181,14 +182,14 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  // to disappear as well as the new native MOTD and prompt before asserting.
  await page.waitForFunction(()=>{const text=document.querySelector('#portfolio-terminal-log').textContent;return text.includes('Public profile')&&!text.includes('CLEAR_PRESERVES_STATE')},{},{timeout:60000});await motd();assert.ok(!(await log.innerText()).includes('CLEAR_PRESERVES_STATE'));
  await send('test -f ~/ephemeral.txt && echo CTRL_L_PRESERVES_STATE','CTRL_L_PRESERVES_STATE');
- await send('cd /srv/Career/"Professional experience"/"GrayMatter Robotics"','Public site: https://www\\.ckcameron\\.net/career-graymatter\\.html');
+ await send('cd /home/ckguest/Career/"Professional experience"/"GrayMatter Robotics"','Public site: https://www\\.ckcameron\\.net/career-graymatter\\.html');
  await send('clear','Public site: https://www\\.ckcameron\\.net/career-graymatter\\.html');
  await page.getByRole('button',{name:'Site map / guest files'}).click();const map=page.locator('#site-map-drawer');
  const careerNode=map.locator('details.map-directory').filter({has:page.getByText('Career/',{exact:true})}).first();
  await careerNode.locator('summary').first().click();await careerNode.getByRole('link',{name:'Open page ↗'}).first().click();
  await page.waitForURL('**/career.html');await map.waitFor({state:'hidden'});
  await page.goBack();await page.waitForURL('**/terminal.html');
- await send('pwd','/srv/Career/Professional experience/GrayMatter Robotics');
+ await send('pwd','/home/ckguest/Career/Professional experience/GrayMatter Robotics');
  await send('test -f ~/ephemeral.txt && echo DRAWER_BACK_PRESERVED','DRAWER_BACK_PRESERVED');
  await send('cd ~');
 

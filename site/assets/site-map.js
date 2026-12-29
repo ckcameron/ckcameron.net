@@ -21,7 +21,7 @@
   item.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();menu(item,false);btn.focus();}});
  }
  let state=null,loading=null,closingTimer;
- const allowedPath=p=>typeof p==='string'&&p.length<=512&&!/[\u0000-\u001f\u007f]/.test(p)&&!p.split('/').includes('..')&&(p==='/srv'||p.startsWith('/srv/')||p==='/home/guest'||p.startsWith('/home/guest/')||p==='/bin'||p.startsWith('/bin/')||p==='/usr/bin'||p.startsWith('/usr/bin/')||p==='/opt'||p==='/opt/kagi'||p.startsWith('/opt/kagi/'));
+ const allowedPath=p=>typeof p==='string'&&p.length<=512&&!/[\u0000-\u001f\u007f]/.test(p)&&!p.split('/').includes('..')&&(p==='/home/ckguest'||p.startsWith('/home/ckguest/')||p==='/bin'||p.startsWith('/bin/')||p==='/usr/bin'||p.startsWith('/usr/bin/')||p==='/opt'||p==='/opt/kagi'||p.startsWith('/opt/kagi/'));
  const approvedExternal=new Set(['https://github.com/ckcameron','https://www.linkedin.com/in/ckcameron','https://commonwealthcollective.website/','https://substack.com/@ckcameron','https://patreon.com/CKCameron']);
  const allowedPage=url=>typeof url==='string'&&(/^[a-z0-9-]+\.html(?:#[a-z0-9-]+)?$/.test(url)||approvedExternal.has(url));
  const shellQuote=p=>"'"+p.replaceAll("'","'\\''")+"'";
@@ -49,11 +49,11 @@
  function renderRoots(){
   tree.replaceChildren();
   for(const path of state.roots){
-   const details=make('details','map-root'),summary=make('summary','',path==='/srv'?'/srv / website & repositories':path==='/home/guest'?'~ / guest home shortcuts':path==='/opt'?'/opt / guest demonstration toolkit':path+' / selected programs');details.append(summary);
+   const details=make('details','map-root'),summary=make('summary','',path==='/home/ckguest'?'~ / /home/ckguest · website & repositories':path==='/opt'?'/opt / guest demonstration toolkit':path+' / selected programs');details.append(summary);
    const contents=make('div','map-children');details.append(contents);
    details.addEventListener('toggle',()=>{if(details.open&&!contents.dataset.loaded){contents.dataset.loaded='true';renderChildren(path,contents);}});
    tree.append(details);
-   if(path==='/srv')details.open=true;
+   if(path==='/home/ckguest')details.open=true;
   }
  }
  async function load(){
@@ -63,7 +63,7 @@
   loading=(async()=>{
    try{const url=new URL('assets/guest-tree.json',location.href);const res=await fetch(url,{credentials:'omit',redirect:'error'});if(!res.ok)throw Error();
     const text=await res.text();if(text.length>2000000)throw Error();const data=JSON.parse(text);
-    if(data.version!==1||!Array.isArray(data.roots)||data.roots.join(',')!=='/srv,/home/guest,/bin,/usr/bin,/opt'||!data.nodes||typeof data.nodes!=='object'||Object.keys(data.nodes).length>20000||!Object.entries(data.nodes).every(([p,c])=>allowedPath(p)&&Array.isArray(c)&&c.length<=10000))throw Error();
+    if(data.version!==1||!Array.isArray(data.roots)||data.roots.join(',')!=='/home/ckguest,/bin,/usr/bin,/opt'||!data.nodes||typeof data.nodes!=='object'||Object.keys(data.nodes).length>20000||!Object.entries(data.nodes).every(([p,c])=>allowedPath(p)&&Array.isArray(c)&&c.length<=10000))throw Error();
     state=data;renderRoots();
    }catch(_){tree.textContent='The shipped filesystem index is unavailable. Use ls in the native shell.';}
    finally{loading=null;}
