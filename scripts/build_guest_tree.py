@@ -45,9 +45,9 @@ def tree():
     def page(directory):
         if directory=='CK Cameron':return 'index.html'
         if directory not in snapshot:return None
-        line=next((s for s in snapshot[directory]['preview'].splitlines() if s.startswith('Public site: ')),None)
-        if not line:return None
-        value=line.removeprefix('Public site: ');u=urlsplit(value)
+        value=snapshot[directory].get('source')
+        if not isinstance(value,str):return None
+        u=urlsplit(value)
         profile=json.loads((ROOT/'data/profile.json').read_text())
         if value in {profile.get('github'),profile.get('linkedin'),profile.get('substack'),profile.get('patreon'),'https://commonwealthcollective.website/'}:return value
         if u.scheme=='https' and u.netloc=='www.ckcameron.net' and u.path.endswith('.html') and '/' not in u.path.lstrip('/'):return u.path.lstrip('/')+('#'+u.fragment if u.fragment else '')
@@ -71,8 +71,8 @@ def tree():
             if stat.S_ISREG(mode) or stat.S_ISLNK(mode):enter('/'+name,'program')
     if sum(map(len,nodes.values()))>20000:raise ValueError('Unexpected guest tree size')
     for children in nodes.values():children.sort(key=lambda item:(item['kind']!='directory' and not item.get('directory_target'),item['name'].casefold()))
-    chronology=[row['company'] for row in json.loads((ROOT/'data/profile.json').read_text())['career']]
-    career=nodes.get('/home/ckguest/Career/Professional experience',[])
+    chronology=[row['company'] for row in json.loads((ROOT/'data/profile.json').read_text())['career']]+['Leadership and Accomplishments','Tailored resumes']
+    career=nodes.get('/home/ckguest/Career',[])
     career.sort(key=lambda item:(item['kind']!='directory',chronology.index(item['name']) if item['name'] in chronology else len(chronology),item['name'].casefold()))
     prefix='/home/ckguest/'
     routes={}
@@ -85,16 +85,16 @@ def tree():
       'profile.html#profile-activity':'CK Cameron/Recent Activity','profile.html#profile-calendar':'CK Cameron/Calendar',
       'calendar.html':'CK Cameron/Calendar',
       'software.html':'Development','software.html#kagi-demo':'Development/Kagi demo',
-      'career.html':'Career','career.html#professional-experience':'Career/Professional experience',
-      'career.html#resume-downloads':'Career/Tailored resumes','leadership.html':'Career/Leadership philosophy',
-      'achievements.html':'Career/Major accomplishments','education.html':'Career/Education details',
-      'skills.html':'Career/Technologies & skills','advocacy.html':'Activism','about.html':'Personal',
-      'about.html#interests':'Personal/Interests','about.html#household':'Personal/Interests/Meet the household',
+      'career.html':'Career','career.html#professional-experience':'Career','career.html#professional-strengths':'Career/Leadership and Accomplishments','career.html#career-education':'Career','career.html#career-skills':'Career',
+      'career.html#resume-downloads':'Career/Tailored resumes','leadership.html':'Career/Leadership and Accomplishments',
+      'achievements.html':'Career/Leadership and Accomplishments','education.html':'Career',
+      'skills.html':'Career','advocacy.html':'Activism','about.html':'Personal',
+      'about.html#interests':'Personal/Interests and Hobbies','about.html#household':'Personal/Cats & Photographs','personal-interests.html':'Personal/Interests and Hobbies','personal-cats.html':'Personal/Cats & Photographs',
       'services.html':'Services Offered',
     }
     profile=json.loads((ROOT/'data/profile.json').read_text())
-    for row in profile['career']:explicit['career-'+row['id']+'.html']='Career/Professional experience/'+dirname(row['company'])
-    for row in profile['advocacy']:explicit['advocacy.html#'+row['id']]='Activism/'+dirname(row['name'])
+    for row in profile['career']:explicit['career-'+row['id']+'.html']='Career/'+dirname(row['company'])
+    for row in profile['advocacy']:explicit['advocacy.html#'+row['id']]='Activism/CommonWealth Collective' if row['id']=='commonwealth' else 'Activism'
     for path in snapshot:
         if path.startswith('Services Offered/') and path.count('/')==1:
             slug=re.sub(r'[^a-z0-9]+','-',path.split('/')[-1].lower()).strip('-')

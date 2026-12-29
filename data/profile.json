@@ -52,7 +52,7 @@
       "company": "Amazon Web Services",
       "url": "https://aws.amazon.com/",
       "role": "Cloud Infrastructure Architect (L6) · Professional Services",
-      "dates": "Jul 2017 – Nov 2020",
+      "dates": "Jul 2017 – Oct 2022",
       "logo": "aws.svg",
       "summary": "Managed teams of architects serving large Fortune 500 organizations across the United States; architected and led enterprise transformations, while personally leading complex global transportation and delivery systems for Amazon.com.",
       "responsibilities": [
@@ -542,14 +542,6 @@
       "logo": null,
       "role": "Board member",
       "body": "I served on the board of Cascade AIDS Project, now known as CAP Northwest."
-    },
-    {
-      "id": "opensource",
-      "name": "Open-source development",
-      "url": "https://github.com/ckcameron",
-      "logo": null,
-      "role": "Developer · long-time contributor",
-      "body": "I believe in open tooling, peer review, reproducibility, sharing knowledge and giving credit to the people whose work makes other projects possible."
     }
   ],
   "skills": {

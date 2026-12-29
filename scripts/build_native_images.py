@@ -48,11 +48,11 @@ def generate(cache):
     for key,label in profile['interests']:
         if key=='cats':continue
         if not re.fullmatch(r'[a-z-]+',key):raise ValueError('Unexpected interest image')
-        add('interest-'+key,'Personal/Interests/'+dirname(label)+'/illustration.svg',(ROOT/'site/assets/interests'/f'{key}.svg').read_bytes(),label,True)
+        add('interest-'+key,'Personal/Interests and Hobbies/'+dirname(label)+'/illustration.svg',(ROOT/'site/assets/interests'/f'{key}.svg').read_bytes(),label,True)
     # Use previously published, operator-supplied public photographs without
     # adding their bytes to the repository, source bundle or guest filesystem.
     for name,label in [('ayka-1','Ayka'),('cattywampas-1','The Cattywampas'),('together','Ayka & The Cattywampas')]:
-        records.append({'id':'cat-'+name,'path':'Personal/Interests/Meet the household/'+name+'.jpg.url','asset':'cats/'+name+'.jpg','caption':label,'auto':True,'reference':True})
+        records.append({'id':'cat-'+name,'path':'Personal/Cats & Photographs/'+name+'.jpg.url','asset':'cats/'+name+'.jpg','caption':label,'auto':True,'reference':True})
     (CONFIG/'public-images.json').write_text(json.dumps(records,ensure_ascii=False,indent=2)+'\n')
     print('Prepared',len(records),'fixed approved native images')
 

@@ -98,26 +98,41 @@ class GuestTests(unittest.TestCase):
   roots={k for k in data['directories'] if '/' not in k}
   self.assertEqual(roots,{'CK Cameron','Development','Career','Activism','Personal','Services Offered'})
   self.assertEqual({k.split('/')[-1] for k in data['directories'] if k.startswith('CK Cameron/') and k.count('/')==1},{'Calendar','Recent Activity','Blog'})
-  for path in ('CK Cameron/Calendar','CK Cameron/Recent Activity','CK Cameron/Blog','Development/Kagi demo','Development/Kagi Object Store','Career/Professional experience/GrayMatter Robotics','Activism/CommonWealth Collective','Personal/Interests','Services Offered/Enterprise cloud and systems architecture'):
+  self.assertEqual({k.split('/')[-1] for k in data['directories'] if k.startswith('Personal/') and k.count('/')==1},{'Interests and Hobbies','Cats & Photographs'})
+  for path in ('CK Cameron/Calendar','CK Cameron/Recent Activity','CK Cameron/Blog','Development/Kagi demo','Development/Kagi Object Store','Career/GrayMatter Robotics','Activism/CommonWealth Collective','Personal/Interests and Hobbies','Services Offered/Enterprise cloud and systems architecture'):
    self.assertIn('home/ckguest/'+path+'/README.txt',fs.entries)
    self.assertIn('home/ckguest/'+path+'/.portfolio-preview.txt',fs.entries)
    self.assertIn('home/ckguest/'+path+'/HELP.txt',fs.entries)
    self.assertIn(b'cd ~',fs.entries['home/ckguest/'+path+'/HELP.txt'][3])
-  self.assertIn('https://www.ckcameron.net/commonwealth.html',data['directories']['Activism/CommonWealth Collective']['preview'])
+  self.assertEqual(data['directories']['Activism/CommonWealth Collective']['source'],'https://www.ckcameron.net/commonwealth.html')
   self.assertNotIn('CommonWealth Collective',roots)
   for path in data['directories']:
    self.assertNotIn('Anti-fascist organizing',path)
    if path.startswith('Personal'):
     for phrase in ('Values and worldview','More than the job title','Connect and explore','OpenPGP','Indie hipster shit'):
      self.assertNotIn(phrase,data['directories'][path]['readme'])
-  self.assertIn('add-zsh-hook chpwd _portfolio_chpwd',(ROOT/'scripts/zsh/zshrc').read_text())
+  self.assertIn('add-zsh-hook chpwd _portfolio_chpwd',(ROOT/'scripts/zsh/zshrc').read_text());self.assertIn('[[ "$relative" == "Services Offered/"* ]] && printf \'\\n\'',(ROOT/'scripts/zsh/zshrc').read_text())
   self.assertIn('Public profile',data['startup']);self.assertIn('chase@ckcameron.net',data['startup']);self.assertIn('+1(213)875-1186',data['startup']);self.assertIn('Discord: ckcameron',data['startup']);self.assertIn('https://patreon.com/CKCameron',data['startup']);self.assertIn('Founder & Executive Director @ CommonWealth Collective LA',data['startup'])
-  for path,title in [('Resolutions Northwest','Court-appointed family mediator'),('Sexual & Gender Minority Youth Resource Center SMYRC','Youth leader'),('PSU Queer Resource Center','Coordinator and Founder'),('Noisebridge','Senior Volunteer and Community Educator'),('Pride Northwest','Board member'),('Q Center','Board member'),('Cascade AIDS Project','Board member')]:
-   self.assertIn(title,data['directories']['Activism/'+path]['readme'])
-  dates=data['directories']['Career/Professional experience']['readme'];self.assertLess(dates.index('GrayMatter Robotics'),dates.index('Amazon Web Services'));self.assertLess(dates.index('Amazon Web Services'),dates.index('Scality'));self.assertLess(dates.index('Scality'),dates.index('Cloudmark'))
-  for section in ('Career','Career/Professional experience'):
-   for span in ('Nov 2022 – Jun 2024','Jul 2017 – Nov 2020','May 2012 – Jul 2017','Jun 2009 – May 2012'):self.assertIn(span,data['directories'][section]['readme'])
-  for path in data['directories'].values():self.assertNotIn('Offline release snapshot;',path['readme'])
+  self.assertEqual({k.split('/')[-1] for k in data['directories'] if k.startswith('Activism/') and k.count('/')==1},{'CommonWealth Collective'})
+  for path,title in [('Resolutions Northwest','Court-appointed family mediator'),('Sexual & Gender Minority Youth Resource Center (SMYRC)','Youth leader'),('PSU Queer Resource Center','Coordinator and Founder'),('Noisebridge','Senior Volunteer and Community Educator'),('Pride Northwest','Board member'),('Q Center','Board member'),('Cascade AIDS Project','Board member')]:
+   self.assertIn(path+' — '+title,data['directories']['Activism']['readme'])
+  self.assertNotIn('Open-source development',data['directories']['Activism']['readme'])
+  self.assertEqual({k.split('/')[-1] for k in data['directories'] if k.startswith('Career/') and k.count('/')==1},{'GrayMatter Robotics','Amazon Web Services','Scality','Cloudmark','Leadership and Accomplishments','Tailored resumes'})
+  dates=data['directories']['Career']['readme'];self.assertNotIn('Multi-EB',dates);self.assertIn('LinkedIn: https://www.linkedin.com/in/ckcameron',dates)
+  for heading in ('Education','Technologies & skills'):self.assertIn(heading,dates)
+  self.assertNotIn('Professional strengths',dates);self.assertIn('Professional strengths',data['directories']['Career/Leadership and Accomplishments']['readme'])
+  self.assertLess(dates.index('GrayMatter Robotics'),dates.index('Amazon Web Services'));self.assertLess(dates.index('Amazon Web Services'),dates.index('Scality'));self.assertLess(dates.index('Scality'),dates.index('Cloudmark'))
+  for section in ('Career',):
+   for span in ('Nov 2022 – Jun 2024','Jul 2017 – Oct 2022','May 2012 – Jul 2017','Jun 2009 – May 2012'):self.assertIn(span,data['directories'][section]['readme'])
+  for row in json.loads((ROOT/'data/profile.json').read_text())['career']:
+   self.assertIn(row['dates'],data['directories']['Career/'+row['company']]['readme'])
+  for desc in ('autistic, humanist','idealist, sociologist, musician'):self.assertIn(desc,data['directories']['Personal']['readme'])
+  self.assertNotIn('romantic',data['directories']['Personal']['readme'])
+  for path in data['directories'].values():
+   self.assertNotIn('Offline release snapshot;',path['readme']);self.assertNotIn('Public site:',path['readme']);self.assertNotIn('Public site:',path['preview'])
+  for name,entry in fs.entries.items():
+   if name.startswith('home/ckguest/') and name.endswith(('README.txt','README.de.txt','README.ja.txt','README.es.txt')) and isinstance(entry[3],bytes) and '/repos/' not in name:
+    for label in ('Public site:','Öffentliche Website:','公開サイト:','Sitio público:'):self.assertNotIn(label.encode(),entry[3],name)
   self.assertIn('home/ckguest/CK Cameron/STARTUP.txt',fs.entries)
   self.assertLess(len(data['startup']),1500);self.assertIn('(he/him/his)',data['startup']);self.assertNotIn('CK Cameron (he/him/his)',data['startup']);self.assertEqual(data['startup'].splitlines()[3],'Sr. Staff Engineer @ Graymatter Robotics')
   self.assertNotIn('home/ckguest/CK Cameron/PORTRAIT.ans',fs.entries);self.assertNotIn('portrait_palette',data);self.assertIn('PORTFOLIO_PROFILE_PORTRAIT',(ROOT/'scripts/zsh/zshrc').read_text())

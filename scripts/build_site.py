@@ -74,7 +74,7 @@ def face_for_page(fname):
     if fname in {"index.html","terminal.html","profile.html","blog.html"}:return "profile"
     if fname=="services.html":return "home"
     if fname in {"index.html","calendar.html","privacy.html"}:return "profile"
-    if fname=="about.html":return "personal"
+    if fname=="about.html" or fname.startswith("personal-"):return "personal"
     if fname in {"advocacy.html","commonwealth.html"}:return "community"
     if fname=="architecture.html" or fname.startswith("software"):return "software"
     return "career"
@@ -84,9 +84,9 @@ def nav_subpages(key):
     return {
         "profile":[("profile.html#profile-activity","Recent Activity"),("profile.html#profile-calendar","Calendar"),("blog.html","Blog")],
         "software":[("software.html#kagi-demo","Kagi demo"),*[(f"software-{row['id']}.html",row["name"]) for row in P["projects"]]],
-        "career":[("career.html#professional-experience","Professional experience"),*[(f"career-{x['id']}.html",x['company']) for x in P["career"]],("leadership.html","Leadership & professional strengths"),("achievements.html","Major accomplishments"),("education.html","Education"),("skills.html","Technologies & skills"),("career.html#resume-downloads","Tailored resumes")],
-        "community":[("commonwealth.html","CommonWealth Collective"),*[(f"advocacy.html#{x['id']}",x['name']) for x in P["advocacy"] if x['id']!="commonwealth"]],
-        "personal":[("about.html#interests","Interests & hobbies"),("about.html#household","Cats & photographs")],
+        "career":[*[(f"career-{x['id']}.html",x['company']) for x in P["career"]],("achievements.html","Leadership and Accomplishments"),("career.html#resume-downloads","Tailored resumes")],
+        "community":[("commonwealth.html","CommonWealth Collective")],
+        "personal":[("personal-interests.html","Interests and Hobbies"),("personal-cats.html","Cats & Photographs")],
         "home":[("services.html#service-engineering-consultation","Engineering consultation"),("services.html#service-enterprise-cloud-and-systems-architecture","Enterprise cloud and systems architecture"),("services.html#service-custom-software-development","Custom software development"),("services.html#service-systems-migrations","Systems migrations"),("services.html#service-engineering-leadership-consulting","Engineering leadership consulting"),("services.html#service-contact","Discuss a project")]
     }[key]
 def cube_hub(fname,overview):
@@ -111,7 +111,7 @@ def render_document(fname,overview):
     page_title="CK Cameron Media, LLC" if fname=="index.html" else "CK Cameron Media, LLC | "+title
     logo=img("assets/brands/ck-cameron-media-horizontal-outline.png","CK Cameron Media, LLC","company-logo")
     ascii_mark=e((SITE/"assets/brands/interrobang-ascii.txt").read_text())
-    legal=fname in {"privacy.html","architecture.html","software-repositories.html","software-linuxulator.html"}
+    legal=fname in {"privacy.html","architecture.html","software-repositories.html","software-linuxulator.html","leadership.html","education.html","skills.html"}
     body_content=PAGE_CONTENTS[fname][2] if legal else cube_hub(fname,overview)
     map_button='' if legal else '<button id="site-map-toggle" class="site-map-toggle" aria-label="Site map / guest files" aria-controls="site-map-drawer" aria-expanded="false" type="button">☰ Site map</button>'
     head=f'''<!doctype html>
@@ -193,13 +193,10 @@ def resume_cards():
         button=f'<a class="button primary" href="{e(path)}" download type="application/pdf">{e(label)} ↓</a>'
         cards.append(card(row["title"],row["summary"],'<p class="meta">PDF · '+str(row["pages"])+' pages · '+str(round(row["size_bytes"]/1024))+' KiB</p>'+button))
     return '<section id="resume-downloads">'+heading("Tailored resumes")+ '<p>Four role-focused versions of my experience. Choose the resume most relevant to your team.</p><div class="grid-2">'+''.join(cards)+'</div></section>'
-career=desc("01 / career","Curriculum vitae","Engineering leadership · Enterprise cloud architecture · Distributed systems. Select any position for responsibilities, results and systems.")
-career+='<div class="metrics">'+''.join(f'<div class="metric"><b>{e(years)} years</b><span>{e(label)}</span></div>' for label,years in P["experience_years"])+'</div>'+card("Leadership scope and approach",P["leadership"]["summary"],buttons([("leadership.html","Leadership philosophy")]))+buttons([("leadership.html","Leadership"),("achievements.html","Major accomplishments"),("education.html","Education"),("services.html","Services Offered")])+heading("Professional experience").replace('<div class="section-heading">','<div class="section-heading" id="professional-experience">')
+career=desc("01 / career","Career","Select any position for responsibilities, results and systems.")+buttons([("https://www.linkedin.com/in/ckcameron","LinkedIn ↗")])
+career+='<div class="grid-2">'+''.join(card(label,years+" years") for label,years in P["experience_years"])+'</div>'+heading("Professional experience").replace('<div class="section-heading">','<div class="section-heading" id="professional-experience">')
 for row in P["career"]:
     career+=f'<article class="card job-card job-stack">{logo_link(row)}<div class="job-content"><h3>{e(row["company"])}</h3><p class="job-date">{e(row["dates"])}</p><b>{e(row["role"])}</b><p>{e(row["summary"])}</p>{link("career-"+row["id"]+".html","View role & accomplishments →","button")}</div></article>'
-career+=heading("Education and languages")+card("Portland State University · BA Sociology","2003–2007 · Professional experience living and working in Japan.",buttons([("education.html","Education details"),("skills.html","Language proficiencies")]))
-career+=resume_cards()
-render("career.html","Career & CV","Career",career)
 services=desc("Consulting / CK Cameron Media, LLC","Services Offered","Available for commissioned consulting and engineering engagements. Scope, feasibility, schedule and terms are agreed case by case.")
 for title,summary,deliverables in [
     ("Engineering consultation","Technical direction and independent judgment for complex systems.",["Architecture and design reviews","Reliability, security, operational risk and technical-debt assessment","Actionable modernization and implementation roadmaps"]),
@@ -231,26 +228,16 @@ for row in P["projects"]:
     render("software-"+row["id"]+".html",row["name"],"Development",
            desc("Development",row["name"],"")+f'<p>{link(row["url"],row["url"],"button")}</p>')
 adv=desc("03 / advocacy","Advocacy & activism","I care about community, open knowledge, queer and trans liberation, mutual aid, anti-racism and resisting oppression. Building systems for people is not separate from those values.")
-adv+='<div class="grid-2">'+''.join(f'<article id="{e(row["id"])}" class="card"><div class="job-card">{logo_link(row,"name")}<div><h3>{e(row["name"])}</h3><p class="job-date">{e(row["role"])}</p><p>{e(row["body"])}</p>{link(row["url"],"Organization ↗","button") if row["url"] else ""}</div></div></article>' for row in P["advocacy"])+'</div>'
-adv=buttons([("advocacy.html","Volunteering & activism"),("commonwealth.html","CommonWealth Collective")])+adv
+adv+='<ul class="activism-roles">'+''.join(f'<li id="{e(row["id"])}"><strong>{e(row["name"])} — {e(row["role"])}</strong><p>{e(row["body"])}</p></li>' for row in P["advocacy"])+'</ul>'
+adv+=buttons([("commonwealth.html","CommonWealth Collective")])
 render("advocacy.html","Volunteering & activism","Activism",adv)
 collective=next(row for row in P["advocacy"] if row["id"]=="commonwealth")
 cw=buttons([("advocacy.html","Volunteering & activism"),("commonwealth.html","CommonWealth Collective")])+desc("Collective / mutual aid","CommonWealth Collective",collective["body"])
 cw+=card("Community platform and founding work","The Collective is being built around mutual aid, transparent governance, volunteer service documentation and skill exchange. The public website is a test environment; do not submit real personal information.",buttons([("https://commonwealthcollective.website/","Collective website ↗"),("https://github.com/CommonWealth-Collective/CommonWealth-Collective","Project repository ↗"),("https://commonwealthcollective.website/fundraising","Fundraising roadmap ↗")]))
 render("commonwealth.html","CommonWealth Collective","Activism",cw)
-leader=desc("04 / leadership","Leadership is engineering, too.",P["leadership"]["summary"])
-leader+=f'<div class="metrics"><div class="metric"><b>{e(P["leadership"]["team_scope"])}</b><span>Smallest team I’ve led</span></div><div class="metric"><b>{e(P["leadership"]["department_scale"])}</b><span>Department headcount built with CTO</span></div><div class="metric"><b>{e(P["leadership"]["direct_manager_reports"])}</b><span>Direct engineering-manager reports</span></div><div class="metric"><b>8</b><span>Global systems support and solutions groups</span></div><div class="metric"><b>−65%</b><span>Scality support resolution time</span></div></div>'
-leader+='<div class="grid-2">'+card("From architecture to execution","Technical credibility comes from designing, building, operating and recovering systems, not simply from having an org chart.",bullets(["Enterprise-scale storage and cloud architecture","Systems reliability, recovery and operational risk","Deployment pipelines, manufacturing systems and developer productivity"]))+card("Build the team, not the bottleneck",P["leadership"]["philosophy"],bullets(["Management of engineering managers and global groups","Organizational and technical strategy","Practice leadership and customer advocacy"]))+card("Navigate complexity and change",P["leadership"]["complexity"]) + card("Hold ourselves accountable","Measure the results that matter: reliability, time to recovery, customer experience, deployment quality and engineering sustainability. At Scality, surveyed customer satisfaction increased 20%.")+'</div>'
-leader+=heading("Professional strengths")+card("Integrity, accountability & creative vision",P["leadership"]["strengths"])
-leader+=heading("A social scientist’s approach to engineering leadership")+card("Translate across institutions and disciplines",P["education_perspective"],buttons([("education.html","Education & perspective")]))
-leader+=heading("Autonomy, authority and shared investment")+card("Strengths-led, participatory management",P["management_philosophy"])
-leader+=heading("Mentorship and shared learning")+card("Practicality, curiosity and reciprocal mentorship",P["learning_philosophy"])
-leader+=heading("Leadership in practice")+case_cards([row for row in CASES if row["id"] in {"aws-enterprise","amazon-risk","graymatter-infrastructure","graymatter-product"}])
-leader+=heading("Leadership context")+buttons([("career-scality.html","Scality"),("career-aws.html","AWS"),("career-graymatter.html","GrayMatter Robotics"),("advocacy.html","Community leadership")])
-render("leadership.html","Engineering leadership","Career",leader)
 def technical_accomplishments():
     return '<div class="grid-2">'+''.join(card(row["title"],row["body"],buttons(row["links"])) for row in P["technical_accomplishments"])+'</div>'
-ach=desc("04 / selected work","Major accomplishments & projects","Firsthand accounts of projects I personally led or built, from multi-exabyte scientific storage to global Amazon.com transportation systems, enterprise transformation and engineering organization design.")
+ach=desc("04 / selected work","Leadership and Accomplishments","Firsthand accounts of projects I personally led or built, from multi-exabyte scientific storage to global Amazon.com transportation systems, enterprise transformation and engineering organization design.")
 ach+='<div class="metrics"><div class="metric"><b>Multi-EB</b><span>National laboratory storage systems</span></div><div class="metric"><b>Global</b><span>Amazon.com transportation systems</span></div><div class="metric"><b>~80%</b><span>Travel for nationwide AWS engagements</span></div><div class="metric"><b>3–5</b><span>Engineering-manager direct reports</span></div></div>'
 for group,ids in [
     ("Space science, research and archives",{"dlr","national-labs","vatican","nasa"}),
@@ -258,34 +245,30 @@ for group,ids in [
     ("Robotics, engineering leadership and product",{"graymatter-infrastructure","graymatter-product"}),
 ]:
     ach+=heading(group)+case_cards([row for row in CASES if row["id"] in ids])
-ach+='<section id="notable-organizations">'+heading("Notable organizations","client and organization index")+'<div class="brand-strip">'+''.join(roster_link(row) for row in P["clients"] if not (row.get("additional_customer") or row.get("additional_partner")))+'</div>'
-ach+=heading("Other customers I’ve worked with")+'<p>Across my career, I have worked with these additional customer organizations:</p><div class="brand-strip">'+''.join(roster_link(row) for row in P["clients"] if row.get("additional_customer"))+'</div><p class="footnote">These organization names identify my prior project and customer experience, not a list of direct employers. Links refer to the organizations themselves, not independent verification of my personal contributions or endorsement by the organizations. Restricted or unavailable marks are represented by text.</p></section>'
-ach+=heading("Additional consulting & architecture engagements")+'<div class="brand-strip">'+''.join(roster_link(row) for row in P["clients"] if row.get("additional_partner"))+'</div><p class="footnote">Additional professional engagements and collaborators, primarily in engineering consulting or systems architecture. Roles varied by engagement; these are not direct employers and specific engagements are not described here.</p>'
+org=heading("Organizations I have worked for or with")+'<p>Selected employers, customers, engineering consulting, systems architecture and project engagements.</p>'
+org+='<section id="notable-organizations">'+heading("Notable organizations","client and organization index")+'<div class="brand-strip">'+''.join(roster_link(row) for row in P["clients"] if not (row.get("additional_customer") or row.get("additional_partner")))+'</div>'
+org+=heading("Other customers I’ve worked with")+'<p>Across my career, I have worked with these additional customer organizations:</p><div class="brand-strip">'+''.join(roster_link(row) for row in P["clients"] if row.get("additional_customer"))+'</div><p class="footnote">These organization names identify my prior project and customer experience, not a list of direct employers. Links refer to the organizations themselves, not independent verification of my personal contributions or endorsement by the organizations. Restricted or unavailable marks are represented by text.</p></section>'
+org+=heading("Additional consulting & architecture engagements")+'<div class="brand-strip">'+''.join(roster_link(row) for row in P["clients"] if row.get("additional_partner"))+'</div><p class="footnote">Additional professional engagements and collaborators, primarily in engineering consulting or systems architecture. Roles varied by engagement; these are not direct employers and specific engagements are not described here.</p>'
 ach+=heading("Engineering and systems accomplishments")+technical_accomplishments()
 ach+=heading("Additional experience")+ '<div class="grid-2">'+card("High-throughput spam-filtering infrastructure","Cloudmark: operated global telecommunications and ISP filtering infrastructure; directed zero-downtime border-network work and optimized storage throughput.",buttons([("career-cloudmark.html","Cloudmark experience")]))+card("Community infrastructure","CommonWealth Collective and Free Geek: community organizing, open technology and participatory governance.",buttons([("advocacy.html","Community work")]))+'</div>'
-render("achievements.html","Major accomplishments","Expertise",ach)
+render("achievements.html","Leadership and Accomplishments","Expertise",ach+org+heading("Leadership experience")+card("Management scope",P["leadership"]["summary"])+card("Organizational complexity",P["leadership"]["complexity"])+heading("Professional strengths")+card("Integrity, accountability and creative vision",P["leadership"]["strengths"],tags(P["skills"]["Leadership and nontechnical"]))+card("Management and mentoring",P["leadership"]["philosophy"])+card("Strengths-led, participatory management",P["management_philosophy"])+card("Practicality and curiosity",P["learning_philosophy"]))
 for row in CASES:
     content=f'<div class="breadcrumbs">{link("achievements.html","Case studies")} / {e(row["title"])}</div>'+desc(row["domain"],row["title"],row["intro"])
     content+=f'<div class="two-col"><article class="card detail-panel"><div class="detail-block"><h2>My role</h2><p>{e(row["lead"])}</p></div><div class="detail-block"><h2>What I led and built</h2>{bullets(row["work"])}</div><div class="detail-block"><h2>Engineering significance</h2><p>{e(row["takeaway"])}</p></div>{tags(row["tags"])}{buttons([("achievements.html","All case studies"),("career-"+row["related"]+".html" if row.get("related") else None,"Related career role")])}</article><aside class="card"><h3>Project context</h3>{case_brands(row)}<div class="detail-block"><h2>Scope</h2><p>{e(row["scale"])}</p></div><p class="footnote">This is a personal professional account. Organization names and marks are for identification only; links do not imply sponsorship or endorsement. No confidential client configuration, data or operational detail is included.</p></aside></div>'
     render("case-"+row["id"]+".html",row["title"],"Expertise",content)
 sk=desc("04 / technical breadth","Technologies, languages & skills","Technical specialties, systems I work with, languages I speak and the disciplines that keep me curious.")
-sk+='<div class="grid-2">'+''.join(f'<article class="card"><h3>{e(k)}</h3>{tags(v)}</article>' for k,v in P["skills"].items())+'</div>'+heading("Languages")
+sk+='<div class="grid-2">'+''.join(f'<article class="card"><h3>{e(k)}</h3>{tags(v)}</article>' for k,v in P["skills"].items() if k!="Leadership and nontechnical")+'</div>'+heading("Languages")
 sk+='<div class="grid-2">'+''.join(card(n,l) for n,l in P["languages"])+'</div>'+heading("Things that fascinate me")+card("Always learning","I am fascinated by the hard problems at the intersection of systems, mathematics, security and human communities.",bullets(P["fascinations"]))
 render("skills.html","Technologies & skills","Expertise",sk)
 edu=desc("01 / education","Portland State University","Bachelor of Arts, Sociology · 2003–2007 · Portland, Oregon")
-edu+=f'<div class="card job-card">{brand("Portland State University","psu.svg")}<div><h3>A sociologist’s perspective on engineering</h3><p>{e(P["education_perspective"])}</p></div></div>'+heading("Campus and community")+card("Queer Resource Center","I founded and coordinated Portland State’s Queer Resource Center and wrote its constitution, creating resources, community and advocacy for queer students.",buttons([("https://www.pdx.edu/queer-resource-center/","QRC ↗"),("advocacy.html#qrc","Advocacy")]))+heading("International experience")+card("Japan","I have lived and worked in Japan. I speak Japanese at professional proficiency; that experience informs my cross-cultural perspective and communication.",buttons([("skills.html","Language proficiencies")]))
+edu+=f'<div class="card job-card">{brand("Portland State University","psu.svg")}<div><p>{e(P["education_perspective"])}</p></div></div>'
 render("education.html","Education","Career",edu)
-about=desc("05 / about me","Hello, I’m CK.","Engineer, scientist, autistic humanist, cat dad, romantic and lifelong troublemaker. Based in LA, originally from the People's Republic of Portland, Oregon. I’ve also lived and worked in Japan.")
-about+=heading("Interests","hover / focus / tap to preview")
-def interest_links(key,label):
-    # Owner-supplied photos are deployed separately from source. Keep the
-    # original illustrations for every non-cat interest.
-    if key=="cats":
-        return f'<a class="interest-link" href="assets/cats/together.jpg">Cat dad<span class="peek" aria-hidden="true">{img("assets/cats/together.jpg","")}<span>Ayka &amp; The Cattywampas</span></span></a>'+''.join(f'<a class="interest-link" href="assets/cats/{slug}-1.jpg">{e(name)}<span class="peek" aria-hidden="true">{img("assets/cats/"+slug+"-2.jpg","")}<span>{e(name)}</span></span></a>' for slug,name in (("ayka","Ayka"),("cattywampas","The Cattywampas")))
-    return f'<a class="interest-link" href="assets/interests/{e(key)}.svg">{e(label)}<span class="peek" aria-hidden="true">{img("assets/interests/"+key+".svg","")}<span>{e(label)}</span></span></a>'
-about+='<section class="card" id="interests"><p>Outside of engineering, I’m a '+e("cat dad")+' (Ayka and The Cattywampas), with a lifelong love of music, plants, practical craft, being outdoors and pushing back against the unjust. These links open my cats’ photos and original illustrations of other interests; hover, keyboard-focus or tap to preview each picture.</p><div class="interest-grid">'+''.join(interest_links(key,label) for key,label in P["interests"])+'</div></section>'
-about+='<section class="card personal-gallery" id="household"><h3>Meet the household</h3><div class="visual-gallery">'+''.join(f'<figure><a href="assets/cats/{name}.jpg">{img("assets/cats/"+name+".jpg",label).replace(" decoding=", " loading=\"lazy\" decoding=")}</a><figcaption>{e(label)}</figcaption></figure>' for name,label in (("ayka-1","Ayka"),("cattywampas-1","The Cattywampas"),("together","Ayka & The Cattywampas")))+'</div></section>'
-about+=heading("Learning with others")+card("Practicality and curiosity",P["learning_philosophy"])
+about=desc("05 / about me","Personal","Engineer, scientist, autistic, humanist, cat dad, idealist, sociologist, musician and lifelong troublemaker. Based in LA, originally from the People's Republic of Portland, Oregon. I’ve also lived and worked in Japan.")
+about+='<section id="interests">'+heading("Interests and Hobbies")+'<p>'+e(', '.join(label for _,label in P["interests"]))+'</p></section><div id="household"></div>'
+interests=desc("Personal","Interests and Hobbies","My interests and hobbies.")+ '<p>'+e(', '.join(label for _,label in P["interests"]))+'</p><div class="visual-gallery">'+''.join(f'<figure>{img("assets/interests/"+key+".svg",label)}<figcaption>{e(label)}</figcaption></figure>' for key,label in P["interests"] if key!='cats')+'</div>'
+cats=desc("Personal","Cats & Photographs","Ayka and The Cattywampas.")+'<section class="card personal-gallery"><div class="visual-gallery">'+''.join(f'<figure><a href="assets/cats/{name}.jpg">{img("assets/cats/"+name+".jpg",label)}</a><figcaption>{e(label)}</figcaption></figure>' for name,label in (("ayka-1","Ayka"),("ayka-2","Ayka"),("cattywampas-1","The Cattywampas"),("cattywampas-2","The Cattywampas"),("together","Ayka & The Cattywampas")))+'</div></section>'
+render("personal-interests.html","Interests and Hobbies","Personal",interests)
+render("personal-cats.html","Cats & Photographs","Personal",cats)
 gpg=P["gpg"]
 render("about.html","About me","About me",about)
 privacy=desc("Site notes","Privacy & attribution","A public portfolio designed with privacy, accessibility and provenance in mind.")
@@ -297,8 +280,8 @@ render("privacy.html","Privacy & attribution","About me",privacy)
 # rectangular dashboard. All long-form pages are rendered into their owning
 # face on direct URLs as well as same-document navigation.
 profile_key='<section id="contact-key" class="card"><h3>OpenPGP contact key</h3><p>Use my public key for encrypted correspondence or signature verification. The fingerprint below is for the newer key published with the verified contact address on my GitHub account.</p><p class="meta">'+e(gpg["algorithm"])+' · expires '+e(gpg["expires"])+'</p><p class="key-fingerprint">'+e(gpg["fingerprint"])+'</p>'+buttons([(gpg["url"],"Download armored public key ↓"),(gpg["source"],"Compare with GitHub ↗"),("https://commonwealthcollective.website/","CommonWealth Collective ↗")])+'</section>'
-profile_overview=f"""<section class="card profile-json"><div class="profile-dossier">{img("assets/brands/ck.jpg","CK Cameron profile portrait","portrait")}<div class="profile-details"><h2>CK Cameron</h2><p class="meta">Los Angeles, CA · People's Republic of Portland, OR</p><dl><dt>role</dt><dd>{e(P["public_identity_roles"])}</dd><dt>focus</dt><dd>Distributed storage · cloud · reliability · security</dd><dt>languages</dt><dd>EN · JP · DE · ES</dd><dt>interests</dt><dd>Systems · mutual aid · cats</dd></dl>{media_brand()}<p>I design, build and lead complex distributed systems and community institutions.</p>{buttons([("about.html","About me"),("about.html#interests","Interests"),("profile.html#contact-key","Public key"),("mailto:"+P["email"],"Email")])}</div></div></section>"""
-visual_index='<section class="visual-index" aria-label="Explore my work">'+''.join(f'<a class="visual-tile" href="{page}">{img("assets/visuals/"+asset+".svg","").replace(" decoding=", " loading=\"lazy\" decoding=")}<span><b>{e(title)}</b><small>{e(subtitle)}</small></span></a>' for page,asset,title,subtitle in (("software.html","distributed","Distributed systems","Software / infrastructure"),("career.html","engineering","Engineering leadership","Architecture / people"),("advocacy.html","community","Community & mutual aid","Advocacy / collective")) )+'</section>'
+profile_overview=f"""<section class="card profile-json"><div class="profile-dossier">{img("assets/brands/ck.jpg","CK Cameron profile portrait","portrait")}<div class="profile-details"><h2>CK Cameron</h2><p class="meta">Los Angeles, CA · People's Republic of Portland, OR</p><dl><dt>role</dt><dd>{e(P["public_identity_roles"])}</dd><dt>focus</dt><dd>Distributed storage · cloud · reliability · security</dd><dt>languages</dt><dd>EN · JP · DE · ES</dd><dt>interests</dt><dd>Systems · mutual aid · cats</dd></dl>{media_brand()}<p>I design, build and lead complex distributed systems and community institutions.</p>{buttons([("about.html","About me"),("personal-interests.html","Interests"),("profile.html#contact-key","Public key"),("mailto:"+P["email"],"Email")])}</div></div></section>"""
+visual_index='<section class="visual-index" aria-label="Explore my work">'+''.join(f'<a class="visual-tile" href="{page}">{img("assets/visuals/"+asset+".svg","")}<span><b>{e(title)}</b><small>{e(subtitle)}</small></span></a>' for page,asset,title,subtitle in (("software.html","distributed","Distributed systems","Software / infrastructure"),("career.html","engineering","Engineering leadership","Architecture / people"),("advocacy.html","community","Community & mutual aid","Advocacy / collective")) )+'</section>'
 BLOG=json.loads((ROOT/"data/blog.json").read_text())
 blog=desc("Public writing","Blog","Announcements about this site, my work and other writing. Verified public Substack entries appear when available.")
 blog+=heading("Site announcements & writing")
@@ -309,12 +292,12 @@ render("blog.html","Blog","CK Cameron",blog)
 navigation_note=card("Navigation","The six tabs are sibling directories under /home/ckguest: CK Cameron, Development, Career, Activism, Personal, and Services Offered. Use ls, cd ~/Development, or cd ~/\"CK Cameron\"/Blog; help lists commands. The top tabs, dropdowns, and site map navigate the same guest directories.")
 profile_overview=identity_text+identity_social+profile_key+navigation_note+buttons([("profile.html#profile-activity","Recent Activity ↓"),("profile.html#profile-calendar","Calendar ↓"),("blog.html","Blog →"),("profile.html#profile-portrait","Portrait & profile ↓")])+visual_index+'<section id="profile-portrait">'+profile_overview+'</section>'+calendar_workbench()+'<section id="profile-blog">'+heading("Blog")+card("Public writing","Site announcements, other writing and verified published Substack posts when available.",buttons([("blog.html","Read the blog"),(P["substack"],"Substack ↗")]))+'</section>'
 
-career_overview=f"""<div class="metrics"><div class="metric"><b>Multi-EB</b><span>National laboratory storage</span></div><div class="metric"><b>{e(P["leadership"]["team_scope"])}</b><span>Smallest team led</span></div><div class="metric"><b>{e(P["leadership"]["department_scale"])}</b><span>Department built with CTO</span></div><div class="metric"><b>3–5</b><span>Engineering managers reporting</span></div><div class="metric"><b>65%</b><span>Support resolution reduction</span></div></div>"""+career
-career_overview+=heading("Professional strengths")+card("Leadership & systems engineering",P["leadership"]["strengths"],tags(P["skills"]["Leadership and nontechnical"])+buttons([("leadership.html","Leadership philosophy"),("skills.html","Technical strengths & languages")]))
-career_overview+=card("Strengths-led, participatory management",P["management_philosophy"])
-career_overview+=card("Mentorship and shared learning",P["learning_philosophy"])
-career_overview+=heading("Major projects & accomplishments")+technical_accomplishments()+case_cards(CASES)+buttons([("achievements.html","Full accomplishments and case studies")])
-career_overview+=heading("Organizations I have worked with or for")+ '<p class="footnote">Employers appear in the work history above. Organizations below include selected client, engineering consulting, systems architecture and project engagements. Roles varied; links do not imply endorsement.</p><div class="brand-strip">'+''.join(roster_link(row) for row in P["clients"])+'</div>'+heading("Education")+edu
+career_overview=career
+career_overview+='<section id="career-education">'+heading("Education")+edu+'</section><section id="career-skills">'+sk+'</section>'+buttons([("achievements.html","Leadership and Accomplishments")])+resume_cards()
+render("career.html","Career & CV","Career",career_overview)
+# Retain previous deep links as small compatibility documents; no redundant guest directories.
+for retired,anchor,label in (("leadership.html",None,"Leadership and Accomplishments"),("education.html","career-education","Education"),("skills.html","career-skills","Technologies & skills")):
+    render(retired,label,"Career",desc("Career",label,"Available directly on the Career page.")+buttons([("career.html#"+anchor if anchor else "achievements.html",label)]))
 render("profile.html","Public profile and portrait","CK Cameron",profile_overview)
 def face_visual(asset,title):
     return '<figure class="face-visual">'+img("assets/visuals/"+asset+".svg","")+'<figcaption>'+e(title)+'</figcaption></figure>'
@@ -324,7 +307,7 @@ guest_overview={**overview,"profile":profile_overview}
 for fname in PAGE_CONTENTS:render_document(fname,overview)
 if "--guest-content" in sys.argv:
     from guest_site_content import generate
-    generate(guest_overview,PAGE_CONTENTS,CUBE_FACES,ROOT/"scripts/zsh/site-content.json",A.get("checked_at"),SOCIAL_LINKS,P["projects"],P["github"],identity=P,blog_posts=BLOG,activity_entries=A.get("entries",[]),activity_statuses=A.get("statuses",{}))
+    generate(guest_overview,PAGE_CONTENTS,CUBE_FACES,ROOT/"scripts/zsh/site-content.json",A.get("checked_at"),SOCIAL_LINKS,P["projects"],P["github"],identity=P,resume_rows=RESUMES,blog_posts=BLOG,activity_entries=A.get("entries",[]),activity_statuses=A.get("statuses",{}))
     (ROOT/"scripts/zsh/public-key.asc").write_bytes((SITE/P["gpg"]["url"]).read_bytes())
 
 # Static HTTPS hosting artifacts: no private dates, API credentials or source configuration are published.
