@@ -105,7 +105,7 @@ class GuestTests(unittest.TestCase):
    self.assertIn(title,data['directories']['Activism/'+path]['readme'])
   dates=data['directories']['Career/Professional experience']['readme'];self.assertLess(dates.index('GrayMatter Robotics'),dates.index('Amazon Web Services'));self.assertLess(dates.index('Amazon Web Services'),dates.index('Scality'));self.assertLess(dates.index('Scality'),dates.index('Cloudmark'))
   self.assertIn('srv/CK Cameron/STARTUP.txt',fs.entries)
-  self.assertLess(len(data['startup']),1500);self.assertIn('CK Cameron (he/him/his)',data['startup'])
+  self.assertLess(len(data['startup']),1500);self.assertIn('(he/him/his)',data['startup']);self.assertNotIn('CK Cameron (he/him/his)',data['startup']);self.assertEqual(data['startup'].splitlines()[3],'Sr. Staff Engineer @ Graymatter Robotics')
   self.assertNotIn('srv/CK Cameron/PORTRAIT.ans',fs.entries);self.assertNotIn('portrait_palette',data);self.assertIn('PORTFOLIO_PROFILE_PORTRAIT',(ROOT/'scripts/zsh/zshrc').read_text())
   self.assertIn(b'-----BEGIN PGP PUBLIC KEY BLOCK-----',fs.entries['srv/CK Cameron/ck-cameron-public.asc'][3])
   self.assertIn('3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB',data['startup'])

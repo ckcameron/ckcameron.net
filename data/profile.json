@@ -14,7 +14,7 @@
       "id": "graymatter",
       "company": "GrayMatter Robotics",
       "url": "https://www.graymatter-robotics.com/",
-      "role": "Staff Engineer · Engineering and corporate infrastructure leadership",
+      "role": "Sr. Staff Engineer · Engineering and corporate infrastructure leadership",
       "dates": "Nov 2022 – Jun 2024",
       "logo": "graymatter.svg",
       "summary": "Built the systems and internal organization behind robotic manufacturing: corporate IT, hybrid cloud, engineering and release infrastructure, software/ML development, customer interfaces, and cross-functional delivery.",
@@ -1387,7 +1387,7 @@
   "pronouns": "he/him/his",
   "public_phone": "+1(213)875-1186",
   "public_phone_uri": "tel:+12138751186",
-  "public_identity_roles": "Owner @ CK Cameron Media, LLC | Founder & Executive Director @ CommonWealth Collective LA | Enterprise Systems Architect | Engineering Leader",
+  "public_identity_roles": "Sr. Staff Engineer @ Graymatter Robotics | Owner @ CK Cameron Media, LLC | Founder & Executive Director @ CommonWealth Collective LA | Enterprise Systems Architect | Engineering Leader",
   "discord_handle": "ckcameron",
   "social_profile_source": "https://api.github.com/users/ckcameron/social_accounts"
 }
