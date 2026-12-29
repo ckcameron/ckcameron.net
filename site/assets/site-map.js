@@ -37,7 +37,10 @@
    if(item.kind==='directory'){
     const details=make('details','map-directory'),summary=make('summary','','▸ '+item.name+'/');summary.textContent=item.name+'/';details.append(summary);
     const actions=make('div','map-actions');actions.append(pathAction(item.path,true));
-    if(allowedPage(item.url)){const a=make('a','','Open page ↗');a.href=item.url;if(approvedExternal.has(item.url)){a.target='_blank';a.rel='noopener';a.addEventListener('click',()=>closeDrawer());}actions.append(a);}
+    if(hub.classList.contains('terminal-primary')&&item.path.startsWith('/home/ckguest/')){
+      const go=make('button','map-copy','Go to directory');go.type='button';go.addEventListener('click',()=>{hub.dispatchEvent(new CustomEvent('portfolio:navigate',{detail:item.path}));closeDrawer();});actions.append(go);
+    }
+    if(allowedPage(item.url)&&(!hub.classList.contains('terminal-primary')||approvedExternal.has(item.url))){const a=make('a','','Open page ↗');a.href=item.url;if(approvedExternal.has(item.url)){a.target='_blank';a.rel='noopener';a.addEventListener('click',()=>closeDrawer());}actions.append(a);}
     const contents=make('div','map-children');details.append(actions,contents);
     details.addEventListener('toggle',()=>{if(details.open&&!contents.dataset.loaded){contents.dataset.loaded='true';renderChildren(item.path,contents);}});
     container.append(details);

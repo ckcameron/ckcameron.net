@@ -26,8 +26,17 @@ unsetopt prompt_sp
 PROMPT_EOL_MARK=''
 bindkey -e
 autoload -Uz add-zsh-hook compinit
-# Normal Zsh chpwd hook: only the six public navigation roots, not Git
-# worktrees or arbitrary directories. Display data, never source it as code.
+# Real page navigation on chpwd. Browser metadata is bounded and only the
+# current path is reported; browser independently validates shipped directories.
+_portfolio_report_directory() {
+  local real=${PWD:A} base=${HOME:A} frame
+  [[ "$real" == "$base" || "$real" == "$base"/* ]] || return 0
+  (( ${#real} <= 480 )) || return 0
+  frame=$(printf '%s' "$real" | /bin/base64 | /bin/tr -d '\n') || return 0
+  printf '\nPORTFOLIO_CWD %s\n' "$frame"
+}
+# Native calendar uses Zsh arithmetic to avoid emulated Python startup latency.
+source /opt/portfolio/calendar.zsh
 _portfolio_directory_preview() {
   local real base relative root file
   real=${PWD:A}
@@ -45,16 +54,26 @@ _portfolio_directory_preview() {
     "CK Cameron"|Development|Career|Activism|Personal|"Services Offered") ;;
     *) return 0 ;;
   esac
-  file="$real/.portfolio-preview.txt"
+  if [[ "$relative" == "CK Cameron/Calendar" ]]; then calendar; return; fi
+  file="$real/README.txt"
   [[ -f "$file" && ! -L "$file" ]] || return 0
-  /bin/head -c 1600 "$file"
+  /bin/head -c 18000 "$file"
   print -r -- "Read: cat README.txt | Help: cat HELP.txt | Explore: ls"
-  return 0
 }
-add-zsh-hook chpwd _portfolio_directory_preview
+_portfolio_chpwd() {
+  _portfolio_report_directory
+  [[ ${_portfolio_navigation:-0} == 1 ]] || _portfolio_render_current
+}
+add-zsh-hook chpwd _portfolio_chpwd
+# Browser's explicit navigation invokes the real builtin cd, not a simulated
+# command; suppress duplicate chpwd output before the same-session native clear.
+_portfolio_open_page() {
+  (( $# == 1 )) || return 2
+  local _portfolio_navigation=1
+  builtin cd -- "$1" && clear
+}
 _portfolio_render_current() {
-  if [[ "$PWD" == "$HOME" || "${PWD:A}" == "${HOME:A}/CK Cameron" ]]; then
-    # Fixed private marker for the exact public portrait; never a guest URL.
+  if [[ "${PWD:A}" == "${HOME:A}" || "${PWD:A}" == "${HOME:A}/CK Cameron" ]]; then
     printf '\nPORTFOLIO_PROFILE_PORTRAIT\n'
     /bin/cat "$HOME/CK Cameron/STARTUP.txt"
   else
@@ -132,8 +151,8 @@ pipelines, grep, printf, history (fc -l). No NIC or host filesystem.
 SITE NAVIGATION
 Explore public site content: cd ~, ls, cd "CK Cameron", cd Career, cd Development,
 cd Activism, cd Personal,
-cd "Services Offered".
-Enter subfolders for previews; cat README.txt for full text and cat HELP.txt for navigation. The six page directories are directly in /home/ckguest.
+cd "Services Offered". Calendar: cd "CK Cameron/Calendar", calendar next or prev.
+Enter subfolders for native page text; cat README.txt or cat HELP.txt for navigation. The six page directories are directly in /home/ckguest.
 
 TOOLS AND DEVELOPMENT
 Public Git worktrees: ls ~/repos, git status, git --no-pager log -1.
@@ -220,6 +239,7 @@ hex() {
 rot13() { printf '%s\n' "$*" | /bin/tr 'A-Za-z' 'N-ZA-Mn-za-m'; }
 stty -echo cols 160 rows 24
 printf 'PORTFOLIO_ZSH_READY\n'
+_portfolio_report_directory
 if (( $+functions[omz] && $+functions[p10k] )); then
   _portfolio_render_current
 else

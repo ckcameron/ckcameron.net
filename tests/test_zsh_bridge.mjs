@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import{BrowserZsh,decodeBridgeLine,SerialDecoder,ansiSegments}from'../site/assets/zsh/client.js';
+import{BrowserZsh,decodeBridgeLine,decodeCwdLine,SerialDecoder,ansiSegments}from'../site/assets/zsh/client.js';
 const frame=args=>'PORTFOLIO_BRIDGE '+Buffer.from(args.join('\0')+'\0').toString('base64');
 test('fixed pages and files; reject arbitrary URLs, paths, actions',()=>{
  assert.deepEqual(decodeBridgeLine(frame(['open','about'])),{args:['open','about'],command:'"open" "about"',confirmation:false});
@@ -157,4 +157,11 @@ test('default native screen matches 160-column tty without an artificial 80-colu
  screen.write('a'.repeat(159)+'b');assert.equal(screen.row,0);assert.equal(screen.col,160);
  assert.equal(screen.lines[0].cells.map(c=>c.text).join(''),'a'.repeat(159)+'b');
  screen.write('c');assert.equal(screen.row,1);assert.equal(screen.col,1);assert.equal(screen.lines[1].cells[0].text,'c');
+});
+
+test('native directory metadata is bounded and cannot invoke a browser action',()=>{
+ const encode=p=>'PORTFOLIO_CWD '+Buffer.from(p).toString('base64');
+ assert.equal(decodeCwdLine(encode('/home/ckguest/CK Cameron')),'/home/ckguest/CK Cameron');
+ for(const p of ['/etc','/home/ckguest/../root','/home/ckguest/evil\n','/home/ckguest/'+ 'x'.repeat(481)])assert.equal(decodeCwdLine(encode(p)),false);
+ assert.equal(decodeCwdLine('PORTFOLIO_CWD !'),false);assert.equal(decodeCwdLine('ordinary'),null);
 });

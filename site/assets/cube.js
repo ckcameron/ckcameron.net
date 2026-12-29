@@ -12,6 +12,62 @@
   const faceMap=new Map(faces.map(face=>[face.dataset.face,face]));
   const base=new URL('./',location.href);
   let navigation=0,request=null;
+  const nativePrimary=new URL(location.href).searchParams.get('view')!=='page';
+  const terminal=hub.querySelector('#portfolio-terminal');
+  const wrapper=terminal?.closest('.cube-terminal-slot');
+  const roots={profile:'CK Cameron',software:'Development',career:'Career',community:'Activism',personal:'Personal',home:'Services Offered'};
+  const prefix='/home/ckguest';
+  let pending=null,nativeTree=null,lastNativePath=null;
+  const allowedPath=p=>typeof p==='string'&&p.length<=480&&(p===prefix||p.startsWith(prefix+'/'))&&!/[\x00-\x1f\x7f]/.test(p)&&!p.split('/').some(x=>x==='.'||x==='..');
+  const treeLoading=nativePrimary?fetch(new URL('assets/guest-tree.json',base),{credentials:'omit',redirect:'error'}).then(async r=>{
+    if(!r.ok)throw Error('Filesystem index unavailable');const raw=await r.text();
+    if(raw.length>2000000)throw Error('Filesystem index too large');const data=JSON.parse(raw);
+    if(data.version!==1||!data.nodes||!data.routes)throw Error('Filesystem index invalid');
+    nativeTree=data;
+    terminal.nativeLinks=Array.isArray(data.links)?data.links.filter(x=>Array.isArray(x)&&x.length===3&&x.every(v=>typeof v==='string')&&/^https:\/\/[^\s]+$|^mailto:[^\s]+$/.test(x[1])):[];
+    return data;
+  }).catch(()=>null):Promise.resolve(null);
+  function nativeFace(path){if(path===prefix+'/repos'||path.startsWith(prefix+'/repos/'))return 'software';return Object.keys(roots).find(k=>path===prefix+'/'+roots[k]||path.startsWith(prefix+'/'+roots[k]+'/'))||'profile';}
+  function displayNative(path,url,push=false){
+    const face=nativeFace(path),slot=faceMap.get(face).querySelector('.cube-terminal-slot');
+    const focused=terminal.contains(document.activeElement);
+    if(terminal.closest('.cube-terminal-slot')!==slot){
+      const current=terminal.closest('.cube-terminal-slot');
+      if(current!==slot){slot.append(...current.children);current.hidden=true;}
+    }
+    slot.hidden=false;select(face);
+    terminal.dispatchEvent(new Event('portfolio:visible'));
+    const accessible=new URL(path===prefix||path===prefix+'/CK Cameron'?'profile.html':url.href,base);accessible.searchParams.set('view','page');
+    terminal.querySelector('.pt-profile-link').href=accessible.href;
+    if(push&&url.href!==location.href)history.pushState({},'',url.href);
+    if(focused)terminal.querySelector('textarea:not([disabled])')?.focus({preventScroll:true});
+  }
+  function nativeURL(path){
+    const entry=Object.entries(nativeTree.routes).find(([k,v])=>v===path);
+    return new URL(entry?.[0]||(path===prefix?'index.html':'index.html#dir='+encodeURIComponent(path)),base);
+  }
+  async function nativeNavigate(url,{push=true}={}){
+    const launch=++navigation;const data=await treeLoading;
+    if(!data||launch!==navigation)return false;
+    const selected=route(url);if(!selected)return false;
+    let path;
+    if(url.hash.startsWith('#dir=')){try{path=decodeURIComponent(url.hash.slice(5));}catch(_){return false;}}
+    else path=(url.hash.startsWith('#face=')?null:data.routes[filename(url)+url.hash])||prefix+'/'+roots[selected.face];
+    if(!allowedPath(path)||!Object.hasOwn(data.nodes,path))return false;
+    pending={path,url,push};return terminal.requestNativeDirectory(path);
+  }
+  if(nativePrimary){
+    hub.classList.add('terminal-primary');for(const panel of hub.querySelectorAll('.cube-overview,.cube-detail,.cube-back'))panel.hidden=true;wrapper.hidden=false;
+    terminal.addEventListener('portfolio:cwd',event=>{
+      const path=event.detail;if(!nativeTree||!allowedPath(path)||!Object.hasOwn(nativeTree.nodes,path))return;
+      if(pending){if(path!==pending.path)return;const next=pending;pending=null;displayNative(path,next.url,next.push);}
+      else displayNative(path,nativeURL(path),lastNativePath!==null&&path!==lastNativePath);
+      lastNativePath=path;
+    });
+    hub.addEventListener('portfolio:navigate',event=>{
+      if(nativeTree&&allowedPath(event.detail)&&Object.hasOwn(nativeTree.nodes,event.detail))void nativeNavigate(new URL('index.html#dir='+encodeURIComponent(event.detail),base));
+    });
+  }
   const filename=url=>url.pathname.split('/').at(-1)||'index.html';
   function route(url){
     const page=filename(url),hash=url.hash;
@@ -62,9 +118,11 @@
     if(element)requestAnimationFrame(()=>element.scrollIntoView({block:'start',behavior:'instant'}));
   }
   function faceURL(key){
-    return new URL(key==='home'?'services.html':key==='profile'?'index.html':'index.html#face='+key,base);
+    return new URL(key==='home'?'services.html':key==='profile'?(nativePrimary?'index.html':'profile.html'):'index.html#face='+key,base);
   }
   async function navigate(url,{push=true,focus=false}={}){
+    if(nativePrimary)return nativeNavigate(url,{push,focus});
+    url.searchParams.set('view','page');
     const target=route(url);if(!target)return false;
     const launch=++navigation;request?.abort();request=null;
     const face=faceMap.get(target.face);
@@ -148,5 +206,6 @@
   window.addEventListener('popstate',()=>void navigate(new URL(location.href),{push:false}));
   hub.classList.add('cube-ready');select(cube.dataset.activeFace);
   const initial=route(new URL(location.href));
-  if(initial?.page||initial?.face!==cube.dataset.activeFace)void navigate(new URL(location.href),{push:false});
+  if(nativePrimary){terminal.dispatchEvent(new Event('portfolio:visible'));if(filename(new URL(location.href))!=='index.html'||location.hash)void navigate(new URL(location.href),{push:false});}
+  else if(initial?.page||initial?.face!==cube.dataset.activeFace)void navigate(new URL(location.href),{push:false});
 })();
