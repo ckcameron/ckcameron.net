@@ -345,16 +345,16 @@
  * builds where the OS system-ui alias has no usable glyph metrics. */
 .cube-hub:not(.terminal-primary) .cube-face-body{font-family:Arial,"Liberation Sans","DejaVu Sans",monospace}
 
-/* The actual serial TTY has 48 rows. Preserve readable glyph sizes and
+/* The actual serial TTY has 40 rows. Preserve readable glyph sizes and
    allow the document to scroll on short displays, rather than crushing rows. */
-.cube-ready.terminal-primary .cube-face .pt-log{min-height:calc(48 * 1.32em + 10px)}
+.cube-ready.terminal-primary .cube-face .pt-log{min-height:calc(40 * 1.32em + 10px)}
 @media(min-width:760px){
  .terminal-primary .cube-scene{--cube-size:min(90vw,max(calc(100svh - 150px),1050px),1250px)}
- .cube-ready.terminal-primary .cube-face{max-height:none;min-height:calc(48 * 1.32em + 110px)}
+ .cube-ready.terminal-primary .cube-face{max-height:none;min-height:calc(40 * 1.32em + 110px)}
 }
 @media(max-width:759px){
- .cube-ready.terminal-primary .cube-face{height:max(calc(100dvh - 165px),760px);max-height:none}
- .cube-ready.terminal-primary .cube-face .pt-log{min-height:calc(48 * 1.2em + 10px)}
+ .cube-ready.terminal-primary .cube-face{height:max(calc(100dvh - 165px),650px);max-height:none}
+ .cube-ready.terminal-primary .cube-face .pt-log{min-height:calc(40 * 1.2em + 10px)}
 }
 
 /* Lapis lazuli / ultramarine glass, electric-blue chrome and chartreuse
@@ -382,7 +382,7 @@ body::before{background:radial-gradient(ellipse at 24% 8%,#2743ef32,transparent 
  html:not(.motion-off) .cube-ready .cube-face:not([aria-hidden=true]){background:linear-gradient(130deg,#142854db,#081022c4 78%),repeating-linear-gradient(0deg,transparent 0 24px,#2743ef28 24px 25px)}
  html:not(.motion-off) .cube-ready .cube-face[aria-hidden=true]{background:transparent}
 }
-/* A 48x160 console needs depth only on desktop widths capable of framing it. */
+/* A 40x160 console needs depth only on desktop widths capable of framing it. */
 @media(min-width:760px) and (max-width:1023px) and (prefers-reduced-motion:no-preference){
  html:not(.motion-off) .terminal-primary.cube-ready .cube-scene{height:auto}
  html:not(.motion-off) .terminal-primary.cube-ready .cube-object{height:auto;width:100%}
@@ -397,10 +397,23 @@ body::before{background:radial-gradient(ellipse at 24% 8%,#2743ef32,transparent 
 }
 
 /* The profile face also hosts Calendar, Recent Activity and Blog. Its
-   older ID-specific compact mobile rules must not override the shared 48
+   older ID-specific compact mobile rules must not override the shared 40
    native rows. Let the page scroll vertically to keep normal glyph size. */
-.cube-ready.terminal-primary #cube-face-profile .pt-log{flex:1;min-height:calc(48 * 1.32em + 10px);max-height:none;height:auto}
+.cube-ready.terminal-primary #cube-face-profile .pt-log{flex:1;min-height:calc(40 * 1.32em + 10px);max-height:none;height:auto}
 @media(max-width:759px){
- .cube-ready.terminal-primary #cube-face-profile{height:max(calc(100dvh - 165px),760px);max-height:none}
- .cube-ready.terminal-primary #cube-face-profile .pt-log{min-height:calc(48 * 1.2em + 10px);max-height:none;height:auto}
+ .cube-ready.terminal-primary #cube-face-profile{height:max(calc(100dvh - 165px),650px);max-height:none}
+ .cube-ready.terminal-primary #cube-face-profile .pt-log{min-height:calc(40 * 1.2em + 10px);max-height:none;height:auto}
+}
+
+/* Match the 40-row native TTY on every face, including the profile/calendar
+   specificity override. Preserve normal font metrics and horizontal scrolling. */
+.cube-ready.terminal-primary .cube-face .pt-log,
+.cube-ready.terminal-primary #cube-face-profile .pt-log{
+ flex:none;scrollbar-width:thin;height:calc(40 * 1.32em + 18px);min-height:calc(40 * 1.32em + 18px);max-height:calc(40 * 1.32em + 18px)
+}
+@media(max-width:759px){
+ .cube-ready.terminal-primary .cube-face .pt-log,
+ .cube-ready.terminal-primary #cube-face-profile .pt-log{
+  height:calc(40 * 1.2em + 18px);min-height:calc(40 * 1.2em + 18px);max-height:calc(40 * 1.2em + 18px)
+ }
 }

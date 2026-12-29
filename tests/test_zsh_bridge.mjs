@@ -185,11 +185,11 @@ test('visitor clock accepts only bounded browser IANA identifiers and safe offse
  assert.deepEqual(visitorClockSettings('Etc/GMT+5',300),{zone:'Etc/GMT+5',offset:300});
  for(const zone of ['../etc/passwd','America/../UTC','a b','a,b','x'.repeat(129)])assert.equal(visitorClockSettings(zone,Infinity).zone,'none');
 });
-test('native 48-row cursor geometry shares viewport with kernel TTY',async()=>{
+test('native 40-row cursor geometry shares viewport with kernel TTY',async()=>{
  const {TerminalScreen}=await import('../site/assets/zsh/display.js');
  const screen=new TerminalScreen();
- assert.equal(screen.viewportRows,48);
+ assert.equal(screen.viewportRows,40);
  for(let i=0;i<65;i++)screen.write('row\n');
- screen.write('\x1b[1;1H');assert.equal(screen.row,18);
- screen.write('\x1b[48;1H');assert.equal(screen.row,65);
+ screen.write('\x1b[1;1H');assert.equal(screen.row,26);
+ screen.write('\x1b[40;1H');assert.equal(screen.row,65);
 });

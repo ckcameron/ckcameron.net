@@ -534,3 +534,10 @@
 .portfolio-terminal .pt-native-portrait{width:min(205px,100%);max-width:100%}
 .portfolio-terminal .pt-native-portrait img{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:1;object-fit:contain}
 .portfolio-terminal .pt-native-portrait .pt-portrait-name{display:block;text-align:center;font-weight:700;color:var(--pt-accent);margin-top:4px}
+
+/* Local VM boot progress is intentionally indeterminate: real Zsh readiness
+   removes it, and a failed/cancelled boot returns to the Start Zsh control. */
+.pt-guest-loading{display:flex;align-items:center;gap:.65em;padding:8px 10px;flex:none;color:var(--pt-accent);font-weight:700}
+.pt-guest-loading[hidden]{display:none}
+.pt-guest-spinner{width:1em;height:1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:pt-kagi-spin 1s linear infinite;flex:none}
+@media(prefers-reduced-motion:reduce){.pt-guest-spinner{animation:none;border-right-color:currentColor}}
