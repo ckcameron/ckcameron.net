@@ -14,6 +14,21 @@ DISABLE_MAGIC_FUNCTIONS=true
 ZSH_DISABLE_COMPFIX=true
 # The offline guest inherits only reviewed, applicable shell/prompt preferences.
 export LANG=C.UTF-8 LC_ALL=C.UTF-8
+typeset -g PORTFOLIO_LANGUAGE=en
+if [[ -r /run/portfolio-language ]]; then
+  IFS= read -r PORTFOLIO_LANGUAGE < /run/portfolio-language
+fi
+case "$PORTFOLIO_LANGUAGE" in en|de|ja|es) ;; *) PORTFOLIO_LANGUAGE=en;; esac
+_portfolio_local_file() {
+  local path="$1" translated
+  if [[ "$PORTFOLIO_LANGUAGE" != en ]]; then
+    translated="${path%.txt}.${PORTFOLIO_LANGUAGE}.txt"
+    if [[ -f "$translated" ]]; then print -r -- "$translated"; return; fi
+  fi
+  print -r -- "$path"
+}
+_portfolio_report_language() { printf '\nPORTFOLIO_LANGUAGE %s\n' "$PORTFOLIO_LANGUAGE"; }
+
 export MANPATH=/usr/share/man MANPAGER=less PAGER=less
 COMPLETION_WAITING_DOTS=true
 HIST_STAMPS='dd/mm/yyyy'
@@ -41,11 +56,11 @@ _portfolio_directory_preview() {
   local real base relative root file
   real=${PWD:A}
   base=${HOME:A}
-  if [[ "$real" == "$base" ]]; then /bin/cat "$base/.portfolio-preview.txt"; return 0; fi
+  if [[ "$real" == "$base" ]]; then /bin/cat "$(_portfolio_local_file "$base/.portfolio-preview.txt")"; return 0; fi
   [[ "$real" == "$base"/* ]] || return 0
   relative=${real#"$base"/}
   if [[ "$relative" == repos/* && "${relative#repos/}" != */* ]]; then
-    file="$base/Development/Repositories/.portfolio-repo-previews/${relative#repos/}.txt"
+    file=$(_portfolio_local_file "$base/Development/Repositories/.portfolio-repo-previews/${relative#repos/}.txt")
     [[ -f "$file" ]] && /bin/head -c 1200 "$file"
     return 0
   fi
@@ -55,7 +70,7 @@ _portfolio_directory_preview() {
     *) return 0 ;;
   esac
   if [[ "$relative" == "CK Cameron/Calendar" ]]; then calendar; return; fi
-  file="$real/README.txt"
+  file=$(_portfolio_local_file "$real/README.txt")
   [[ -f "$file" && ! -L "$file" ]] || return 0
   /bin/head -c 18000 "$file"
   print -r -- "Read: cat README.txt | Help: cat HELP.txt | Explore: ls"
@@ -69,17 +84,24 @@ add-zsh-hook chpwd _portfolio_chpwd
 # Browser's explicit navigation invokes the real builtin cd, not a simulated
 # command; suppress duplicate chpwd output before the same-session native clear.
 _portfolio_open_page() {
-  (( $# == 1 )) || return 2
+  (( $# == 1 || $# == 2 )) || return 2
+  local next_language=${2:-$PORTFOLIO_LANGUAGE}
+  case "$next_language" in en|de|ja|es) ;; *) return 2;; esac
   local _portfolio_navigation=1
   local previous=${PWD:A}
-  builtin cd -- "$1" || return
+  local prior_language=$PORTFOLIO_LANGUAGE
+  PORTFOLIO_LANGUAGE=$next_language
+  _portfolio_report_language
+  if ! builtin cd -- "$1"; then
+    PORTFOLIO_LANGUAGE=$prior_language; _portfolio_report_language; return 1
+  fi
   [[ ${PWD:A} != "$previous" ]] || _portfolio_report_directory
   clear
 }
 _portfolio_render_current() {
   if [[ "${PWD:A}" == "${HOME:A}" || "${PWD:A}" == "${HOME:A}/CK Cameron" ]]; then
     printf '\nPORTFOLIO_PROFILE_PORTRAIT\n'
-    /bin/cat "$HOME/CK Cameron/STARTUP.txt"
+    /bin/cat "$(_portfolio_local_file "$HOME/CK Cameron/STARTUP.txt")"
   else
     _portfolio_directory_preview
   fi
@@ -293,6 +315,7 @@ hex() {
 rot13() { printf '%s\n' "$*" | /bin/tr 'A-Za-z' 'N-ZA-Mn-za-m'; }
 stty -echo cols 160 rows 40
 printf 'PORTFOLIO_ZSH_READY\n'
+_portfolio_report_language
 _portfolio_report_directory
 if (( $+functions[omz] && $+functions[p10k] )); then
   _portfolio_render_current

@@ -150,6 +150,10 @@ class GuestTests(unittest.TestCase):
   self.assertEqual(actual,tracked)
   nodes=actual['nodes']
   for route,path in actual['routes'].items():self.assertIn(path,nodes,route)
+  for path,children in nodes.items():
+   groups=[not (child['kind']=='directory' or child.get('directory_target') is True) for child in children]
+   self.assertEqual(groups,sorted(groups),path)
+
   self.assertEqual(actual['routes']['profile.html#profile-calendar'],'/home/ckguest/CK Cameron/Calendar')
   self.assertEqual(actual['routes']['career.html#resume-downloads'],'/home/ckguest/Career/Tailored resumes')
   self.assertTrue(any(x['name']=='Cargo.toml' for x in nodes['/home/ckguest/repos/kagi-object-store']))
@@ -223,6 +227,25 @@ class GuestTests(unittest.TestCase):
    self.assertNotRegex(record['readme'],r'(?i)fabricated posts|unavailable sources are not fabricated|private drafts')
   for page in (ROOT/'site').glob('*.html'):
    self.assertNotRegex(page.read_text(),r'(?i)fabricated posts|unavailable sources are not fabricated|private drafts')
+ def test_localized_native_files_preserve_identity_paths_and_public_content(self):
+  import sys
+  sys.path.insert(0,str(ROOT/'scripts'))
+  from build_zsh_guest import Ramdisk
+  from zsh_theme import existing_ramdisk
+  from build_locales import load_catalogs,localize_native
+  plan=json.loads((ASSETS/'ramdisk-parts.json').read_text())
+  fs=existing_ramdisk(Ramdisk(),b''.join((ASSETS/p['name']).read_bytes() for p in plan['parts']))
+  data=json.loads((ROOT/'scripts/zsh/site-content.json').read_text());catalogs=load_catalogs()
+  for lang,expected in [('de','Meine technischen Interessen'),('ja','分散ストレージ'),('es','Mis intereses de ingeniería')]:
+   dev=fs.entries['home/ckguest/Development/README.'+lang+'.txt'][3].decode()
+   self.assertIn(expected,dev);self.assertIn('Languages' if lang=='en' else 'Lua, Blood, Zig, Brainfuck',dev)
+   startup=fs.entries['home/ckguest/CK Cameron/STARTUP.'+lang+'.txt'][3].decode()
+   self.assertIn('chase@ckcameron.net | +1(213)875-1186',startup)
+   self.assertIn('https://www.ckcameron.net/assets/ck-cameron-public.asc',startup)
+   self.assertIn('  CK Cameron | Development | Career | Activism | Personal | Services Offered',startup)
+   self.assertEqual(dev,localize_native(data['directories']['Development']['readme'],catalogs[lang]))
+   self.assertIn('home/ckguest/CK Cameron/Blog/2026-12-27/README.'+lang+'.txt',fs.entries)
+  self.assertIn(b'portfolio.language=',fs.entries['init'][3])
  def test_worker_only_csp(self):
   s=(ROOT/"infrastructure/site.yaml").read_text();v=re.findall(r'ContentSecurityPolicy: "([^"]+)"',s)
   self.assertEqual(len(v),2);self.assertIn("worker-src 'self'",v[0]);self.assertNotIn("wasm-unsafe-eval",v[0]);self.assertNotIn("blob:",v[0])

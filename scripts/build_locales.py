@@ -1,0 +1,244 @@
+"""Offline machine translation of deliberately public portfolio prose.
+
+The shipped browser and guest read static, reviewed text catalogs: neither
+contacts a translation provider or sends visitor text away. Model packages are
+build-only, exact SHA-256 pinned; use the original English for authoritative
+wording. Commands, URLs, paths, numbers and named technologies are preserved.
+"""
+from pathlib import Path
+from html.parser import HTMLParser
+import argparse,collections,hashlib,json,re,unicodedata,zipfile
+
+ROOT=Path(__file__).resolve().parents[1]
+LANGS=('de','ja','es')
+MODELS=json.loads((ROOT/'data/translation-models.json').read_text())['models']
+# These short UI labels are intentionally human-readable, not model guesses.
+LABELS={
+ 'Development':('Entwicklung','開発','Desarrollo'),
+ 'Career':('Karriere','キャリア','Trayectoria profesional'),
+ 'Professional experience':('Berufserfahrung','職務経験','Experiencia profesional'),
+ 'Curriculum vitae':('Lebenslauf','職務経歴書','Currículum vitae'),
+ 'Engineering leadership':('Technische Führung','エンジニアリングリーダーシップ','Liderazgo de ingeniería'),
+ 'Engineering leadership / architecture':('Technische Führung und Architektur','エンジニアリングリーダーシップ / アーキテクチャ','Liderazgo y arquitectura de ingeniería'),
+ 'National laboratory storage':('Speichersysteme für nationale Forschungslabore','国立研究所向けストレージ','Almacenamiento de laboratorios nacionales'),
+ 'National laboratory storage systems':('Speichersysteme für nationale Forschungslabore','国立研究所向けストレージシステム','Sistemas de almacenamiento de laboratorios nacionales'),
+ 'Smallest team led':('Kleinstes geführtes Team','率いた最小チームの人数','Equipo más pequeño dirigido'),
+ 'Nearly 200':('Fast 200','約200','Casi 200'),
+ 'Department built with CTO':('Mit dem CTO aufgebauter Fachbereich','CTOと構築した部門の規模','Departamento creado junto al CTO'),
+ 'Engineering managers reporting':('Direkt unterstellte Engineering-Manager','直属のエンジニアリングマネージャー','Gerentes de ingeniería a cargo directo'),
+ 'Engineering-manager direct reports':('Direkt unterstellte Engineering-Manager','直属のエンジニアリングマネージャー','Gerentes de ingeniería a cargo directo'),
+ 'Support resolution reduction':('Verkürzung der Support-Lösungszeit','サポート対応時間の短縮','Reducción del tiempo de resolución de soporte'),
+ '18 years':('18 Jahre','18年','18 años'),
+ '24 years':('24 Jahre','24年','24 años'),
+ '15 years':('15 Jahre','15年','15 años'),
+ '12 years':('12 Jahre','12年','12 años'),
+ 'Engineering leadership · Enterprise cloud architecture · Distributed systems. Select any position for responsibilities, results and systems.':('Technische Führung · Enterprise-Cloud-Architektur · Verteilte Systeme. Wählen Sie eine Position für Aufgaben, Ergebnisse und Systeme.','エンジニアリングリーダーシップ · エンタープライズクラウドアーキテクチャ · 分散システム。各職歴で担当業務、成果、システムを確認できます。','Liderazgo de ingeniería · Arquitectura empresarial en la nube · Sistemas distribuidos. Seleccione un puesto para conocer las responsabilidades, los resultados y los sistemas.'),
+ 'Software development':('Softwareentwicklung','ソフトウェア開発','Desarrollo de software'),
+ 'Project management & consulting':('Projektmanagement und Beratung','プロジェクト管理とコンサルティング','Gestión de proyectos y consultoría'),
+ 'Engineering leadership & management':('Technische Führung und Management','エンジニアリングリーダーシップと管理','Liderazgo y gestión de ingeniería'),
+ 'Engineering':('Ingenieurwesen','エンジニアリング','Ingeniería'),
+ 'Activism':('Aktivismus','社会活動','Activismo'),
+ 'Personal':('Persönliches','プライベート','Personal'),
+ 'Services Offered':('Dienstleistungen','提供サービス','Servicios ofrecidos'),
+ 'Recent Activity':('Aktuelle Aktivitäten','最近の活動','Actividad reciente'),
+ 'Calendar':('Kalender','カレンダー','Calendario'),
+ 'Blog':('Blog','ブログ','Blog'),
+ 'Repositories':('Repositorys','リポジトリ','Repositorios'),
+ 'Diagrams':('Diagramme','構成図','Diagramas'),
+ 'Templates':('Vorlagen','テンプレート','Plantillas'),
+ 'Site map':('Seitenübersicht','サイトマップ','Mapa del sitio'),
+ '☰ Site map':('☰ Seitenübersicht','☰ サイトマップ','☰ Mapa del sitio'),
+ 'Site map / guest files':('Seitenübersicht / Gastdateien','サイトマップ / ゲストファイル','Mapa del sitio / archivos del invitado'),
+ 'Site map and guest files':('Seitenübersicht und Gastdateien','サイトマップとゲストファイル','Mapa del sitio y archivos del invitado'),
+ 'Close site map':('Seitenübersicht schließen','サイトマップを閉じる','Cerrar mapa del sitio'),
+ 'Skip to content':('Zum Inhalt springen','コンテンツへ移動','Saltar al contenido'),
+ 'Choose a cube face':('Würfelseite auswählen','キューブの面を選択','Seleccionar una cara del cubo'),
+ 'Portfolio navigation cube':('Portfolio-Navigationswürfel','ポートフォリオのナビゲーションキューブ','Cubo de navegación del portafolio'),
+ 'Accessible page':('Barrierefreie Seite','アクセシブルなページ','Página accesible'),
+ 'Source & licenses ↗':('Quellcode & Lizenzen ↗','ソースとライセンス ↗','Código fuente y licencias ↗'),
+ 'Loading Zsh guest…':('Zsh-Gastsystem wird geladen…','Zsh ゲストを読み込み中…','Cargando el sistema invitado Zsh…'),
+ 'Start Zsh':('Zsh starten','Zsh を起動','Iniciar Zsh'),
+ 'Stop Zsh':('Zsh stoppen','Zsh を停止','Detener Zsh'),
+ 'REAL ZSH / OFFLINE VM':('ECHTE ZSH / OFFLINE-VM','実際の Zsh / オフライン VM','ZSH REAL / VM SIN CONEXIÓN'),
+ 'BOOTING ZSH':('ZSH STARTET','Zsh 起動中','INICIANDO ZSH'),
+ 'ZSH / DISCONNECTED':('ZSH / GETRENNT','Zsh / 未接続','ZSH / DESCONECTADO'),
+ 'Connect':('Kontakt','連絡先','Contacto'),
+ 'Privacy & attribution':('Datenschutz & Quellenangaben','プライバシーと出典','Privacidad y atribución'),
+ 'Languages, DSLs and formats I write in':('Programmiersprachen, DSLs und Formate','使用する言語・DSL・形式','Lenguajes, DSL y formatos que utilizo'),
+ 'Automatic translation':('Automatische Übersetzung','自動翻訳','Traducción automática'),
+ 'Automatic translation:':('Automatische Übersetzung:','自動翻訳:','Traducción automática:'),
+ 'Announcements, writing, and site updates. Most recent posts:':('Ankündigungen, Texte und Website-Updates. Neueste Beiträge:','お知らせ、記事、サイト更新情報。最新の投稿:','Anuncios, artículos y actualizaciones del sitio. Publicaciones recientes:'),
+ 'Navigation: /home/ckguest — six sibling tab directories':('Navigation: /home/ckguest — sechs gleichrangige Verzeichnisse','ナビゲーション: /home/ckguest — 同じ階層にある6つのタブディレクトリ','Navegación: /home/ckguest — seis directorios de pestañas al mismo nivel'),
+ 'CK Cameron subdirectories:':('CK Cameron – Unterverzeichnisse:','CK Cameron のサブディレクトリ:','Subdirectorios de CK Cameron:'),
+ 'My engineering interests include distributed storage, systems programming, cloud architecture, reliability, automation, AI/ML, cybersecurity, and open-source development.':('Meine technischen Interessen umfassen verteilte Speichersysteme, Systemprogrammierung, Cloud-Architektur, Zuverlässigkeit, Automatisierung, AI/ML, Cybersicherheit und Open-Source-Entwicklung.','分散ストレージ、システムプログラミング、クラウドアーキテクチャ、信頼性、オートメーション、AI/ML、サイバーセキュリティ、オープンソース開発に関心があります。','Mis intereses de ingeniería abarcan el almacenamiento distribuido, la programación de sistemas, la arquitectura en la nube, la fiabilidad, la automatización, AI/ML, la ciberseguridad y el desarrollo de código abierto.'),
+ 'Recent public activity from GitHub, LinkedIn and CommonWealth Collective.':('Aktuelle öffentliche Aktivitäten von GitHub, LinkedIn und CommonWealth Collective.','GitHub、LinkedIn、CommonWealth Collective の最近の公開活動。','Actividad pública reciente de GitHub, LinkedIn y CommonWealth Collective.'),
+ 'Reproduce the portfolio environment: the public source and infrastructure bundle is a reviewable starting point for your own deployment.':('Portfolio-Umgebung reproduzieren: Das öffentliche Quellcode- und Infrastrukturpaket dient als überprüfbare Grundlage für eine eigene Bereitstellung.','ポートフォリオ環境の再現: 公開ソースコードとインフラストラクチャのバンドルを確認し、独自のデプロイに利用できます。','Reproducir el entorno del portafolio: el paquete público de código fuente e infraestructura es un punto de partida que se puede revisar para un despliegue propio.'),
+ 'View original English':('Englisches Original anzeigen','英語原文を表示','Ver original en inglés'),
+ 'Copy cd':('cd kopieren','cd をコピー','Copiar cd'),
+ 'Copy path':('Pfad kopieren','パスをコピー','Copiar ruta'),
+ 'Go to directory':('Zum Verzeichnis','ディレクトリへ移動','Ir al directorio'),
+ 'Open page ↗':('Seite öffnen ↗','ページを開く ↗','Abrir página ↗'),
+ 'Focus terminal keyboard':('Terminaltastatur fokussieren','端末のキーボードにフォーカス','Enfocar el teclado del terminal'),
+ 'Terminal output':('Terminalausgabe','端末出力','Salida del terminal'),
+ 'Type':('Eingabe','入力','Escribir'),
+ 'Typing':('Eingabe aktiv','入力中','Escribiendo'),
+ 'Public site:':('Öffentliche Website:','公開サイト:','Sitio público:'),
+ 'Subdirectories:':('Unterverzeichnisse:','サブディレクトリ:','Subdirectorios:'),
+ 'usage:':('Aufruf:','使用方法:','uso:'),
+}
+PROFILE=json.loads((ROOT/'data/profile.json').read_text())
+NAMES={PROFILE['name'],'CK Cameron','CK Cameron Media, LLC','CommonWealth Collective','CommonWealth Collective LA','Los Angeles','Portland State University','Portland','Powerlevel10k','Oh My Zsh','The Fuck','MesloLGS NF','Kagi Object Store','OpenPGP','GitHub','LinkedIn','Substack','Patreon','Discord','Zsh','Linux','Alpine Linux','CloudFront','CloudFormation','Route 53','DynamoDB','AWS','Amazon Web Services','Terraform','SysML','WebAssembly','WASM','Fargate','Free Geek','Noisebridge','Q Center','SMYRC','Git','BPF','AI/ML','S3','SRE','C/C++','PST/PDT','America/Los_Angeles','PST','PDT','SSH','TLS','HTTP','HTTPS','IPv4','IPv6','DNSSEC','Unicode','portfolio','shell','ZLE','ANSI','IPv6','S3'}
+NAMES.update(row['company'] for row in PROFILE.get('career',[]));NAMES.update(row['name'] for row in PROFILE.get('projects',[]));NAMES.update(row['name'] for row in PROFILE.get('clients',[]));NAMES.update(row['name'] for row in PROFILE.get('advocacy',[]));NAMES.update(PROFILE.get('programming_languages',[]));NAMES.update({PROFILE['gpg']['fingerprint'],PROFILE['email'],PROFILE['public_phone'],PROFILE['public_identity_roles'],'Multi-EB'})
+PROTECTED=re.compile(r'https?://[^\s<>]+|mailto:[^\s<>]+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?:~|/home|/opt|/bin|/usr|/srv|/etc|/sys|/proc)/[^\s,;]+|\b(?:git\s+(?:--no-pager\s+log\s+-1|status|ls-files(?:\s+--sparse)?)|kagi(?:-demo)?\s+(?:up|down|status|health|help|demo|sim\s+start)|cd\s+(?:~|/|"|\.)[^\s;,.!?]*|cat\s+(?:README\.txt|HELP\.txt)|open\s+[\w.-]+\.(?:svg|jpg\.url)|python3\s+[\w/.-]+|bash\s+[\w/.-]+|calendar\s+(?:YYYY-MM(?:\[-DD\])?|next|prev|today)|stty\s+size)|\b[\d]+(?:[.,:–-][\d]+)*(?:%|[A-Za-z]{0,3})\b|\b(?:'+ '|'.join(re.escape(x) for x in sorted(NAMES,key=lambda x:(-len(x),x)))+r')\b|\b[A-Z][A-Z0-9_-]{2,}\b')
+TOKEN=re.compile(r'ZXQ\d{4}QXZ')
+def clean(s):return s.strip()
+class TextCorpus(HTMLParser):
+    """Collect semantic text and accessibility labels; never script or code."""
+    def __init__(self):super().__init__(convert_charrefs=True);self.values=set();self.skip=[]
+    def handle_starttag(self,tag,attrs):
+        attrs=dict(attrs)
+        if tag in {'script','style','pre','code','svg','textarea'}:self.skip.append(tag)
+        if not self.skip:
+            for key in ('aria-label','alt','title'):
+                if attrs.get(key):self.values.add(clean(attrs[key]))
+    def handle_endtag(self,tag):
+        if self.skip and self.skip[-1]==tag:self.skip.pop()
+    def handle_data(self,text):
+        if not self.skip and clean(text):self.values.add(clean(text))
+def native_piece(line):
+    """Keep actual directory names, identity and exact links untouched."""
+    t=line.strip()
+    if not t or set(t)=={'='} or t.startswith('http') or re.match(r'^(?:https?://|mailto:)',t):return None
+    if ' — ' in t and line.startswith('  '):
+        first,desc=t.split(' — ',1);return desc
+    if t.startswith(('Public site: ','LinkedIn: https:','GitHub: https:','CommonWealth Collective: https:','Substack: https:','Patreon: https:','Public key: https:','Public profile / original portrait: https:')):
+        return None
+    # Shell commands and verified identity lines stay verbatim.
+    if t.startswith(('calendar YYYY-','Sr. Staff Engineer @','Owner @','OpenPGP:','chase@','Explore: ls','Use ls to see directories; cd','  CK Cameron |')):return None
+    if t=='(he/him/his)' or t=='Los Angeles, California':return None
+    return t
+def corpus():
+    parser=TextCorpus()
+    for page in sorted((ROOT/'site').glob('*.html')):parser.feed(page.read_text())
+    values=parser.values|set(LABELS)
+    snapshot=json.loads((ROOT/'scripts/zsh/site-content.json').read_text())
+    for text in [snapshot['startup'],*[record[field] for record in snapshot['directories'].values() for field in ('readme','preview')]]:
+        values.update(piece for line in text.splitlines() if (piece:=native_piece(line)))
+    return sorted(x for x in values if len(x)<=3000 and re.search('[A-Za-z]',x))
+def localize_native(text,catalog,*,heading=True):
+    """Only translate approved catalog prose; preserve original paths/commands."""
+    output=[]
+    for i,line in enumerate(text.splitlines()):
+        if heading and i<2 or not line.strip() or line.startswith('  CK Cameron |'):
+            output.append(line);continue
+        # Directory names and executable command syntax are literal.
+        if line.startswith('  ') and ' — ' in line:
+            label,desc=line.split(' — ',1)
+            output.append(label+' — '+catalog.get(desc,desc));continue
+        if line.startswith('Languages, DSLs and formats I write in:'):
+            label,rest=line.split(':',1)
+            output.append(catalog.get(label,label)+':'+rest);continue
+        piece=native_piece(line)
+        if piece is None or piece not in catalog:output.append(line);continue
+        translated=catalog[piece]
+        if translated.startswith('PORTFOLIO_') or any(unicodedata.category(c)[0]=='C' for c in translated):raise ValueError('Invalid native translation')
+        output.append(line[:len(line)-len(line.lstrip())]+translated)
+    return '\n'.join(output)+'\n'
+
+def load_catalogs(root=ROOT):
+    catalogs={}
+    for lang in LANGS:
+        data=json.loads((root/'site/assets/locales'/(lang+'.json')).read_text())
+        if data['version']!=1 or data['language']!=lang or len(data['entries'])>6000:raise ValueError('Unexpected public translation catalog')
+        catalogs[lang]=data['entries']
+    return catalogs
+def protect(text):
+    parts=[]
+    def put(m):
+        token=f'ZXQ{len(parts):04d}QXZ';parts.append(m.group());return token
+    return PROTECTED.sub(put,text),parts
+def restore(text,parts):
+    if collections.Counter(TOKEN.findall(text))!=collections.Counter(f'ZXQ{i:04d}QXZ' for i in range(len(parts))):return None
+    for i,value in enumerate(parts):text=text.replace(f'ZXQ{i:04d}QXZ',value)
+    if any(unicodedata.category(c)[0]=='C' for c in text):return None
+    return text.strip()
+def model_files(cache,lang):
+    p=cache/(lang+'.argosmodel');pin=MODELS[lang]
+    with p.open('rb') as f:sha=hashlib.file_digest(f,'sha256').hexdigest()
+    if p.stat().st_size!=pin['bytes'] or sha!=pin['sha256']:raise ValueError('Translation model digest mismatch')
+    target=cache/lang;target.mkdir(exist_ok=True)
+    with zipfile.ZipFile(p) as archive:
+        for n in archive.namelist():
+            parts=Path(n).parts
+            if len(parts)<2 or '..' in parts or n.endswith('/'):continue
+            rel=Path(*parts[1:])
+            if rel.name=='sentencepiece.model' or rel.parts[0]=='model':
+                out=target/rel;out.parent.mkdir(parents=True,exist_ok=True)
+                out.write_bytes(archive.read(n))
+    return target
+# Conservative factual refinement also runs on precomputed catalogs. Names,
+# links, code and numeric-only tokens never acquire machine-generated suffixes.
+DATE_SPAN=re.compile(r'(?i)\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4}\s*[–-]\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4}\b')
+NUMBERS=re.compile(r'\d+(?:[.,:]\d+)*')
+MAGNITUDE=re.compile(r'(?i)\b\d+(?:[.,]\d+)?\s+(?:thousand|million|billion|trillion|exabytes?|petabytes?|terabytes?|gigabytes?|signatures|bytes|seconds|minutes|hours)\b')
+def refine(entries,lang):
+    result={}
+    for original,translated in entries.items():
+        protected,parts=protect(original)
+        # Standalone names, program names, contact details, dates and
+        # punctuation/number-only labels are factual identifiers, not prose.
+        if original in NAMES or (parts and not re.search(r'[A-Za-z0-9]',TOKEN.sub('',protected))):
+            continue
+        if collections.Counter(NUMBERS.findall(original))!=collections.Counter(NUMBERS.findall(translated)):
+            continue
+        if any(span not in translated for span in DATE_SPAN.findall(original)+MAGNITUDE.findall(original)):
+            continue
+        if any(part not in translated for part in parts):continue
+        if translated and not any(unicodedata.category(c)[0]=='C' for c in translated):result[original]=translated
+    # Known interface words and verified quantitative labels are curated.
+    index=LANGS.index(lang)
+    result.update({key:translations[index] for key,translations in LABELS.items()})
+    return result
+
+def generate(cache,lang):
+    import ctranslate2,sentencepiece
+    paths=model_files(cache,lang);index=LANGS.index(lang);texts=corpus()
+    manual={key:vals[index] for key,vals in LABELS.items()}
+    pairs=[(text,*protect(text)) for text in texts if text not in manual]
+    out=dict(manual);fallback=0
+    tok=sentencepiece.SentencePieceProcessor(model_file=str(paths/'sentencepiece.model'))
+    model=ctranslate2.Translator(str(paths/'model'),device='cpu',intra_threads=3,compute_type='int8')
+    # Translate at sentence boundaries: the upstream models work best on
+    # short segments. Each original sentence gets its own bounded output.
+    # Preserve exact placeholder inventories, and retain English instead of
+    # silently dropping a named system, numeric claim or link.
+    jobs=[]
+    for index,(original,protected,parts) in enumerate(pairs):
+        segments=re.split(r'(?<=[.!?;])\s+(?=[A-Z0-9ZX])',protected)
+        for number,segment in enumerate(segments):
+            jobs.append((index,number,segment))
+    translated_parts=collections.defaultdict(list)
+    for i in range(0,len(jobs),128):
+        batch=jobs[i:i+128]
+        results=model.translate_batch([tok.encode(segment,out_type=str) for _,_,segment in batch],beam_size=2,max_batch_size=2048,batch_type='tokens',max_decoding_length=512)
+        for (index,number,segment),result in zip(batch,results):
+            piece=tok.decode(result.hypotheses[0]).strip()
+            tokens=collections.Counter(TOKEN.findall(segment))
+            # Fail closed per sentence. A model may omit or alter a token.
+            if not piece or collections.Counter(TOKEN.findall(piece))!=tokens or len(piece)<max(1,len(segment)*(0.15 if lang=='ja' else 0.35)):
+                piece=segment
+            translated_parts[index].append((number,piece))
+        if i%512==0:print(lang,i,'of',len(jobs),flush=True)
+    for index,(original,_,parts) in enumerate(pairs):
+        translated=restore(' '.join(piece for _,piece in sorted(translated_parts[index])),parts)
+        if not translated or len(translated)>max(80,4*len(original)) or translated==original:
+            fallback+=1;continue
+        out[original]=translated
+    out=refine(out,lang)
+    dest=ROOT/'site/assets/locales';dest.mkdir(exist_ok=True)
+    catalog={'version':1,'language':lang,'method':'automatic machine translation','source_entries':len(texts),'entries':out}
+    (dest/(lang+'.json')).write_text(json.dumps(catalog,ensure_ascii=False,sort_keys=True,separators=(',',':'))+'\n')
+    print(lang,'translated',len(out),'English retained',fallback,flush=True)
+if __name__=='__main__':
+    parser=argparse.ArgumentParser();parser.add_argument('--cache',type=Path,required=True);parser.add_argument('--language',choices=LANGS,required=True)
+    args=parser.parse_args();generate(args.cache,args.language)

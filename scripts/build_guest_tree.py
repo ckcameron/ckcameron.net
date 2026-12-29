@@ -3,7 +3,8 @@ import gzip,hashlib,json,stat
 from pathlib import Path,PurePosixPath
 from urllib.parse import urlsplit
 from guest_site_content import dirname
-import re
+import re,posixpath
+from build_locales import localize_native,load_catalogs
 ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/'site/assets/zsh'
 SNAPSHOT=ROOT/'scripts/zsh/site-content.json'
@@ -12,21 +13,33 @@ def tree():
     plan=json.loads((ASSETS/'ramdisk-parts.json').read_text())
     compressed=b''.join((ASSETS/p['name']).read_bytes() for p in plan['parts'])
     if hashlib.sha256(compressed).hexdigest()!=plan['sha256']:raise ValueError('Unexpected guest image')
-    raw=gzip.decompress(compressed);i=0;actual={}
+    raw=gzip.decompress(compressed);i=0;actual={};symlinks={}
     while i<len(raw):
         if raw[i:i+6]!=b'070701':raise ValueError('Unexpected newc format')
         f=[int(raw[i+6+j*8:i+14+j*8],16) for j in range(13)];i+=110
         name=raw[i:i+f[11]-1].decode();i=(i+f[11]+3)&~3
         if name=='TRAILER!!!':break
-        actual[name]=f[1];i=(i+f[6]+3)&~3
+        actual[name]=f[1]
+        if stat.S_ISLNK(f[1]):symlinks[name]=raw[i:i+f[6]].decode()
+        i=(i+f[6]+3)&~3
     snapshot=json.loads(SNAPSHOT.read_text())['directories']
     home='home/ckguest/'
     roots={k for k in snapshot if '/' not in k}|{'repos','projects','readme.txt','skills.txt','README.txt','HELP.txt'}|{r['name'] for r in json.loads((ROOT/'scripts/zsh/repositories.json').read_text())['repositories']}
     nodes={'/home/ckguest':[],'/bin':[],'/usr/bin':[]}
+    def directory_target(path):
+        candidate=path.lstrip('/')
+        for _ in range(8):
+            if stat.S_ISDIR(actual.get(candidate,0)):return True
+            if candidate not in symlinks:return False
+            link=symlinks[candidate]
+            candidate=posixpath.normpath(link.lstrip('/') if link.startswith('/') else posixpath.join(posixpath.dirname(candidate),link))
+            if candidate.startswith('../'):return False
+        return False
     def enter(path,kind,url=None):
         parent=str(PurePosixPath(path).parent)
         item={'name':PurePosixPath(path).name,'path':path,'kind':kind}
         if url:item['url']=url
+        if kind=='symlink' and directory_target(path):item['directory_target']=True
         nodes.setdefault(parent,[]).append(item)
         if kind=='directory':nodes.setdefault(path,[])
     def page(directory):
@@ -57,7 +70,7 @@ def tree():
         elif name in {'bin/zsh','bin/ls','bin/cat','bin/grep','bin/printf','bin/clear','bin/sha256sum','bin/awk','bin/find','bin/head','bin/tail','bin/sed','bin/cp','bin/mv','bin/mkdir','usr/bin/git','usr/bin/python3','usr/bin/thefuck','usr/bin/man','usr/bin/mandoc','usr/bin/kagi-demo'}:
             if stat.S_ISREG(mode) or stat.S_ISLNK(mode):enter('/'+name,'program')
     if sum(map(len,nodes.values()))>20000:raise ValueError('Unexpected guest tree size')
-    for children in nodes.values():children.sort(key=lambda item:(item['kind']!='directory',item['name'].casefold()))
+    for children in nodes.values():children.sort(key=lambda item:(item['kind']!='directory' and not item.get('directory_target'),item['name'].casefold()))
     chronology=[row['company'] for row in json.loads((ROOT/'data/profile.json').read_text())['career']]
     career=nodes.get('/home/ckguest/Career/Professional experience',[])
     career.sort(key=lambda item:(item['kind']!='directory',chronology.index(item['name']) if item['name'] in chronology else len(chronology),item['name'].casefold()))
@@ -92,8 +105,10 @@ def tree():
         if prefix+path in nodes:routes[key]=prefix+path
     routes['services.html#service-contact']=prefix+'Services Offered/Discuss a project'
     links=[]
+    catalogs=load_catalogs()
     for record in snapshot.values():
-        for line in record['readme'].splitlines():
+        all_text=[record['readme'],*[localize_native(record['readme'],catalog) for catalog in catalogs.values()]]
+        for line in '\n'.join(all_text).splitlines():
             match=re.fullmatch(r'(.*?)(https://[^\s]+|mailto:[^\s]+)',line)
             if match and len(line)<=160 and not any(ord(c)<32 for c in line):
                 label,url=match.groups()

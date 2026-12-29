@@ -70,15 +70,17 @@ def main():
         add(a,repositories,"guest-sources/upstream/"+repositories.name)
         for path in sorted(CONFIG.rglob("*")):
             if path.is_file() and "__pycache__" not in path.parts and path.suffix not in {".pyc",".pyo"}:add(a,path,"guest-sources/build/"+path.relative_to(CONFIG).as_posix())
-        for name in ("build_zsh_sources.py","build_zsh_guest.py","zsh_theme.py","zsh_python.py","zsh_repositories.py","bundle_guest_repositories.py","zsh_site_navigation.py","zsh_development.py","guest_site_content.py","build_site.py","build_guest_tree.py","build_native_images.py","architecture.py"):
+        for name in ("build_zsh_sources.py","build_zsh_guest.py","zsh_theme.py","zsh_python.py","zsh_repositories.py","bundle_guest_repositories.py","zsh_site_navigation.py","zsh_development.py","guest_site_content.py","build_site.py","build_guest_tree.py","build_native_images.py","architecture.py","build_locales.py"):
             add(a,ROOT/"scripts"/name,"guest-sources/build/"+name)
         for notice in sorted((ROOT/"site/assets/zsh").glob("*LICENSE*.txt")):
             add(a,notice,"guest-sources/build/licenses/"+notice.name)
         add(a,ROOT/"site/assets/zsh/PYTHON-RUNTIME-NOTICES.txt","guest-sources/build/licenses/PYTHON-RUNTIME-NOTICES.txt")
         add(a,ROOT/"docs/browser-zsh.md","guest-sources/build/README.md")
         add(a,ROOT/"site/assets/brands/ck.jpg","guest-sources/build/site/assets/brands/ck.jpg")
-        for name in ("profile.json","activity.json","brands.json","resumes.json","blog.json"):
+        for name in ("profile.json","activity.json","brands.json","resumes.json","blog.json","translation-models.json"):
             add(a,ROOT/"data"/name,"guest-sources/build/data/"+name)
+        for locale in sorted((ROOT/"site/assets/locales").glob("*.json")):
+            add(a,locale,"guest-sources/build/site/assets/locales/"+locale.name)
     temp.replace(args.output)
     print("Source archive ready",args.output,args.output.stat().st_size,"verified inputs",len(targets))
 if __name__=="__main__":main()
