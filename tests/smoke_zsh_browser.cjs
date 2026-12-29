@@ -33,7 +33,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
   await ready();
   const text=await log.innerText();
   for(const value of ['CK Cameron (he/him/his)','chase@ckcameron.net | +1(213)875-1186','Los Angeles, California','Founder & Executive Director @ CommonWealth Collective LA','Discord: ckcameron','linkedin.com/in/ckcameron','github.com/ckcameron','commonwealthcollective.website','substack.com/@ckcameron','patreon.com/CKCameron'])assert.ok(text.replace(/\n/g,'').includes(value),value);
-  await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')},{},{timeout:60000});
+  await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')&&images[0].offsetWidth===307&&images[0].offsetWidth===images[0].offsetHeight&&images[0].nextElementSibling?.textContent==='CK Cameron'},{},{timeout:60000});
   assert.equal(await page.locator('.terminal-identity').count(),0);
   assert.equal(await log.locator('a.pt-native-public-link').count(),7);
  };

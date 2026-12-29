@@ -97,16 +97,18 @@
 @media(max-width:759px){.brand-ascii {left:auto;right:1vw;bottom:10vh;opacity:.13}}
 @media print {.brand-ascii{display:none}}
 
-/* Preserve the full 460 × 460 original headshot; never upscale or crop it.
-   A broader cube surface gives the original portrait and shell room on desktop. */
+/* Display the original full-resolution headshot at two-thirds scale.
+   Preserve its square aspect and original source pixels, never crop it. */
 .cube-site .profile-json .portrait-row {align-items:flex-start;flex-wrap:wrap}
-.cube-site .profile-json .portrait,.cube-site .profile-hero .portrait {width:460px;height:auto;max-width:100%;aspect-ratio:1;object-fit:contain;flex-shrink:1}
+.cube-site .profile-json .portrait,.cube-site .profile-hero .portrait {width:307px;height:auto;max-width:100%;aspect-ratio:1;object-fit:contain;flex-shrink:1}
 @media(min-width:760px) {
  .cube-site .cube-main {width:min(1240px,calc(100% - 24px))}
  .cube-scene {--cube-size:min(90vw,calc(100svh - 190px),980px)}
 }
 
-.profile-dossier {display:grid;gap:12px;grid-template-columns:minmax(0,460px) minmax(0,1fr);align-items:start}
+.cube-site .profile-hero{grid-template-columns:93px minmax(0,1fr)}
+@media(max-width:720px){.cube-site .profile-hero{grid-template-columns:59px minmax(0,1fr)}}
+.profile-dossier {display:grid;gap:12px;grid-template-columns:minmax(0,307px) minmax(0,1fr);align-items:start}
 .profile-details {min-width:0}
 .profile-details h2 {margin:0 0 6px}
 .profile-details .buttons {flex-wrap:wrap}

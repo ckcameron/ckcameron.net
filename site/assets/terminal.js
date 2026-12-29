@@ -1120,7 +1120,8 @@
       const row=make('div','pt-output pt-native-portrait');
       const portrait=make('img','');portrait.src=new URL('assets/brands/ck.jpg',siteBase).href;
       portrait.alt='CK Cameron, original full-color profile portrait';portrait.width=460;portrait.height=460;portrait.decoding='async';
-      row.append(portrait);log.insertBefore(row,input);log.scrollTop=log.scrollHeight;
+      const name=make('div','pt-portrait-name','CK Cameron');
+      row.append(portrait,name);log.insertBefore(row,input);log.scrollTop=log.scrollHeight;
     }
 
     function renderRow(id,cells,cursor){
