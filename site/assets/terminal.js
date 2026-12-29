@@ -870,7 +870,7 @@
     ['Public key: ','https://www.ckcameron.net/assets/ck-cameron-public.asc',' | Discord: ckcameron'],
     // The real 80-column guest wraps the handle after its first two letters.
     ['Public key: ','https://www.ckcameron.net/assets/ck-cameron-public.asc',' | Discord: ck'],
-    ['Public profile / original portrait: ','https://www.ckcameron.net/profile.html','']
+    ['Public profile / original portrait: ','https://www.ckcameron.net/profile.html?view=page','']
   ].map(Object.freeze));
   function nativeMotdLink(text){return MOTD_LINKS.find(([label,url,suffix])=>text===label+url+suffix)||null;}
   function mount(root, scriptUrl){
@@ -902,7 +902,7 @@
     startZsh.type='button';startZsh.setAttribute('aria-pressed','false');
     const interruptZsh=make('button','pt-run pt-zsh-interrupt','Ctrl-C');
     interruptZsh.type='button';interruptZsh.hidden=true;
-    const profileLink=make('a','pt-profile-link','Accessible profile');profileLink.href='profile.html';
+    const profileLink=make('a','pt-profile-link','Accessible page');profileLink.href='profile.html?view=page';profileLink.target='_blank';profileLink.rel='noopener';
     header.append(lights,title,profileLink,badge,startZsh,interruptZsh);
     const log=make('div','pt-log');
     log.id='portfolio-terminal-log';log.setAttribute('role','log');log.setAttribute('aria-live','polite');
@@ -1105,7 +1105,22 @@
     let zsh=null,guestShell=null,zshState='idle',generation=0,screen=null;
     let autoAttempted=false,focusAfterBoot=false;
     const cube=root.closest('#portfolio-cube');
-    const terminalVisible=()=>!cube||cube.dataset.activeFace==='profile'&&!root.closest('.cube-overview')?.hidden;
+    const terminalVisible=()=>!cube||root.closest('.cube-face')?.dataset.face===cube.dataset.activeFace&&!root.closest('.cube-terminal-slot')?.hidden;
+    let pendingDirectory=null;
+    root.requestNativeDirectory=path=>{
+      if(typeof path!=='string'||!(path==='/home/ckguest'||path.startsWith('/home/ckguest/'))||/[\x00-\x1f\x7f]/.test(path)||path.split('/').some(x=>x==='.'||x==='..'))return false;
+      const quote="'"+path.replaceAll("'","'\\''")+"'";
+      const command='_portfolio_open_page '+quote;
+      if(new TextEncoder().encode(command).length>512)return false;
+      pendingDirectory=command;drainDirectory();return true;
+    };
+    function drainDirectory(){
+      if(!pendingDirectory||!screen||zshState!=='ready'||!zsh||!draftKnown||draft||prankOpen)return;
+      const prefix=screen.lines[screen.row]?.cells.slice(0,screen.col).map(c=>c.text).join('')||'';
+      if(prefix.trim()!=='❯')return;
+      const command=pendingDirectory;pendingDirectory=null;
+      zsh.send(command);
+    }
     const coarsePointer=()=>matchMedia('(pointer:coarse)').matches||matchMedia('(hover:none)').matches;
     function focusInput(){
       if(!keyboardEligible({state:zshState,visible:terminalVisible(),prank:prankOpen,hidden:document.hidden}))return false;
@@ -1154,8 +1169,12 @@
         text+=cell.text;
       }
       flush();
-      const link=cursor==null?nativeMotdLink(row.textContent):null;
-      if(link){const [label,url,suffix]=link;const anchor=make('a','pt-native-public-link',url);anchor.href=url;anchor.target='_blank';anchor.rel='noopener noreferrer';row.replaceChildren(document.createTextNode(label),anchor,document.createTextNode(suffix));}
+      const link=cursor==null?(nativeMotdLink(row.textContent)||root.nativeLinks?.find(([label,url,suffix])=>row.textContent===label+url+suffix)):null;
+      if(link){const [label,url,suffix]=link;const anchor=make('a','pt-native-public-link',url);const known=new URL(url);
+        if(known.origin==='https://www.ckcameron.net'&&/^[\/][a-z0-9-]+\.html$/.test(known.pathname)&&!known.search){
+          anchor.href=new URL(known.pathname.slice(1)+known.hash,siteBase).href;
+        }else{anchor.href=url;anchor.target='_blank';anchor.rel='noopener noreferrer';}
+        row.replaceChildren(document.createTextNode(label),anchor,document.createTextNode(suffix));}
     }
     function sendText(value){
       if(zshState!=='ready'||prankOpen||!zsh)return false;
@@ -1235,8 +1254,9 @@
         if(launch!==generation)return;
         guestShell=new Shell({api:root.dataset.kagiApi||'',notify:message=>{if(generation===launch)append(message,'pt-output');}});
         screen=new TerminalScreen({render:renderRow,remove:id=>{rows.get(id)?.remove();rows.delete(id);},clear:clearNativeRows});
-        zsh=new BrowserZsh({onTerminal:raw=>{if(generation===launch){const follow=log.scrollHeight-log.clientHeight-log.scrollTop<40||document.activeElement===input;screen.write(raw);if(follow)log.scrollTop=log.scrollHeight;}},onOutput:(value,segments)=>append(value,'pt-output',segments),onPartial:setPartial,onState:updateZsh,
+        zsh=new BrowserZsh({onTerminal:raw=>{if(generation===launch){const follow=log.scrollHeight-log.clientHeight-log.scrollTop<40||document.activeElement===input;screen.write(raw);drainDirectory();if(follow)log.scrollTop=log.scrollHeight;}},onOutput:(value,segments)=>append(value,'pt-output',segments),onPartial:setPartial,onState:updateZsh,
           onBridge:request=>handleBridge(request,launch),
+          onDirectory:path=>{if(generation===launch)root.dispatchEvent(new CustomEvent('portfolio:cwd',{bubbles:true,detail:path}));},
           onPortrait:()=>{if(generation===launch&&zshState==='ready')renderNativePortrait();},
           onClose:message=>{zsh=null;generation++;discardGuestBrowserState();append(message,'pt-hint-output');}});
         zsh.start();
@@ -1300,7 +1320,7 @@
     }
     const faceObserver=cube?new MutationObserver(maybeAutoStart):null;
     faceObserver?.observe(cube,{attributes:true,attributeFilter:['data-active-face']});
-    if(root.closest('.cube-overview'))faceObserver?.observe(root.closest('.cube-overview'),{attributes:true,attributeFilter:['hidden']});
+    root.addEventListener('portfolio:visible',maybeAutoStart);
     setTimeout(maybeAutoStart,0);
     window.addEventListener('pagehide',()=>{faceObserver?.disconnect();autoAttempted=true;stopZsh('Page closed; guest discarded.');});
     document.addEventListener('visibilitychange',()=>{zsh?.pause(document.hidden);maybeAutoStart();});

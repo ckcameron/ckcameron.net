@@ -94,17 +94,17 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await page.keyboard.press('q');await ready();
  await send('help | tail -n 1','exit \\(discard local VM\\)');assert.doesNotMatch(await log.innerText(),/opt-in local diagnostics|inspect location|sudo \(harmless/);
  for(const [line,pattern] of [
- ['echo "VERSION=$ZSH_VERSION"','VERSION=5\\.9'],['whence -w fuck','fuck: function'],['whence -w _zsh_autosuggest_start history-substring-search-up','history-substring-search-up: function'],['whence -w omz p10k','p10k: function'],['print -r -- "$ZSH_THEME"','powerlevel10k/powerlevel10k'],['print -r -- "$COMPLETION_WAITING_DOTS|$HIST_STAMPS"','true\\|dd/mm/yyyy'],['id','uid=1000\\(ckguest\\)'],['whoami','^ckguest$'],['pwd','/home/ckguest'],
+ ['echo "VERSION=$ZSH_VERSION"','VERSION=5\\.9'],['whence -w fuck','fuck: function'],['whence -w _zsh_autosuggest_start history-substring-search-up','history-substring-search-up: function'],['whence -w omz p10k','p10k: function'],['print -r -- "$ZSH_THEME"','powerlevel10k/powerlevel10k'],['print -r -- "$COMPLETION_WAITING_DOTS|$HIST_STAMPS"','true\\|dd/mm/yyyy'],['id','uid=1000\\(ckguest\\)'],['whoami','^ckguest$'],['pwd','/home/ckguest/CK Cameron'],
  ['a=hello; print -r -- ${a:u}','HELLO'],['printf "a\\nb\\n" | wc -l','2$'],
- ['cd projects && ls','commonwealth\\.txt.*kagi\\.txt'],['print -r -- "$PWD"','/home/ckguest/projects'],
+ ['cd ~/projects && ls','commonwealth\\.txt.*kagi\\.txt'],['print -r -- "$PWD"','/home/ckguest/projects'],
  ['cat kagi.txt','Kagi is an open-source'],['printf "GUEST_NICS="; /bin/ls /sys/class/net | tr "\\n" ","; echo','GUEST_NICS=lo,$'],
  ['fc -l','echo "VERSION=\\$ZSH_VERSION"'],['hash sha256 abc','ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'],
  ['base64 encode hi','aGk=$'],['base64 decode aGk=','hi$'],['hex encode hello','68656c6c6f$'],['hex decode 68656c6c6f','hello$'],['rot13 hello','uryyb$']
  ])await send(line,pattern);
  await send('thefuck --version','The Fuck 3\\.32',180000);
- await send('cd ~','Portfolio website filesystem');
+ await send('cd ~','Public profile');
  await send('test -d ~/Development && test ! -L ~/Development && test -d ~/Career && test ! -L ~/Career && test ! -e /srv/Development && echo HOME_TABS_NATIVE','HOME_TABS_NATIVE$');
- await send('cd "/home/ckguest/CK Cameron"','Public site: https://www\\.ckcameron\\.net/index\\.html');
+ await send('cd "/home/ckguest/CK Cameron"','Public profile');
  await send('cd ~/Development/Repositories/"Project guides"/"Kagi Object Store"','Public site: https://www\\.ckcameron\\.net/software-kagi\\.html');
  await send('test -s README.txt && test -s HELP.txt && echo NATIVE_PAGE_FILE','NATIVE_PAGE_FILE');
  await send('cd /home/ckguest/Development','FEATURED: Kagi Object Store');
@@ -186,9 +186,9 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await send('clear','Public site: https://www\\.ckcameron\\.net/career-graymatter\\.html');
  await page.getByRole('button',{name:'Site map / guest files'}).click();const map=page.locator('#site-map-drawer');
  const careerNode=map.locator('details.map-directory').filter({has:page.getByText('Career/',{exact:true})}).first();
- await careerNode.locator('summary').first().click();await careerNode.getByRole('link',{name:'Open page ↗'}).first().click();
- await page.waitForURL('**/career.html');await map.waitFor({state:'hidden'});
- await page.goBack();await page.waitForURL('**/terminal.html');
+ await careerNode.locator('summary').first().click();await careerNode.getByRole('button',{name:'Go to directory'}).first().click();
+ await page.waitForURL(url=>url.hash.startsWith('#dir='));await map.waitFor({state:'hidden'});
+ await page.goBack();await page.waitForURL('**/career-graymatter.html');await log.getByText(/Public site: https:\/\/www\.ckcameron\.net\/career-graymatter\.html/).waitFor();await ready();
  await send('pwd','/home/ckguest/Career/Professional experience/GrayMatter Robotics');
  await send('test -f ~/ephemeral.txt && echo DRAWER_BACK_PRESERVED','DRAWER_BACK_PRESERVED');
  await send('cd ~');
@@ -197,6 +197,16 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await page.locator('.cube-select[data-face-target=personal]').click();
  await page.waitForURL('**/index.html#face=personal');await page.locator('.cube-select[data-face-target=profile]').click();
  await page.waitForURL('**/index.html');
+ const profileMenu=page.getByRole('button',{name:'Show CK Cameron pages'});if(await profileMenu.getAttribute('aria-expanded')!=='true')await profileMenu.press('Enter');
+ await page.locator('#nav-menu-profile').getByRole('link',{name:'Calendar',exact:true}).click();
+ await page.waitForURL('**/profile.html#profile-calendar');
+ await log.getByText('No verified public personal calendar configured.',{exact:true}).waitFor();
+ await send('pwd','/home/ckguest/CK Cameron/Calendar');
+ await send('calendar 2024-02-29','CK Cameron / Calendar — February 2024');
+ await send('calendar next','CK Cameron / Calendar — March 2024');
+ await send('calendar prev','Selected: 2024-02-29');await send('clear','CK Cameron / Calendar — February 2024');await ready();
+ assert.match(await log.innerText(),/Selected: 2024-02-29/);
+ await page.locator('.cube-select[data-face-target=profile]').click();await page.waitForURL('**/index.html');
  await send('if [[ -f ~/ephemeral.txt ]]; then echo PERSISTED_ACROSS_FACES; fi','PERSISTED_ACROSS_FACES$');
  await page.getByRole('button',{name:'Stop Zsh'}).click();await page.getByText('ZSH / DISCONNECTED',{exact:true}).waitFor();
  await boot();await send('if [[ -e ~/ephemeral.txt ]]; then echo FAILED_PERSIST; else echo RAM_CLEAN; fi','RAM_CLEAN$');
