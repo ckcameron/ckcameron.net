@@ -63,7 +63,7 @@ class TextBlocks(HTMLParser):
                 self.blocks.append((t,value))
 def read_sections(html):
     parser=TextBlocks();parser.feed(html);return parser.blocks
-def generate(overview,pages,faces,output,checked_at=None,social_links=(),projects=(),github=None,*,identity,blog_posts=(),activity_entries=(),activity_statuses=None):
+def generate(overview,pages,faces,output,checked_at=None,social_links=(),projects=(),github=None,*,identity,resume_rows=(),blog_posts=(),activity_entries=(),activity_statuses=None):
     dirs={}
     def ensure(path,origin):
         key='/'.join(path);dirs.setdefault(key,{'source':origin,'lines':[]});return dirs[key]
@@ -87,9 +87,12 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
             if value and value not in ensure(path,origin)['lines']:
                 ensure(path,origin)['lines'].append(('• ' if kind=='li' else '')+value)
     for key,_,label,_ in faces:
-        add([label],overview[key],TAB_PAGES[key])
+        if key not in {"career","personal","community"}:add([label],overview[key],TAB_PAGES[key])
     for label,page in EXTRA_TABS.items():add([label],pages[page][2],page)
-    add(['Activism','CommonWealth Collective'],pages['commonwealth.html'][2],'commonwealth.html')
+    activism=ensure(['Activism'],PUBLIC_ORIGIN+'advocacy.html')
+    activism['lines']=['Organizations and community projects in which I have served:',*[r['name']+' — '+r['role']+'\n'+r['body'] for r in identity['advocacy']]]
+    collective=ensure(['Activism','CommonWealth Collective'],PUBLIC_ORIGIN+'commonwealth.html')
+    collective['lines']=list(dict.fromkeys(('• ' if kind=='li' else '')+value for kind,value in read_sections(pages['commonwealth.html'][2])))
     # CK Cameron's real children match its three visible dropdowns. Identity,
     # contact links and public key remain in the MOTD, while legal notices
     # and corresponding source are website footer resources.
@@ -126,15 +129,34 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
     if 'CK Cameron/Calendar' in dirs:
         dirs['CK Cameron/Calendar']['source']=PUBLIC_ORIGIN+'calendar.html#profile-calendar'
         dirs['CK Cameron/Calendar']['lines']=['Native text-only personal calendar. Enter this directory or type calendar to show the selected month.','calendar next | prev | today | YYYY-MM | YYYY-MM-DD selects a month or day. Pacific Time (America/Los_Angeles, PST/PDT); only the verified public personal snapshot is included. No private or organizational calendars.']
+    # Career root is prose and its direct actual child directories are the four employers,
+    # accomplishment index, and resume downloads. Headings are not synthetic folders.
+    def flatten(path,fragment,page):
+        rec=ensure(path,PUBLIC_ORIGIN+page)
+        rec['lines']=list(dict.fromkeys(('• ' if kind=='li' else '')+v for kind,v in read_sections(fragment)))
+    career=ensure(['Career'],PUBLIC_ORIGIN+'career.html')
+    career['lines']=['LinkedIn: https://www.linkedin.com/in/ckcameron','Professional experience (most recent first):',
+        *[r['company']+' — '+r['dates'] for r in identity['career']],
+        *[label+': '+years+' years' for label,years in identity['experience_years']],
+        'Education','Portland State University — Bachelor of Arts, Sociology · 2003–2007 · Portland, Oregon',identity['education_perspective'],
+        *[name+': '+level for name,level in identity['languages']],
+        'Technologies & skills',*[name+': '+', '.join(values) for name,values in identity['skills'].items() if name!='Leadership and nontechnical']]
+    resumes=ensure(['Career','Tailored resumes'],PUBLIC_ORIGIN+'career.html#resume-downloads')
+    resumes['lines']=[value for row in resume_rows for value in (row['title']+' — '+row['summary'],PUBLIC_ORIGIN+row['path'])]
+    major=['Career','Leadership and Accomplishments']
+    accomplishments=ensure(major,PUBLIC_ORIGIN+'achievements.html')
+    accomplishments['lines']=['Selected major accomplishments and projects.',
+        *[row['title']+' — '+row['body'] for row in identity['technical_accomplishments']],'Leadership experience',identity['leadership']['summary'],identity['leadership']['complexity'],
+        'Professional strengths',identity['leadership']['strengths'],identity['management_philosophy'],identity['learning_philosophy'],identity['leadership']['philosophy'],', '.join(identity['skills']['Leadership and nontechnical'])]
+    accomplishments['lines']+=['Organizations I have worked for or with',', '.join(dict.fromkeys([r['company'] for r in identity['career']]+[r['name'] for r in identity['clients']]))]
     for page,(title,_,fragment) in pages.items():
-        if page.startswith('career-'):root=['Career','Professional experience',dirname(title)]
-        elif page in {'software-repositories.html','software-linuxulator.html'}:continue
-        elif page.startswith('software-'):continue
-        elif page.startswith('case-'):root=['Career','Major projects & accomplishments',dirname(title)]
-        elif page in {'leadership.html','achievements.html','education.html','skills.html','blog.html'}:
-            root={'leadership.html':['Career','Leadership philosophy'],'achievements.html':['Career','Major accomplishments'],'education.html':['Career','Education details'],'skills.html':['Career','Technologies & skills'],'blog.html':['CK Cameron','Blog']}[page]
-        else:continue
-        add(root,fragment,page)
+        if page.startswith('career-'):
+            path=['Career',dirname(title)]
+            flatten(path,fragment,page)
+            row=next(r for r in identity['career'] if page=='career-'+r['id']+'.html')
+            ensure(path,PUBLIC_ORIGIN+page)['lines'].insert(0,row['dates'])
+        elif page.startswith('case-'):flatten(major+[dirname(title)],fragment,page)
+        elif page=='blog.html':add(['CK Cameron','Blog'],fragment,page)
     # The Development tab's children are real direct repository link pages.
     # Architecture/templates and project-owned graphics remain in upstream
     # repositories, not duplicated in this portfolio.
@@ -156,9 +178,15 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
             label=dirname(project['name'])
             leaf=ensure(['Development',label],PUBLIC_ORIGIN+'software-'+project['id']+'.html')
             leaf['lines']=[project['url']]
+    personal=ensure(['Personal'],PUBLIC_ORIGIN+'about.html')
+    personal['lines']=['Engineer, scientist, autistic, humanist, cat dad, idealist, sociologist, musician and lifelong troublemaker. Based in LA, originally from the People’s Republic of Portland, Oregon. I’ve also lived and worked in Japan.',', '.join(label for _,label in identity['interests'])]
+    interests=ensure(['Personal','Interests and Hobbies'],PUBLIC_ORIGIN+'personal-interests.html')
+    interests['lines']=[', '.join(label for _,label in identity['interests'])]
+    cats=ensure(['Personal','Cats & Photographs'],PUBLIC_ORIGIN+'personal-cats.html')
+    cats['lines']=['Ayka and The Cattywampas.']
     for key,label in identity.get('interests',[]):
         if key=='cats':continue
-        ensure(['Personal','Interests',dirname(label)],PUBLIC_ORIGIN+'about.html#interests')['lines']=[
+        ensure(['Personal','Interests and Hobbies',dirname(label)],PUBLIC_ORIGIN+'personal-interests.html')['lines']=[
             'Personal interest: '+label+'. An original illustration appears inline when entering this directory. Use open illustration.svg to display it again.'
         ]
     # Date folders represent actual published posts, with one subdirectory per
@@ -199,6 +227,8 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
     # Directory indexes include actual child names and concise descriptions from
     # the same approved content. Keep deeply nested paths useful and bounded.
     descriptions={
+        'Interests and Hobbies':'Music, plants, crafts, outdoor activities and other interests.',
+        'Cats & Photographs':'Photos of Ayka and The Cattywampas.',
         'Blog':'Published announcements and writing, organized by date.',
         'Calendar':'Personal public calendar in Pacific Time.',
         'Recent Activity':'Dated public updates from GitHub, LinkedIn and CommonWealth Collective.',
@@ -222,7 +252,8 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
             for value in dirs[candidate]['lines']:
                 value=clean(value)
                 if len(value)>=24 and not value.startswith(('Public site:', 'Read:', 'Explore:', 'GitHub profile:')) and ' — https://' not in value:
-                    return value[:105].rstrip()+('…' if len(value)>105 else '')
+                    width=max(70,140-len(name)-5)
+                    return value[:width].rstrip()+('…' if len(value)>width else '')
         return 'Public information and materials about '+name+'.'
     # Every intermediate directory gets a README and preview, even if it has
     # children only. Avoid claiming live feed freshness from an offline VM.
@@ -233,14 +264,12 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
     for key,record in sorted(dirs.items()):
         children=sorted(k.rsplit('/',1)[-1] for k in dirs if k.rsplit('/',1)[0]==key and '/' in k)
         if key==blog_root:children.sort(reverse=True)
-        if key=='Career/Professional experience':
-            chronology=[dirname(row['company']) for row in identity['career']]
+        if key=='Career':
+            chronology=[dirname(row['company']) for row in identity['career']]+['Leadership and Accomplishments','Tailored resumes']
             children.sort(key=lambda child:(chronology.index(child) if child in chronology else len(chronology),child))
         lines=record['lines']
-        if key in ('Career','Career/Professional experience'):
-            lines=[*lines,'Professional experience (most recent first):',*[row['company']+' — '+row['dates'] for row in identity['career']]]
         title=key.rsplit('/',1)[-1]
-        header=title+'\n'+('='*min(60,len(title)))+'\nPublic site: '+record['source']+'\n'
+        header=title+'\n'+('='*min(60,len(title)))+'\n'
         tail='\nSubdirectories:\n'+''.join('  '+x+' — '+child_summary(key+'/'+x)+'\n' for x in children) if children else ''
         text=header+'\n'+'\n\n'.join(lines)+'\n'+tail
         preview_lines=[v for v in lines if len(v)>=35 and ' — https://' not in v][:2]
@@ -249,7 +278,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
         if not preview_lines:
             preview_lines=[v for child in children for v in dirs[key+'/'+child]['lines'] if len(v)>=35 and ' — https://' not in v][:2]
         short=header+'\n'+'\n'.join(preview_lines or lines[:3])[:600]+'\n'+tail
-        result[key]={'readme':text[:MAX_FILE],'preview':short[:1200]}
+        result[key]={'readme':text[:MAX_FILE],'preview':short[:1200],'source':record['source']}
     startup_lines=[f"({identity['pronouns']})",f"{identity['email']} | {identity['public_phone']}","Los Angeles, California",identity['public_identity_roles'].replace(' | ','\n',1),'',
                    'OpenPGP: '+identity['gpg']['fingerprint'],
                    'Public key: '+urljoin(PUBLIC_ORIGIN,identity['gpg']['url'])+' | Discord: '+identity['discord_handle'],'',

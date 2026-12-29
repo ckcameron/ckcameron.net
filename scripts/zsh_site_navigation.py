@@ -19,7 +19,7 @@ def add_site_navigation(fs):
             raise ValueError('Unsafe public navigation directory')
         path='home/ckguest/'+p.as_posix()
         fs.directory(path,uid=1000,gid=1000)
-        purpose=record['readme'].split('Public site:',1)[0].strip().splitlines()[0]
+        purpose=record['readme'].strip().splitlines()[0]
         help_text=(f'{purpose} — public portfolio page directory\n'
                    f'Canonical location: /{path}\n'
                    'This directory contains a public website page or subsection and related files.\n'

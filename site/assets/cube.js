@@ -87,6 +87,7 @@
     if(page==='services.html')return {face:'home',page:null,anchor:hash};
     if(page==='calendar.html')return {face:'profile',page,anchor:hash};
     if(page==='about.html')return {face:'personal',page:null,anchor:hash};
+    if(['personal-interests.html','personal-cats.html'].includes(page))return {face:'personal',page,anchor:hash};
     if(page==='privacy.html')return {face:'profile',page,anchor:hash};
     if(page==='advocacy.html')return {face:'community',page:null,anchor:hash};
     if(page==='commonwealth.html')return {face:'community',page,anchor:hash};
