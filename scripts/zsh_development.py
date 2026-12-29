@@ -10,7 +10,7 @@ PROJECT_REPOS = {
     "kagi": "kagi-object-store", "xnubsd": "XNUBSD",
     "blocklists": "python-blocklists", "spamalot": "spamalot", "portfolio": "ckcameron.net",
 }
-DEVELOPMENT = "srv/Development"
+DEVELOPMENT = "home/ckguest/Development"
 
 
 def link_existing(fs, dest, target):
@@ -34,7 +34,7 @@ def build_project_resources(fs, project):
     diagrams = DEVELOPMENT + "/Diagrams/" + label
     templates = DEVELOPMENT + "/Templates/" + label
     if repo:
-        worktree = "srv/repos/" + repo
+        worktree = "home/ckguest/repos/" + repo
         if not link_existing(fs, alias, worktree):
             raise ValueError("Expected public worktree missing")
         if not link_existing(fs, DEVELOPMENT + "/Repositories/.portfolio-repo-previews/" + repo + ".txt",
@@ -56,18 +56,18 @@ def build_project_resources(fs, project):
                + "\n\n" + project["architecture"] + "\nSource: " + project["url"] + "\n")
     fs.file(diagrams + "/architecture.txt", diagram, uid=1000, gid=1000)
     if pid == "kagi":
-        prefix = "srv/repos/kagi-object-store/docs/visual/"
+        prefix = "home/ckguest/repos/kagi-object-store/docs/visual/"
         for target in sorted(fs.entries):
             if target.startswith(prefix) and target.endswith(".svg") and "/" not in target[len(prefix):]:
                 link_existing(fs, diagrams + "/" + target[len(prefix):], target)
-        link_existing(fs, diagrams + "/ARCHITECTURE.md", "srv/repos/kagi-object-store/docs/ARCHITECTURE.md")
+        link_existing(fs, diagrams + "/ARCHITECTURE.md", "home/ckguest/repos/kagi-object-store/docs/ARCHITECTURE.md")
     elif repo:
         # A checked-in design document can be more useful than an invented chart.
         for title, rel in project["resources"]:
             if ("architecture" in title.lower() or "design" in title.lower() or "map" in title.lower()):
                 path = PurePosixPath(rel.split("#", 1)[0].rstrip("/"))
                 if not path.is_absolute() and ".." not in path.parts:
-                    link_existing(fs, diagrams + "/" + path.name, "srv/repos/" + repo + "/" + str(path))
+                    link_existing(fs, diagrams + "/" + path.name, "home/ckguest/repos/" + repo + "/" + str(path))
     index = ["Reproduction guide: " + project["name"], project["architecture"], "",
              "These are source-backed resources, not a claim that a cloud footprint is live.",
              "Review the license, upstream README, prerequisites, privileges, security and service costs before running anything.",
@@ -81,7 +81,7 @@ def build_project_resources(fs, project):
         if repo:
             # Prefix numbering preserves distinct resources with identical basenames.
             name = str(len(index)).zfill(2) + "-" + path.name
-            local = link_existing(fs, templates + "/" + name, "srv/repos/" + repo + "/" + str(path))
+            local = link_existing(fs, templates + "/" + name, "home/ckguest/repos/" + repo + "/" + str(path))
         index.append(title + ": " + (name + " (local pinned checkout)" if local else "external source (not shipped)") + "\n  " + url)
     fs.file(templates + "/RESOURCES.txt", "\n".join(index) + "\n", uid=1000, gid=1000)
 
@@ -93,7 +93,7 @@ def add_development(fs):
         raise ValueError("Unexpected Development project set")
     for project in projects:
         build_project_resources(fs, project)
-    prefix = "srv/repos/kagi-object-store/docs/man/"
+    prefix = "home/ckguest/repos/kagi-object-store/docs/man/"
     count = 0
     for path in sorted(fs.entries):
         if path.startswith(prefix):
@@ -107,10 +107,10 @@ def add_development(fs):
         fs.file("usr/share/man/man1/" + name, (CONFIG / name).read_bytes())
     fs.file("opt/kagi/bin/kagi-demo", (CONFIG / "kagi-demo.sh").read_bytes(), 0o755)
     fs.symlink("usr/bin/kagi-demo", "/opt/kagi/bin/kagi-demo")
-    fs.symlink("opt/kagi/source", "/srv/repos/kagi-object-store")
+    fs.symlink("opt/kagi/source", "/home/ckguest/repos/kagi-object-store")
     fs.symlink("opt/kagi/man", "/usr/share/man/man1")
-    fs.symlink("opt/kagi/diagrams", "/srv/Development/Diagrams/Kagi Object Store")
-    fs.symlink("opt/kagi/templates", "/srv/Development/Templates/Kagi Object Store")
+    fs.symlink("opt/kagi/diagrams", "/home/ckguest/Development/Diagrams/Kagi Object Store")
+    fs.symlink("opt/kagi/templates", "/home/ckguest/Development/Templates/Kagi Object Store")
     fs.file("opt/kagi/README.txt", (
         "Kagi visitor demo toolkit. Native Zsh runs in this offline, disposable browser VM.\n"
         "kagi-demo up (or kagi demo) asks the browser to launch a separately hosted, isolated real cluster.\n"

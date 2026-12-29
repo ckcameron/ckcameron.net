@@ -18,9 +18,9 @@ def tree():
         if name=='TRAILER!!!':break
         actual[name]=f[1];i=(i+f[6]+3)&~3
     snapshot=json.loads(SNAPSHOT.read_text())['directories']
-    home='home/guest/'
-    roots={k for k in snapshot if '/' not in k}|{'repos','projects','readme.txt','skills.txt'}|{r['name'] for r in json.loads((ROOT/'scripts/zsh/repositories.json').read_text())['repositories']}
-    nodes={'/srv':[],'/home/guest':[],'/bin':[],'/usr/bin':[]}
+    home='home/ckguest/'
+    roots={k for k in snapshot if '/' not in k}|{'repos','projects','readme.txt','skills.txt','README.txt','HELP.txt'}|{r['name'] for r in json.loads((ROOT/'scripts/zsh/repositories.json').read_text())['repositories']}
+    nodes={'/home/ckguest':[],'/bin':[],'/usr/bin':[]}
     def enter(path,kind,url=None):
         parent=str(PurePosixPath(path).parent)
         item={'name':PurePosixPath(path).name,'path':path,'kind':kind}
@@ -38,15 +38,7 @@ def tree():
         if u.scheme=='https' and u.netloc=='www.ckcameron.net' and u.path.endswith('.html') and '/' not in u.path.lstrip('/'):return u.path.lstrip('/')+('#'+u.fragment if u.fragment else '')
         return None
     for name,mode in sorted(actual.items()):
-        if name.startswith('srv/'):
-            rel=name.removeprefix('srv/');parts=PurePosixPath(rel).parts
-            if '.git' in parts or any(x.startswith('.portfolio-') for x in parts):continue
-            if stat.S_ISDIR(mode):kind='directory'
-            elif stat.S_ISLNK(mode):kind='symlink'
-            elif stat.S_ISREG(mode):kind='file'
-            else:continue
-            enter('/'+name,kind,page(rel) if kind=='directory' else None)
-        elif name.startswith(home):
+        if name.startswith(home):
             rel=name[len(home):]; parts=PurePosixPath(rel).parts
             if not parts or parts[0] not in roots or '.git' in parts or any(x.startswith('.portfolio-') for x in parts):continue
             if stat.S_ISDIR(mode):kind='directory'
@@ -65,7 +57,7 @@ def tree():
     if sum(map(len,nodes.values()))>20000:raise ValueError('Unexpected guest tree size')
     for children in nodes.values():children.sort(key=lambda item:(item['kind']!='directory',item['name'].casefold()))
     chronology=[row['company'] for row in json.loads((ROOT/'data/profile.json').read_text())['career']]
-    career=nodes.get('/srv/Career/Professional experience',[])
+    career=nodes.get('/home/ckguest/Career/Professional experience',[])
     career.sort(key=lambda item:(item['kind']!='directory',chronology.index(item['name']) if item['name'] in chronology else len(chronology),item['name'].casefold()))
-    return {'version':1,'ramdisk_sha256':plan['sha256'],'roots':['/srv','/home/guest','/bin','/usr/bin','/opt'],'nodes':nodes}
+    return {'version':1,'ramdisk_sha256':plan['sha256'],'roots':['/home/ckguest','/bin','/usr/bin','/opt'],'nodes':nodes}
 if __name__=='__main__':OUT.write_text(json.dumps(tree(),ensure_ascii=False,separators=(',',':'))+'\n')

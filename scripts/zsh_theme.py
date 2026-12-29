@@ -31,7 +31,7 @@ def add_themes(fs, inputs):
                 elif item.isfile():fs.file(path,tar.extractfile(item).read(),item.mode&0o777)
                 elif name=='powerlevel10k.tar.gz' and item.issym() and (rel,item.linkname) in {('powerlevel9k.zsh-theme','powerlevel10k.zsh-theme'),('prompt_powerlevel10k_setup','powerlevel10k.zsh-theme')}:fs.symlink(path,item.linkname)
                 else:raise ValueError('Unexpected theme entry '+item.name)
-    fs.directory('home/guest/.cache',uid=1000,gid=1000)
+    fs.directory('home/ckguest/.cache',uid=1000,gid=1000)
 def existing_ramdisk(fs, data):
     """Read own exact verified newc image. Do not extract onto host."""
     import gzip

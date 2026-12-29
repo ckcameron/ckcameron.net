@@ -43,19 +43,19 @@ class GuestTests(unittest.TestCase):
    f=[int(raw[i+6+j*8:i+14+j*8],16) for j in range(13)]; i+=110
    name=raw[i:i+f[11]-1].decode();i=(i+f[11]+3)&~3
    if name=="TRAILER!!!":break
-   if name in ("home/guest/.p10k.zsh","home/guest/.zshrc") or name.startswith("usr/share/zsh/5.9/functions/VCS_Info/"):entries[name]=raw[i:i+f[6]]
+   if name in ("home/ckguest/.p10k.zsh","home/ckguest/.zshrc") or name.startswith("usr/share/zsh/5.9/functions/VCS_Info/"):entries[name]=raw[i:i+f[6]]
    self.assertNotIn("/gitstatus/install",name)
    self.assertNotIn("/themes/spaceship/",name)
    i=(i+f[6]+3)&~3
-  for guest,source in [("home/guest/.p10k.zsh","p10k.zsh"),("home/guest/.zshrc","zshrc")]:
+  for guest,source in [("home/ckguest/.p10k.zsh","p10k.zsh"),("home/ckguest/.zshrc","zshrc")]:
    self.assertEqual(entries[guest],(ROOT/"scripts/zsh"/source).read_bytes())
   for required in ("vcs_info","Backends/VCS_INFO_detect_git","Backends/VCS_INFO_get_data_git"):
    self.assertGreater(len(entries["usr/share/zsh/5.9/functions/VCS_Info/"+required]),0,required)
-  rc=entries["home/guest/.zshrc"]
+  rc=entries["home/ckguest/.zshrc"]
   self.assertIn(b"stty -echo cols 160 rows 24",rc)
   for v in (b"COMPLETION_WAITING_DOTS=true",b"HIST_STAMPS='dd/mm/yyyy'",b"extended_history",b"ZSH_THEME=powerlevel10k/powerlevel10k"):
    self.assertIn(v,rc)
-  p10k=entries["home/guest/.p10k.zsh"]
+  p10k=entries["home/ckguest/.p10k.zsh"]
   for v in (b"POWERLEVEL9K_INSTANT_PROMPT=off",b"POWERLEVEL9K_DISABLE_GITSTATUS=true",b"POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true"):
    self.assertIn(v,p10k)
  def test_public_git_checkouts_and_owner(self):
@@ -70,18 +70,18 @@ class GuestTests(unittest.TestCase):
    f=[int(raw[i+6+j*8:i+14+j*8],16) for j in range(13)];i+=110
    name=raw[i:i+f[11]-1].decode();i=(i+f[11]+3)&~3
    if name=='TRAILER!!!':break
-   if name.startswith('srv/repos/') or name in ('etc/gitconfig','usr/bin/git') or name in {'home/guest/'+r['name'] for r in lock['repositories']}:
+   if name.startswith('home/ckguest/repos/') or name in ('etc/gitconfig','usr/bin/git') or name in {'home/ckguest/'+r['name'] for r in lock['repositories']}:
     entries[name]=(f[1],f[2],f[3],raw[i:i+f[6]])
    i=(i+f[6]+3)&~3
   self.assertTrue(entries['usr/bin/git'][3].startswith(b'\x7fELF'))
-  self.assertFalse(any(name.startswith('srv/repos/freebsd-src') or name.startswith('srv/repos/freebsd-sec') for name in entries))
+  self.assertFalse(any(name.startswith('home/ckguest/repos/freebsd-src') or name.startswith('home/ckguest/repos/freebsd-sec') for name in entries))
   self.assertIn(b'allow = never',entries['etc/gitconfig'][3])
   for row in lock['repositories']:
-   name=row['name'];base='srv/repos/'+name
+   name=row['name'];base='home/ckguest/repos/'+name
    self.assertEqual(entries[base][1:3],(1000,1000))
    self.assertEqual(entries[base+'/.git'][1:3],(1000,1000))
-   self.assertTrue(stat.S_ISLNK(entries['home/guest/'+name][0]))
-   self.assertEqual(entries['home/guest/'+name][3],('repos/'+name).encode())
+   self.assertTrue(stat.S_ISLNK(entries['home/ckguest/'+name][0]))
+   self.assertEqual(entries['home/ckguest/'+name][3],('repos/'+name).encode())
    self.assertEqual(entries[base+'/.git/HEAD'][3],b'ref: refs/heads/main\n')
    config=entries[base+'/.git/config'][3]
    self.assertIn(row['remote'].encode(),config);self.assertIn(b'allow = never',config)
@@ -98,10 +98,10 @@ class GuestTests(unittest.TestCase):
   roots={k for k in data['directories'] if '/' not in k}
   self.assertEqual(roots,{'CK Cameron','Development','Career','Activism','Personal','Services Offered'})
   for path in ('CK Cameron/Calendar','CK Cameron/Recent Activity','CK Cameron/Blog','CK Cameron/LinkedIn','CK Cameron/GitHub','CK Cameron/CommonWealth Collective','CK Cameron/Substack','CK Cameron/Patreon','Development/Repositories/Project guides/Kagi Object Store','Career/Professional experience/GrayMatter Robotics','Activism/CommonWealth Collective','CK Cameron/Terminal commands','Personal/Interests','CK Cameron/OpenPGP contact key','Services Offered/Enterprise cloud and systems architecture'):
-   self.assertIn('srv/'+path+'/README.txt',fs.entries)
-   self.assertIn('srv/'+path+'/.portfolio-preview.txt',fs.entries)
-   self.assertIn('srv/'+path+'/HELP.txt',fs.entries)
-   self.assertIn(b'cd /srv',fs.entries['srv/'+path+'/HELP.txt'][3])
+   self.assertIn('home/ckguest/'+path+'/README.txt',fs.entries)
+   self.assertIn('home/ckguest/'+path+'/.portfolio-preview.txt',fs.entries)
+   self.assertIn('home/ckguest/'+path+'/HELP.txt',fs.entries)
+   self.assertIn(b'cd ~',fs.entries['home/ckguest/'+path+'/HELP.txt'][3])
   self.assertIn('https://www.ckcameron.net/commonwealth.html',data['directories']['Activism/CommonWealth Collective']['preview'])
   self.assertNotIn('CommonWealth Collective',roots)
   for path in data['directories']:
@@ -114,14 +114,29 @@ class GuestTests(unittest.TestCase):
   for path,title in [('Resolutions Northwest','Court-appointed family mediator'),('Sexual & Gender Minority Youth Resource Center SMYRC','Youth leader'),('PSU Queer Resource Center','Coordinator and Founder'),('Noisebridge','Senior Volunteer and Community Educator'),('Pride Northwest','Board member'),('Q Center','Board member'),('Cascade AIDS Project','Board member')]:
    self.assertIn(title,data['directories']['Activism/'+path]['readme'])
   dates=data['directories']['Career/Professional experience']['readme'];self.assertLess(dates.index('GrayMatter Robotics'),dates.index('Amazon Web Services'));self.assertLess(dates.index('Amazon Web Services'),dates.index('Scality'));self.assertLess(dates.index('Scality'),dates.index('Cloudmark'))
-  self.assertIn('srv/CK Cameron/STARTUP.txt',fs.entries)
+  self.assertIn('home/ckguest/CK Cameron/STARTUP.txt',fs.entries)
   self.assertLess(len(data['startup']),1500);self.assertIn('(he/him/his)',data['startup']);self.assertNotIn('CK Cameron (he/him/his)',data['startup']);self.assertEqual(data['startup'].splitlines()[3],'Sr. Staff Engineer @ Graymatter Robotics')
-  self.assertNotIn('srv/CK Cameron/PORTRAIT.ans',fs.entries);self.assertNotIn('portrait_palette',data);self.assertIn('PORTFOLIO_PROFILE_PORTRAIT',(ROOT/'scripts/zsh/zshrc').read_text())
-  self.assertIn(b'-----BEGIN PGP PUBLIC KEY BLOCK-----',fs.entries['srv/CK Cameron/ck-cameron-public.asc'][3])
+  self.assertNotIn('home/ckguest/CK Cameron/PORTRAIT.ans',fs.entries);self.assertNotIn('portrait_palette',data);self.assertIn('PORTFOLIO_PROFILE_PORTRAIT',(ROOT/'scripts/zsh/zshrc').read_text())
+  self.assertIn(b'-----BEGIN PGP PUBLIC KEY BLOCK-----',fs.entries['home/ckguest/CK Cameron/ck-cameron-public.asc'][3])
   self.assertIn('3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB',data['startup'])
-  for root in roots:self.assertEqual(fs.entries['home/guest/'+root][3],('/srv/'+root).encode())
-  self.assertIn('srv/HELP.txt',fs.entries)
+  for root in roots:
+   self.assertTrue(__import__('stat').S_ISDIR(fs.entries['home/ckguest/'+root][0]));self.assertEqual(fs.entries['home/ckguest/'+root][1:3],(1000,1000))
+  self.assertIn('home/ckguest/HELP.txt',fs.entries)
   self.assertIn("bindkey '^L' _portfolio_clear_widget",(ROOT/'scripts/zsh/zshrc').read_text())
+ def test_ckguest_home_identity_and_native_directories(self):
+  import sys,stat
+  sys.path.insert(0,str(ROOT/'scripts'))
+  from build_zsh_guest import Ramdisk
+  from zsh_theme import existing_ramdisk
+  plan=json.loads((ASSETS/'ramdisk-parts.json').read_text())
+  fs=existing_ramdisk(Ramdisk(),b''.join((ASSETS/p['name']).read_bytes() for p in plan['parts']))
+  self.assertEqual(fs.entries['etc/passwd'][3],b'root:x:0:0:root:/root:/bin/sh\nckguest:x:1000:1000:Portfolio visitor:/home/ckguest:/bin/zsh\n')
+  self.assertEqual(fs.entries['etc/group'][3],b'root:x:0:\nckguest:x:1000:\n')
+  self.assertIn(b'HOME=/home/ckguest USER=ckguest LOGNAME=ckguest',fs.entries['init'][3]);self.assertIn(b'su -s /bin/zsh ckguest',fs.entries['init'][3]);self.assertIn(b'ulimit -u 32',fs.entries['init'][3])
+  for root in ('CK Cameron','Development','Career','Activism','Personal','Services Offered','repos'):
+   path='home/ckguest/'+root;self.assertTrue(stat.S_ISDIR(fs.entries[path][0]));self.assertEqual(fs.entries[path][1:3],(1000,1000));self.assertNotIn('srv/'+root,fs.entries)
+  self.assertNotIn('home/guest',fs.entries)
+  self.assertEqual(fs.entries['opt/kagi/source'][3],b'/home/ckguest/repos/kagi-object-store');self.assertEqual(fs.entries['opt/kagi/diagrams'][3],b'/home/ckguest/Development/Diagrams/Kagi Object Store')
  def test_exact_guest_file_tree(self):
   import sys
   sys.path.insert(0,str(ROOT/'scripts'))
@@ -129,15 +144,15 @@ class GuestTests(unittest.TestCase):
   actual=tree();tracked=json.loads((ROOT/'site/assets/guest-tree.json').read_text())
   self.assertEqual(actual,tracked)
   nodes=actual['nodes']
-  self.assertTrue(any(x['name']=='Cargo.toml' for x in nodes['/srv/repos/kagi-object-store']))
+  self.assertTrue(any(x['name']=='Cargo.toml' for x in nodes['/home/ckguest/repos/kagi-object-store']))
   self.assertTrue(any(x['name']=='git' and x['kind']=='program' for x in nodes['/usr/bin']))
   self.assertFalse(any('/.git/' in p for p in nodes))
-  self.assertTrue(any(x['name']=='Career' and x['kind']=='directory' for x in nodes['/srv']))
-  self.assertTrue(any(x['name']=='Career' and x['kind']=='symlink' for x in nodes['/home/guest']))
-  self.assertNotIn('/home/guest/.cats',nodes)
+  self.assertNotIn('/srv',nodes);self.assertNotIn('/home/guest',nodes)
+  self.assertTrue(any(x['name']=='Career' and x['kind']=='directory' for x in nodes['/home/ckguest']))
+  self.assertNotIn('/home/ckguest/.cats',nodes)
   self.assertTrue(any(x['name']=='kagi-demo' and x['kind']=='program' for x in nodes['/usr/bin']))
   self.assertTrue(any(x['name']=='man' and x['kind']=='program' for x in nodes['/usr/bin']))
-  self.assertTrue(any(x['name']=='kagi-object-store' and x['kind']=='symlink' for x in nodes['/srv/Development/Repositories']))
+  self.assertTrue(any(x['name']=='kagi-object-store' and x['kind']=='symlink' for x in nodes['/home/ckguest/Development/Repositories']))
  def test_worker_only_csp(self):
   s=(ROOT/"infrastructure/site.yaml").read_text();v=re.findall(r'ContentSecurityPolicy: "([^"]+)"',s)
   self.assertEqual(len(v),2);self.assertIn("worker-src 'self'",v[0]);self.assertNotIn("wasm-unsafe-eval",v[0]);self.assertNotIn("blob:",v[0])
@@ -147,7 +162,7 @@ class GuestTests(unittest.TestCase):
   self.assertIn("template_body = file(\"${path.module}/../site.yaml\")",(ROOT/"infrastructure/terraform/main.tf").read_text())
  def test_isolated_guest(self):
   s=(ASSETS/"worker.js").read_text();self.assertIn("net_device:{type:'none'}",s);self.assertNotIn("network_relay_url:",s);self.assertNotIn("filesystem:",s)
-  self.assertIn("memory_size:256*1024*1024",s);self.assertIn("MAX_OUTPUT=512*1024",s);self.assertIn("su -s /bin/zsh guest",(ROOT/"scripts/zsh/init.sh").read_text())
+  self.assertIn("memory_size:256*1024*1024",s);self.assertIn("MAX_OUTPUT=512*1024",s);self.assertIn("su -s /bin/zsh ckguest",(ROOT/"scripts/zsh/init.sh").read_text())
  def test_real_guest_only_and_no_idle_timer(self):
   terminal=(ROOT/"site/assets/terminal.js").read_text()
   client=(ASSETS/"client.js").read_text();worker=(ASSETS/"worker.js").read_text()

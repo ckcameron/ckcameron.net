@@ -88,7 +88,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
         add([label],overview[key],TAB_PAGES[key])
     for title,lines in {
         'Terminal commands':['Real offline Zsh inside a disposable Linux browser VM. Type help for built-in tools.','Use cd, ls, cat README.txt, pwd, grep, git status and other native commands. Tab completes directory and filename paths.','Use help, cats, open projects, architecture, or kagi help for supported portfolio tools.'],
-        'Working with repositories':['Public revision-pinned worktrees are under /srv/repos, with matching home shortcuts.','Use git status, git --no-pager log -1, or git ls-files --sparse. Guest networking is disabled.'],
+        'Working with repositories':['Public revision-pinned worktrees are under ~/repos, with matching direct home shortcuts.','Use git status, git --no-pager log -1, or git ls-files --sparse. Guest networking is disabled.'],
         'Guest source and licenses':['Complete corresponding source and original licenses: '+PUBLIC_ORIGIN+'assets/zsh/SOURCES.html'],
         'Kagi demo':['The native guest is offline. Kagi live actions require explicit approval and use the separately gated visitor service. Kagi sim is explicitly simulated. Use kagi help.']
     }.items():ensure(['CK Cameron',title],PUBLIC_ORIGIN+'terminal.html')['lines']=lines
@@ -181,7 +181,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
                    'Public key: '+urljoin(PUBLIC_ORIGIN,identity['gpg']['url'])+' | Discord: '+identity['discord_handle'],'',
                    *[label+': '+url for label,url in social_links if url],
                    '', 'Public profile / original portrait: '+PUBLIC_ORIGIN+'profile.html',
-                   'Explore: ls /srv | cd /srv/Development | help']
+                   'Explore: ls ~ | cd ~/Development | help']
     startup='\n'.join(startup_lines)+'\n'
     if len(startup)>18000:raise ValueError('Profile startup exceeds bounded output')
     output.write_text(json.dumps({'version':1,'public_activity_checked_at':checked_at,'startup':startup,'directories':result,'development_projects':list(projects)},ensure_ascii=False,indent=2)+'\n')
