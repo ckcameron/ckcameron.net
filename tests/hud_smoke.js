@@ -23,9 +23,12 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('.company-brand img').getAttribute('alt'),'CK Cameron Media, LLC');
    assert.equal(await page.locator('.company-brand').innerText(),'');
    assert.equal(await page.locator('#motion-toggle').count(),0);
-   const logo=await page.locator('.company-brand img').evaluate(img=>({loaded:img.complete&&img.naturalWidth>0,fit:getComputedStyle(img).objectFit,rect:img.getBoundingClientRect().toJSON(),parent:img.closest('.company-header').getBoundingClientRect().toJSON()}));
+   const logo=await page.locator('.company-brand img').evaluate(img=>({loaded:img.complete&&img.naturalWidth>0,fit:getComputedStyle(img).objectFit,filter:getComputedStyle(img).filter,rect:img.getBoundingClientRect().toJSON(),parent:img.closest('.company-header').getBoundingClientRect().toJSON()}));
+   assert.match(logo.filter,/ck-cameron-blue\.svg#gradient/);
    assert.ok(logo.loaded&&logo.fit==='contain'&&logo.rect.left>=logo.parent.left&&logo.rect.right<=logo.parent.right&&logo.rect.top+logo.rect.height*201/724>=logo.parent.top&&logo.rect.top+logo.rect.height*528/724<=logo.parent.bottom,'complete logo fits header');
    assert.equal(await page.locator('#portfolio-terminal').count(),1);
+   assert.ok(await page.locator('img[src$="ck-cameron-media.png"]').count()>0);
+   for(const mark of await page.locator('img[src$="ck-cameron-media.png"]').all())assert.match(await mark.evaluate(img=>getComputedStyle(img).filter),/ck-cameron-blue\.svg#gradient/);
    assert.equal(await page.locator('.terminal-identity').count(),0,'profile is native MOTD, never a separate card');
    assert.equal(await page.locator('.pt-hint:not(.pt-sr-only)').count(),0,'no explanatory footer steals terminal space');
    assert.equal(await page.locator('.cube-controls').getByRole('link',{name:'Services Offered'}).count(),1);
@@ -118,6 +121,8 @@ const server=http.createServer((req,res)=>{
    await page.locator('#cube-face-career').getByRole('link',{name:'View role & accomplishments →',exact:true}).first().click();
    await page.waitForURL('**/career-graymatter.html');await page.locator('.cube-detail[data-page="career-graymatter.html"] h1').waitFor();
    assert.equal(await page.locator('#portfolio-terminal').count(),1);
+   assert.ok(await page.locator('img[src$="ck-cameron-media.png"]').count()>0);
+   for(const mark of await page.locator('img[src$="ck-cameron-media.png"]').all())assert.match(await mark.evaluate(img=>getComputedStyle(img).filter),/ck-cameron-blue\.svg#gradient/);
    await page.goBack();await page.waitForURL('**/index.html#face=career');await page.locator('#cube-face-career .cube-overview').waitFor();
    await select('software');await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#portfolio-cube').getAttribute('data-active-face'),'career');
    await select('profile');await page.getByRole('button',{name:'Stop Zsh',exact:true}).waitFor();

@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/romkatv/powerlevel10k-media",
+  "revision": "145eb9fbc2f42ee408dacd9b22d8e6e0e553f83d",
+  "license": "Apache-2.0",
+  "files": {
+    "MesloLGS-NF-Regular.ttf": {
+      "upstream": "MesloLGS NF Regular.ttf",
+      "sha256": "d97946186e97f8d7c0139e8983abf40a1d2d086924f2c5dbf1c29bd8f2c6e57d"
+    },
+    "MesloLGS-NF-Bold.ttf": {
+      "upstream": "MesloLGS NF Bold.ttf",
+      "sha256": "b6c0199cf7c7483c8343ea020658925e6de0aeb318b89908152fcb4d19226003"
+    }
+  }
+}

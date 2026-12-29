@@ -876,6 +876,18 @@
   function mount(root, scriptUrl){
     if(!root||root.dataset.terminalMounted==='true')return;
     root.dataset.terminalMounted='true';
+    // Load only fixed local Meslo files, then register their decoded bytes.
+    // This avoids early CSS FontFace initialization races in browser guests.
+    if(typeof FontFace==='function'&&document.fonts){
+      const loadFace=async(file,weight)=>{
+        const response=await fetch(new URL('fonts/'+file,scriptUrl),{mode:'same-origin',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
+        if(!response.ok||Number(response.headers.get('content-length'))>3*1024*1024)throw Error('Local terminal font unavailable');
+        const bytes=await response.arrayBuffer();if(!bytes.byteLength||bytes.byteLength>3*1024*1024)throw Error('Local terminal font invalid');
+        const face=new FontFace('MesloLGS NF',bytes,{weight,style:'normal'});
+        await face.load();document.fonts.add(face);
+      };
+      void Promise.all([loadFace('MesloLGS-NF-Regular.ttf','400'),loadFace('MesloLGS-NF-Bold.ttf','700')]).then(()=>{root.dataset.terminalFont='meslo'}).catch(()=>{});
+    }
     const assetBase=new URL('terminal/',scriptUrl);
     const siteBase=new URL('../',scriptUrl);
     const make=(tag,cls,value)=>{
