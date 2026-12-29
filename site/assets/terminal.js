@@ -1133,7 +1133,11 @@
       const portrait=make('img','');portrait.src=new URL('assets/brands/ck.jpg',siteBase).href;
       portrait.alt='CK Cameron, original full-color profile portrait';portrait.width=460;portrait.height=460;portrait.decoding='async';
       const name=make('div','pt-portrait-name','CK Cameron');
-      row.append(portrait,name);log.insertBefore(row,input);log.scrollTop=log.scrollHeight;
+      row.append(portrait,name);
+      // The next guest text overwrites the current blank serial row. Insert
+      // before that row so the portrait precedes identity text, not after it.
+      const current=screen?.lines[screen.row];
+      log.insertBefore(row,rows.get(current?.id)||input);log.scrollTop=log.scrollHeight;
     }
 
     function renderRow(id,cells,cursor){

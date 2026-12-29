@@ -176,7 +176,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
             preview_lines=[v for child in children for v in dirs[key+'/'+child]['lines'] if len(v)>=35 and ' — https://' not in v][:2]
         short=header+'\n'+'\n'.join(preview_lines or lines[:3])[:600]+'\n'+tail
         result[key]={'readme':text[:MAX_FILE],'preview':short[:1200]}
-    startup_lines=[f"{identity['name']} ({identity['pronouns']})",f"{identity['email']} | {identity['public_phone']}","Los Angeles, California",identity['public_identity_roles'],'',
+    startup_lines=[f"({identity['pronouns']})",f"{identity['email']} | {identity['public_phone']}","Los Angeles, California",identity['public_identity_roles'].replace(' | ','\n',1),'',
                    'OpenPGP: '+identity['gpg']['fingerprint'],
                    'Public key: '+urljoin(PUBLIC_ORIGIN,identity['gpg']['url'])+' | Discord: '+identity['discord_handle'],'',
                    *[label+': '+url for label,url in social_links if url],
