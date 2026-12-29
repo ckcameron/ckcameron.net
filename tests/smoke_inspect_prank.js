@@ -110,8 +110,15 @@ const server=http.createServer((req,res)=>{
     await run('sudo');await prank.waitFor({state:'visible'});await prank.getByRole('button',{name:'Close',exact:true}).click();
     assert.equal(await prank.isVisible(),false);assert.equal(await input.evaluate(el=>el===document.activeElement),true);
     await run('sudo');await prank.waitFor({state:'visible'});
-    // Use the exact outer overlay as the tap-outside target, away from its card.
-    const rect=await prank.boundingBox();await page.mouse.click(rect.x+3,rect.y+3);
+    // Prove a physically visible outer-overlay hit, not its rounded corner
+    // (which may resolve to the underlying face after viewport expansion).
+    const outside=await prank.evaluate(el=>{
+      const r=el.getBoundingClientRect(),left=Math.max(1,r.left),right=Math.min(innerWidth-1,r.right),top=Math.max(1,r.top),bottom=Math.min(innerHeight-1,r.bottom);
+      const points=[.02,.08,.2,.8,.92,.98].flatMap(fx=>[.02,.08,.2,.8,.92,.98].map(fy=>{const x=left+(right-left)*fx,y=top+(bottom-top)*fy;return {x,y,hit:document.elementFromPoint(x,y)===el};}));
+      return points.find(p=>p.hit)||null;
+    });
+    assert.ok(outside,'visible physical tap-outside point hits the overlay itself');
+    if(viewport.width<500)await page.touchscreen.tap(outside.x,outside.y);else await page.mouse.click(outside.x,outside.y);
     assert.equal(await prank.isVisible(),false);assert.equal(await input.evaluate(el=>el===document.activeElement),true);
     assert.equal(await page.locator('.pt-log').evaluate(el=>el.inert),false);
     assert.equal(calls.length,before+1,'sudo does not request the inspect endpoint');
