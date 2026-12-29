@@ -466,11 +466,10 @@
 .pt-fg-254{color:#e4e4e4}.pt-bg-254{background-color:#e4e4e4}
 .pt-fg-255{color:#eeeeee}.pt-bg-255{background-color:#eeeeee}
 
-/* Exact pinned OFL Nerd Fonts Commit Mono release; local fonts only.
+/* Exact pinned MesloLGS NF from Powerlevel10k; local fonts only.
    System color emoji and broad Unicode faces cover glyphs outside its cmap. */
-@font-face {font-family:"Commit Mono Nerd Font Mono";src:url("fonts/CommitMonoNerdFontMono-Regular.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
-.portfolio-terminal {--pt-mono:"Commit Mono Nerd Font Mono","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",ui-monospace,monospace}
-.portfolio-terminal,.portfolio-terminal input,.portfolio-terminal textarea,.portfolio-terminal button {font-family:"Commit Mono Nerd Font Mono","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",ui-monospace,monospace}
+.portfolio-terminal {--pt-mono:"MesloLGS NF","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",ui-monospace,monospace}
+.portfolio-terminal,.portfolio-terminal input,.portfolio-terminal textarea,.portfolio-terminal button {font-family:"MesloLGS NF","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",ui-monospace,monospace}
 
 /* Native serial ZLE: the guest screen is the prompt, not a second input form. */
 .portfolio-terminal .pt-log {position:relative;cursor:text}

@@ -30,6 +30,8 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
   try{
    await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
    assert.equal(await input.evaluate(e=>e.disabled),false);
+   await page.waitForSelector('#portfolio-terminal[data-terminal-font=meslo]',{timeout:60000});
+   const fonts=await log.evaluate(el=>({family:getComputedStyle(el).fontFamily,faces:[...document.fonts].filter(f=>f.family.includes('MesloLGS NF')).map(f=>f.status)}));assert.match(fonts.family,/MesloLGS NF/);assert.deepEqual(fonts.faces,['loaded','loaded']);
    assert.equal(await input.evaluate(e=>document.activeElement===e),false,'touch guest does not asynchronously summon keyboard');
    await log.tap({position:{x:30,y:30}});
    assert.equal(await input.evaluate(e=>document.activeElement===e),true,'trusted touch focuses actual native capture');

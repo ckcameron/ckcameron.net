@@ -2,6 +2,14 @@ import hashlib,json,re,unittest,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];ASSETS=ROOT/"site/assets/zsh"
 class GuestTests(unittest.TestCase):
+ def test_meslo_fonts_pinned_and_local(self):
+  fonts=ROOT/'site/assets/fonts';manifest=json.loads((fonts/'meslo-source.json').read_text())
+  self.assertEqual(manifest['revision'],'145eb9fbc2f42ee408dacd9b22d8e6e0e553f83d')
+  self.assertEqual(set(manifest['files']),{'MesloLGS-NF-Regular.ttf','MesloLGS-NF-Bold.ttf'})
+  for name,info in manifest['files'].items():
+   data=(fonts/name).read_bytes();self.assertTrue(data.startswith(b'\x00\x01\x00\x00'));self.assertEqual(hashlib.sha256(data).hexdigest(),info['sha256'])
+  self.assertIn('Apache License',(fonts/'MESLO-APACHE-2.0.txt').read_text());self.assertIn('André Berg',(fonts/'MESLO-NF-NOTICE.txt').read_text())
+  css=(ROOT/'site/assets/terminal.css').read_text();self.assertIn('"MesloLGS NF"',css);self.assertIn('"Noto Color Emoji"',css);self.assertNotIn('CommitMono',css)
  def test_pinned_kernel_bios(self):
   lock=json.loads((ROOT/"scripts/zsh/manifest.json").read_text())["files"]
   for name,upstream in [("kernel.bin","vmlinuz-lts"),("seabios.bin","seabios.bin"),("vgabios.bin","vgabios.bin")]:
