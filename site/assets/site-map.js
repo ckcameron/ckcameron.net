@@ -22,7 +22,7 @@
  }
  let state=null,loading=null,closingTimer;
  const allowedPath=p=>typeof p==='string'&&p.length<=512&&!/[\u0000-\u001f\u007f]/.test(p)&&!p.split('/').includes('..')&&(p==='/home/ckguest'||p.startsWith('/home/ckguest/')||p==='/bin'||p.startsWith('/bin/')||p==='/usr/bin'||p.startsWith('/usr/bin/')||p==='/opt'||p==='/opt/kagi'||p.startsWith('/opt/kagi/'));
- const approvedExternal=new Set(['https://github.com/ckcameron','https://www.linkedin.com/in/ckcameron','https://commonwealthcollective.website/','https://substack.com/@ckcameron','https://patreon.com/CKCameron']);
+ const approvedExternal=new Set(['https://github.com/ckcameron','https://www.linkedin.com/in/ckcameron','https://commonwealthcollective.org/','https://substack.com/@ckcameron','https://patreon.com/CKCameron']);
  const allowedPage=url=>typeof url==='string'&&(/^[a-z0-9-]+\.html(?:#[a-z0-9-]+)?$/.test(url)||approvedExternal.has(url));
  const shellQuote=p=>"'"+p.replaceAll("'","'\\''")+"'";
  async function copy(path,directory){

@@ -112,7 +112,17 @@ class GuestTests(unittest.TestCase):
     for phrase in ('Values and worldview','More than the job title','Connect and explore','OpenPGP','Indie hipster shit'):
      self.assertNotIn(phrase,data['directories'][path]['readme'])
   self.assertIn('add-zsh-hook chpwd _portfolio_chpwd',(ROOT/'scripts/zsh/zshrc').read_text());self.assertIn('[[ "$relative" == "Services Offered/"* ]] && printf \'\\n\'',(ROOT/'scripts/zsh/zshrc').read_text())
-  self.assertIn('Public profile',data['startup']);self.assertIn('chase@ckcameron.net',data['startup']);self.assertIn('+1(213)875-1186',data['startup']);self.assertIn('Discord: ckcameron',data['startup']);self.assertIn('https://patreon.com/CKCameron',data['startup']);self.assertIn('Founder & Executive Director @ CommonWealth Collective LA',data['startup'])
+  self.assertNotIn('Public profile / original portrait',data['startup']);self.assertIn('chase@ckcameron.net',data['startup']);self.assertIn('+1(213)875-1186',data['startup']);self.assertIn('Discord: ckcameron',data['startup']);self.assertIn('https://patreon.com/CKCameron',data['startup']);self.assertIn('Founder & Executive Director @ CommonWealth Collective LA',data['startup'])
+  urls=['https://www.linkedin.com/in/ckcameron','https://github.com/ckcameron','https://commonwealthcollective.org/','https://substack.com/@ckcameron','https://patreon.com/CKCameron']
+  for language in ('','.de','.ja','.es'):
+   startup=fs.entries['home/ckguest/CK Cameron/STARTUP'+language+'.txt'][3].decode()
+   self.assertNotIn('Public profile / original portrait',startup)
+   self.assertNotIn('commonwealthcollective.website',startup)
+   rows=[line for line in startup.splitlines() if any(url in line for url in urls)]
+   self.assertEqual(len(rows),2)
+   for url in urls:self.assertEqual(sum(line.count(url) for line in rows),1)
+   for line in rows:
+    self.assertLessEqual(len(line),160);self.assertLessEqual(abs(len(line)-len(line.lstrip())-(160-len(line))),1);self.assertIn(' '*8,line.strip())
   self.assertEqual({k.split('/')[-1] for k in data['directories'] if k.startswith('Activism/') and k.count('/')==1},{'CommonWealth Collective'})
   for path,title in [('Resolutions Northwest','Court-appointed family mediator'),('Sexual & Gender Minority Youth Resource Center (SMYRC)','Youth leader'),('PSU Queer Resource Center','Coordinator and Founder'),('Noisebridge','Senior Volunteer and Community Educator'),('Pride Northwest','Board member'),('Q Center','Board member'),('Cascade AIDS Project','Board member')]:
    self.assertIn(path+' — '+title,data['directories']['Activism']['readme'])

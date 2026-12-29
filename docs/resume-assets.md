@@ -17,3 +17,16 @@ python scripts/update_resume_dates.py --input /tmp/original-resume-pdfs --output
 ```
 
 Use the released PDFs, not a rebuilt browser screenshot or downloaded third-party copy. The publication manifest is the authoritative checksum list.
+
+
+### Contact-header update
+
+`scripts/add_resume_phone.py` accepts only the exact corrected-date PDF inputs and adds the owner-authorized telephone number and `tel:` annotation using the existing embedded Inter font. It verifies all original links, two pages, original portrait, formatting, and all pixels outside the new header region. Run it with the four corrected PDFs and `data/resumes.json` into a separate staging directory, then copy the validated PDFs and generated manifest into this repository.
+
+### Experience and leadership profile
+
+`scripts/update_resume_experience.py` takes the four exact phone-header PDFs and replaces the existing experience metrics with the owner-confirmed software development (24), engineering (18), project management and consulting (15), and engineering leadership and management (12) years. The leadership version also replaces the top professional profile with the owner-approved strengths-based leadership philosophy while preserving the factual career summary. It calculates line breaks from the original embedded font glyph widths, shifts only the necessary page-one content using exact leading, checks text and link equality elsewhere, verifies the header/portrait/watermark/footer and entire page two are raster-identical, and fails if content approaches the footer or exceeds text bounds.
+
+### CommonWealth Collective domain migration
+
+`scripts/update_resume_collective_domain.py` accepts the exact four revised PDFs above and changes both CommonWealth Collective URI annotations per résumé to the owner's new canonical `https://commonwealthcollective.org/` URL. The visible organization-name label is unchanged. It verifies all other hyperlinks and unchanged metadata, page geometry, extracted text, and full-page 2× raster equality. The new release manifest records the final PDF bytes.

@@ -81,7 +81,9 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('(he/him/his)')&&!document.querySelector('#portfolio-terminal-log').textContent.includes('WEBKIT_NATIVE_OK'),{},{timeout:60000});
    await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')&&images[0].offsetWidth<=205&&images[0].offsetWidth===images[0].offsetHeight&&images[0].nextElementSibling?.textContent==='CK Cameron'},{},{timeout:60000});
    await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
-   assert.equal(await log.locator('a.pt-native-public-link').count(),7);
+   assert.equal(await log.locator('a.pt-native-public-link').count(),6);
+   assert.doesNotMatch(await log.innerText(),/Public profile \/ original portrait/);
+   assert.deepEqual(await log.locator('.pt-native-row').evaluateAll(rows=>rows.filter(r=>r.querySelectorAll('a.pt-native-public-link').length>1).map(r=>({count:r.querySelectorAll('a.pt-native-public-link').length,whiteSpace:getComputedStyle(r).whiteSpace,rects:[...r.querySelectorAll('a.pt-native-public-link')].map(a=>a.getClientRects().length)}))),[{count:2,whiteSpace:'pre',rects:[1,1]},{count:3,whiteSpace:'pre',rects:[1,1,1]}]);
    // A shared 36-row guest must retain the same visible viewport even when
    // the actual native terminal moves among face-specific DOM containers.
    const dimensions=async label=>{

@@ -279,11 +279,23 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
             preview_lines=[v for child in children for v in dirs[key+'/'+child]['lines'] if len(v)>=35 and ' — https://' not in v][:2]
         short=header+'\n'+'\n'.join(preview_lines or lines[:3])[:600]+'\n'+tail
         result[key]={'readme':text[:MAX_FILE],'preview':short[:1200],'source':record['source']}
+    # Genuine guest stays 160 columns. Use a full tab's eight spaces between
+    # indivisible URLs, with balanced rows centered in that native grid.
+    # Literal tabs are deliberately not stored in the validated text snapshot.
+    contacts={label:url for label,url in social_links if url}
+    groups=(('LinkedIn','CommonWealth Collective'),('GitHub','Substack','Patreon'))
+    contact_rows=[]
+    if set(contacts)-set(label for group in groups for label in group):raise ValueError('Unknown public contact label')
+    for group in groups:
+        line=' '*8
+        line=line.join(label+': '+contacts[label] for label in group if label in contacts)
+        if len(line)>160:raise ValueError('Contact links exceed native terminal width')
+        if line:contact_rows.append(' '*((160-len(line))//2)+line)
     startup_lines=[f"({identity['pronouns']})",f"{identity['email']} | {identity['public_phone']}","Los Angeles, California",identity['public_identity_roles'].replace(' | ','\n',1),'',
                    'OpenPGP: '+identity['gpg']['fingerprint'],
                    'Public key: '+urljoin(PUBLIC_ORIGIN,identity['gpg']['url'])+' | Discord: '+identity['discord_handle'],'',
-                   *[label+': '+url for label,url in social_links if url],
-                   '', 'Public profile / original portrait: '+PUBLIC_ORIGIN+'profile.html?view=page',
+                   *contact_rows,
+                   '',
                    'Explore: ls ~ | cd ~/Development | help']
     startup_lines.extend(['','Navigation: /home/ckguest — six sibling tab directories',
                           '  CK Cameron | Development | Career | Activism | Personal | Services Offered',

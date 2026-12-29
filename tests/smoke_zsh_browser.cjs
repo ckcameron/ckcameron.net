@@ -33,15 +33,20 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  const motd=async()=>{
   await ready();
   const text=await log.innerText();
-  for(const value of ['(he/him/his)','chase@ckcameron.net | +1(213)875-1186','Los Angeles, California','Sr. Staff Engineer @ Graymatter Robotics','Founder & Executive Director @ CommonWealth Collective LA','Discord: ckcameron','linkedin.com/in/ckcameron','github.com/ckcameron','commonwealthcollective.website','substack.com/@ckcameron','patreon.com/CKCameron'])assert.ok(text.replace(/\n/g,'').includes(value),value);
+  for(const value of ['(he/him/his)','chase@ckcameron.net | +1(213)875-1186','Los Angeles, California','Sr. Staff Engineer @ Graymatter Robotics','Founder & Executive Director @ CommonWealth Collective LA','Discord: ckcameron','linkedin.com/in/ckcameron','github.com/ckcameron','commonwealthcollective.org','substack.com/@ckcameron','patreon.com/CKCameron'])assert.ok(text.replace(/\n/g,'').includes(value),value);
   await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')&&images[0].offsetWidth===205&&images[0].offsetWidth===images[0].offsetHeight&&images[0].nextElementSibling?.textContent==='CK Cameron'},{},{timeout:60000});
   assert.equal(await page.locator('.terminal-identity').count(),0);
   assert.equal(await log.locator('.pt-native-portrait + .pt-native-row').innerText(),'(he/him/his)');
   assert.equal(await log.locator('.pt-native-row').filter({hasText:/^CK Cameron \(he\/him\/his\)$/}).count(),0);
   // The two-line transient P10k prompt can become ready before the final
-  // serial row has been linkified. Wait for all seven genuine MOTD links.
-  await page.waitForFunction(()=>document.querySelectorAll('#portfolio-terminal-log a.pt-native-public-link').length===7&&document.querySelector('#portfolio-terminal-log').textContent.includes('Explore: ls ~ | cd ~/Development | help'),{},{timeout:60000});
-  assert.equal(await log.locator('a.pt-native-public-link').count(),7);
+  // serial row has been linkified. Wait for all six genuine MOTD links.
+  await page.waitForFunction(()=>document.querySelectorAll('#portfolio-terminal-log a.pt-native-public-link').length===6&&document.querySelector('#portfolio-terminal-log').textContent.includes('Explore: ls ~ | cd ~/Development | help'),{},{timeout:60000});
+  assert.equal(await log.locator('a.pt-native-public-link').count(),6);
+  assert.doesNotMatch(text,/Public profile \/ original portrait/);
+  const rows=await log.locator('.pt-native-row').evaluateAll(rows=>rows.filter(row=>row.querySelectorAll('a.pt-native-public-link').length>1).map(row=>({text:row.textContent,links:[...row.querySelectorAll('a.pt-native-public-link')].map(a=>[a.textContent,a.href,a.getClientRects().length]),whiteSpace:getComputedStyle(row).whiteSpace})));
+  assert.deepEqual(rows.map(row=>row.links.length),[2,3]);
+  for(const row of rows){const leading=row.text.length-row.text.trimStart().length;assert.ok(Math.abs(leading-(160-row.text.length))<=1);assert.ok(row.text.length<=160);assert.ok(row.text.trim().includes(' '.repeat(8)));assert.equal(row.whiteSpace,'pre');for(const [label,href,rects] of row.links){assert.equal(label,href);assert.equal(rects,1);}}
+
  };
  await motd();
  assert.doesNotMatch(await log.innerText(),/prompt_vcs:\d+:.*function.*not found/i);
@@ -129,9 +134,9 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  ['base64 encode hi','aGk=$'],['base64 decode aGk=','hi$'],['hex encode hello','68656c6c6f$'],['hex decode 68656c6c6f','hello$'],['rot13 hello','uryyb$']
  ])await send(line,pattern);
  await send('thefuck --version','The Fuck 3\\.32',180000);
- await send('cd ~','Public profile');
+ await send('cd ~','CK Cameron subdirectories:');
  await send('test -d ~/Development && test ! -L ~/Development && test -d ~/Career && test ! -L ~/Career && test ! -e /srv/Development && echo HOME_TABS_NATIVE','HOME_TABS_NATIVE$');
- await send('cd "/home/ckguest/CK Cameron"','Public profile');
+ await send('cd "/home/ckguest/CK Cameron"','CK Cameron subdirectories:');
  await send('cd ~/Development/"Kagi Object Store"','https://github.com/ckcameron/kagi-object-store');
  await log.locator('a[href="https://github.com/ckcameron/kagi-object-store"]').last().waitFor({state:'visible'});
  await send('find . -mindepth 1 -type d | wc -l','^0$');
@@ -228,12 +233,12 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  try{await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('Public-facing connection IP (CloudFront edge): 203.0.113.7'));const response=await inspectResponse;assert.equal(response.error,undefined);assert.equal(response.status(),200);}catch(e){console.log('Inspect approval state:',await approveInspect.count()?await approveInspect.isDisabled():'removed','Recent terminal output:',(await log.innerText()).slice(-5000));throw e;}
  await send('sudo');await page.locator('.pt-prank:not([hidden])').waitFor();assert.equal(await page.getByRole('button',{name:'Run browser action: sudo',exact:true}).count(),0);assert.equal(await page.locator('.pt-prank a, .pt-prank audio, .pt-prank iframe, dialog.pt-sudo').count(),0);await page.getByRole('button',{name:'Close',exact:true}).click();assert.equal(await page.locator('.pt-prank').isVisible(),false);assert.equal(await page.locator('#portfolio-command').evaluate(e=>e===document.activeElement),true);
  await send('echo ephemeral > ~/ephemeral.txt; cat ~/ephemeral.txt','ephemeral$');
- await send('cd ~ && clear','Public profile');await motd();assert.ok(!(await log.innerText()).includes('ephemeral >')); 
+ await send('cd ~ && clear','CK Cameron subdirectories:');await motd();assert.ok(!(await log.innerText()).includes('ephemeral >'));
  await send('test -f ~/ephemeral.txt && echo CLEAR_PRESERVES_STATE','CLEAR_PRESERVES_STATE');
  await ready();await page.keyboard.press('Control+l');
- // Public profile was already visible before Ctrl-L. Require the prior marker
+ // Home subdirectory listing was already visible before Ctrl-L. Require the prior marker
  // to disappear as well as the new native MOTD and prompt before asserting.
- await page.waitForFunction(()=>{const text=document.querySelector('#portfolio-terminal-log').textContent;return text.includes('Public profile')&&!text.includes('CLEAR_PRESERVES_STATE')},{},{timeout:60000});await motd();assert.ok(!(await log.innerText()).includes('CLEAR_PRESERVES_STATE'));
+ await page.waitForFunction(()=>{const text=document.querySelector('#portfolio-terminal-log').textContent;return text.includes('CK Cameron subdirectories:')&&!text.includes('CLEAR_PRESERVES_STATE')},{},{timeout:60000});await motd();assert.ok(!(await log.innerText()).includes('CLEAR_PRESERVES_STATE'));
  await send('test -f ~/ephemeral.txt && echo CTRL_L_PRESERVES_STATE','CTRL_L_PRESERVES_STATE');
  await send('cd /home/ckguest/Career/"GrayMatter Robotics"','Sr. Staff Engineer · Engineering and corporate infrastructure leadership');
  await send('clear','Sr. Staff Engineer · Engineering and corporate infrastructure leadership');

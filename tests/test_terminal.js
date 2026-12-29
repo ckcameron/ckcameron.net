@@ -489,6 +489,15 @@ test('native MOTD links are exact fixed destinations, never arbitrary guest OSC 
 });
 
 
+test('centered native contact rows allow only complete fixed public links',()=>{
+ const {nativeMotdLinks}=require('../site/assets/terminal.js');
+ const groups=[['LinkedIn: https://www.linkedin.com/in/ckcameron','CommonWealth Collective: https://commonwealthcollective.org/'],['GitHub: https://github.com/ckcameron','Substack: https://substack.com/@ckcameron','Patreon: https://patreon.com/CKCameron']];
+ for(const group of groups){const line=group.join(' '.repeat(8)),row=' '.repeat(Math.floor((160-line.length)/2))+line,links=nativeMotdLinks(row);assert.equal(links.length,group.length);assert.equal(links.map(x=>x.join('')).join(''),row);assert.equal(nativeMotdLinks(row+'.evil'),null);assert.equal(nativeMotdLinks('x'+row),null);}
+ assert.equal(nativeMotdLinks('CommonWealth Collective: https://commonwealthcollective.website/'),null);
+ assert.equal(nativeMotdLinks('Public profile / original portrait: https://www.ckcameron.net/profile.html?view=page'),null);
+});
+
+
 test('object version is exact uint64 text before JSON parsing, including legacy native integer and future strings',()=>{
  const expected={node:'demo-host-1',view:'objects'},raw=consoleEnvelope('objects');
  const withVersion=token=>raw.replace('"version":1','"version":'+token);
