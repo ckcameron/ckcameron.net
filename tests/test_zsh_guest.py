@@ -31,6 +31,9 @@ class GuestTests(unittest.TestCase):
   lock=json.loads((ROOT/"scripts/zsh/themes.json").read_text())
   self.assertEqual(lock["powerlevel10k.tar.gz"]["commit"],"00919c410b0b831044202028b0d77caa1a3a2f5a")
   self.assertNotIn("spaceship.tar.gz",lock)
+  apk=json.loads((ROOT/"scripts/zsh/manifest.json").read_text())["files"]
+  self.assertEqual(apk["zsh-vcs-5.9-r5.apk"]["sha256"],"20833a5d3671342b75ffddb5b02f11f87dedd2e73771606feb0ed91b7be00c95")
+  self.assertEqual(apk["zsh-vcs-5.9-r5.apk"]["source"],apk["zsh-5.9-r5.apk"]["source"])
   self.assertEqual(lock,json.loads((ASSETS/"theme-sources.json").read_text()))
   plan=json.loads((ASSETS/"ramdisk-parts.json").read_text())
   raw=decompress(b"".join((ASSETS/x["name"]).read_bytes() for x in plan["parts"]))
@@ -40,12 +43,14 @@ class GuestTests(unittest.TestCase):
    f=[int(raw[i+6+j*8:i+14+j*8],16) for j in range(13)]; i+=110
    name=raw[i:i+f[11]-1].decode();i=(i+f[11]+3)&~3
    if name=="TRAILER!!!":break
-   if name in ("home/guest/.p10k.zsh","home/guest/.zshrc"):entries[name]=raw[i:i+f[6]]
+   if name in ("home/guest/.p10k.zsh","home/guest/.zshrc") or name.startswith("usr/share/zsh/5.9/functions/VCS_Info/"):entries[name]=raw[i:i+f[6]]
    self.assertNotIn("/gitstatus/install",name)
    self.assertNotIn("/themes/spaceship/",name)
    i=(i+f[6]+3)&~3
   for guest,source in [("home/guest/.p10k.zsh","p10k.zsh"),("home/guest/.zshrc","zshrc")]:
    self.assertEqual(entries[guest],(ROOT/"scripts/zsh"/source).read_bytes())
+  for required in ("vcs_info","Backends/VCS_INFO_detect_git","Backends/VCS_INFO_get_data_git"):
+   self.assertGreater(len(entries["usr/share/zsh/5.9/functions/VCS_Info/"+required]),0,required)
   rc=entries["home/guest/.zshrc"]
   self.assertIn(b"stty -echo cols 160 rows 24",rc)
   for v in (b"COMPLETION_WAITING_DOTS=true",b"HIST_STAMPS='dd/mm/yyyy'",b"extended_history",b"ZSH_THEME=powerlevel10k/powerlevel10k"):

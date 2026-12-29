@@ -43,6 +43,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
   assert.equal(await log.locator('a.pt-native-public-link').count(),7);
  };
  await motd();
+ assert.doesNotMatch(await log.innerText(),/prompt_vcs:\d+:.*function.*not found/i);
  await page.waitForSelector('#portfolio-terminal[data-terminal-font=meslo]',{timeout:60000});
  const font=await log.evaluate(async el=>{await document.fonts.load('400 14px "MesloLGS NF"');await document.fonts.load('700 14px "MesloLGS NF"');return {family:getComputedStyle(el).fontFamily,regular:document.fonts.check('400 14px "MesloLGS NF"'),bold:document.fonts.check('700 14px "MesloLGS NF"'),faces:[...document.fonts].filter(f=>f.family.includes('MesloLGS NF')).map(f=>f.status)}});
  assert.match(font.family,/MesloLGS NF/);assert.equal(font.regular,true);assert.equal(font.bold,true);assert.deepEqual(font.faces,['loaded','loaded']);
@@ -128,6 +129,11 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await send('pwd','/srv/Career/Professional experience/GrayMatter Robotics');
  await send('cd ~');
  await send('git --version','git version 2\\.49\\.1');
+ await send('cd ~/kagi-object-store');await ready();
+ // The visible prompt, not only `git branch` output, must show the real branch.
+ await page.waitForFunction(()=>{const caret=document.querySelector('.pt-native-row .pt-native-caret');const row=caret?.closest('.pt-native-row')?.previousElementSibling;return row?.textContent.includes('main')&&row.textContent.includes('kagi-object-store')},{},{timeout:60000});
+ await send('vcs_info; print -r -- "$vcs_info_msg_0_"','main');
+ assert.doesNotMatch(await log.innerText(),/prompt_vcs:\d+:.*function.*not found/i);
  const repos=JSON.parse(require('node:fs').readFileSync(require('node:path').resolve(__dirname,'../scripts/zsh/repositories.json'),'utf8')).repositories;
  for(const repo of repos){
   await send('cd ~/'+repo.name+' && git rev-parse HEAD',repo.revision);

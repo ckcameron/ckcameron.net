@@ -61,6 +61,12 @@
       "source": "https://github.com/alpinelinux/aports/tree/8cd10457339db83d978b3814b239119d64d53832/main/zsh",
       "license": "MIT-Modern-Variant AND GPL-2.0-only"
     },
+    "zsh-vcs-5.9-r5.apk": {
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86/zsh-vcs-5.9-r5.apk",
+      "sha256": "20833a5d3671342b75ffddb5b02f11f87dedd2e73771606feb0ed91b7be00c95",
+      "source": "https://github.com/alpinelinux/aports/tree/8cd10457339db83d978b3814b239119d64d53832/main/zsh",
+      "license": "MIT-Modern-Variant AND GPL-2.0-only"
+    },
     "python3-3.12.16-r0.apk": {
       "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86/python3-3.12.16-r0.apk",
       "sha256": "8993da23e323df238eb5c5fc18d51ad0db5bcfc2b9b4d59cee8af995c10b01b1",
