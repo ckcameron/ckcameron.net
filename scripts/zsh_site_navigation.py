@@ -20,7 +20,7 @@ def add_site_navigation(fs):
         purpose=record['readme'].split('Public site:',1)[0].strip().splitlines()[0]
         help_text=(f'{purpose} — public portfolio page directory\n'
                    f'Canonical location: /{path}\n'
-                   'This directory mirrors a public website page or subsection in the offline release snapshot.\n'
+                   'This directory contains a public website page or subsection and related files.\n'
                    'ls lists child directories and real text files. Use cd "Subheading" to enter a child.\n'
                    'cat README.txt shows the complete local page text; cat HELP.txt explains navigation.\n'
                    'Use cd .. to go back or cd ~ for the home overview.\n'

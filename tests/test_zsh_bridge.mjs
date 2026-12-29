@@ -165,3 +165,31 @@ test('native directory metadata is bounded and cannot invoke a browser action',(
  for(const p of ['/etc','/home/ckguest/../root','/home/ckguest/evil\n','/home/ckguest/'+ 'x'.repeat(481)])assert.equal(decodeCwdLine(encode(p)),false);
  assert.equal(decodeCwdLine('PORTFOLIO_CWD !'),false);assert.equal(decodeCwdLine('ordinary'),null);
 });
+
+test('exact prompt readiness/probe signals are private and probe message uses no arbitrary bytes',()=>{
+ const posts=[],prompts=[],raw=[],worker={postMessage:data=>posts.push(data),terminate(){}};
+ const guest=new BrowserZsh({createWorker:()=>worker,onPrompt:v=>prompts.push(v),onTerminal:s=>raw.push(s)});
+ const serial=s=>worker.onmessage({data:{type:'serial',bytes:new TextEncoder().encode(s)}});
+ guest.start();assert.equal(guest.probeDirectory(),false);
+ serial('PORTFOLIO_PROMPT_READY\n');assert.deepEqual(prompts,[]);
+ serial('PORTFOLIO_ZSH_READY\n');serial('PORTFOLIO_PROMPT_');serial('READY\r\n');
+ assert.deepEqual(prompts,['ready']);assert.equal(guest.probeDirectory(),true);
+ assert.deepEqual(posts.at(-1),{type:'directory-probe'});
+ serial('PORTFOLIO_PROMPT_DRAFT\n');serial('PORTFOLIO_PROMPT_EMPTY\n');serial('PORTFOLIO_PROMPT_EMPTY extra\n');
+ assert.deepEqual(prompts,['ready','draft','empty']);assert.equal(raw.join(''),'');guest.close();
+});
+
+test('visitor clock accepts only bounded browser IANA identifiers and safe offset',async()=>{
+ const {visitorClockSettings}=await import('../site/assets/zsh/client.js');
+ assert.deepEqual(visitorClockSettings('Asia/Kathmandu',-345),{zone:'Asia/Kathmandu',offset:-345});
+ assert.deepEqual(visitorClockSettings('Etc/GMT+5',300),{zone:'Etc/GMT+5',offset:300});
+ for(const zone of ['../etc/passwd','America/../UTC','a b','a,b','x'.repeat(129)])assert.equal(visitorClockSettings(zone,Infinity).zone,'none');
+});
+test('native 48-row cursor geometry shares viewport with kernel TTY',async()=>{
+ const {TerminalScreen}=await import('../site/assets/zsh/display.js');
+ const screen=new TerminalScreen();
+ assert.equal(screen.viewportRows,48);
+ for(let i=0;i<65;i++)screen.write('row\n');
+ screen.write('\x1b[1;1H');assert.equal(screen.row,18);
+ screen.write('\x1b[48;1H');assert.equal(screen.row,65);
+});

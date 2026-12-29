@@ -5,8 +5,8 @@ const MAX_COLUMNS=160, MAX_ROWS=300;
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
 const blank=()=>({text:' ',classes:[]});
 export class TerminalScreen{
- constructor({columns=160,rows=MAX_ROWS,render=()=>{},remove=()=>{},clear=()=>{}}={}){
-  this.columns=clamp(columns,20,MAX_COLUMNS);this.maxRows=clamp(rows,24,MAX_ROWS);
+ constructor({columns=160,rows=MAX_ROWS,viewportRows=48,render=()=>{},remove=()=>{},clear=()=>{}}={}){
+  this.columns=clamp(columns,20,MAX_COLUMNS);this.maxRows=clamp(rows,24,MAX_ROWS);this.viewportRows=clamp(viewportRows,1,this.maxRows);
   Object.assign(this,{render,remove,clear});this.reset();
  }
  reset(){
@@ -71,8 +71,8 @@ export class TerminalScreen{
    case 'E':this.moveRow(this.row+n);this.col=0;break;
    case 'F':this.moveRow(this.row-n);this.col=0;break;
    case 'G':case '`':this.col=clamp(n-1,0,this.columns);break;
-   case 'H':case 'f':this.moveRow(Math.max(0,this.lines.length-24)+n-1);this.col=clamp((params[1]||1)-1,0,this.columns);break;
-   case 'd':this.moveRow(Math.max(0,this.lines.length-24)+n-1);break;
+   case 'H':case 'f':this.moveRow(Math.max(0,this.lines.length-this.viewportRows)+n-1);this.col=clamp((params[1]||1)-1,0,this.columns);break;
+   case 'd':this.moveRow(Math.max(0,this.lines.length-this.viewportRows)+n-1);break;
    case 'K':
     if(params[0]===2)cells.length=0;
     else if(params[0]===1){for(let i=0;i<=Math.min(this.col,cells.length-1);i++)cells[i]=blank();}

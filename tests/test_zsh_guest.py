@@ -52,7 +52,7 @@ class GuestTests(unittest.TestCase):
   for required in ("vcs_info","Backends/VCS_INFO_detect_git","Backends/VCS_INFO_get_data_git"):
    self.assertGreater(len(entries["usr/share/zsh/5.9/functions/VCS_Info/"+required]),0,required)
   rc=entries["home/ckguest/.zshrc"]
-  self.assertIn(b"stty -echo cols 160 rows 24",rc)
+  self.assertIn(b"stty -echo cols 160 rows 48",rc)
   for v in (b"COMPLETION_WAITING_DOTS=true",b"HIST_STAMPS='dd/mm/yyyy'",b"extended_history",b"ZSH_THEME=powerlevel10k/powerlevel10k"):
    self.assertIn(v,rc)
   p10k=entries["home/ckguest/.p10k.zsh"]
@@ -114,6 +114,9 @@ class GuestTests(unittest.TestCase):
   for path,title in [('Resolutions Northwest','Court-appointed family mediator'),('Sexual & Gender Minority Youth Resource Center SMYRC','Youth leader'),('PSU Queer Resource Center','Coordinator and Founder'),('Noisebridge','Senior Volunteer and Community Educator'),('Pride Northwest','Board member'),('Q Center','Board member'),('Cascade AIDS Project','Board member')]:
    self.assertIn(title,data['directories']['Activism/'+path]['readme'])
   dates=data['directories']['Career/Professional experience']['readme'];self.assertLess(dates.index('GrayMatter Robotics'),dates.index('Amazon Web Services'));self.assertLess(dates.index('Amazon Web Services'),dates.index('Scality'));self.assertLess(dates.index('Scality'),dates.index('Cloudmark'))
+  for section in ('Career','Career/Professional experience'):
+   for span in ('Nov 2022 – Jun 2024','Jul 2017 – Nov 2020','May 2012 – Jul 2017','Jun 2009 – May 2012'):self.assertIn(span,data['directories'][section]['readme'])
+  for path in data['directories'].values():self.assertNotIn('Offline release snapshot;',path['readme'])
   self.assertIn('home/ckguest/CK Cameron/STARTUP.txt',fs.entries)
   self.assertLess(len(data['startup']),1500);self.assertIn('(he/him/his)',data['startup']);self.assertNotIn('CK Cameron (he/him/his)',data['startup']);self.assertEqual(data['startup'].splitlines()[3],'Sr. Staff Engineer @ Graymatter Robotics')
   self.assertNotIn('home/ckguest/CK Cameron/PORTRAIT.ans',fs.entries);self.assertNotIn('portrait_palette',data);self.assertIn('PORTFOLIO_PROFILE_PORTRAIT',(ROOT/'scripts/zsh/zshrc').read_text())

@@ -101,7 +101,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
     if 'CK Cameron/Recent Activity' in dirs:dirs['CK Cameron/Recent Activity']['source']=PUBLIC_ORIGIN+'profile.html#profile-activity'
     if 'CK Cameron/Calendar' in dirs:
         dirs['CK Cameron/Calendar']['source']=PUBLIC_ORIGIN+'calendar.html#profile-calendar'
-        dirs['CK Cameron/Calendar']['lines']=['Native text-only personal calendar. Enter this directory or type calendar to show the selected month.','calendar next | prev | today | YYYY-MM | YYYY-MM-DD selects a month or day. UTC; only the verified public personal snapshot is included. No private or organizational calendars.']
+        dirs['CK Cameron/Calendar']['lines']=['Native text-only personal calendar. Enter this directory or type calendar to show the selected month.','calendar next | prev | today | YYYY-MM | YYYY-MM-DD selects a month or day. Pacific Time (America/Los_Angeles, PST/PDT); only the verified public personal snapshot is included. No private or organizational calendars.']
     for page,(title,_,fragment) in pages.items():
         if page.startswith('career-'):root=['Career','Professional experience',dirname(title)]
         elif page in {'software-repositories.html','software-linuxulator.html'}:continue
@@ -168,8 +168,10 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
             chronology=[dirname(row['company']) for row in identity['career']]
             children.sort(key=lambda child:(chronology.index(child) if child in chronology else len(chronology),child))
         lines=record['lines']
+        if key in ('Career','Career/Professional experience'):
+            lines=[*lines,'Professional experience (most recent first):',*[row['company']+' — '+row['dates'] for row in identity['career']]]
         title=key.rsplit('/',1)[-1]
-        header=title+'\n'+('='*min(60,len(title)))+'\nPublic site: '+record['source']+'\nOffline release snapshot; current site may have newer activity/calendar entries.\n'
+        header=title+'\n'+('='*min(60,len(title)))+'\nPublic site: '+record['source']+'\n'
         tail='\nSubdirectories:\n'+''.join('  '+x+'\n' for x in children) if children else ''
         text=header+'\n'+'\n\n'.join(lines)+'\n'+tail
         preview_lines=[v for v in lines if len(v)>=35 and ' — https://' not in v][:2]

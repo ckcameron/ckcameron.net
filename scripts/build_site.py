@@ -2,11 +2,16 @@
 """Build independent, semantic static HTML pages from owner-approved public data."""
 from pathlib import Path
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from html import escape
 import json,sys
 from architecture import views
 ROOT=Path(__file__).resolve().parents[1]
 SITE=ROOT/"site"
+TZID=ROOT/"scripts/zsh/tzdata/America/Los_Angeles"
+if TZID.is_file():
+    with TZID.open("rb") as tzfile:PACIFIC=ZoneInfo.from_file(tzfile,key="America/Los_Angeles")
+else:PACIFIC=ZoneInfo("America/Los_Angeles")
 P=json.loads((ROOT/"data/profile.json").read_text())
 RESUMES=json.loads((ROOT/"data/resumes.json").read_text()) if (ROOT/"data/resumes.json").exists() else []
 A=json.loads((ROOT/"data/activity.json").read_text()) if (ROOT/"data/activity.json").exists() else {"entries":[],"events":[],"statuses":{},"checked_at":None}
@@ -113,9 +118,19 @@ def render_document(fname,overview):
 <main id="main" class="shell cube-main" tabindex="-1">{cube_hub(fname,overview)}</main>
 <footer class="footer"><div class="shell"><span>{link("mailto:"+P["email"],P["email"],"teal")} · Original work © 2026 CK Cameron Media, LLC · All rights reserved.</span><span>{link("profile.html#profile-connect","Connect")} · {link("privacy.html","Privacy & attribution")} · {link(P["github"],"GitHub ↗")}</span></div></footer></body></html>'''
     (SITE/fname).write_text(head)
-def fdate(value):
-    try:return datetime.fromisoformat(value).strftime("%d %b %Y")
-    except (ValueError,TypeError):return ""
+def pacific_date(value):
+    try:
+        parsed=datetime.fromisoformat(value)
+        return parsed.astimezone(PACIFIC) if parsed.tzinfo is not None else None
+    except (ValueError,TypeError,OverflowError):return None
+
+def fdate(value,event=False):
+    parsed=pacific_date(value)
+    return parsed.strftime("%d %b %Y %H:%M %Z" if event else "%d %b %Y") if parsed else ""
+
+def date_key(value):
+    parsed=pacific_date(value)
+    return parsed.date().isoformat() if parsed else ""
 def activity(sources,stream_id,title,scroll=False):
     """Render a public-only source subset; each filter owns its own panel."""
     pool=[item for item in A.get("entries",[]) if item["source"] in sources]
@@ -128,7 +143,7 @@ def activity(sources,stream_id,title,scroll=False):
     rows=[]
     for item in items:
         source=item["source"]
-        rows.append(f'<article class="feed-row" data-source="{e(source)}" data-date="{e(item["date"][:10])}"><div><span class="source-badge" data-source="{e(source)}">{e(source)}</span><div class="date">{e(fdate(item["date"]))}</div></div><div>{link(item["url"],item["title"])}<p>{e(item["detail"])}</p></div></article>')
+        rows.append(f'<article class="feed-row" data-source="{e(source)}" data-date="{e(date_key(item["date"]))}"><div><span class="source-badge" data-source="{e(source)}">{e(source)}</span><div class="date">{e(fdate(item["date"]))}</div></div><div>{link(item["url"],item["title"])}<p>{e(item["detail"])}</p></div></article>')
     statuses=''.join(f'<li><span>{e(k)}</span><span>{e(v)}</span></li>' for k,v in A.get("statuses",{}).items() if k in sources)
     filter_id=stream_id+"-filter"
     filters=(f'<label class="meta" for="{filter_id}">Source <select class="filter" id="{filter_id}" data-feed-filter><option value="all">All sources</option>'+''.join(f'<option>{e(x)}</option>' for x in sources)+'</select></label>') if len(sources)>1 else ''
@@ -140,7 +155,7 @@ def calendar(scroll=False):
     rows=[]
     for item in A.get("events",[]):
         if item.get("source") != "Public calendar":continue
-        rows.append(f'<div class="feed-row" data-date="{e(item["date"][:10])}"><div class="date">{e(fdate(item["date"]))}</div><div>{link(item["url"],item["title"])}<p>Personal public calendar</p></div></div>')
+        rows.append(f'<div class="feed-row" data-date="{e(date_key(item["date"]))}"><div class="date">{e(fdate(item["date"],event=True))}</div><div>{link(item["url"],item["title"])}<p>Personal public calendar</p></div></div>')
     status=A.get("statuses",{}).get("Public calendar","not configured · personal public calendar only")
     empty='empty hidden' if rows else 'empty'
     body=''.join(rows)+f'<div class="{empty}" data-calendar-empty>No verified personal public events are published in the current snapshot.</div>'
@@ -150,8 +165,8 @@ SOCIAL_LINKS=[("LinkedIn",P["linkedin"]),("GitHub",P["github"]),("CommonWealth C
 identity_social='<div class="identity-social" aria-label="Public profiles">'+''.join(link(url,label,"button") for label,url in SOCIAL_LINKS if url)+'</div>'
 identity_text=f'<div class="identity-text"><h2>{e(P["name"])} ({e(P["pronouns"])})</h2><p class="identity-contact">{link("mailto:"+P["email"],P["email"])} | {link(P["public_phone_uri"],P["public_phone"])}</p><p class="identity-location">Los Angeles, California</p><p class="identity-roles">{e(P["public_identity_roles"])}</p><p class="identity-key">OpenPGP: {link(P["gpg"]["url"],P["gpg"]["fingerprint"])} <a href="profile.html#contact-key">(public key)</a> | Discord: {e(P["discord_handle"])}</p></div>'
 def calendar_workbench():
-    ref=(A.get("checked_at") or "")[:7]
-    return '<section class="calendar-workbench" data-month="'+e(ref)+'"><div class="calendar-output"><section id="profile-activity">'+heading("Recent Activity")+'<p>Aggregated dated public activity from GitHub, LinkedIn and CommonWealth Collective. Source availability is shown below; unavailable sources are not fabricated.</p>'+activity(("GitHub","LinkedIn","CommonWealth"),"profile-activity","Recent public activity",True)+'</section><section id="profile-calendar">'+heading("Calendar")+calendar(True)+'</section></div><aside class="month-calendar card" aria-label="Public month navigator"><h3>Browse by date</h3><div class="month-controls"><button type="button" data-month-prev aria-label="Previous month">‹</button><span data-month-title aria-live="polite"></span><button type="button" data-month-next aria-label="Next month">›</button></div><div class="month-week" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="month-days" data-month-days role="group" aria-label="Select day"></div><button type="button" data-month-all>Show month</button><p data-month-status role="status"></p><p class="footnote">● Public activity · ◆ personal public event. Dates use UTC. No private events.</p></aside></section>'
+    ref=date_key(A.get("checked_at"))[:7]
+    return '<section class="calendar-workbench" data-month="'+e(ref)+'"><div class="calendar-output"><section id="profile-activity">'+heading("Recent Activity")+'<p>Aggregated dated public activity from GitHub, LinkedIn and CommonWealth Collective. Source availability is shown below; unavailable sources are not fabricated.</p>'+activity(("GitHub","LinkedIn","CommonWealth"),"profile-activity","Recent public activity",True)+'</section><section id="profile-calendar">'+heading("Calendar")+calendar(True)+'</section></div><aside class="month-calendar card" aria-label="Public month navigator"><h3>Browse by date</h3><div class="month-controls"><button type="button" data-month-prev aria-label="Previous month">‹</button><span data-month-title aria-live="polite"></span><button type="button" data-month-next aria-label="Next month">›</button></div><div class="month-week" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="month-days" data-month-days role="group" aria-label="Select day"></div><button type="button" data-month-all>Show month</button><p data-month-status role="status"></p><p class="footnote">● Public activity · ◆ personal public event. Dates use Pacific Time (PST/PDT). No private events.</p></aside></section>'
 terminal='<pre class="terminal-brand-ascii" aria-hidden="true">'+e((SITE/"assets/brands/interrobang-ascii.txt").read_text())+'</pre><section id="portfolio-terminal" class="portfolio-terminal" data-kagi-api="/api/demo"><noscript>Enable JavaScript to run the real browser-local Zsh guest.</noscript></section>'
 render("index.html","CK Cameron","CK Cameron","")
 render("terminal.html","Interactive terminal","Terminal",terminal)

@@ -8,6 +8,15 @@ import sys
 import unicodedata
 from pathlib import Path
 from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
+
+# Release builds can supply the same pinned TZif shipped to the guest.
+_TZIF = Path(__file__).resolve().parent / "tzdata/America/Los_Angeles"
+if _TZIF.is_file():
+    with _TZIF.open("rb") as _f:
+        PACIFIC = ZoneInfo.from_file(_f, key="America/Los_Angeles")
+else:
+    PACIFIC = ZoneInfo("America/Los_Angeles")
 
 SOURCE = 'Public calendar'
 MONTHS = ('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December')
@@ -28,7 +37,7 @@ def timestamp(value):
         if not isinstance(value, str):
             return None
         parsed = dt.datetime.fromisoformat(value.replace('Z', '+00:00'))
-        return parsed.astimezone(dt.timezone.utc) if parsed.tzinfo is not None else None
+        return parsed.astimezone(PACIFIC) if parsed.tzinfo is not None else None
     except (ValueError, OverflowError):
         return None
 
@@ -75,7 +84,7 @@ def public_snapshot(raw):
                 if date and title:
                     items.append((date.isoformat(), title))
     return {'checked_at': checked.isoformat() if checked else None, 'mode': mode,
-            'events': [{'date': date, 'title': title} for date, title in sorted(set(items))[:100]]}
+            'events': [{'date': date, 'title': title} for date, title in sorted(set(items), key=lambda item: (timestamp(item[0]).astimezone(dt.timezone.utc), item[1]))[:100]]}
 
 
 def load_snapshot(path):
@@ -102,7 +111,21 @@ def load_snapshot(path):
                 if date and title:
                     events.append({'date': date.isoformat(), 'title': title})
     return {'mode': mode, 'checked_at': checked.isoformat() if checked else None,
-            'events': sorted(events, key=lambda row: (row['date'], row['title']))}
+            'events': sorted(events, key=lambda row: (timestamp(row['date']).astimezone(dt.timezone.utc), row['title']))}
+
+
+def snapshot_tsv(snapshot, *, require_pinned=False):
+    """Generate narrow native Zsh renderer data with explicit DST abbreviations."""
+    if require_pinned and not _TZIF.is_file():
+        raise ValueError("release calendar requires the pinned America/Los_Angeles TZif")
+    checked = timestamp(snapshot.get('checked_at'))
+    rows = [snapshot['mode'], checked.strftime('%Y-%m-%d %H:%M:%S %Z') if checked else 'unknown']
+    for event in snapshot.get('events', []):
+        date = timestamp(event.get('date'))
+        title = plain(event.get('title'))
+        if date and title:
+            rows.append(date.strftime('%Y-%m-%d %H:%M %Z') + '\t' + title)
+    return '\n'.join(rows) + '\n'
 
 
 def month_end(year, month):
@@ -137,7 +160,7 @@ def render(selected, snapshot):
             events.append((date, plain(row.get('title'))))
     days = {date.day for date, _ in events}
     label = f'{MONTHS[selected.month - 1]} {selected.year}'
-    lines = [f'CK Cameron / Calendar — {label}', 'UTC · offline public personal calendar',
+    lines = [f'CK Cameron / Calendar — {label}', 'Pacific Time (America/Los_Angeles) · offline public personal calendar',
              ' Mon  Tue  Wed  Thu  Fri  Sat  Sun']
     cells = ['     '] * selected.replace(day=1).weekday()
     for day in range(1, month_end(selected.year, selected.month) + 1):
@@ -147,7 +170,7 @@ def render(selected, snapshot):
         cells.append('     ')
     lines.extend(''.join(cells[i:i+7]).rstrip() for i in range(0, len(cells), 7))
     lines.extend(['', f'Selected: {selected.isoformat()}    [ ] selected · * public event',
-                  f'Snapshot checked: {snapshot.get("checked_at") or "unknown"} (UTC)'])
+                  f'Snapshot checked: {timestamp(snapshot.get("checked_at")).strftime("%Y-%m-%d %H:%M:%S %Z") if timestamp(snapshot.get("checked_at")) else "unknown"}'])
     mode = snapshot.get('mode')
     if mode == 'unconfigured':
         lines.append('No verified public personal calendar configured.')
@@ -158,10 +181,10 @@ def render(selected, snapshot):
     if events:
         lines.append('Public events this month:')
         for date, title in events:
-            lines.append(f'{">" if date.date() == selected else " "} {date:%Y-%m-%d %H:%M}  {title}')
+            lines.append(f'{">" if date.date() == selected else " "} {date:%Y-%m-%d %H:%M %Z}  {title}')
     elif mode in ('current', 'empty'):
         lines.append('No public personal events listed for this month in the offline snapshot.')
-    lines.append('calendar YYYY-MM[-DD] | next | prev | today')
+    lines.extend(['', 'usage:', 'calendar YYYY-MM[-DD] | next | prev | today'])
     return '\n'.join(lines)
 
 
@@ -172,7 +195,7 @@ def main(argv=None):
     parser.add_argument('--snapshot', type=Path, default=DEFAULT_SNAPSHOT)
     parser.add_argument('--resolve', action='store_true', help='print selected ISO date only (Zsh wrapper)')
     args = parser.parse_args(argv)
-    today = dt.datetime.now(dt.timezone.utc).date()
+    today = dt.datetime.now(PACIFIC).date()
     try:
         base = select(args.base, today, today) if args.base else today
         selected = select(args.selection, base, today)

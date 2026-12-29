@@ -54,13 +54,14 @@
     if(url.hash.startsWith('#dir=')){try{path=decodeURIComponent(url.hash.slice(5));}catch(_){return false;}}
     else path=(url.hash.startsWith('#face=')?null:data.routes[filename(url)+url.hash])||prefix+'/'+roots[selected.face];
     if(!allowedPath(path)||!Object.hasOwn(data.nodes,path))return false;
-    pending={path,url,push};return terminal.requestNativeDirectory(path);
+    pending={path,url,push};
+    if(!terminal.requestNativeDirectory?.(path)){pending=null;return false;}return true;
   }
   if(nativePrimary){
     hub.classList.add('terminal-primary');for(const panel of hub.querySelectorAll('.cube-overview,.cube-detail,.cube-back'))panel.hidden=true;wrapper.hidden=false;
     terminal.addEventListener('portfolio:cwd',event=>{
       const path=event.detail;if(!nativeTree||!allowedPath(path)||!Object.hasOwn(nativeTree.nodes,path))return;
-      if(pending){if(path!==pending.path)return;const next=pending;pending=null;displayNative(path,next.url,next.push);}
+      if(pending&&path===pending.path){const next=pending;pending=null;displayNative(path,next.url,next.push);}
       else displayNative(path,nativeURL(path),lastNativePath!==null&&path!==lastNativePath);
       lastNativePath=path;
     });

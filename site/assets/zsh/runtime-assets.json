@@ -1,194 +1,194 @@
 {
   "AUTOSUGGESTIONS-LICENSE.txt": {
-    "size_bytes": 1096,
-    "sha256": "4598a6be0b8d7f2b708da5259d2a30d4e15e59b3c66781bab9e27744a9f859d8"
+    "sha256": "4598a6be0b8d7f2b708da5259d2a30d4e15e59b3c66781bab9e27744a9f859d8",
+    "size_bytes": 1096
   },
   "FAST-SYNTAX-HIGHLIGHTING-LICENSE.txt": {
-    "size_bytes": 1544,
-    "sha256": "d93613ab64193aec4a48bc946c9f7408fcba44c6ea44af825ae7ae312264c0fe"
+    "sha256": "d93613ab64193aec4a48bc946c9f7408fcba44c6ea44af825ae7ae312264c0fe",
+    "size_bytes": 1544
   },
   "GIT-LICENSE.txt": {
-    "size_bytes": 18765,
-    "sha256": "5b2198d1645f767585e8a88ac0499b04472164c0d2da22e75ecf97ef443ab32e"
+    "sha256": "5b2198d1645f767585e8a88ac0499b04472164c0d2da22e75ecf97ef443ab32e",
+    "size_bytes": 18765
   },
   "GPL-2.txt": {
-    "size_bytes": 17984,
-    "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+    "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6",
+    "size_bytes": 17984
   },
   "GPL-3.txt": {
-    "size_bytes": 35149,
-    "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "size_bytes": 35149
   },
   "HISTORY-SUBSTRING-SEARCH-LICENSE.txt": {
-    "size_bytes": 1680,
-    "sha256": "846b15fde702e55c9d579c687611f116b90d2074c516633b202d485c12269902"
+    "sha256": "846b15fde702e55c9d579c687611f116b90d2074c516633b202d485c12269902",
+    "size_bytes": 1680
   },
   "LGPL-3.txt": {
-    "size_bytes": 7639,
-    "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c"
+    "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c",
+    "size_bytes": 7639
   },
   "LIBCAP-LICENSE.txt": {
-    "size_bytes": 20318,
-    "sha256": "68467e731f4744bd6e0bb69e8df9c3a994e09cd6b203d0c41327ac6d079c581d"
+    "sha256": "68467e731f4744bd6e0bb69e8df9c3a994e09cd6b203d0c41327ac6d079c581d",
+    "size_bytes": 20318
   },
   "MANDOC-LICENSE.txt": {
-    "size_bytes": 2524,
-    "sha256": "d9bb86f1eb104753647b2d96d2fdfd6644fb9d1f8caad8afba71ecbe56b038a6"
+    "sha256": "d9bb86f1eb104753647b2d96d2fdfd6644fb9d1f8caad8afba71ecbe56b038a6",
+    "size_bytes": 2524
   },
   "MUSL-COPYRIGHT.txt": {
-    "size_bytes": 6204,
-    "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+    "size_bytes": 6204
   },
   "NCURSES-LICENSE.txt": {
-    "size_bytes": 1447,
-    "sha256": "708999f95527e1ffa670c6fce288c6c600cb477dd04afcc1171422b3dd4ee226"
+    "sha256": "708999f95527e1ffa670c6fce288c6c600cb477dd04afcc1171422b3dd4ee226",
+    "size_bytes": 1447
   },
   "OMZ-LICENSE.txt": {
-    "size_bytes": 1142,
-    "sha256": "6772e603fd19666902ab7541f49f3d9e92637539fb0840605615d8c6d18fc3f6"
+    "sha256": "6772e603fd19666902ab7541f49f3d9e92637539fb0840605615d8c6d18fc3f6",
+    "size_bytes": 1142
   },
   "P10K-LICENSE.txt": {
-    "size_bytes": 1354,
-    "sha256": "4fb6c63d7d7ece6d4a68c9a8cc42d3c6a5c7e1303f0b501f68aa6b470270aec6"
+    "sha256": "4fb6c63d7d7ece6d4a68c9a8cc42d3c6a5c7e1303f0b501f68aa6b470270aec6",
+    "size_bytes": 1354
   },
   "PCRE2-LICENSE.txt": {
-    "size_bytes": 3867,
-    "sha256": "9cf7ac6976099a1d856826d3ef1b093bd6b84489dc6100628ac79e740cf9885a"
+    "sha256": "9cf7ac6976099a1d856826d3ef1b093bd6b84489dc6100628ac79e740cf9885a",
+    "size_bytes": 3867
   },
   "PYTE-LICENSE.txt": {
-    "size_bytes": 7651,
-    "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+    "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768",
+    "size_bytes": 7651
   },
   "PYTHON-RUNTIME-NOTICES.txt": {
-    "size_bytes": 301065,
-    "sha256": "f492cb2a69bb702fd20b1e34a86906e811c756b8bcb9e33fdd8f3150b451313a"
+    "sha256": "f492cb2a69bb702fd20b1e34a86906e811c756b8bcb9e33fdd8f3150b451313a",
+    "size_bytes": 301065
   },
   "THEFUCK-LICENSE.txt": {
-    "size_bytes": 1111,
-    "sha256": "79c5121a816be0d8a5efada23a1b858de7394291bc668ed6c830c8861bb14749"
+    "sha256": "79c5121a816be0d8a5efada23a1b858de7394291bc668ed6c830c8861bb14749",
+    "size_bytes": 1111
   },
   "V86-LICENSE.txt": {
-    "size_bytes": 1306,
-    "sha256": "3f61ba65e3215b09ef264ba8d777d73c19644309fbb705967634eb5147e500a0"
+    "sha256": "3f61ba65e3215b09ef264ba8d777d73c19644309fbb705967634eb5147e500a0",
+    "size_bytes": 1306
   },
   "WCWIDTH-LICENSE.txt": {
-    "size_bytes": 1322,
-    "sha256": "70b98a95a2144eb70af8017fa8c6d95ce247e40867436e8bc649e137fe13d21a"
+    "sha256": "70b98a95a2144eb70af8017fa8c6d95ce247e40867436e8bc649e137fe13d21a",
+    "size_bytes": 1322
   },
   "ZSH-LICENCE.txt": {
-    "size_bytes": 1963,
-    "sha256": "d06fdf3ef9b1ec69d6b9e170b0a9516fbad3523261ff1668bde3bfea6e0ef5f5"
+    "sha256": "d06fdf3ef9b1ec69d6b9e170b0a9516fbad3523261ff1668bde3bfea6e0ef5f5",
+    "size_bytes": 1963
   },
   "client.js": {
-    "size_bytes": 12385,
-    "sha256": "cc8aa3a0cf8755ed03521b5eeb224a0ebc679fac4d97548522429700dfbc23c5"
+    "sha256": "57e1b0cbc63d996ed56a29c35deb050303c5477dc19d3816f7662cf5fa4ddb4a",
+    "size_bytes": 13185
   },
   "display.js": {
-    "size_bytes": 6921,
-    "sha256": "8712e949f82a3344d53d2cb04f3ea3d0b29679246bc0ec5b0b69218d5d77cce0"
+    "sha256": "fd82d356371c4936658a7f68b56a52b2907d3e17a0d6c438c56e18658b2c8e8f",
+    "size_bytes": 7020
   },
   "kernel.bin": {
-    "size_bytes": 8237568,
-    "sha256": "90b1bf42ca7d1ff28c6a32962747a1e3083294629607ce62e7a1734de04af13e"
+    "sha256": "90b1bf42ca7d1ff28c6a32962747a1e3083294629607ce62e7a1734de04af13e",
+    "size_bytes": 8237568
   },
-  "ramdisk-000-4f91dee2d787c002.bin": {
-    "size_bytes": 1572864,
-    "sha256": "4f91dee2d787c00224c7c51ed2dccf3d513953caea873131655807ce312a65dc"
+  "ramdisk-000-7293f0ee10621706.bin": {
+    "sha256": "7293f0ee10621706b55cf0188b52c78f1359e31c22b382322f5bb29e55381a1d",
+    "size_bytes": 1572864
   },
-  "ramdisk-001-71ed91c7342919fb.bin": {
-    "size_bytes": 1572864,
-    "sha256": "71ed91c7342919fb57cedf163bb1beb6d979198c6ddf44112c90296a20f29f45"
+  "ramdisk-001-f6f9c1ed6c83ddad.bin": {
+    "sha256": "f6f9c1ed6c83ddad593536d5030505af5bbc234cae6f325e8a0e6d5490fafd2b",
+    "size_bytes": 1572864
   },
-  "ramdisk-002-8050baea5da20ba2.bin": {
-    "size_bytes": 1572864,
-    "sha256": "8050baea5da20ba2b58e4ce7e254877841f9bd45e121ffce5eb8dc4b595cc6fa"
+  "ramdisk-002-00c1283b383b67d9.bin": {
+    "sha256": "00c1283b383b67d9dc9bbf14117a7c84b5d228029ef7c83209db050677607af7",
+    "size_bytes": 1572864
   },
-  "ramdisk-003-1ecc5a82784a3405.bin": {
-    "size_bytes": 1572864,
-    "sha256": "1ecc5a82784a34050f56d6a3c20d942e48590949b29d672eb427942b044e181b"
+  "ramdisk-003-e28bbf60bae61873.bin": {
+    "sha256": "e28bbf60bae61873521c2e9d9ba7360ca2c1971246e9b9805ed8c1d67ef379b0",
+    "size_bytes": 1572864
   },
-  "ramdisk-004-139ecfa4a597f2af.bin": {
-    "size_bytes": 1572864,
-    "sha256": "139ecfa4a597f2afd0e13d459cb5450e802cc2b8b3997540f024b6e45922026b"
+  "ramdisk-004-dd73b712093e54fc.bin": {
+    "sha256": "dd73b712093e54fca526b81c3921e4e3d966238a25c044759acd2481d1f66f2f",
+    "size_bytes": 1572864
   },
-  "ramdisk-005-5da81e7cb909d8aa.bin": {
-    "size_bytes": 1572864,
-    "sha256": "5da81e7cb909d8aa296bc7eed2d5b0c7da1b966d1f39b63f078209ef9fe11085"
+  "ramdisk-005-07d1aea2cb4247c8.bin": {
+    "sha256": "07d1aea2cb4247c85f584e57962f258277ad440c02dff61f9998f3f442fc55ba",
+    "size_bytes": 1572864
   },
-  "ramdisk-006-93a5f15b8f9f4582.bin": {
-    "size_bytes": 1572864,
-    "sha256": "93a5f15b8f9f45824f0f2aa04f765772ab08342b51de1de728e633d86f1e819e"
+  "ramdisk-006-cd954633d8580453.bin": {
+    "sha256": "cd954633d85804531ba75f82ca6f911f576506beab755e5210e47451973bd20a",
+    "size_bytes": 1572864
   },
-  "ramdisk-007-39ee79f18fa50c5d.bin": {
-    "size_bytes": 1572864,
-    "sha256": "39ee79f18fa50c5dd9d26f1b82796217f55eb357d1e2d6b89c90c0f5e9e3636e"
+  "ramdisk-007-a89ae3d4cd869b43.bin": {
+    "sha256": "a89ae3d4cd869b43a4c80dac34cbae7997dff95c12bc73afa6157cd4e5bbfd82",
+    "size_bytes": 1572864
   },
-  "ramdisk-008-47525b22d0eb75aa.bin": {
-    "size_bytes": 1572864,
-    "sha256": "47525b22d0eb75aafac58341763cd53cfe4e05e6443402a5e5324f10520c443c"
+  "ramdisk-008-3600cf5d91a67812.bin": {
+    "sha256": "3600cf5d91a678123ded8f53d795622eac87e02bb53abb83ba348ff136567fc1",
+    "size_bytes": 1572864
   },
-  "ramdisk-009-da19b735049ae073.bin": {
-    "size_bytes": 1572864,
-    "sha256": "da19b735049ae0736f177b1f3ed5bcea7dacdea652e74b5efb899415dfdb3844"
+  "ramdisk-009-55440817b2278610.bin": {
+    "sha256": "55440817b2278610c8eb2b12fb0309137011d2a17c46cb41e9138f7355e4c22c",
+    "size_bytes": 1572864
   },
-  "ramdisk-010-14fc4e46114118e5.bin": {
-    "size_bytes": 1572864,
-    "sha256": "14fc4e46114118e5746331f6f57b7bfcaddd5714a9cbafe703355d26dae1e6d3"
+  "ramdisk-010-ea5edd03c1b18c2c.bin": {
+    "sha256": "ea5edd03c1b18c2c302f23025627a3d4ef82be49524f39f8c095374ac95a8af4",
+    "size_bytes": 1572864
   },
-  "ramdisk-011-f0140c8587427813.bin": {
-    "size_bytes": 1572864,
-    "sha256": "f0140c858742781301fa71cedfa7853b63db7525083d1f87ae0a5976c351e2d2"
+  "ramdisk-011-8001d8462e5ed88f.bin": {
+    "sha256": "8001d8462e5ed88fd55f82fee58737b1a8729abe1aa540e701e56bb0ec159992",
+    "size_bytes": 1572864
   },
-  "ramdisk-012-541dcf1d847b3786.bin": {
-    "size_bytes": 1572864,
-    "sha256": "541dcf1d847b3786fab65f4be40ea38cc3e067c9c656a031f10e093dc937e114"
+  "ramdisk-012-8078f5c77563bf5e.bin": {
+    "sha256": "8078f5c77563bf5e2b811ba51cb4716501553b6f46a9eeda4193ffbcb2f61acf",
+    "size_bytes": 1572864
   },
-  "ramdisk-013-41161fc6c6cc74f4.bin": {
-    "size_bytes": 1572864,
-    "sha256": "41161fc6c6cc74f4cadd30cb83f688fbed85a4fac004ade1f2fa35d3253d6da2"
+  "ramdisk-013-d15152f124b83f19.bin": {
+    "sha256": "d15152f124b83f19d79d8c14ff8e9d05deea79a51b8531af1247f45f87491093",
+    "size_bytes": 1572864
   },
-  "ramdisk-014-2ed515a531246da5.bin": {
-    "size_bytes": 894824,
-    "sha256": "2ed515a531246da56e57fb60937342d837fd00abd0da28d25a0f215f2eaa47d8"
+  "ramdisk-014-c5c5fb39286ca315.bin": {
+    "sha256": "c5c5fb39286ca315d3edf168c54fb9f9cfcb251767500c5904de031028e8fe48",
+    "size_bytes": 980834
   },
   "ramdisk-parts.json": {
-    "size_bytes": 2766,
-    "sha256": "a42e59127d031b4b7a202a7df0310184806b3088fbdf95b201332999916bb4ac"
+    "sha256": "b6d8c56abbc4e0e23be6e1a78bb5afcf59f8b5e0ffcf7a02eacf490837e25974",
+    "size_bytes": 2766
   },
   "seabios.bin": {
-    "size_bytes": 131072,
-    "sha256": "73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98"
+    "sha256": "73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98",
+    "size_bytes": 131072
   },
   "theme-sources.json": {
-    "size_bytes": 1967,
-    "sha256": "6cf6da224a6ecb0e1ed2840df1516ba61eb6980ca8c5a0e2d99855eb2064002f"
+    "sha256": "6cf6da224a6ecb0e1ed2840df1516ba61eb6980ca8c5a0e2d99855eb2064002f",
+    "size_bytes": 1967
   },
   "upstream.json": {
-    "size_bytes": 11985,
-    "sha256": "aac89f5be76577163da4598bb1e544fce01af0c501479cc3b394d7da22f9c419"
+    "sha256": "aac89f5be76577163da4598bb1e544fce01af0c501479cc3b394d7da22f9c419",
+    "size_bytes": 11985
   },
   "v86-fallback.wasm": {
-    "size_bytes": 1999734,
-    "sha256": "b88cac3e968766e2d40c25817af846e0ef41a337e51c4013a47c436d0fcc63ea"
+    "sha256": "b88cac3e968766e2d40c25817af846e0ef41a337e51c4013a47c436d0fcc63ea",
+    "size_bytes": 1999734
   },
   "v86.js": {
-    "size_bytes": 359919,
-    "sha256": "9aa4038ee6fe42e21f60180d021813669a37de9f528c164042a68b0bbc411fc6"
+    "sha256": "9aa4038ee6fe42e21f60180d021813669a37de9f528c164042a68b0bbc411fc6",
+    "size_bytes": 359919
   },
   "v86.wasm": {
-    "size_bytes": 1966879,
-    "sha256": "ce4f791fba7b428ea4b1c695f0ea064d97a8c2eb4e15ecc41cfd07ac510f5a16"
+    "sha256": "ce4f791fba7b428ea4b1c695f0ea064d97a8c2eb4e15ecc41cfd07ac510f5a16",
+    "size_bytes": 1966879
   },
   "vgabios.bin": {
-    "size_bytes": 36352,
-    "sha256": "a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880"
+    "sha256": "a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880",
+    "size_bytes": 36352
   },
   "width.js": {
-    "size_bytes": 6568,
-    "sha256": "dc9aa5c4e5649c6494f526d00e15e01958c2cf68e75235444c1063e05f112650"
+    "sha256": "dc9aa5c4e5649c6494f526d00e15e01958c2cf68e75235444c1063e05f112650",
+    "size_bytes": 6568
   },
   "worker.js": {
-    "size_bytes": 4591,
-    "sha256": "acb612faefc674b577ede14a7ffff68726e27c98e9abda67b3579c9aec41b821"
+    "sha256": "d178b25d68ec6e6fe182681717b8980b86bebd46d026597fde1bd7572b274596",
+    "size_bytes": 4998
   }
 }

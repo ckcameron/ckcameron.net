@@ -39,12 +39,12 @@ class CalendarTest(unittest.TestCase):
         snapshot = self.snapshot(events=[EVENT, {**EVENT, 'title':'Collective', 'source':'CommonWealth'}, {**EVENT,'title':'Private', 'source':'Private calendar'}, {**EVENT,'title':'Org','url':'https://commonwealthcollective.website/events'}, {**EVENT,'title':'No timezone','date':'2027-01-01T12:00:00'}, EVENT])
         self.assertEqual(len(snapshot['events']), 1)
         self.assertNotIn('url', snapshot['events'][0])
-        text = cal.render(dt.date(2027, 1, 1), snapshot)
+        text = cal.render(dt.date(2026, 12, 31), snapshot)
         self.assertNotIn('\x1b', text)
         self.assertNotIn('Collective', text)
         self.assertNotIn('Private', text)
-        self.assertIn('[ 1]*', text)
-        self.assertIn('> 2027-01-01 00:00', text)
+        self.assertIn('[31]*', text)
+        self.assertIn('> 2026-12-31 16:00 PST', text)
 
     def test_unconfigured_and_unknown_fail_closed(self):
         for mode in ('not configured · personal public calendar only', 'bad'):
@@ -57,11 +57,50 @@ class CalendarTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'data.json'
             path.write_text(json.dumps(self.snapshot(events=[EVENT])))
-            output = subprocess.check_output(['python3', str(SCRIPT), '--snapshot', str(path), '2027-01-01'],text=True)
+            output = subprocess.check_output(['python3', str(SCRIPT), '--snapshot', str(path), '2026-12-31'],text=True)
             self.assertIn('Public events this month', output)
             self.assertEqual(subprocess.check_output(['python3',str(SCRIPT),'--resolve','--base','2027-01-31','next'],text=True).strip(),'2027-02-28')
             path.write_text('invalid')
             self.assertIn('snapshot unavailable or invalid',subprocess.check_output(['python3',str(SCRIPT),'--snapshot',str(path),'2027-01'],text=True))
+
+    def test_pacific_boundary_and_dst(self):
+        events = [{**EVENT, 'title': name, 'date': raw} for name, raw in (
+            ('Winter midnight UTC', '2027-01-01T00:00:00Z'),
+            ('Summer midnight UTC', '2027-07-01T00:00:00Z'),
+            ('Spring before', '2027-03-14T09:59:00Z'),
+            ('Spring after', '2027-03-14T10:00:00Z'),
+            ('Fall before', '2027-11-07T08:30:00Z'),
+            ('Fall after', '2027-11-07T09:30:00Z'))]
+        snapshot = self.snapshot(events=events)
+        tsv = cal.snapshot_tsv(snapshot)
+        for line in ('2026-12-31 16:00 PST\tWinter midnight UTC',
+                     '2027-06-30 17:00 PDT\tSummer midnight UTC',
+                     '2027-03-14 01:59 PST\tSpring before',
+                     '2027-03-14 03:00 PDT\tSpring after',
+                     '2027-11-07 01:30 PDT\tFall before',
+                     '2027-11-07 01:30 PST\tFall after'):
+            self.assertIn(line, tsv)
+        self.assertLess(tsv.index('Fall before'), tsv.index('Fall after'))
+        self.assertIn('2026-12-27 12:00:00 PST', tsv)
+        self.assertIn('[30]*', cal.render(dt.date(2027, 6, 30), snapshot))
+        self.assertIn('Pacific Time', cal.render(dt.date(2027, 6, 30), snapshot))
+
+    def test_web_month_keys_and_event_time(self):
+        import sys
+        from unittest.mock import patch
+        script = ROOT / 'scripts/build_site.py'
+        spec = importlib.util.spec_from_file_location('calendar_site_builder', script)
+        site = importlib.util.module_from_spec(spec)
+        # The site builder's top-level rendering is intentionally not persisted.
+        with patch.object(sys, 'path', [str(ROOT / 'scripts'), *sys.path]), patch.object(Path, 'write_text'):
+            spec.loader.exec_module(site)
+        site.A = {'checked_at': '2027-01-01T00:00:00Z', 'statuses': {'Public calendar': 'current'},
+                  'events': [EVENT], 'entries': [{**EVENT, 'source': 'GitHub', 'detail': 'Public commit'}]}
+        self.assertIn('data-date="2026-12-31"', site.calendar())
+        self.assertIn('31 Dec 2026 16:00 PST', site.calendar())
+        self.assertIn('data-date="2026-12-31"', site.activity(('GitHub',), 'test', 'Updates'))
+        self.assertIn('data-month="2026-12"', site.calendar_workbench())
+        self.assertIn('Dates use Pacific Time', site.calendar_workbench())
 
     def test_native_zsh_renderer_matches_reference(self):
         # Native browser smoke independently tests the exact shipped guest.

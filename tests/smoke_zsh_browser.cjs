@@ -8,7 +8,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  if(process.env.CHROMIUM_NO_SANDBOX==='1')launch.args=['--no-sandbox','--disable-dev-shm-usage','--single-process'];
  const browser=await pw.chromium.launch(launch);
  try{
- const page=await browser.newPage({viewport:{width:1100,height:900}}),origin=new URL(url).origin,errors=[],external=[];
+ const page=await browser.newPage({viewport:{width:1100,height:900},timezoneId:"Asia/Kathmandu"}),origin=new URL(url).origin,errors=[],external=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(origin+'/')&&!r.url().startsWith('blob:'+origin+'/'))external.push(r.url());});
  await page.route(origin+'/api/inspect',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ip:'203.0.113.7'}),headers:{'Cache-Control':'private, no-store'}}));
  await page.goto(url,{waitUntil:'domcontentloaded'});
@@ -48,7 +48,9 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  const font=await log.evaluate(async el=>{await document.fonts.load('400 14px "MesloLGS NF"');await document.fonts.load('700 14px "MesloLGS NF"');return {family:getComputedStyle(el).fontFamily,regular:document.fonts.check('400 14px "MesloLGS NF"'),bold:document.fonts.check('700 14px "MesloLGS NF"'),faces:[...document.fonts].filter(f=>f.family.includes('MesloLGS NF')).map(f=>f.status)}});
  assert.match(font.family,/MesloLGS NF/);assert.equal(font.regular,true);assert.equal(font.bold,true);assert.deepEqual(font.faces,['loaded','loaded']);
  await send('print -r -- "$POWERLEVEL9K_LEFT_PROMPT_ELEMENTS|$POWERLEVEL9K_MULTILINE_FIRST_PROMPT_GAP_CHAR"','os_icon dir vcs newline prompt_char\\|·');
- await send('stty size','24 160');
+ await send('stty size','48 160');
+ await send('echo $TZ; date +%z','Asia/Kathmandu');
+ await log.getByText('+0545',{exact:true}).waitFor();
  const physical=async(line,result)=>{
   await ready();
   assert.equal(await input.evaluate(e=>e===document.activeElement),true,'physical keys must target native keyboard');

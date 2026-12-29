@@ -70,7 +70,10 @@ add-zsh-hook chpwd _portfolio_chpwd
 _portfolio_open_page() {
   (( $# == 1 )) || return 2
   local _portfolio_navigation=1
-  builtin cd -- "$1" && clear
+  local previous=${PWD:A}
+  builtin cd -- "$1" || return
+  [[ ${PWD:A} != "$previous" ]] || _portfolio_report_directory
+  clear
 }
 _portfolio_render_current() {
   if [[ "${PWD:A}" == "${HOME:A}" || "${PWD:A}" == "${HOME:A}/CK Cameron" ]]; then
@@ -98,6 +101,23 @@ bindkey '^L' _portfolio_clear_widget
 
 
 add-zsh-hook -d precmd omz_termsupport_cwd
+# Exact local protocol: the browser never guesses a native ZLE draft from
+# screen rendering or injects a navigation command into a foreground job.
+_portfolio_prompt_ready() { printf '\nPORTFOLIO_PROMPT_READY\n'; }
+add-zsh-hook precmd _portfolio_prompt_ready
+_portfolio_probe_directory() {
+  zle -I
+  if [[ -z $BUFFER ]]; then
+    printf '\nPORTFOLIO_PROMPT_EMPTY\n'
+  else
+    printf '\nPORTFOLIO_PROMPT_DRAFT\n'
+  fi
+  zle redisplay
+}
+zle -N _portfolio_probe_directory
+bindkey -M emacs '^[[777~' _portfolio_probe_directory
+bindkey -M viins '^[[777~' _portfolio_probe_directory
+bindkey -M vicmd '^[[777~' _portfolio_probe_directory
 zmodload zsh/complist
 zstyle ':completion:*' menu select
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
@@ -237,7 +257,7 @@ hex() {
   esac
 }
 rot13() { printf '%s\n' "$*" | /bin/tr 'A-Za-z' 'N-ZA-Mn-za-m'; }
-stty -echo cols 160 rows 24
+stty -echo cols 160 rows 48
 printf 'PORTFOLIO_ZSH_READY\n'
 _portfolio_report_directory
 if (( $+functions[omz] && $+functions[p10k] )); then

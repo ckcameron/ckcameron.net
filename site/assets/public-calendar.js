@@ -1,9 +1,11 @@
 /* Shared Month navigator for two actual, public-only scrollable outputs.
- * Dates are ISO UTC dates supplied by the approved static snapshot. */
+ * Date keys are Pacific civil dates from the approved static snapshot. UTC is
+ * used only for artificial grid arithmetic to avoid browser-local DST. */
 (()=>{
  'use strict';
  const monthFormat=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
  const dayFormat=new Intl.DateTimeFormat('en-US',{dateStyle:'full',timeZone:'UTC'});
+ const pacificNow=new Intl.DateTimeFormat('en-US',{year:'numeric',month:'numeric',timeZone:'America/Los_Angeles'});
  const pad=n=>String(n).padStart(2,'0');
  const dateKey=(y,m,d)=>String(y)+'-'+pad(m+1)+'-'+pad(d);
  function mount(workbench){
@@ -14,8 +16,8 @@
   if(!days||!title||!status||!panel||!calendar)return;
   const feedRows=[...panel.querySelectorAll('[data-date]')],eventRows=[...calendar.querySelectorAll('[data-date]')];
   const source=panel.querySelector('[data-feed-filter]'),reference=workbench.dataset.month;
-  const now=new Date(),valid=/^\d{4}-(?:0[1-9]|1[0-2])$/.test(reference||'');
-  let year=valid?Number(reference.slice(0,4)):now.getUTCFullYear(),month=valid?Number(reference.slice(5))-1:now.getUTCMonth(),selected='';
+  const now=Object.fromEntries(pacificNow.formatToParts(new Date()).map(p=>[p.type,p.value])),valid=/^\d{4}-(?:0[1-9]|1[0-2])$/.test(reference||'');
+  let year=valid?Number(reference.slice(0,4)):Number(now.year),month=valid?Number(reference.slice(5))-1:Number(now.month)-1,selected='';
   function filter(){
    const prefix=dateKey(year,month,1).slice(0,7),period=selected||prefix;
    const match=row=>selected?row.dataset.date===selected:row.dataset.date?.startsWith(prefix+'-');

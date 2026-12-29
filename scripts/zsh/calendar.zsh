@@ -12,14 +12,14 @@ calendar() {
   emulate -L zsh
   (( $# <= 1 )) || { print -u2 'Usage: calendar YYYY-MM[-DD] | next | prev | today'; return 2; }
   local snapshot=/opt/portfolio/public-calendar.tsv
-  local selected=${PORTFOLIO_CALENDAR_DATE:-$(date -u +%F)} value=${1:-${PORTFOLIO_CALENDAR_DATE:-today}}
+  local selected=${PORTFOLIO_CALENDAR_DATE:-$(TZ=America/Los_Angeles date +%F)} value=${1:-${PORTFOLIO_CALENDAR_DATE:-today}}
   local -a months=(January February March April May June July August September October November December)
   local -a parts
   local y m d max sy sm offset cell day mark event_date event_title mode=unknown checked=unknown REPLY
   local -A event_days
   local -a entries
   case $value in
-    today) selected=$(date -u +%F);;
+    today) selected=$(TZ=America/Los_Angeles date +%F);;
     next|prev)
       parts=(${(s:-:)selected}); (( y=10#${parts[1]}, m=10#${parts[2]}, d=10#${parts[3]} ))
       if [[ $value == next ]]; then (( m++ )); if (( m > 12 )); then m=1; (( y++ )); fi
@@ -44,7 +44,7 @@ calendar() {
       IFS= read -r checked
       if [[ $mode == current || $mode == unavailable ]]; then
         while IFS=$'\t' read -r event_date event_title; do
-          if [[ $event_date =~ '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}$' && ${event_date[1,7]} == ${selected[1,7]} && -n $event_title ]]; then
+          if [[ $event_date =~ '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} (PST|PDT)$' && ${event_date[1,7]} == ${selected[1,7]} && -n $event_title ]]; then
             event_days[${event_date[9,10]}]=1; entries+=("$event_date  $event_title")
           fi
         done
@@ -56,7 +56,7 @@ calendar() {
   if (( sm < 3 )); then (( sm+=12, sy-- )); fi
   (( offset=(1+13*(sm+1)/5+sy+sy/4-sy/100+sy/400+5)%7 ))
   printf 'CK Cameron / Calendar — %s %d\n' "${months[m]}" $y
-  print -r -- 'UTC · offline public personal calendar'
+  print -r -- 'Pacific Time (America/Los_Angeles) · offline public personal calendar'
   print -r -- ' Mon  Tue  Wed  Thu  Fri  Sat  Sun'
   for (( cell=0; cell<offset; cell++ )); do printf '     '; done
   for (( day=1; day<=max; day++ )); do
@@ -66,7 +66,7 @@ calendar() {
     (( ++cell % 7 == 0 )) && printf '\n'
   done
   (( cell % 7 != 0 )) && printf '\n'
-  printf '\nSelected: %s    [ ] selected · * public event\nSnapshot checked: %s (UTC)\n' "$selected" "$checked"
+  printf '\nSelected: %s    [ ] selected · * public event\nSnapshot checked: %s\n' "$selected" "$checked"
   case $mode in
     unconfigured) print -r -- 'No verified public personal calendar configured.';;
     unavailable) print -r -- 'Public feed unavailable; only explicitly curated public entries may appear.';;
@@ -74,5 +74,6 @@ calendar() {
     *) print -r -- 'Public calendar snapshot unavailable or invalid.';;
   esac
   if (( ${#entries} )); then print -r -- 'Public events this month:'; for event_title in "${entries[@]}"; do print -r -- "$event_title"; done; fi
+  printf '\nusage:\n'
   print -r -- 'calendar YYYY-MM[-DD] | next | prev | today'
 }
