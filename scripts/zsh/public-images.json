@@ -28,7 +28,7 @@
   },
   {
     "id": "interest-goth",
-    "path": "Personal/Interests/Goth/illustration.svg",
+    "path": "Personal/Interests and Hobbies/Goth/illustration.svg",
     "asset": "native-images/interest-goth.svg",
     "caption": "Goth",
     "auto": true,
@@ -37,7 +37,7 @@
   },
   {
     "id": "interest-synth",
-    "path": "Personal/Interests/Synthpop/illustration.svg",
+    "path": "Personal/Interests and Hobbies/Synthpop/illustration.svg",
     "asset": "native-images/interest-synth.svg",
     "caption": "Synthpop",
     "auto": true,
@@ -46,7 +46,7 @@
   },
   {
     "id": "interest-punk",
-    "path": "Personal/Interests/Punk/illustration.svg",
+    "path": "Personal/Interests and Hobbies/Punk/illustration.svg",
     "asset": "native-images/interest-punk.svg",
     "caption": "Punk",
     "auto": true,
@@ -55,7 +55,7 @@
   },
   {
     "id": "interest-carnivorous",
-    "path": "Personal/Interests/Carnivorous plants/illustration.svg",
+    "path": "Personal/Interests and Hobbies/Carnivorous plants/illustration.svg",
     "asset": "native-images/interest-carnivorous.svg",
     "caption": "Carnivorous plants",
     "auto": true,
@@ -64,7 +64,7 @@
   },
   {
     "id": "interest-cacti",
-    "path": "Personal/Interests/Cacti/illustration.svg",
+    "path": "Personal/Interests and Hobbies/Cacti/illustration.svg",
     "asset": "native-images/interest-cacti.svg",
     "caption": "Cacti",
     "auto": true,
@@ -73,7 +73,7 @@
   },
   {
     "id": "interest-food",
-    "path": "Personal/Interests/Growing food/illustration.svg",
+    "path": "Personal/Interests and Hobbies/Growing food/illustration.svg",
     "asset": "native-images/interest-food.svg",
     "caption": "Growing food",
     "auto": true,
@@ -82,7 +82,7 @@
   },
   {
     "id": "interest-leather",
-    "path": "Personal/Interests/Leatherworking/illustration.svg",
+    "path": "Personal/Interests and Hobbies/Leatherworking/illustration.svg",
     "asset": "native-images/interest-leather.svg",
     "caption": "Leatherworking",
     "auto": true,
@@ -91,7 +91,7 @@
   },
   {
     "id": "interest-martial",
-    "path": "Personal/Interests/Martial arts/illustration.svg",
+    "path": "Personal/Interests and Hobbies/Martial arts/illustration.svg",
     "asset": "native-images/interest-martial.svg",
     "caption": "Martial arts",
     "auto": true,
@@ -100,7 +100,7 @@
   },
   {
     "id": "interest-motorcycle",
-    "path": "Personal/Interests/Motorcycles/illustration.svg",
+    "path": "Personal/Interests and Hobbies/Motorcycles/illustration.svg",
     "asset": "native-images/interest-motorcycle.svg",
     "caption": "Motorcycles",
     "auto": true,
@@ -109,7 +109,7 @@
   },
   {
     "id": "interest-euc",
-    "path": "Personal/Interests/Electric unicycles/illustration.svg",
+    "path": "Personal/Interests and Hobbies/Electric unicycles/illustration.svg",
     "asset": "native-images/interest-euc.svg",
     "caption": "Electric unicycles",
     "auto": true,
@@ -118,7 +118,7 @@
   },
   {
     "id": "interest-whiskey",
-    "path": "Personal/Interests/Good whiskey/illustration.svg",
+    "path": "Personal/Interests and Hobbies/Good whiskey/illustration.svg",
     "asset": "native-images/interest-whiskey.svg",
     "caption": "Good whiskey",
     "auto": true,
@@ -127,7 +127,7 @@
   },
   {
     "id": "interest-travel",
-    "path": "Personal/Interests/Travel/illustration.svg",
+    "path": "Personal/Interests and Hobbies/Travel/illustration.svg",
     "asset": "native-images/interest-travel.svg",
     "caption": "Travel",
     "auto": true,
@@ -136,7 +136,7 @@
   },
   {
     "id": "interest-hikes",
-    "path": "Personal/Interests/Trail hikes/illustration.svg",
+    "path": "Personal/Interests and Hobbies/Trail hikes/illustration.svg",
     "asset": "native-images/interest-hikes.svg",
     "caption": "Trail hikes",
     "auto": true,
@@ -145,7 +145,7 @@
   },
   {
     "id": "interest-resist",
-    "path": "Personal/Interests/Sticking it to the man/illustration.svg",
+    "path": "Personal/Interests and Hobbies/Sticking it to the man/illustration.svg",
     "asset": "native-images/interest-resist.svg",
     "caption": "Sticking it to the man",
     "auto": true,
@@ -154,7 +154,7 @@
   },
   {
     "id": "cat-ayka-1",
-    "path": "Personal/Interests/Meet the household/ayka-1.jpg.url",
+    "path": "Personal/Cats & Photographs/ayka-1.jpg.url",
     "asset": "cats/ayka-1.jpg",
     "caption": "Ayka",
     "auto": true,
@@ -162,7 +162,7 @@
   },
   {
     "id": "cat-cattywampas-1",
-    "path": "Personal/Interests/Meet the household/cattywampas-1.jpg.url",
+    "path": "Personal/Cats & Photographs/cattywampas-1.jpg.url",
     "asset": "cats/cattywampas-1.jpg",
     "caption": "The Cattywampas",
     "auto": true,
@@ -170,7 +170,7 @@
   },
   {
     "id": "cat-together",
-    "path": "Personal/Interests/Meet the household/together.jpg.url",
+    "path": "Personal/Cats & Photographs/together.jpg.url",
     "asset": "cats/together.jpg",
     "caption": "Ayka & The Cattywampas",
     "auto": true,

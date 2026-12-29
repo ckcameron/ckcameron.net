@@ -48,7 +48,7 @@ class TestHUD(unittest.TestCase):
         self.assertIn('software-kagi.html',home)
         q=Elements();q.feed((SITE/'profile.html').read_text())
         self.assertIn('GitHub',q.streams['profile-activity']);self.assertTrue(set(q.streams['profile-activity']).issubset({'CommonWealth','GitHub','LinkedIn'}));self.assertIn('blog-stream',(SITE/'blog.html').read_text())
-        self.assertIn('Professional strengths',home)
+        self.assertNotIn('Professional strengths',home);self.assertIn('Professional strengths',(SITE/'achievements.html').read_text())
         self.assertNotIn('id="motion-toggle"',home)
         self.assertTrue((SITE/'assets/brands/ck-cameron-media-horizontal-outline.png').is_file())
         # The standalone URL is still a complete cube and selects the proper

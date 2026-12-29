@@ -2,32 +2,32 @@
   {
     "title": "Engineering leadership",
     "path": "assets/resumes/CK_Cameron_Engineering_Leadership.pdf",
-    "sha256": "fd450d90afcb4eba706ae4e2a7a34034dd021f3838a538ab49529c2a4aa5e186",
-    "size_bytes": 251806,
+    "sha256": "b800b2237b98956819e7c29d022b2ff028675bb2c392d592da9ec5169692c3fd",
+    "size_bytes": 250270,
     "pages": 2,
     "summary": "Organization design, engineering strategy, delivery and manager-of-managers leadership."
   },
   {
     "title": "Systems architecture",
     "path": "assets/resumes/CK_Cameron_Systems_Architecture.pdf",
-    "sha256": "484c2f85c0a44a2fb744480205d67bb2da4c251e866424f4ecf450d2a7d5f5cd",
-    "size_bytes": 251766,
+    "sha256": "9257a6c7299849e2beefa2ceebec06a1fd81c5d4ae49432d0a3793c8b2e363fe",
+    "size_bytes": 250251,
     "pages": 2,
     "summary": "Enterprise and hybrid cloud, distributed systems, architecture modernization and migrations."
   },
   {
     "title": "Site reliability engineering (SRE)",
     "path": "assets/resumes/CK_Cameron_SRE.pdf",
-    "sha256": "9eebc8feb29010c0c821d141c4af8218393e0e7a4fe4b144cd902c418d0b8e81",
-    "size_bytes": 251761,
+    "sha256": "be68a769204568148222a42065ba0c7fef8012ee736ea7d0339065a5c239a294",
+    "size_bytes": 250247,
     "pages": 2,
     "summary": "Reliability engineering, infrastructure automation, observability and recovery."
   },
   {
     "title": "Storage engineering",
     "path": "assets/resumes/CK_Cameron_Storage_Engineering.pdf",
-    "sha256": "ecf14a75e3145a5c3e0af477e1b20ad56e9a938f11bc76b4c09be2107bec181c",
-    "size_bytes": 251733,
+    "sha256": "6c569d41f279a8ca7dcbc7ec10d100fb6a15f9b0836cbdb5404bbafe5b455dec",
+    "size_bytes": 250221,
     "pages": 2,
     "summary": "Multi-exabyte distributed storage, data integrity, replication and performance engineering."
   }
