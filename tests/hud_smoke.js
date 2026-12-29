@@ -56,7 +56,7 @@ const server=http.createServer((req,res)=>{
    const devItem=page.locator('.cube-nav-item').filter({has:page.locator('.cube-select[data-face-target=software]')});
    if(viewport.width>=760){await devItem.hover();await devItem.locator('.cube-dropdown').waitFor();}
    else{await devItem.getByRole('button',{name:'Show Development pages'}).click();await devItem.locator('.cube-dropdown').waitFor();}
-   assert.ok(await devItem.locator('.cube-dropdown a[href="software.html#kagi-demo"]').count());assert.equal(await devItem.locator('.cube-dropdown a[href="software-repositories.html"]').count(),0);assert.equal(await devItem.locator('.cube-dropdown a[href="software-kagi.html"]').count(),1);assert.equal(await devItem.locator('.cube-dropdown a').count(),7);
+   assert.ok(await devItem.locator('.cube-dropdown a[href="software-kagi-demo.html"]').count());assert.equal(await devItem.locator('.cube-dropdown a[href="software-repositories.html"]').count(),0);assert.equal(await devItem.locator('.cube-dropdown a[href="software-kagi.html"]').count(),1);assert.equal(await devItem.locator('.cube-dropdown a').count(),7);
    if(out)await page.screenshot({path:path.join(out,'dropdown-'+viewport.width+'.png')});
    await devItem.getByRole('button',{name:'Show Development pages'}).focus();await page.keyboard.press('Escape');
    await devItem.locator('.cube-dropdown').waitFor({state:'hidden'});

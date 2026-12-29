@@ -176,10 +176,10 @@ def native_piece(line):
     if not t or set(t)=={'='} or t.startswith('http') or re.match(r'^(?:https?://|mailto:)',t):return None
     if ' — ' in t and line.startswith('  '):
         first,desc=t.split(' — ',1);return desc
-    if t.startswith(('Public site: ','LinkedIn: https:','GitHub: https:','CommonWealth Collective: https:','Substack: https:','Patreon: https:','Public key: https:')):
+    if t.startswith(('Public site: ','LinkedIn: https:','GitHub: https:','CommonWealth Collective: https:','Substack: https:','Patreon: https:','Public key: https:','GPG keygrip (last 8): ')):
         return None
     # Shell commands and verified identity lines stay verbatim.
-    if t.startswith(('calendar YYYY-','Sr. Staff Engineer @','Owner @','OpenPGP:','chase@','Explore: ls','Use ls to see directories; cd','  CK Cameron |')):return None
+    if t.startswith(('calendar YYYY-','Sr. Staff Engineer @','Owner @','OpenPGP:','chase@','Use ls to see directories; cd','  CK Cameron |')):return None
     if t=='(he/him/his)' or t=='Los Angeles, California':return None
     return t
 def corpus():
@@ -191,6 +191,61 @@ def corpus():
     for text in [snapshot['startup'],*[record[field] for record in snapshot['directories'].values() for field in ('readme','preview')]]:
         values.update(piece for line in text.splitlines() if (piece:=native_piece(line)))
     return sorted(x for x in values if len(x)<=3000 and re.search('[A-Za-z]',x))
+def native_cells(value):
+    """Count generated printable terminal cells (combining marks are zero-width)."""
+    return sum(0 if unicodedata.category(c) in {'Mn','Me'} else
+               2 if unicodedata.east_asian_width(c) in {'W','F'} else 1
+               for c in value)
+
+def wrap_native(text, *, columns=160):
+    """Wrap authored text after localization, never raw interactive shell output.
+
+    Keep existing indentation, blank lines, centered rows and all short lines.
+    Latin/URL/code tokens stay indivisible; CJK uses natural character boundaries
+    rather than treating an entire no-space Japanese sentence as a word.
+    A nonbreaking token wider than the actual TTY is a build-time error rather
+    than silently cutting a URL or technical identifier. All shipped data fits.
+    """
+    output=[]
+    for line in text.splitlines():
+        if native_cells(line)<=columns:
+            output.append(line);continue
+        indent=line[:len(line)-len(line.lstrip(' '))]
+        current=indent
+        # Preserve whitespace between intact tokens. CJK can break between
+        # ideographs/kana; Latin, digits, URLs, hyphenated names and suffixes
+        # remain a single token. Combining characters stay with their base.
+        tokens=[]
+        for token in re.findall(r' +|[^ ]+',line[len(indent):]):
+            if token.startswith(' '):
+                tokens.append(token);continue
+            if not any(unicodedata.east_asian_width(c) in {'W','F'} and
+                       (unicodedata.category(c).startswith('L') or c in '、。！？：；（）「」『』・') for c in token):
+                tokens.append(token);continue
+            run=''
+            for c in token:
+                if unicodedata.category(c) in {'Mn','Me'}:
+                    if run:run+=c
+                    elif tokens:tokens[-1]+=c
+                    continue
+                if unicodedata.east_asian_width(c) in {'W','F'} and (unicodedata.category(c).startswith('L') or c in '、。！？：；（）「」『』・'):
+                    if run:tokens.append(run);run=''
+                    if c in '、。！？：；）」』・' and tokens:tokens[-1]+=c
+                    else:tokens.append(c)
+                else:run+=c
+            if run:tokens.append(run)
+        pending=''
+        for token in tokens:
+            if token.startswith(' '):pending+=token;continue
+            if native_cells(indent+token)>columns:
+                raise ValueError('Unbreakable generated native token exceeds terminal width')
+            if native_cells(current+pending+token)>columns and current!=indent:
+                output.append(current.rstrip());current=indent+token
+            else:current+=pending+token
+            pending=''
+        output.append(current.rstrip())
+    return '\n'.join(output)+'\n'
+
 def localize_native(text,catalog,*,heading=True):
     """Only translate approved catalog prose; preserve original paths/commands."""
     output=[]

@@ -324,7 +324,7 @@ hex() {
   esac
 }
 rot13() { printf '%s\n' "$*" | /bin/tr 'A-Za-z' 'N-ZA-Mn-za-m'; }
-stty -echo cols 160 rows 36
+stty -echo cols 160 rows 34
 printf 'PORTFOLIO_ZSH_READY\n'
 _portfolio_report_language
 _portfolio_report_directory

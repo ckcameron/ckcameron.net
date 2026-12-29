@@ -11,7 +11,7 @@
 .cube-site .footer .shell {width:min(1040px,calc(100% - 24px));gap:5px}
 .cube-hub {position:relative;min-width:0;width:100%;--cube-edge:#50c7ff;--cube-text:#edf8ff}
 .cube-controls {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;width:min(900px,100%);margin:0 auto 7px}
-:is(.cube-select,.cube-service) {display:grid;place-items:center;min-height:36px;padding:5px 3px;text-align:center;text-decoration:none!important;min-width:0;border:1px solid #35739e;color:#a8dcff;background:#0b1b2c;font:700 clamp(10px,2.5vw,12px)/1.3 var(--mono);overflow-wrap:anywhere}
+:is(.cube-select,.cube-service) {display:grid;place-items:center;min-height:36px;padding:5px 3px;text-align:center;text-decoration:none!important;min-width:0;border:1px solid #35739e;color:#a8dcff;background:#0b1b2c;font:700 clamp(10px,2.5vw,12px)/1.3 var(--mono);overflow-wrap:normal}
 :is(.cube-select,.cube-service)[aria-current="true"] {background:#15334c;border-color:#7fdfff;color:#c5ff29;box-shadow:inset 0 -2px #55cdff,0 0 9px #238bff30}
 :is(.cube-select,.cube-service):hover,:is(.cube-select,.cube-service):focus-visible {border-color:#c5ff29}
 .cube-scene {position:relative;display:grid;place-items:center;--cube-size:min(76vw,calc(100svh - 225px),860px);--cube-half:calc(var(--cube-size)/2);perspective:calc(var(--cube-size)*4);perspective-origin:center;touch-action:auto;pointer-events:none}
@@ -119,7 +119,7 @@
 .project-stack h4{margin:7px 0 3px;color:var(--cyan);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .project-stack ul{margin:3px 0 10px;padding-inline-start:20px}
 .project-flow{display:flex;align-items:stretch;gap:16px;margin:12px 0;color:#d7f4ff;font:12px/1.4 var(--mono)}
-.project-flow span{flex:1;min-width:0;position:relative;display:grid;place-items:center;text-align:center;padding:9px;border:1px solid #54c7ff;border-radius:3px;background:#102b41;overflow-wrap:anywhere}
+.project-flow span{flex:1;min-width:0;position:relative;display:grid;place-items:center;text-align:center;padding:9px;border:1px solid #54c7ff;border-radius:3px;background:#102b41;overflow-wrap:normal}
 .project-flow span:not(:last-child)::after{content:"→";position:absolute;left:calc(100% + 2px);color:#b6ff4d}
 @media(max-width:470px){.project-flow{flex-direction:column;gap:16px}.project-flow span:not(:last-child)::after{content:"↓";left:50%;top:100%}}
 
@@ -140,7 +140,7 @@
 .roster-item{display:flex;flex-direction:column;gap:6px;padding:6px;min-width:0;justify-content:center;border:1px solid #2b5369;background:#0b1925;text-align:center;text-decoration:none!important}
 .roster-item .brand-box{min-height:48px;width:100%;padding:6px;justify-content:center;align-items:center}
 .roster-item .brand-box img{max-width:100%;height:34px;object-fit:contain}
-.roster-name{font-size:11px;line-height:1.3;color:#dbe9f2;overflow-wrap:anywhere}
+.roster-name{font-size:11px;line-height:1.3;color:#dbe9f2;overflow-wrap:normal}
 .roster-text-only{display:grid;place-items:center;min-height:65px;color:#c4d7e4}
 
 /* Visual index: original abstract editorial illustrations, not actual project
@@ -156,7 +156,7 @@
 .visual-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .visual-gallery figure{margin:0;min-width:0;border:1px solid #387999;background:#071521}
 .visual-gallery img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#050910}
-.visual-gallery figcaption{font:11px/1.3 var(--mono);padding:6px;color:#cfeaff;overflow-wrap:anywhere}
+.visual-gallery figcaption{font:11px/1.3 var(--mono);padding:6px;color:#cfeaff;overflow-wrap:normal}
 .cube-select:nth-child(2){border-bottom-color:#66ff58}
 .cube-select:nth-child(3){border-bottom-color:#a76cff}
 .cube-select:nth-child(4){border-bottom-color:#ff69bf}
@@ -198,7 +198,7 @@
 .cube-menu-toggle[aria-expanded="true"],.cube-menu-toggle:focus-visible{border-color:#c5ff29;color:#c5ff29;background:#15334c}
 .cube-dropdown{position:absolute;top:100%;left:0;width:max(100%,210px);max-width:min(290px,calc(100vw - 20px));max-height:min(55vh,420px);overflow:auto;background:#081522f7;border:1px solid #5acbff;box-shadow:0 12px 24px #000b;padding:4px;z-index:20}
 .cube-dropdown[hidden]{display:none!important}
-.cube-dropdown a{display:block;color:#d4efff;text-decoration:none!important;font:12px/1.35 var(--mono);padding:7px 9px;border-bottom:1px solid #1c4259;overflow-wrap:anywhere}
+.cube-dropdown a{display:block;color:#d4efff;text-decoration:none!important;font:12px/1.35 var(--mono);padding:7px 9px;border-bottom:1px solid #1c4259;overflow-wrap:normal}
 .cube-dropdown a:hover,.cube-dropdown a:focus-visible{background:#123b51;color:#d4ff84;outline:2px solid #7edfff;outline-offset:-2px}
 .cube-nav-item:nth-last-child(-n+2) .cube-dropdown{left:auto;right:0}
 .cube-map-toolbar{display:flex;justify-content:flex-start;width:min(900px,100%);margin:0 auto 3px}
@@ -212,14 +212,14 @@
 .site-map-drawer p{font:11px/1.4 var(--mono);color:#b5cada;margin:7px 0}
 #site-map-tree{overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;font:12px var(--mono);color:#dceeff}
 .map-root,.map-directory{padding:3px 0;min-width:0}
-.map-root summary,.map-directory summary{cursor:pointer;color:#8edcff;padding:5px 3px;overflow-wrap:anywhere;line-height:1.3}
+.map-root summary,.map-directory summary{cursor:pointer;color:#8edcff;padding:5px 3px;overflow-wrap:normal;line-height:1.3}
 .map-root summary:focus-visible,.map-directory summary:focus-visible{outline:2px solid #c5ff29;outline-offset:-2px}
 .map-children{padding-left:10px;border-left:1px solid #2c5875;min-width:0}
 .map-actions,.map-file{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;padding:2px 0}
-.map-file code{font:10px/1.4 var(--mono);color:#d0ddea;overflow-wrap:anywhere}
+.map-file code{font:10px/1.4 var(--mono);color:#d0ddea;overflow-wrap:normal}
 .map-copy{background:#10283b;color:#a8d7f4;border:1px solid #325f78;padding:4px;font:10px var(--mono);cursor:pointer;flex:none}
 .map-actions a{font:10px var(--mono);color:#c5ff29}
-#site-map-feedback{overflow-wrap:anywhere;color:#c5ff29;user-select:text;max-height:70px;overflow:auto}
+#site-map-feedback{overflow-wrap:normal;color:#c5ff29;user-select:text;max-height:70px;overflow:auto}
 @media(max-width:759px){.cube-menu-toggle{width:22px}.cube-nav-item:nth-child(3n) .cube-dropdown{left:auto;right:0}.cube-nav-item:nth-child(3n+1) .cube-dropdown{left:0;right:auto}.cube-nav-item:nth-child(3n+2) .cube-dropdown{left:50%;right:auto;transform:translateX(-50%)}.cube-dropdown{width:min(245px,78vw)}.site-map-drawer{inset:54px auto 12px 0;max-height:calc(100dvh - 66px)}.map-copy{min-height:30px}.site-map-toggle{min-height:28px}}
 @media(prefers-reduced-motion:reduce){.site-map-drawer{transition:none}}
 @media print{.site-map-drawer,.cube-map-toolbar,.cube-menu-toggle,.cube-dropdown{display:none!important}}
@@ -233,13 +233,13 @@
 .identity-photo img{width:100%;height:100%;display:block;object-fit:contain}
 .identity-text{min-width:0}
 .identity-text h2{font:800 clamp(13px,2.4vw,19px)/1.25 var(--mono);color:#e6f8ff;margin:0 0 3px}
-.identity-text p{font:11px/1.35 var(--mono);margin:2px 0;color:#c5dceb;overflow-wrap:anywhere}
+.identity-text p{font:11px/1.35 var(--mono);margin:2px 0;color:#c5dceb;overflow-wrap:normal}
 .identity-contact a{color:#aee8ff;text-decoration:underline;text-underline-offset:2px}
 .identity-text .identity-roles{color:#c5ff29}
 #cube-face-profile .portfolio-terminal{margin-top:3px}
 @media(max-width:759px){.terminal-identity{grid-template-columns:54px minmax(0,1fr);gap:6px;padding:5px}.identity-text h2{font-size:13px}.identity-text p{font-size:10px;line-height:1.3}.identity-text .identity-roles{font-size:9.5px}.terminal-brand-ascii{inset:25% 0 auto auto}}
 
-.identity-text .identity-key{font-size:9px;color:#adc9df;line-height:1.3;overflow-wrap:anywhere}.identity-key a{color:#a0e2ff;text-decoration:underline}
+.identity-text .identity-key{font-size:9px;color:#adc9df;line-height:1.3;overflow-wrap:normal}.identity-key a{color:#a0e2ff;text-decoration:underline}
 
 /* Shared date navigator and separate bounded public outputs. Dates refer to
     supplied UTC records; neither an empty grid nor a selected date invents events. */
@@ -254,15 +254,15 @@
 .month-controls span{font:700 12px var(--mono);text-align:center;color:#c5ff29}
 .month-week,.month-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
 .month-week{font:10px var(--mono);color:#91cbe7;margin:6px 0}
-.month-days button{min-width:0;min-height:29px;padding:3px 1px;border:1px solid #2d5771;background:#0b1b2b;color:#d3eafa;font:10px var(--mono);cursor:pointer;overflow-wrap:anywhere}
+.month-days button{min-width:0;min-height:29px;padding:3px 1px;border:1px solid #2d5771;background:#0b1b2b;color:#d3eafa;font:10px var(--mono);cursor:pointer;overflow-wrap:normal}
 .month-days button[aria-pressed="true"]{background:#c5ff29;color:#101707;border-color:#c5ff29;font-weight:800}
 .month-days button:focus-visible,.month-controls button:focus-visible,.month-calendar [data-month-all]:focus-visible{outline:2px solid #6ae5ff;outline-offset:1px}
 .month-calendar [data-month-all]{margin:7px 0 3px;width:100%}
-.month-calendar [data-month-status]{font:10px/1.4 var(--mono);color:#b5e8ff;overflow-wrap:anywhere}
+.month-calendar [data-month-status]{font:10px/1.4 var(--mono);color:#b5e8ff;overflow-wrap:normal}
 @media(max-width:759px){.calendar-workbench{grid-template-columns:minmax(0,1fr)}.calendar-workbench .month-calendar{position:static;grid-row:1}.month-days button{min-height:38px;font-size:11px}.dated-scroll{max-height:210px}}
 
 .identity-social{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.identity-social .button{display:grid;place-items:center;min-height:26px;padding:4px 2px;text-align:center;font-size:10px;color:#b5e8ff;background:#0b293d;border-color:#3f82a4}.identity-social .button:hover,.identity-social .button:focus-visible{color:#e4ff7b;border-color:#c5ff29}.identity-key{margin-top:4px!important}
-@media(max-width:759px){.identity-social{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.identity-social .button{min-height:28px;font-size:9px;overflow-wrap:anywhere}}
+@media(max-width:759px){.identity-social{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.identity-social .button{min-height:28px;font-size:9px;overflow-wrap:normal}}
 
 /* The profile MOTD is native serial output; maximize its console surface. */
 .cube-ready #cube-face-profile .cube-overview .portfolio-terminal{margin:0;flex:1;min-height:0}
@@ -277,7 +277,7 @@
 @media(min-width:760px){.cube-scene{--cube-size:min(90vw,calc(100svh - 150px),1100px)}}
 @media(max-width:759px){.cube-ready #cube-face-profile{height:calc(100dvh - 165px);max-height:calc(100dvh - 165px)}.cube-ready #cube-face-profile .cube-face-heading{min-height:19px;margin-bottom:3px;padding:1px 2px 3px}.cube-site #cube-face-profile .pt-window .pt-run{min-height:28px;padding:3px 5px}.cube-site #cube-face-profile .pt-native-keys{flex-wrap:nowrap;overflow-x:auto}.cube-site #cube-face-profile .pt-native-keys .pt-chip{flex:none;min-height:36px;padding:3px 6px}.terminal-brand-ascii{inset:8% 0 auto auto}}
 
-.portfolio-terminal .pt-native-public-link{color:#8ce9ff;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.portfolio-terminal .pt-native-public-link{color:#8ce9ff;text-decoration:underline;text-underline-offset:2px;overflow-wrap:normal}
 
 /* Mobile retains readable native text while maximizing the MOTD and prompt. */
 @media(max-width:759px){.cube-site #cube-face-profile .portfolio-terminal{font-size:11px;line-height:1.3}.cube-site #cube-face-profile .pt-native-row{line-height:1.2;min-height:1.2em}.cube-site #cube-face-profile .pt-native-keys .pt-chip{min-height:34px}.cube-site #cube-face-profile .pt-lights{display:none}.cube-site #cube-face-profile .pt-profile-link{font-size:10px}.cube-site #cube-face-profile .pt-zsh-source{font-size:9px}}
@@ -345,16 +345,16 @@
  * builds where the OS system-ui alias has no usable glyph metrics. */
 .cube-hub:not(.terminal-primary) .cube-face-body{font-family:Arial,"Liberation Sans","DejaVu Sans",monospace}
 
-/* The actual serial TTY has 36 rows. Preserve readable glyph sizes and
+/* The actual serial TTY has 34 rows. Preserve readable glyph sizes and
    allow the document to scroll on short displays, rather than crushing rows. */
-.cube-ready.terminal-primary .cube-face .pt-log{min-height:calc(36 * 1.32em + 10px)}
+.cube-ready.terminal-primary .cube-face .pt-log{min-height:calc(34 * 1.32em + 10px)}
 @media(min-width:760px){
  .terminal-primary .cube-scene{--cube-size:min(90vw,max(calc(100svh - 150px),1050px),1250px)}
- .cube-ready.terminal-primary .cube-face{max-height:none;min-height:calc(36 * 1.32em + 110px)}
+ .cube-ready.terminal-primary .cube-face{max-height:none;min-height:calc(34 * 1.32em + 110px)}
 }
 @media(max-width:759px){
  .cube-ready.terminal-primary .cube-face{height:max(calc(100dvh - 165px),650px);max-height:none}
- .cube-ready.terminal-primary .cube-face .pt-log{min-height:calc(36 * 1.2em + 10px)}
+ .cube-ready.terminal-primary .cube-face .pt-log{min-height:calc(34 * 1.2em + 10px)}
 }
 
 /* Lapis lazuli / ultramarine glass, electric-blue chrome and chartreuse
@@ -399,22 +399,22 @@ body::before{background:radial-gradient(ellipse at 24% 8%,#2743ef32,transparent 
 /* The profile face also hosts Calendar, Recent Activity and Blog. Its
    older ID-specific compact mobile rules must not override the shared 40
    native rows. Let the page scroll vertically to keep normal glyph size. */
-.cube-ready.terminal-primary #cube-face-profile .pt-log{flex:1;min-height:calc(36 * 1.32em + 10px);max-height:none;height:auto}
+.cube-ready.terminal-primary #cube-face-profile .pt-log{flex:1;min-height:calc(34 * 1.32em + 10px);max-height:none;height:auto}
 @media(max-width:759px){
  .cube-ready.terminal-primary #cube-face-profile{height:max(calc(100dvh - 165px),650px);max-height:none}
- .cube-ready.terminal-primary #cube-face-profile .pt-log{min-height:calc(36 * 1.2em + 10px);max-height:none;height:auto}
+ .cube-ready.terminal-primary #cube-face-profile .pt-log{min-height:calc(34 * 1.2em + 10px);max-height:none;height:auto}
 }
 
-/* Match the 36-row native TTY on every face, including the profile/calendar
+/* Match the 34-row native TTY on every face, including the profile/calendar
    specificity override. Preserve normal font metrics and horizontal scrolling. */
 .cube-ready.terminal-primary .cube-face .pt-log,
 .cube-ready.terminal-primary #cube-face-profile .pt-log{
- flex:none;scrollbar-width:thin;height:calc(36 * 1.32em + 18px);min-height:calc(36 * 1.32em + 18px);max-height:calc(36 * 1.32em + 18px)
+ flex:none;scrollbar-width:thin;height:calc(34 * 1.32em + 18px);min-height:calc(34 * 1.32em + 18px);max-height:calc(34 * 1.32em + 18px)
 }
 @media(max-width:759px){
  .cube-ready.terminal-primary .cube-face .pt-log,
  .cube-ready.terminal-primary #cube-face-profile .pt-log{
-  height:calc(36 * 1.2em + 18px);min-height:calc(36 * 1.2em + 18px);max-height:calc(36 * 1.2em + 18px)
+  height:calc(34 * 1.2em + 18px);min-height:calc(34 * 1.2em + 18px);max-height:calc(34 * 1.2em + 18px)
  }
 }
 
@@ -422,3 +422,9 @@ body::before{background:radial-gradient(ellipse at 24% 8%,#2743ef32,transparent 
 .footer .locale-links{display:flex;flex-wrap:wrap;align-items:center;gap:5px;justify-content:center;flex:1 1 100%;font:12px var(--mono)}
 .footer .locale-links a{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
 .footer .locale-links a[aria-current=true]{color:var(--chartreuse);font-weight:700}
+
+/* Native generated prose wraps before words at the TTY width. Long indivisible
+   identifiers in accessible HTML remain intact and use their local scroll pane. */
+.cube-hub:not(.terminal-primary) .cube-face-body,.cube-ready #cube-face-profile .cube-face-body:has(.cube-detail:not([hidden])){overflow-x:auto;word-break:normal;hyphens:none}
+.cube-dropdown,#site-map-tree,.cube-hub:not(.terminal-primary) .card,.identity-key,.identity-text p,.key-fingerprint{word-break:normal;overflow-wrap:normal;hyphens:none}
+.cube-hub:not(.terminal-primary) .links{min-width:0;max-width:100%;overflow-x:auto}.legal-page main{overflow-x:auto;word-break:normal;hyphens:none}

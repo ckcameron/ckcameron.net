@@ -100,3 +100,5 @@ The CK Cameron landing face is now the genuine Zsh terminal. Native startup outp
 Safari/WebKit worker startup policy and the real WebKit regression are documented in [WebKit compatibility](docs/webkit-compatibility.md).
 
 The Career page publishes four role-focused PDF résumés. Their exact checksum manifest, deterministic vector-preserving correction and verification procedure are documented in [public résumé assets](docs/resume-assets.md).
+
+Fixed HTTPS shortcuts `/github`, `/linkedin`, `/resume`, `/pubkey`, `/patreon`, and `/<public-repository-name>` (with an optional trailing slash) redirect at CloudFront to the verified [GitHub](https://github.com/ckcameron), [LinkedIn](https://www.linkedin.com/in/ckcameron) and public repository URLs; `/resume` opens the native Career / Tailored resumes page, `/pubkey` downloads the hosted public OpenPGP key, and `/patreon` redirects to the verified Patreon profile. The explicit allowlist reflects the owner’s public GitHub listing; it does not disclose private repositories, concatenate viewer input, or forward query parameters. The Terraform wrapper deploys the same CloudFormation template.
