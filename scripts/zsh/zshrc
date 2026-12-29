@@ -68,6 +68,9 @@ _portfolio_clear_widget() {
   zle -I
   printf '\033[2J\033[H'
   _portfolio_render_current
+  # Powerlevel10k redraws both prompt rows after ZLE invalidation. Reserve
+  # those rows so the native redisplay cannot overwrite the MOTD tail.
+  printf '\n\n\n'
   zle redisplay
 }
 zle -N _portfolio_clear_widget
