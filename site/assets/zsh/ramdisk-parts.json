@@ -1,12 +1,12 @@
 {
   "version": 1,
   "size_bytes": 23000930,
-  "sha256": "63bb475a4726cf9f37e8a3418cdd345b811bef306c51d9279d608160b1f4a871",
+  "sha256": "877e5ba58c4cf2275ce9d140a0810b01062f16f15c93bec98f78551b96d07c9c",
   "parts": [
     {
-      "name": "ramdisk-000-7293f0ee10621706.bin",
+      "name": "ramdisk-000-b84172856370c843.bin",
       "size_bytes": 1572864,
-      "sha256": "7293f0ee10621706b55cf0188b52c78f1359e31c22b382322f5bb29e55381a1d"
+      "sha256": "b84172856370c843b330d8458c6ea60820acc09e94738cbed0d6b3b47d87e381"
     },
     {
       "name": "ramdisk-001-f6f9c1ed6c83ddad.bin",
@@ -74,9 +74,9 @@
       "sha256": "d15152f124b83f19d79d8c14ff8e9d05deea79a51b8531af1247f45f87491093"
     },
     {
-      "name": "ramdisk-014-c5c5fb39286ca315.bin",
+      "name": "ramdisk-014-f1cde5983c487c6a.bin",
       "size_bytes": 980834,
-      "sha256": "c5c5fb39286ca315d3edf168c54fb9f9cfcb251767500c5904de031028e8fe48"
+      "sha256": "f1cde5983c487c6a54c6750d243cb2ede69adf72ac9aef87c1f97823f1cad61b"
     }
   ]
 }

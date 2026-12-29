@@ -904,6 +904,10 @@
     interruptZsh.type='button';interruptZsh.hidden=true;
     const profileLink=make('a','pt-profile-link','Accessible page');profileLink.href='profile.html?view=page';profileLink.target='_blank';profileLink.rel='noopener';
     header.append(lights,title,profileLink,badge,startZsh,interruptZsh);
+    const loading=make('div','pt-guest-loading');
+    loading.hidden=true;loading.setAttribute('role','status');loading.setAttribute('aria-live','polite');
+    const loadingSpinner=make('span','pt-guest-spinner');loadingSpinner.setAttribute('aria-hidden','true');
+    loading.append(loadingSpinner,make('span','','Loading Zsh guest…'));
     const log=make('div','pt-log');
     log.id='portfolio-terminal-log';log.setAttribute('role','log');log.setAttribute('aria-live','polite');
     log.setAttribute('aria-label','Terminal output');log.tabIndex=0;
@@ -1137,6 +1141,7 @@
     }
     function directoryPrompt(signal){
       if(signal==='ready'){
+        loading.hidden=true;
         clearTimeout(probeTimer);probeRevision=null;promptReady=true;
         // Let buffered native prompt bytes / queued UI input settle before probe.
         clearTimeout(retryTimer);retryTimer=setTimeout(drainDirectory,120);return;
@@ -1230,6 +1235,10 @@
     }
     function updateZsh(state){
       zshState=state;if(state!=='ready')resetDirectoryProbe();const active=state!=='idle';
+      // Keep the loading status until the first genuine native prompt, not
+      // merely the guest's early READY marker. Cancellation/failure hides it.
+      if(state==='booting')loading.hidden=false;
+      else if(state==='idle')loading.hidden=true;
       badge.textContent=state==='ready'?'REAL ZSH / OFFLINE VM':active?'BOOTING ZSH':'ZSH / DISCONNECTED';
       startZsh.textContent=active?'Stop Zsh':'Start Zsh';
       startZsh.setAttribute('aria-pressed',String(active));interruptZsh.hidden=state!=='ready';
@@ -1345,7 +1354,7 @@
       if(selection&&!selection.isCollapsed&&log.contains(selection.anchorNode))return;
       focusInput();
     });
-    root.replaceChildren(header,navStatus,log,keybar,hint,prank);
+    root.replaceChildren(header,navStatus,loading,log,keybar,hint,prank);
     append('Starting Zsh…','pt-hint-output');
     // Defer the first launch until cube routing has resolved a direct deep link.
     // A visitor who explicitly stops/exits will never be restarted automatically.
