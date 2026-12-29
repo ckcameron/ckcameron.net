@@ -257,7 +257,7 @@ hex() {
   esac
 }
 rot13() { printf '%s\n' "$*" | /bin/tr 'A-Za-z' 'N-ZA-Mn-za-m'; }
-stty -echo cols 160 rows 48
+stty -echo cols 160 rows 33
 printf 'PORTFOLIO_ZSH_READY\n'
 _portfolio_report_directory
 if (( $+functions[omz] && $+functions[p10k] )); then

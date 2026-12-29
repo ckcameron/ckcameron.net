@@ -13,11 +13,15 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
   old.on('console',m=>{if(m.type()==='error')oldErrors.push(m.text());});
   old.on('pageerror',e=>oldErrors.push(e.message));
   await old.goto(legacy,{waitUntil:'domcontentloaded'});
+  await old.getByRole('button',{name:'Start Zsh'}).waitFor({timeout:30000});
   // WebKit enforces worker-src for transitive static module imports.
   for(let i=0;i<100&&!oldErrors.some(s=>/worker-src/.test(s)&&/assets\/zsh\/(v86|client)\.js/.test(s));i++)await old.waitForTimeout(100);
   assert.ok(oldErrors.some(s=>/worker-src/.test(s)&&/assets\/zsh\/(v86|client)\.js/.test(s)),
             'old blob-only worker policy must reproduce WebKit import rejection: '+oldErrors.join(' | '));
   assert.equal(await old.getByText('REAL ZSH / OFFLINE VM',{exact:true}).count(),0);
+  await old.getByText(/Guest emulator failed to load|Zsh boot timed out|Zsh could not start|Zsh unavailable/).last().waitFor({timeout:185000});
+  await old.locator('.pt-guest-loading').waitFor({state:'hidden'});
+  await old.getByRole('button',{name:'Start Zsh'}).waitFor({state:'visible'});
   await old.close();
   console.log('Verified legacy worker-src blob: fails WebKit module imports');
 
@@ -26,6 +30,9 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',r=>{if(!r.url().startsWith(origin+'/')&&!r.url().startsWith('blob:'+origin+'/'))external.push(r.url());});
   await page.goto(current,{waitUntil:'domcontentloaded'});
+  const loading=page.locator('.pt-guest-loading');await loading.waitFor({state:'visible'});
+  assert.match(await loading.innerText(),/Loading Zsh guest/);
+  assert.equal(await loading.locator('.pt-guest-spinner').evaluate(el=>getComputedStyle(el).animationName),'none','reduced motion retains loading text without spin');
   const log=page.locator('#portfolio-terminal-log'),input=page.locator('#portfolio-command');
   const tapVisibleLog=async()=>{
    await log.evaluate(el=>el.scrollIntoView({block:'start',inline:'nearest'}));
@@ -40,6 +47,7 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
   try{
    await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
    assert.equal(await input.evaluate(e=>e.disabled),false);
+   await loading.waitFor({state:'hidden'});
    await page.waitForSelector('#portfolio-terminal[data-terminal-font=meslo]',{timeout:60000});
    const fonts=await log.evaluate(el=>({family:getComputedStyle(el).fontFamily,faces:[...document.fonts].filter(f=>f.family.includes('MesloLGS NF')).map(f=>f.status)}));assert.match(fonts.family,/MesloLGS NF/);assert.deepEqual(fonts.faces,['loaded','loaded']);
    assert.equal(await input.evaluate(e=>document.activeElement===e),false,'touch guest does not asynchronously summon keyboard');
@@ -56,7 +64,7 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    assert.equal(await log.locator('.pt-native-portrait + .pt-native-row').innerText(),'(he/him/his)');
    const nativeReady=()=>page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
    const nativeCommand=async(line,result)=>{await nativeReady();await page.keyboard.type(line,{delay:25});await page.waitForFunction(v=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith(v)},line,{timeout:60000});await page.keyboard.press('Enter');await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].some(e=>e.textContent.trim()===v),result,{timeout:60000});};
-   await nativeCommand('stty size','48 160');
+   await nativeCommand('stty size','33 160');
    await nativeCommand('date +%z','+0545');
    await nativeCommand('whoami','ckguest');await nativeCommand('pwd','/home/ckguest');
    await nativeCommand('test -d ~/Career && test ! -L ~/Career && echo HOME_DIRECTORY','HOME_DIRECTORY');
@@ -74,12 +82,12 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')&&images[0].offsetWidth<=205&&images[0].offsetWidth===images[0].offsetHeight&&images[0].nextElementSibling?.textContent==='CK Cameron'},{},{timeout:60000});
    await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
    assert.equal(await log.locator('a.pt-native-public-link').count(),7);
-   // A shared 48-row guest must retain the same visible viewport even when
+   // A shared 33-row guest must retain the same visible viewport even when
    // the actual native terminal moves among face-specific DOM containers.
    const dimensions=async label=>{
-    await nativeCommand('stty size','48 160');
+    await nativeCommand('stty size','33 160');
     const d=await log.evaluate(el=>({height:el.clientHeight,rowHeight:parseFloat(getComputedStyle(el.querySelector('.pt-native-row')).lineHeight)}));
-    assert.ok(d.height>=48*d.rowHeight,label+' must expose all 48 native rows');
+    assert.ok(d.height>=33*d.rowHeight&&d.height<36*d.rowHeight,label+' must expose the compact 33-row terminal viewport: '+JSON.stringify(d));
    };
    for(const face of ['home','software','career','community','personal','profile']){
     await page.locator('.cube-select[data-face-target='+face+']').tap();

@@ -13,8 +13,9 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await page.route(origin+'/api/inspect',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ip:'203.0.113.7'}),headers:{'Cache-Control':'private, no-store'}}));
  await page.goto(url,{waitUntil:'domcontentloaded'});
  const log=page.locator('#portfolio-terminal-log');
+ await page.locator('.pt-guest-loading').waitFor({state:'visible'});
  assert.doesNotMatch(await log.innerText(),/diagnostics|inspect/i);
- const boot=async()=>{await page.getByRole('button',{name:'Start Zsh'}).click();await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});};
+ const boot=async()=>{await page.getByRole('button',{name:'Start Zsh'}).click();await page.locator('.pt-guest-loading').waitFor({state:'visible'});await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});await page.locator('.pt-guest-loading').waitFor({state:'hidden'});};
  const input=page.locator('#portfolio-command');
  const ready=()=>page.waitForFunction(()=>{const caret=document.querySelector('.pt-native-row .pt-native-caret');if(!caret)return false;let prefix='';for(let n=caret.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
  const send=async(line,pattern,timeout=60000)=>{
@@ -28,7 +29,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  };
  await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
  assert.equal(await input.evaluate(e=>e===document.activeElement),true,'desktop Home auto-focuses only the native keyboard');
- await ready();
+ await ready();await page.locator('.pt-guest-loading').waitFor({state:'hidden'});
  const motd=async()=>{
   await ready();
   const text=await log.innerText();
@@ -48,7 +49,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  const font=await log.evaluate(async el=>{await document.fonts.load('400 14px "MesloLGS NF"');await document.fonts.load('700 14px "MesloLGS NF"');return {family:getComputedStyle(el).fontFamily,regular:document.fonts.check('400 14px "MesloLGS NF"'),bold:document.fonts.check('700 14px "MesloLGS NF"'),faces:[...document.fonts].filter(f=>f.family.includes('MesloLGS NF')).map(f=>f.status)}});
  assert.match(font.family,/MesloLGS NF/);assert.equal(font.regular,true);assert.equal(font.bold,true);assert.deepEqual(font.faces,['loaded','loaded']);
  await send('print -r -- "$POWERLEVEL9K_LEFT_PROMPT_ELEMENTS|$POWERLEVEL9K_MULTILINE_FIRST_PROMPT_GAP_CHAR"','os_icon dir vcs newline prompt_char\\|·');
- await send('stty size','48 160');
+ await send('stty size','33 160');
  await send('echo $TZ; date +%z','Asia/(Kathmandu|Katmandu)');
  await log.getByText('+0545',{exact:true}).waitFor();
  const physical=async(line,result)=>{
@@ -65,7 +66,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  assert.notEqual(await input.evaluate(e=>e===document.activeElement),true,'explicit keyboard escape releases focus');
  // A real pointer click must retain the keyboard focus after default focus.
  // locator.fill() would focus by itself and mask the reported regression.
- // The expanded 48-row 3D face can be taller than the viewport. Select
+ // The 33-row 3D face can be taller than the viewport. Select
  // an actual visible point, prove its native hit target and use a trusted
  // pointer click, rather than an element-local coordinate clipped by scrolling.
  const clickVisibleLog=async()=>{
@@ -104,7 +105,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  console.log('Long physical keyboard command verified by native SHA-256');
 
  await send('help');
- // With 48 native rows the 34-line help fits one screen, but remains in
+ // With 33 native rows, help spans more than one screen and remains in
  // genuine less until q. Separately exercise actual paging on longer input.
  await page.waitForFunction(()=>{const t=document.querySelector('#portfolio-terminal-log').textContent;return t.includes('REAL ZSH 5.9 / Oh My Zsh')&&(t.includes('standard input')||t.includes('(END)'))},{},{timeout:60000});
  if(!(await log.innerText()).includes('exit (discard local VM)'))await page.keyboard.press('Space');
@@ -113,9 +114,9 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await page.keyboard.press('q');await ready();
  await send("seq 1 120 | sed 's/^/PAGER_ROW_/' | less -X");
  const pagerHas=n=>page.waitForFunction(n=>[...document.querySelectorAll('.pt-native-row')].some(row=>row.textContent.trim()==='PAGER_ROW_'+n),n,{timeout:60000});
- await pagerHas(40);
+ await pagerHas(30);
  assert.equal(await log.locator('.pt-native-row').filter({hasText:/^PAGER_ROW_80$/}).count(),0);
- await page.keyboard.press('Space');await pagerHas(80);
+ await page.keyboard.press('Space');await pagerHas(60);
  assert.equal(await log.locator('.pt-native-row').filter({hasText:/^PAGER_ROW_120$/}).count(),0);
  await page.keyboard.press('q');await ready();
  await send('help | tail -n 1','exit \\(discard local VM\\)');assert.doesNotMatch(await log.innerText(),/opt-in local diagnostics|inspect location|sudo \(harmless/);
