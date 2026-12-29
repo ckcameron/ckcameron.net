@@ -1,9 +1,9 @@
 """Local-only translation data, exact public text and protected token tests."""
-import sys,json,unittest
+import sys,json,unittest,re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
-from build_locales import protect,restore,native_piece,localize_native,load_catalogs,corpus,TextCorpus,LANGS,refine
+from build_locales import protect,restore,native_piece,localize_native,load_catalogs,corpus,TextCorpus,LANGS,refine,wrap_native,native_cells
 class LocaleTests(unittest.TestCase):
     def test_preserved_technical_tokens_and_reject_corruption(self):
         original='CK Cameron uses AWS, Python, 48 rows, https://www.ckcameron.net/, and git status.'
@@ -30,6 +30,24 @@ class LocaleTests(unittest.TestCase):
         self.assertIn('Programmiersprachen: Lua, Rust.',out)
         self.assertIn('Public site: https://www.ckcameron.net/software.html',out)
         self.assertIsNone(native_piece('chase@ckcameron.net | +1(213)875-1186'))
+    def test_native_word_wrap_preserves_identifiers_and_generated_text(self):
+        raw='  '+('word '*30)+'https://www.ckcameron.net/assets/ck-cameron-public.asc'
+        wrapped=wrap_native(raw)
+        self.assertTrue(all(native_cells(line)<=160 for line in wrapped.splitlines()))
+        self.assertIn('https://www.ckcameron.net/assets/ck-cameron-public.asc',wrapped)
+        self.assertTrue(all(line.startswith('  ') for line in wrapped.splitlines()))
+        self.assertEqual(re.sub(r'\s+','',raw),re.sub(r'\s+','',wrapped))
+        with self.assertRaises(ValueError):wrap_native('a'*161)
+        self.assertEqual(wrap_native('  Discord: ckcameron        GitHub: https://github.com/ckcameron\n'),'  Discord: ckcameron        GitHub: https://github.com/ckcameron\n')
+        data=json.loads((ROOT/'scripts/zsh/site-content.json').read_text())
+        for lang,catalog in [('',{}),*load_catalogs().items()]:
+            for name,value in [('startup',data['startup']),*[(k,r['readme']) for k,r in data['directories'].items()]]:
+                with self.subTest(lang=lang,name=name):
+                    translated=localize_native(value,catalog,heading=name!='startup')
+                    output=wrap_native(translated)
+                    self.assertTrue(all(native_cells(line)<=160 for line in output.splitlines()))
+                    self.assertEqual(re.sub(r'\s+','',translated),re.sub(r'\s+','',output))
+                    self.assertEqual(re.findall(r'https://[^\s]+',translated),re.findall(r'https://[^\s]+',output))
     def test_browser_corpus_excludes_code_and_visitor_inputs(self):
         p=TextCorpus();p.feed('<div aria-label="Label">Public prose<pre>pwd</pre><code>private code</code><script>evil()</script></div>')
         self.assertEqual(p.values,{'Label','Public prose'})

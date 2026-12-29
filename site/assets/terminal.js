@@ -867,9 +867,7 @@
     ['CommonWealth Collective: ','https://commonwealthcollective.org/',''],
     ['Substack: ','https://substack.com/@ckcameron',''],
     ['Patreon: ','https://patreon.com/CKCameron',''],
-    ['Public key: ','https://www.ckcameron.net/assets/ck-cameron-public.asc',' | Discord: ckcameron'],
-    // The real 80-column guest wraps the handle after its first two letters.
-    ['Public key: ','https://www.ckcameron.net/assets/ck-cameron-public.asc',' | Discord: ck']
+    ['GPG keygrip (last 8): 8A91206E | Public key: ','https://www.ckcameron.net/assets/ck-cameron-public.asc','']
   ].map(Object.freeze));
   // Exact approved image identifiers, never guest-controlled URLs or HTML.
   const NATIVE_IMAGES=Object.freeze({"visual-development":["native-images/visual-development.svg","Distributed systems"],"visual-career":["native-images/visual-career.svg","Engineering leadership and architecture"],"visual-activism":["native-images/visual-activism.svg","Community and mutual aid"],"interest-goth":["native-images/interest-goth.svg","Goth"],"interest-synth":["native-images/interest-synth.svg","Synthpop"],"interest-punk":["native-images/interest-punk.svg","Punk"],"interest-carnivorous":["native-images/interest-carnivorous.svg","Carnivorous plants"],"interest-cacti":["native-images/interest-cacti.svg","Cacti"],"interest-food":["native-images/interest-food.svg","Growing food"],"interest-leather":["native-images/interest-leather.svg","Leatherworking"],"interest-martial":["native-images/interest-martial.svg","Martial arts"],"interest-motorcycle":["native-images/interest-motorcycle.svg","Motorcycles"],"interest-euc":["native-images/interest-euc.svg","Electric unicycles"],"interest-whiskey":["native-images/interest-whiskey.svg","Good whiskey"],"interest-travel":["native-images/interest-travel.svg","Travel"],"interest-hikes":["native-images/interest-hikes.svg","Trail hikes"],"interest-resist":["native-images/interest-resist.svg","Sticking it to the man"],"cat-ayka-1":["cats/ayka-1.jpg","Ayka"],"cat-cattywampas-1":["cats/cattywampas-1.jpg","The Cattywampas"],"cat-together":["cats/together.jpg","Ayka & The Cattywampas"]});
@@ -878,7 +876,7 @@
   // These fixed groups mirror the canonical guest's 160-column formatter;
   // 8 spaces are a terminal-safe tab-width separation with no hidden OSC.
   const CONTACT_ROWS=Object.freeze([[0,2],[1,3,4]].map(indices=>{
-    const group=indices.map(i=>MOTD_LINKS[i]);
+    const group=indices.map(i=>i===2?[...MOTD_LINKS[i].slice(0,2),' '.repeat(8)+'Discord: ckcameron']:MOTD_LINKS[i]);
     const width=group.map(([label,url,suffix])=>label+url+suffix).join(' '.repeat(8)).length;
     const parts=group.map(([label,url,suffix],i)=>Object.freeze([' '.repeat(i?8:Math.floor((160-width)/2))+label,url,suffix]));
     return Object.freeze({text:parts.map(part=>part.join('')).join(''),parts:Object.freeze(parts)});

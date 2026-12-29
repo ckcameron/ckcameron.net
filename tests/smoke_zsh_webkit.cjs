@@ -64,7 +64,7 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    assert.equal(await log.locator('.pt-native-portrait + .pt-native-row').innerText(),'(he/him/his)');
    const nativeReady=()=>page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
    const nativeCommand=async(line,result)=>{await nativeReady();await page.keyboard.type(line,{delay:25});await page.waitForFunction(v=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith(v)},line,{timeout:60000});await page.keyboard.press('Enter');await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].some(e=>e.textContent.trim()===v),result,{timeout:60000});};
-   await nativeCommand('stty size','36 160');
+   await nativeCommand('stty size','34 160');
    await nativeCommand('date +%z','+0545');
    await nativeCommand('whoami','ckguest');await nativeCommand('pwd','/home/ckguest');
    await nativeCommand('test -d ~/Career && test ! -L ~/Career && echo HOME_DIRECTORY','HOME_DIRECTORY');
@@ -84,12 +84,12 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    assert.equal(await log.locator('a.pt-native-public-link').count(),6);
    assert.doesNotMatch(await log.innerText(),/Public profile \/ original portrait/);
    assert.deepEqual(await log.locator('.pt-native-row').evaluateAll(rows=>rows.filter(r=>r.querySelectorAll('a.pt-native-public-link').length>1).map(r=>({count:r.querySelectorAll('a.pt-native-public-link').length,whiteSpace:getComputedStyle(r).whiteSpace,rects:[...r.querySelectorAll('a.pt-native-public-link')].map(a=>a.getClientRects().length)}))),[{count:2,whiteSpace:'pre',rects:[1,1]},{count:3,whiteSpace:'pre',rects:[1,1,1]}]);
-   // A shared 36-row guest must retain the same visible viewport even when
+   // A shared 34-row guest must retain the same visible viewport even when
    // the actual native terminal moves among face-specific DOM containers.
    const dimensions=async label=>{
-    await nativeCommand('stty size','36 160');
+    await nativeCommand('stty size','34 160');
     const d=await log.evaluate(el=>({height:el.clientHeight,rowHeight:parseFloat(getComputedStyle(el.querySelector('.pt-native-row')).lineHeight)}));
-    assert.ok(d.height>=36*d.rowHeight&&d.height<39*d.rowHeight,label+' must expose the compact 36-row terminal viewport: '+JSON.stringify(d));
+    assert.ok(d.height>=34*d.rowHeight&&d.height<37*d.rowHeight,label+' must expose the compact 34-row terminal viewport: '+JSON.stringify(d));
    };
    for(const face of ['home','software','career','community','personal','profile']){
     await page.locator('.cube-select[data-face-target='+face+']').tap();

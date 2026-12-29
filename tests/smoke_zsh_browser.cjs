@@ -33,18 +33,18 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  const motd=async()=>{
   await ready();
   const text=await log.innerText();
-  for(const value of ['(he/him/his)','chase@ckcameron.net | +1(213)875-1186','Los Angeles, California','Sr. Staff Engineer @ Graymatter Robotics','Founder & Executive Director @ CommonWealth Collective LA','Discord: ckcameron','linkedin.com/in/ckcameron','github.com/ckcameron','commonwealthcollective.org','substack.com/@ckcameron','patreon.com/CKCameron'])assert.ok(text.replace(/\n/g,'').includes(value),value);
+  for(const value of ['(he/him/his)','chase@ckcameron.net | +1(213)875-1186','Los Angeles, California','Sr. Staff Engineer @ Graymatter Robotics','Founder & Executive Director @ CommonWealth Collective LA','Discord: ckcameron','GPG keygrip (last 8): 8A91206E | Public key:','linkedin.com/in/ckcameron','github.com/ckcameron','commonwealthcollective.org','substack.com/@ckcameron','patreon.com/CKCameron'])assert.ok(text.replace(/\n/g,'').includes(value),value);
   await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')&&images[0].offsetWidth===205&&images[0].offsetWidth===images[0].offsetHeight&&images[0].nextElementSibling?.textContent==='CK Cameron'},{},{timeout:60000});
   assert.equal(await page.locator('.terminal-identity').count(),0);
   assert.equal(await log.locator('.pt-native-portrait + .pt-native-row').innerText(),'(he/him/his)');
   assert.equal(await log.locator('.pt-native-row').filter({hasText:/^CK Cameron \(he\/him\/his\)$/}).count(),0);
   // The two-line transient P10k prompt can become ready before the final
   // serial row has been linkified. Wait for all six genuine MOTD links.
-  await page.waitForFunction(()=>document.querySelectorAll('#portfolio-terminal-log a.pt-native-public-link').length===6&&document.querySelector('#portfolio-terminal-log').textContent.includes('Explore: ls ~ | cd ~/Development | help'),{},{timeout:60000});
+  await page.waitForFunction(()=>document.querySelectorAll('#portfolio-terminal-log a.pt-native-public-link').length===6&&document.querySelector('#portfolio-terminal-log').textContent.includes('CK Cameron subdirectories:'),{},{timeout:60000});
   assert.equal(await log.locator('a.pt-native-public-link').count(),6);
-  assert.doesNotMatch(text,/Public profile \/ original portrait/);
+  assert.doesNotMatch(text,/Public profile \/ original portrait|^Explore:|^Top tabs/m);
   const rows=await log.locator('.pt-native-row').evaluateAll(rows=>rows.filter(row=>row.querySelectorAll('a.pt-native-public-link').length>1).map(row=>({text:row.textContent,links:[...row.querySelectorAll('a.pt-native-public-link')].map(a=>[a.textContent,a.href,a.getClientRects().length]),whiteSpace:getComputedStyle(row).whiteSpace})));
-  assert.deepEqual(rows.map(row=>row.links.length),[2,3]);
+  assert.deepEqual(rows.map(row=>row.links.length),[2,3]);assert.ok(rows[0].text.endsWith(' '.repeat(8)+'Discord: ckcameron'));assert.equal(await log.locator('.pt-native-row').filter({hasText:/^GPG keygrip/}).locator('a.pt-native-public-link').getAttribute('href'),'https://www.ckcameron.net/assets/ck-cameron-public.asc');
   for(const row of rows){const leading=row.text.length-row.text.trimStart().length;assert.ok(Math.abs(leading-(160-row.text.length))<=1);assert.ok(row.text.length<=160);assert.ok(row.text.trim().includes(' '.repeat(8)));assert.equal(row.whiteSpace,'pre');for(const [label,href,rects] of row.links){assert.equal(label,href);assert.equal(rects,1);}}
 
  };
@@ -54,7 +54,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  const font=await log.evaluate(async el=>{await document.fonts.load('400 14px "MesloLGS NF"');await document.fonts.load('700 14px "MesloLGS NF"');return {family:getComputedStyle(el).fontFamily,regular:document.fonts.check('400 14px "MesloLGS NF"'),bold:document.fonts.check('700 14px "MesloLGS NF"'),faces:[...document.fonts].filter(f=>f.family.includes('MesloLGS NF')).map(f=>f.status)}});
  assert.match(font.family,/MesloLGS NF/);assert.equal(font.regular,true);assert.equal(font.bold,true);assert.deepEqual(font.faces,['loaded','loaded']);
  await send('print -r -- "$POWERLEVEL9K_LEFT_PROMPT_ELEMENTS|$POWERLEVEL9K_MULTILINE_FIRST_PROMPT_GAP_CHAR"','os_icon dir vcs newline prompt_char\\|·');
- await send('stty size','36 160');
+ await send('stty size','34 160');
  await send('echo $TZ; date +%z','Asia/(Kathmandu|Katmandu)');
  await log.getByText('+0545',{exact:true}).waitFor();
  const physical=async(line,result)=>{
@@ -71,7 +71,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  assert.notEqual(await input.evaluate(e=>e===document.activeElement),true,'explicit keyboard escape releases focus');
  // A real pointer click must retain the keyboard focus after default focus.
  // locator.fill() would focus by itself and mask the reported regression.
- // The 36-row 3D face can be taller than the viewport. Select
+ // The 34-row 3D face can be taller than the viewport. Select
  // an actual visible point, prove its native hit target and use a trusted
  // pointer click, rather than an element-local coordinate clipped by scrolling.
  const clickVisibleLog=async()=>{
@@ -110,8 +110,8 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  console.log('Long physical keyboard command verified by native SHA-256');
 
  await send('help');
- // With 36 native rows, help fits one screen but remains in
- // genuine less until q. Separately exercise actual paging on longer input.
+ // Help remains in genuine less until q, even if it fits one screen.
+ // Separately exercise actual paging on longer input.
  await page.waitForFunction(()=>{const t=document.querySelector('#portfolio-terminal-log').textContent;return t.includes('REAL ZSH 5.9 / Oh My Zsh')&&(t.includes('standard input')||t.includes('(END)'))},{},{timeout:60000});
  if(!(await log.innerText()).includes('exit (discard local VM)'))await page.keyboard.press('Space');
  await log.locator('.pt-native-row').filter({hasText:/^exit \(discard local VM\)$/}).last().waitFor({timeout:60000});
@@ -119,9 +119,9 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await page.keyboard.press('q');await ready();
  await send("seq 1 120 | sed 's/^/PAGER_ROW_/' | less -X");
  const pagerHas=n=>page.waitForFunction(n=>[...document.querySelectorAll('.pt-native-row')].some(row=>row.textContent.trim()==='PAGER_ROW_'+n),n,{timeout:60000});
- await pagerHas(34);
+ await pagerHas(32);
  assert.equal(await log.locator('.pt-native-row').filter({hasText:/^PAGER_ROW_80$/}).count(),0);
- await page.keyboard.press('Space');await pagerHas(67);
+ await page.keyboard.press('Space');await pagerHas(63);
  assert.equal(await log.locator('.pt-native-row').filter({hasText:/^PAGER_ROW_120$/}).count(),0);
  await page.keyboard.press('q');await ready();
  await send('help | tail -n 1','exit \\(discard local VM\\)');assert.doesNotMatch(await log.innerText(),/opt-in local diagnostics|inspect location|sudo \(harmless/);
@@ -140,7 +140,8 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await send('cd ~/Development/"Kagi Object Store"','https://github.com/ckcameron/kagi-object-store');
  await log.locator('a[href="https://github.com/ckcameron/kagi-object-store"]').last().waitFor({state:'visible'});
  await send('find . -mindepth 1 -type d | wc -l','^0$');
- await send('cd /home/ckguest/Development','FEATURED: Kagi Object Store');
+ await send('cd /home/ckguest/Development','My engineering interests');
+ await ready();assert.doesNotMatch(await log.innerText(),/FEATURED: Kagi Object Store|Run kagi-demo up/);
  await send('test ! -e Repositories && test ! -e Diagrams && test ! -e Templates && echo SIMPLIFIED_DEVELOPMENT','SIMPLIFIED_DEVELOPMENT');
  await send('cd ~/repos/kagi-object-store','https://github.com/ckcameron/kagi-object-store');
  await send('git status --porcelain >/tmp/kagi-repo-status && test ! -s /tmp/kagi-repo-status && echo DEVELOPMENT_GIT_CLEAN','DEVELOPMENT_GIT_CLEAN');
@@ -160,6 +161,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
 
  // Test markers must not use the guest bridge's reserved PORTFOLIO_ metadata prefix.
  await send('cd ~/Development/"Kagi demo"','Explore the Kagi Object Store visitor demo');
+ await ready();assert.match(await log.innerText(),/FEATURED: Kagi Object Store/);assert.match(await log.innerText(),/Run kagi-demo up/);
  await send('MANPAGER=cat man kagi-demo | head -n 25','KAGI-DEMO');
  await send('MANPAGER=cat man kagi-config | head -n 15','KAGI-CONFIG');
  await send('test -x /opt/kagi/bin/kagi-demo && test -L /usr/bin/kagi-demo && echo KAGI_LAUNCHER','KAGI_LAUNCHER');

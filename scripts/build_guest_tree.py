@@ -4,7 +4,7 @@ from pathlib import Path,PurePosixPath
 from urllib.parse import urlsplit
 from guest_site_content import dirname
 import re,posixpath
-from build_locales import localize_native,load_catalogs
+from build_locales import localize_native,load_catalogs,wrap_native
 ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/'site/assets/zsh'
 SNAPSHOT=ROOT/'scripts/zsh/site-content.json'
@@ -84,7 +84,7 @@ def tree():
       'index.html':'CK Cameron','terminal.html':'CK Cameron','profile.html':'CK Cameron',
       'profile.html#profile-activity':'CK Cameron/Recent Activity','profile.html#profile-calendar':'CK Cameron/Calendar',
       'calendar.html':'CK Cameron/Calendar',
-      'software.html':'Development','software.html#kagi-demo':'Development/Kagi demo',
+      'software.html':'Development','software.html#kagi-demo':'Development/Kagi demo','software-kagi-demo.html':'Development/Kagi demo',
       'career.html':'Career','career.html#professional-experience':'Career','career.html#professional-strengths':'Career/Leadership and Accomplishments','career.html#career-education':'Career','career.html#career-skills':'Career',
       'career.html#resume-downloads':'Career/Tailored resumes','leadership.html':'Career/Leadership and Accomplishments',
       'achievements.html':'Career/Leadership and Accomplishments','education.html':'Career',
@@ -105,7 +105,7 @@ def tree():
     links=[]
     catalogs=load_catalogs()
     for record in snapshot.values():
-        all_text=[record['readme'],*[localize_native(record['readme'],catalog) for catalog in catalogs.values()]]
+        all_text=[wrap_native(record['readme']),*[wrap_native(localize_native(record['readme'],catalog)) for catalog in catalogs.values()]]
         for line in '\n'.join(all_text).splitlines():
             match=re.fullmatch(r'(.*?)(https://[^\s]+|mailto:[^\s]+)',line)
             if match and len(line)<=160 and not any(ord(c)<32 for c in line):

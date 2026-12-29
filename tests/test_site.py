@@ -14,7 +14,7 @@ class Parser(html.parser.HTMLParser):
   if tag=='img' and 'src' in a:self.images.append(a['src'])
 class TestSite(unittest.TestCase):
  def test_all_routes_and_assets(self):
-  profile=json.loads((ROOT/"data/profile.json").read_text());pages=list(SITE.glob('*.html'));self.assertEqual(len(pages),21+len(profile["career"])+len(profile["projects"])+len(profile.get("case_studies",[])))
+  profile=json.loads((ROOT/"data/profile.json").read_text());pages=list(SITE.glob('*.html'));self.assertEqual(len(pages),22+len(profile["career"])+len(profile["projects"])+len(profile.get("case_studies",[])))
   for p in pages:
    q=Parser();q.feed(p.read_text());self.assertIn('main',q.ids,p)
    for u in q.links+q.images:

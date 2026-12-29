@@ -56,7 +56,7 @@ const server=http.createServer((req,res)=>{
    const devItem=page.locator('.cube-nav-item').filter({has:page.locator('.cube-select[data-face-target=software]')});
    if(viewport.width>=760){await devItem.hover();await devItem.locator('.cube-dropdown').waitFor();}
    else{await devItem.getByRole('button',{name:'Show Development pages'}).click();await devItem.locator('.cube-dropdown').waitFor();}
-   assert.ok(await devItem.locator('.cube-dropdown a[href="software.html#kagi-demo"]').count());assert.equal(await devItem.locator('.cube-dropdown a[href="software-repositories.html"]').count(),0);assert.equal(await devItem.locator('.cube-dropdown a[href="software-kagi.html"]').count(),1);assert.equal(await devItem.locator('.cube-dropdown a').count(),7);
+   assert.ok(await devItem.locator('.cube-dropdown a[href="software-kagi-demo.html"]').count());assert.equal(await devItem.locator('.cube-dropdown a[href="software-repositories.html"]').count(),0);assert.equal(await devItem.locator('.cube-dropdown a[href="software-kagi.html"]').count(),1);assert.equal(await devItem.locator('.cube-dropdown a').count(),7);
    if(out)await page.screenshot({path:path.join(out,'dropdown-'+viewport.width+'.png')});
    await devItem.getByRole('button',{name:'Show Development pages'}).focus();await page.keyboard.press('Escape');
    await devItem.locator('.cube-dropdown').waitFor({state:'hidden'});
@@ -118,7 +118,9 @@ const server=http.createServer((req,res)=>{
    await select('personal');const personal=await page.locator('#cube-face-personal').innerText();assert.match(personal,/Interests and Hobbies/);assert.doesNotMatch(personal,/hover \/ focus \/ tap to preview/);assert.doesNotMatch(personal,/Values and worldview|More than the job title|Connect and explore|OpenPGP|Indie hipster shit/);assert.doesNotMatch(await page.locator('#cube-face-community').textContent(),/Anti-fascist organizing/);
    await page.getByRole('navigation',{name:'Choose a cube face'}).getByRole('link',{name:'Services Offered'}).click();
    await page.waitForURL('**/services.html?view=page');await page.waitForFunction(()=>document.querySelector('.cube-select[data-face-target="home"]').getAttribute('aria-current')==='true');assert.match(await page.locator('#cube-face-home').innerText(),/Engineering leadership consulting/);assert.match(await page.locator('#cube-face-home').innerText(),/Enterprise cloud and systems architecture/);
-   await select('software');assert.match(await page.locator('#cube-face-software').innerText(),/60-bit planned keyspace/);assert.match(await page.locator('#cube-face-software').innerText(),/4 simultaneous sessions/);const guide=page.locator('#cube-face-software p').filter({hasText:'kagi-demo up'});await guide.waitFor({state:'visible'});assert.match(await guide.textContent(),/kagi-demo up/);assert.match(await page.locator('#cube-face-software').innerText(),/Languages, DSLs and formats I write in/);
+   await select('software');const developmentFace=page.locator('#cube-face-software');assert.doesNotMatch(await developmentFace.innerText(),/60-bit planned keyspace|4 simultaneous sessions|kagi-demo up/);assert.match(await developmentFace.innerText(),/Languages, DSLs and formats I write in/);assert.match(await developmentFace.innerText(),/SysML v2/);
+   await developmentFace.getByRole('link',{name:'Kagi demo →',exact:true}).click();await page.waitForURL('**/software-kagi-demo.html?view=page');
+   const demo=page.locator('.cube-detail[data-page="software-kagi-demo.html"]');await demo.locator('h1').waitFor();assert.match(await demo.innerText(),/60-bit planned keyspace/);assert.match(await demo.innerText(),/4 simultaneous sessions/);const guide=demo.locator('p').filter({hasText:'kagi-demo up'});await guide.waitFor({state:'visible'});assert.match(await guide.textContent(),/kagi-demo up/);
    await select('career');
    const resumes=page.locator('#resume-downloads a[download][type="application/pdf"]');
    assert.equal(await resumes.count(),4);
@@ -164,7 +166,9 @@ const server=http.createServer((req,res)=>{
     const sources=await openLegal('a[href*="SOURCES.html"]','ブラウザー版 Zsh：ソースと出典');
     const complete=sources.locator('a[href*="portfolio-zsh-corresponding-source-"][href$=".tar"]');
     assert.equal(await complete.count(),1);
-    await sources.locator('[data-portfolio-language=de]').click();
+    assert.equal(await sources.evaluate(()=>document.documentElement.scrollWidth),await sources.evaluate(()=>innerWidth),'source document retains local horizontal scrolling');
+    const deutsch=sources.locator('[data-portfolio-language=de]');await deutsch.scrollIntoViewIfNeeded();
+    await deutsch.click();
     await sources.waitForFunction(()=>document.querySelector('h1').textContent.includes('Browser-Zsh: Quellcode'));
     assert.match(sources.url(),/lang=de/);
     await sources.close();
