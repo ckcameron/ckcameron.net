@@ -41,7 +41,7 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    await page.keyboard.press('Enter');
    await page.waitForFunction(()=>Array.from(document.querySelectorAll('.pt-native-row')).some(el=>el.textContent.trim()==='WEBKIT_NATIVE_OK'),{},{timeout:60000});
    assert.ok((await log.innerText()).includes('(he/him/his)'));
-   await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')&&images[0].offsetWidth<=307&&images[0].offsetWidth===images[0].offsetHeight&&images[0].nextElementSibling?.textContent==='CK Cameron'},{},{timeout:60000});
+   await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')&&images[0].offsetWidth<=205&&images[0].offsetWidth===images[0].offsetHeight&&images[0].nextElementSibling?.textContent==='CK Cameron'},{},{timeout:60000});
    assert.equal(await page.locator('.terminal-identity').count(),0);
    assert.equal(await log.locator('.pt-native-portrait + .pt-native-row').innerText(),'(he/him/his)');
    const nativeReady=()=>page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
@@ -60,7 +60,7 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    await nativeReady();
    await page.keyboard.type('clear',{delay:35});await page.keyboard.press('Enter');
    await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('(he/him/his)')&&!document.querySelector('#portfolio-terminal-log').textContent.includes('WEBKIT_NATIVE_OK'),{},{timeout:60000});
-   await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')&&images[0].offsetWidth<=307&&images[0].offsetWidth===images[0].offsetHeight&&images[0].nextElementSibling?.textContent==='CK Cameron'},{},{timeout:60000});
+   await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')&&images[0].offsetWidth<=205&&images[0].offsetWidth===images[0].offsetHeight&&images[0].nextElementSibling?.textContent==='CK Cameron'},{},{timeout:60000});
    await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
    assert.equal(await log.locator('a.pt-native-public-link').count(),7);
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
@@ -92,7 +92,7 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    assert.ok((await active.innerText()).includes(expected[key]));
    if(key==='profile'){
     await desktop.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
-    await desktop.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('(he/him/his)')&&document.querySelector('#portfolio-terminal-log .pt-native-portrait img')?.naturalWidth===460&&document.querySelector('#portfolio-terminal-log .pt-native-portrait img')?.offsetWidth===307&&document.querySelector('#portfolio-terminal-log .pt-portrait-name')?.textContent==='CK Cameron');
+    await desktop.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('(he/him/his)')&&document.querySelector('#portfolio-terminal-log .pt-native-portrait img')?.naturalWidth===460&&document.querySelector('#portfolio-terminal-log .pt-native-portrait img')?.offsetWidth===205&&document.querySelector('#portfolio-terminal-log .pt-portrait-name')?.textContent==='CK Cameron');
     const desktopLog=desktop.locator('#portfolio-terminal-log'),desktopInput=desktop.locator('#portfolio-command');
     let inspections=0;await desktop.route(new URL('/api/inspect',current).href,route=>{inspections++;return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ip:'203.0.113.7'})})});
     const desktopReady=()=>desktop.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let p='';for(let n=c.previousSibling;n;n=n.previousSibling)p=n.textContent+p;return p.trimEnd().endsWith('❯')},{},{timeout:60000});

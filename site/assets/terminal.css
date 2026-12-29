@@ -531,6 +531,6 @@
 .pt-node-links a[aria-disabled="true"] {opacity:.55;cursor:not-allowed;}
 
 /* Actual guest MOTD portrait in native scrollback, never a separate profile card. */
-.portfolio-terminal .pt-native-portrait{width:min(307px,100%);max-width:100%}
+.portfolio-terminal .pt-native-portrait{width:min(205px,100%);max-width:100%}
 .portfolio-terminal .pt-native-portrait img{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:1;object-fit:contain}
 .portfolio-terminal .pt-native-portrait .pt-portrait-name{display:block;text-align:center;font-weight:700;color:var(--pt-accent);margin-top:4px}
