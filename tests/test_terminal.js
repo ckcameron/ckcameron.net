@@ -483,8 +483,8 @@ test('node viewer renderer uses bounded text-only controls, disables during read
 test('native MOTD links are exact fixed destinations, never arbitrary guest OSC or URL parsing',()=>{
   const {nativeMotdLink}=require('../site/assets/terminal.js');
   assert.deepEqual(nativeMotdLink('GitHub: https://github.com/ckcameron'),['GitHub: ','https://github.com/ckcameron','']);
-  assert.ok(nativeMotdLink('Public key: https://www.ckcameron.net/assets/ck-cameron-public.asc | Discord: ckcameron'));
-  assert.ok(nativeMotdLink('Public key: https://www.ckcameron.net/assets/ck-cameron-public.asc | Discord: ck'));
+  assert.ok(nativeMotdLink('GPG keygrip (last 8): 8A91206E | Public key: https://www.ckcameron.net/assets/ck-cameron-public.asc'));
+  assert.equal(nativeMotdLink('Public key: https://www.ckcameron.net/assets/ck-cameron-public.asc | Discord: ckcameron'),null);
   for(const line of ['GitHub: https://github.com/ckcameron.evil.test','GitHub: javascript:alert(1)','GitHub: https://github.com/ckcameron extra','https://github.com/ckcameron'])assert.equal(nativeMotdLink(line),null);
 });
 
@@ -492,7 +492,7 @@ test('native MOTD links are exact fixed destinations, never arbitrary guest OSC 
 test('centered native contact rows allow only complete fixed public links',()=>{
  const {nativeMotdLinks}=require('../site/assets/terminal.js');
  const groups=[['LinkedIn: https://www.linkedin.com/in/ckcameron','CommonWealth Collective: https://commonwealthcollective.org/'],['GitHub: https://github.com/ckcameron','Substack: https://substack.com/@ckcameron','Patreon: https://patreon.com/CKCameron']];
- for(const group of groups){const line=group.join(' '.repeat(8)),row=' '.repeat(Math.floor((160-line.length)/2))+line,links=nativeMotdLinks(row);assert.equal(links.length,group.length);assert.equal(links.map(x=>x.join('')).join(''),row);assert.equal(nativeMotdLinks(row+'.evil'),null);assert.equal(nativeMotdLinks('x'+row),null);}
+ for(const group of groups){const line=group.join(' '.repeat(8))+(group.length===2?' '.repeat(8)+'Discord: ckcameron':''),row=' '.repeat(Math.floor((160-line.length)/2))+line,links=nativeMotdLinks(row);assert.equal(links.length,group.length);assert.equal(links.map(x=>x.join('')).join(''),row);assert.equal(nativeMotdLinks(row+'.evil'),null);assert.equal(nativeMotdLinks('x'+row),null);}
  assert.equal(nativeMotdLinks('CommonWealth Collective: https://commonwealthcollective.website/'),null);
  assert.equal(nativeMotdLinks('Public profile / original portrait: https://www.ckcameron.net/profile.html?view=page'),null);
 });
@@ -539,4 +539,24 @@ test('native image allowlist matches the reviewed static inventory, with no exte
  }
  assert.equal(Object.hasOwn(NATIVE_IMAGES,'https://evil.invalid'),false);
  assert.equal(Object.hasOwn(NATIVE_IMAGES,'__proto__'),false);
+});
+
+
+test('CloudFront public shortcuts are exact and never forward viewer input',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const yaml=fs.readFileSync(require('node:path').join(__dirname,'../infrastructure/site.yaml'),'utf8');
+ const resource=yaml.split('  ViewerGithubRedirect:\n')[1].split('  ViewerInspect:\n')[0];
+ const code=resource.split('        - |\n')[1].split('        - HstsHeader:')[0].replaceAll('${HstsHeader}','max-age=31536000');
+ const handler=vm.runInNewContext(code+'\nhandler');
+ const paths={'/github':'https://github.com/ckcameron','/linkedin':'https://www.linkedin.com/in/ckcameron','/resume':'https://ckcameron.net/career.html#resume-downloads','/pubkey':'https://ckcameron.net/assets/ck-cameron-public.asc','/patreon':'https://patreon.com/CKCameron',...Object.fromEntries(['ckcameron.net','freebsd-src','kagi-object-store','python-blocklists','spamalot','XNUBSD'].map(name=>['/'+name,'https://github.com/ckcameron/'+name]))};
+ for(const method of ['GET','HEAD'])for(const [path,expected] of Object.entries(paths))for(const uri of [path,path+'/']){
+  const result=handler({request:{method,uri,querystring:{next:{value:'https://evil.invalid/'}},headers:{host:{value:'evil.invalid'}}}});
+  assert.equal(result.statusCode,302);assert.equal(result.headers.location.value,expected);
+  assert.equal(result.headers['cache-control'].value,'no-store');
+ }
+ for(const [uri,method] of [['/','GET'],['/githubx','GET'],['/github/other','GET'],['/GitHub','GET'],['/api/inspect','GET'],['/github','POST'],['/github','OPTIONS'],['/linkedin//','GET'],['/github%2F','GET'],['/xnubsd','GET'],['/kagi-object-store/other','HEAD'],['/not-a-public-repo','GET'],['/__proto__','GET'],['/constructor','GET']]){
+  const request={uri,method};assert.equal(handler({request}),request);
+ }
+ const behavior=yaml.split('        DefaultCacheBehavior:')[1].split('        ViewerCertificate:')[0];
+ assert.match(behavior,/FunctionARN: !GetAtt ViewerGithubRedirect.FunctionMetadata.FunctionARN/);
 });

@@ -1,7 +1,7 @@
 """Add the generated, bounded public navigation tree to the offline initrd."""
 import json,unicodedata,hashlib,re,stat
 from pathlib import Path,PurePosixPath
-from build_locales import localize_native,load_catalogs
+from build_locales import localize_native,load_catalogs,wrap_native
 CONFIG=Path(__file__).resolve().parent/'zsh'
 TABS={'CK Cameron','Development','Career','Activism','Personal','Services Offered'}
 def add_site_navigation(fs):
@@ -34,9 +34,9 @@ def add_site_navigation(fs):
                 raise ValueError('Unsafe public navigation text')
             total+=len(value.encode())
             if total>2*1024*1024:raise ValueError('Public navigation budget exhausted')
-            fs.file(path+'/'+name,value.rstrip()+'\n',uid=1000,gid=1000)
+            fs.file(path+'/'+name,wrap_native(value.rstrip()+'\n'),uid=1000,gid=1000)
             for lang,catalog in catalogs.items():
-                localized=localize_native(value,catalog)
+                localized=wrap_native(localize_native(value,catalog))
                 if len(localized.encode())>72000:raise ValueError('Localized page exceeds budget')
                 fs.file(path+'/'+name.removesuffix('.txt')+'.'+lang+'.txt',localized,uid=1000,gid=1000)
 
@@ -47,12 +47,12 @@ def add_site_navigation(fs):
               'Use cat README.txt or cat HELP.txt in a page directory, cd .. to go back, and clear/Ctrl-L to redraw.\n'
               'The repos subdirectory contains genuine public pinned Git checkouts. All six page directories are directly in the ckguest home.\n')
     for n in ('README.txt','HELP.txt','.portfolio-preview.txt'):
-        fs.file('home/ckguest/'+n,overview,uid=1000,gid=1000)
+        fs.file('home/ckguest/'+n,wrap_native(overview),uid=1000,gid=1000)
         for lang,catalog in catalogs.items():
-            fs.file('home/ckguest/'+n.removesuffix('.txt')+'.'+lang+'.txt',localize_native(overview,catalog,heading=False),uid=1000,gid=1000)
-    fs.file('home/ckguest/CK Cameron/STARTUP.txt',startup,uid=1000,gid=1000)
+            fs.file('home/ckguest/'+n.removesuffix('.txt')+'.'+lang+'.txt',wrap_native(localize_native(overview,catalog,heading=False)),uid=1000,gid=1000)
+    fs.file('home/ckguest/CK Cameron/STARTUP.txt',wrap_native(startup),uid=1000,gid=1000)
     for lang,catalog in catalogs.items():
-        fs.file('home/ckguest/CK Cameron/STARTUP.'+lang+'.txt',localize_native(startup,catalog,heading=False),uid=1000,gid=1000)
+        fs.file('home/ckguest/CK Cameron/STARTUP.'+lang+'.txt',wrap_native(localize_native(startup,catalog,heading=False)),uid=1000,gid=1000)
     armored=(CONFIG/'public-key.asc').read_bytes()
     if len(armored)>8192 or not armored.startswith(b'-----BEGIN PGP PUBLIC KEY BLOCK-----') or b'PRIVATE KEY' in armored:raise ValueError('Unexpected public OpenPGP key')
     fs.file('home/ckguest/CK Cameron/ck-cameron-public.asc',armored,uid=1000,gid=1000)

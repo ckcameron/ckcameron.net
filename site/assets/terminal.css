@@ -32,7 +32,7 @@
 .portfolio-terminal .pt-lights i { width: 9px; height: 9px; border-radius: 50%; background: #ff8ca9; }
 .portfolio-terminal .pt-lights i:nth-child(2) { background: #f6d384; }
 .portfolio-terminal .pt-lights i:nth-child(3) { background: var(--pt-accent); }
-.portfolio-terminal .pt-title { font-weight: 700; overflow-wrap: anywhere; }
+.portfolio-terminal .pt-title { font-weight: 700; overflow-wrap: normal; }
 .portfolio-terminal .pt-badge {
   margin-left: auto;
   padding: 2px 7px;
@@ -54,7 +54,7 @@
 .portfolio-terminal .pt-log > div {
   margin: 4px 0;
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 .portfolio-terminal .pt-log .pt-banner {
   color: var(--pt-accent);
@@ -77,7 +77,7 @@
   padding: 13px 16px 9px;
   background: #0d1b28;
 }
-.portfolio-terminal .pt-prompt { color: var(--pt-accent); font-weight: 700; overflow-wrap: anywhere; }
+.portfolio-terminal .pt-prompt { color: var(--pt-accent); font-weight: 700; overflow-wrap: normal; }
 .portfolio-terminal .pt-input {
   flex: 1;
   width: 100%;
@@ -202,7 +202,7 @@
 /* Native guest controls; preserve compact layout and hidden semantics. */
 .pt-window .pt-zsh-control,.pt-window .pt-zsh-interrupt{font-size:.71rem;padding:.28rem .48rem;white-space:nowrap}
 .portfolio-terminal [hidden]{display:none!important}
-.pt-zsh-action .pt-run{white-space:normal;text-align:left;overflow-wrap:anywhere}
+.pt-zsh-action .pt-run{white-space:normal;text-align:left;overflow-wrap:normal}
 .pt-zsh-partial{white-space:pre-wrap}
 .pt-zsh-source{display:inline-block;font-size:.72rem;margin:.15rem 0 .4rem .65rem}
 @media(max-width:580px){.pt-window{flex-wrap:wrap}.pt-window .pt-zsh-control{margin-left:auto}}
@@ -495,11 +495,11 @@
 .pt-kagi-progress { border-inline-start:2px solid #38c8ff; padding:.4rem .65rem; }
 .pt-kagi-progress-title {color:#38c8ff;font-weight:700;display:flex;align-items:center;gap:.5rem;}
 .pt-kagi-progress-meter {width:min(24rem,100%);accent-color:#b9f542;height:.7rem;}
-.pt-kagi-stage {color:#e0f5ff;overflow-wrap:anywhere;}
+.pt-kagi-stage {color:#e0f5ff;overflow-wrap:normal;}
 .pt-kagi-ok {color:#b9f542;font-weight:700;}
 .pt-kagi-elapsed {color:#b5c8dd;}
 .pt-kagi-pending {color:#ffce73;}
-.pt-kagi-provenance {color:#cfb7ff;overflow-wrap:anywhere;}
+.pt-kagi-provenance {color:#cfb7ff;overflow-wrap:normal;}
 .pt-kagi-spinner {width:.8rem;height:.8rem;border:2px solid #38c8ff;border-right-color:transparent;border-radius:50%;animation:pt-kagi-spin 1s linear infinite;flex:none;}
 @keyframes pt-kagi-spin {to {transform:rotate(360deg);}}
 @media (prefers-reduced-motion:reduce) {.pt-kagi-spinner {animation:none;border-right-color:#38c8ff;}}
@@ -507,7 +507,7 @@
 /* Educational, non-blocking simulated build steps; independent of real setup. */
 .pt-kagi-walkthrough {border-inline-start:2px dashed #c79aff;padding:.3rem .65rem;color:#e3d5ff;}
 .pt-kagi-walkthrough-title {color:#e6a6ff;font-weight:700;cursor:pointer;}
-.pt-kagi-walkthrough-step {padding:.14rem 0;overflow-wrap:anywhere;animation:pt-kagi-explain .25s ease both;}
+.pt-kagi-walkthrough-step {padding:.14rem 0;overflow-wrap:normal;animation:pt-kagi-explain .25s ease both;}
 .pt-kagi-walkthrough-step:nth-child(3) {animation-delay:.12s;}
 .pt-kagi-walkthrough-step:nth-child(4) {animation-delay:.24s;}
 .pt-kagi-walkthrough-step:nth-child(5) {animation-delay:.36s;}
@@ -515,7 +515,7 @@
 @media(prefers-reduced-motion:reduce) {.pt-kagi-walkthrough-step {animation:none;}}
 
 /* Session-private read-only live Kagi projections. No remote HTML or assets. */
-.pt-node-console {border:1px solid #38c8ff;border-radius:.4rem;background:#09121d;padding:.7rem;margin:.5rem 0;white-space:normal;overflow-wrap:anywhere;cursor:default;}
+.pt-node-console {border:1px solid #38c8ff;border-radius:.4rem;background:#09121d;padding:.7rem;margin:.5rem 0;white-space:normal;overflow-wrap:normal;cursor:default;}
 .pt-node-console h3,.pt-node-console h5 {color:#38c8ff;margin:.3rem 0;}
 .pt-node-links,.pt-node-controls {display:flex;flex-wrap:wrap;gap:.45rem;}
 .pt-node-links a {color:#b9f542;border:1px solid #55713b;border-radius:.25rem;padding:.3rem .45rem;}

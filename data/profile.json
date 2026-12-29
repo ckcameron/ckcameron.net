@@ -1255,6 +1255,7 @@
   ],
   "gpg": {
     "fingerprint": "3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB",
+    "primary_keygrip": "258A9EB4695449061BD4B7FFFE40A6458A91206E",
     "algorithm": "Ed25519 signing · Curve25519 encryption subkey",
     "created": "2025-12-21",
     "expires": "2035-12-23",
@@ -1298,6 +1299,7 @@
     "Go",
     "CSS",
     "SysML",
+    "SysML v2",
     "Makefile",
     "PL/pgSQL",
     "HCL"

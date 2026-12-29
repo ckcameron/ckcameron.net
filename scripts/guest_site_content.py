@@ -168,12 +168,10 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
         root['lines']=[
             'My engineering interests include distributed storage, systems programming, cloud architecture, reliability, automation, AI/ML, cybersecurity, and open-source development.',
             'Languages, DSLs and formats I write in: '+', '.join(identity['programming_languages'])+'.',
-            'GitHub profile: '+github,
-            featured['title'],featured['summary'],*featured['features'],featured['visitor'],featured['commands'],featured['limits'],
-            'Project source and documentation: '+featured['source']
+            'GitHub profile: '+github
         ]
-        demo=ensure(['Development','Kagi demo'],PUBLIC_ORIGIN+'software.html#kagi-demo')
-        demo['lines']=['Explore the Kagi Object Store visitor demo.',featured['summary'],*featured['features'],featured['visitor'],featured['commands'],featured['limits'],featured['source']]
+        demo=ensure(['Development','Kagi demo'],PUBLIC_ORIGIN+'software-kagi-demo.html')
+        demo['lines']=['Explore the Kagi Object Store visitor demo.',featured['title'],featured['summary'],*featured['features'],featured['visitor'],featured['commands'],featured['limits'],featured['source']]
         for project in projects:
             label=dirname(project['name'])
             leaf=ensure(['Development',label],PUBLIC_ORIGIN+'software-'+project['id']+'.html')
@@ -286,21 +284,18 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
     groups=(('LinkedIn','CommonWealth Collective'),('GitHub','Substack','Patreon'))
     contact_rows=[]
     if set(contacts)-set(label for group in groups for label in group):raise ValueError('Unknown public contact label')
-    for group in groups:
+    for index,group in enumerate(groups):
         line=' '*8
         line=line.join(label+': '+contacts[label] for label in group if label in contacts)
+        if index==0:line+=' '*8+'Discord: '+identity['discord_handle']
         if len(line)>160:raise ValueError('Contact links exceed native terminal width')
         if line:contact_rows.append(' '*((160-len(line))//2)+line)
     startup_lines=[f"({identity['pronouns']})",f"{identity['email']} | {identity['public_phone']}","Los Angeles, California",identity['public_identity_roles'].replace(' | ','\n',1),'',
-                   'OpenPGP: '+identity['gpg']['fingerprint'],
-                   'Public key: '+urljoin(PUBLIC_ORIGIN,identity['gpg']['url'])+' | Discord: '+identity['discord_handle'],'',
-                   *contact_rows,
-                   '',
-                   'Explore: ls ~ | cd ~/Development | help']
+                   'GPG keygrip (last 8): '+identity['gpg']['primary_keygrip'][-8:]+' | Public key: '+urljoin(PUBLIC_ORIGIN,identity['gpg']['url']),'',
+                   *contact_rows]
     startup_lines.extend(['','Navigation: /home/ckguest — six sibling tab directories',
                           '  CK Cameron | Development | Career | Activism | Personal | Services Offered',
                           'Use ls to see directories; cd ~/Development or cd ~/"CK Cameron"/Blog.',
-                          'Top tabs, dropdowns and site map navigate these same native directories.',
                           '',
                           'CK Cameron subdirectories:',
                           '  Blog — posts by date; Calendar — Pacific calendar; Recent Activity — public updates.',
