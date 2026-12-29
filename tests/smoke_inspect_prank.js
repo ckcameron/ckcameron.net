@@ -40,7 +40,7 @@ const server=http.createServer((req,res)=>{
     await page.goto(base+'/terminal.html');await page.waitForSelector('#portfolio-terminal[data-terminal-mounted=true]');
     const input=page.locator('#portfolio-command'),log=page.locator('#portfolio-terminal-log'),prank=page.locator('.pt-prank');
     const ready=()=>page.waitForFunction(()=>{const caret=document.querySelector('.pt-native-row .pt-native-caret');if(!caret)return false;let prefix='';for(let n=caret.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
-    const run=async cmd=>{const echoes=page.getByText('Permission denied. One tiny rebellion authorized.',{exact:true});const before=await echoes.count();await ready();await input.fill(cmd);await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes(v),cmd,{timeout:60000});await page.locator('#portfolio-command').press('Enter');if(cmd==='sudo')await echoes.nth(before).waitFor({state:'attached'});};
+    const run=async cmd=>{const echoes=page.getByText('Permission denied. One tiny rebellion authorized.',{exact:true});const before=await echoes.count();await ready();await input.fill(cmd);await page.waitForFunction(v=>(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith(v)})(),cmd,{timeout:60000});await page.locator('#portfolio-command').press('Enter');if(cmd==='sudo')await echoes.nth(before).waitFor({state:'attached'});};
     const before=calls.length;
     assert.equal(await page.locator('#portfolio-command').isVisible(),false);
     assert.doesNotMatch(await page.locator('#portfolio-terminal').innerText(),/inspect|diagnostics|simulated shell/i);
@@ -53,7 +53,7 @@ const server=http.createServer((req,res)=>{
       await ready();
       // insertText simulates soft keyboard/browser IME text input, not direct guest I/O.
       await page.keyboard.insertText('echo MOBILE_KEYBOARD_OK');
-      await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].at(-1)?.textContent.includes('echo MOBILE_KEYBOARD_OK'),{},{timeout:60000});
+      await page.waitForFunction(()=>(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('echo MOBILE_KEYBOARD_OK')})(),{},{timeout:60000});
       await page.keyboard.press('Enter');
       await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].some(el=>el.textContent.trim()==='MOBILE_KEYBOARD_OK'),{},{timeout:60000});
       await ready();
