@@ -1,5 +1,5 @@
 """Add the generated, bounded public navigation tree to the offline initrd."""
-import json,unicodedata
+import json,unicodedata,hashlib,re,stat
 from pathlib import Path,PurePosixPath
 CONFIG=Path(__file__).resolve().parent/'zsh'
 TABS={'CK Cameron','Development','Career','Activism','Personal','Services Offered'}
@@ -45,3 +45,33 @@ def add_site_navigation(fs):
     armored=(CONFIG/'public-key.asc').read_bytes()
     if len(armored)>8192 or not armored.startswith(b'-----BEGIN PGP PUBLIC KEY BLOCK-----') or b'PRIVATE KEY' in armored:raise ValueError('Unexpected public OpenPGP key')
     fs.file('home/ckguest/CK Cameron/ck-cameron-public.asc',armored,uid=1000,gid=1000)
+
+def add_public_images(fs):
+    """Install real approved SVG files and referenced public photo links.
+
+    Host-rendered IDs are fixed and the guest has no network access. Existing
+    repository SVG aliases must resolve to their exact pinned worktree bytes.
+    """
+    records=json.loads((CONFIG/'public-images.json').read_text())
+    if len(records)>64:raise ValueError('Unexpected image inventory')
+    seen=set();manifest=[]
+    for record in records:
+        id=record['id'];rel=PurePosixPath(record['path'])
+        if not re.fullmatch(r'[a-z0-9-]{1,64}',id) or id in seen or rel.is_absolute() or '..' in rel.parts or rel.parts[0] not in TABS or not isinstance(record['auto'],bool) or any(c in str(rel) for c in '\t\r\n'):
+            raise ValueError('Invalid public image record')
+        seen.add(id);path='home/ckguest/'+str(rel)
+        if record.get('reference'):
+            if record['asset'] not in {'cats/ayka-1.jpg','cats/cattywampas-1.jpg','cats/together.jpg'} or not path.endswith('.jpg.url'):raise ValueError('Unexpected photo reference')
+            fs.file(path,'Published photo: https://www.ckcameron.net/assets/'+record['asset']+'\nUse open '+rel.name+' to display the published image inline.\n',uid=1000,gid=1000)
+        elif record.get('symlink'):
+            entry=fs.entries.get(path)
+            if not entry or not stat.S_ISLNK(entry[0]):raise ValueError('Expected pinned image alias missing')
+            target=entry[3].decode().lstrip('/')
+            blob=fs.entries[target][3]
+            if hashlib.sha256(blob).hexdigest()!=record['sha256']:raise ValueError('Pinned image mismatch')
+        else:
+            blob=(CONFIG/'public-images'/(id+'.svg')).read_bytes()
+            if hashlib.sha256(blob).hexdigest()!=record['sha256'] or not path.endswith('.svg'):raise ValueError('Public image mismatch')
+            fs.file(path,blob,uid=1000,gid=1000)
+        manifest.append('/'+path+'\t'+id+'\t'+('yes' if record['auto'] else 'no'))
+    fs.file('opt/portfolio/public-images.tsv','\n'.join(manifest)+'\n')

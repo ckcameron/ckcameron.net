@@ -9,6 +9,8 @@ silently change a release's immutable initrd.
 import json,re,unicodedata
 from html.parser import HTMLParser
 from pathlib import Path,PurePosixPath
+from datetime import date,datetime
+from zoneinfo import ZoneInfo
 from urllib.parse import urljoin,urlsplit
 
 PUBLIC_ORIGIN='https://www.ckcameron.net/'
@@ -61,7 +63,7 @@ class TextBlocks(HTMLParser):
                 self.blocks.append((t,value))
 def read_sections(html):
     parser=TextBlocks();parser.feed(html);return parser.blocks
-def generate(overview,pages,faces,output,checked_at=None,social_links=(),projects=(),github=None,*,identity):
+def generate(overview,pages,faces,output,checked_at=None,social_links=(),projects=(),github=None,*,identity,blog_posts=(),activity_entries=(),activity_statuses=None,reproduction_lines=(),reproduction_links=()):
     dirs={}
     def ensure(path,origin):
         key='/'.join(path);dirs.setdefault(key,{'source':origin,'lines':[]});return dirs[key]
@@ -98,7 +100,32 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
     for label,url in social_links:
         if url:ensure(['CK Cameron',label],url)['lines']=[f'Public profile: {label}',url,'Open this verified public link in your browser. The native guest intentionally has no network access.']
         else:ensure(['CK Cameron',label],PUBLIC_ORIGIN+'profile.html')['lines']=[f'{label}: public URL not supplied.']
-    if 'CK Cameron/Recent Activity' in dirs:dirs['CK Cameron/Recent Activity']['source']=PUBLIC_ORIGIN+'profile.html#profile-activity'
+    recent='CK Cameron/Recent Activity'
+    for key in list(dirs):
+        if key.startswith(recent+'/'):del dirs[key]
+    record=ensure(['CK Cameron','Recent Activity'],PUBLIC_ORIGIN+'profile.html#profile-activity')
+    record['source']=PUBLIC_ORIGIN+'profile.html#profile-activity'
+    record['lines']=['Recent public activity from GitHub, LinkedIn and CommonWealth Collective.']
+    sources={'GitHub','LinkedIn','CommonWealth'}
+    verified=[]
+    for item in activity_entries:
+        if item.get('source') not in sources:continue
+        try:
+            stamp=datetime.fromisoformat(item['date'].replace('Z','+00:00'))
+            target=urlsplit(item['url'])
+            if not stamp.tzinfo or target.scheme!='https' or not target.hostname or target.username or target.password:continue
+        except (ValueError,TypeError,KeyError):continue
+        verified.append((stamp,item))
+    with (Path(__file__).resolve().parent/'zsh/tzdata/America/Los_Angeles').open('rb') as timezone_file:
+        pacific=ZoneInfo.from_file(timezone_file,key='America/Los_Angeles')
+    for stamp,item in sorted(verified,key=lambda row:row[0],reverse=True)[:8]:
+        local=stamp.astimezone(pacific)
+        record['lines'].append(local.strftime('%Y-%m-%d %H:%M %Z')+' — '+item['source']+' — '+clean(item['title'])+'\n'+clean(item.get('detail',''))+'\n'+item['url'])
+    if not verified:record['lines'].append('No recent public activity is available.')
+    if checked_at:record['lines'].append('Last checked: '+checked_at)
+    for source in sorted(sources):
+        if activity_statuses and source in activity_statuses:record['lines'].append(source+': '+clean(activity_statuses[source]))
+
     if 'CK Cameron/Calendar' in dirs:
         dirs['CK Cameron/Calendar']['source']=PUBLIC_ORIGIN+'calendar.html#profile-calendar'
         dirs['CK Cameron/Calendar']['lines']=['Native text-only personal calendar. Enter this directory or type calendar to show the selected month.','calendar next | prev | today | YYYY-MM | YYYY-MM-DD selects a month or day. Pacific Time (America/Los_Angeles, PST/PDT); only the verified public personal snapshot is included. No private or organizational calendars.']
@@ -140,7 +167,8 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
             dirs['Development/'+section]['source']=PUBLIC_ORIGIN+'software.html#'+anchor
         root=ensure(['Development'],PUBLIC_ORIGIN+'software.html')
         root['lines']=[
-            'My engineering interests include distributed storage, systems programming, cloud architecture, reliability, automation, and open-source development.',
+            'My engineering interests include distributed storage, systems programming, cloud architecture, reliability, automation, AI/ML, cybersecurity, and open-source development.',
+            'Languages, DSLs and formats I write in: '+', '.join(identity['programming_languages'])+'.',
             'GitHub profile: '+github,
             'FEATURED: Kagi Object Store. Run kagi-demo up (or kagi demo) to request a temporary remote cluster. The browser asks for explicit confirmation; the cluster runs outside this offline VM and is subject to availability.',
             'Use kagi-demo status, kagi-demo down, man kagi, man kagi-demo and ls /opt/kagi. The native guest has no network access; run kagi sim start for the explicitly labelled simulation.'
@@ -156,6 +184,80 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
                 project['architecture'],'Consult project-specific resources before building or deploying; source requirements, security, cost and permissions apply.',
                 *[title+' — '+project['url']+('/tree/main/' if path.endswith('/') else '/blob/main/')+path.rstrip('/') for title,path in project['resources']]
             ]
+    reproduce='Development/Diagrams/System architecture/05 Reproduce the environment'
+    for key in list(dirs):
+        if key.startswith(reproduce+'/'):del dirs[key]
+    record=ensure(reproduce.split('/'),PUBLIC_ORIGIN+'architecture.html#deploy')
+    record['source']=PUBLIC_ORIGIN+'architecture.html#deploy'
+    record['lines']=[*map(clean,reproduction_lines),*[clean(label)+': '+urljoin(PUBLIC_ORIGIN,url) for url,label in reproduction_links]]
+    for key,label in identity.get('interests',[]):
+        if key=='cats':continue
+        ensure(['Personal','Interests',dirname(label)],PUBLIC_ORIGIN+'about.html#interests')['lines']=[
+            'Personal interest: '+label+'. An original illustration appears inline when entering this directory. Use open illustration.svg to display it again.'
+        ]
+    # Date folders represent actual published posts, with one subdirectory per
+    # post where several share a day. No drafts or arbitrary activity sources.
+    blog_root='CK Cameron/Blog'
+    for key in list(dirs):
+        if key.startswith(blog_root+'/'):del dirs[key]
+    posts=[]
+    for post in blog_posts:
+        day=date.fromisoformat(post['date']).isoformat()
+        body=[clean(line) for line in post['body']]
+        links=[clean(label)+' — '+urljoin(PUBLIC_ORIGIN,url) for url,label in post.get('links',[])]
+        posts.append((day,clean(post['title']),clean(post['category']),body,links))
+    for entry in activity_entries:
+        if entry.get('source')!='Substack':continue
+        url=urlsplit(entry.get('url',''))
+        if url.scheme!='https' or not (url.hostname=='substack.com' or (url.hostname or '').endswith('.substack.com')):continue
+        try:day=date.fromisoformat(entry['date'][:10]).isoformat()
+        except (ValueError,KeyError,TypeError):continue
+        if entry.get('title'):posts.append((day,clean(entry['title']),'Public Substack post',[clean(entry.get('detail',''))],[entry['url']]))
+    # Newest-first; stable tie-break by title. Bound the public release content.
+    posts=sorted(posts,key=lambda p:(p[0],p[1]),reverse=True)[:100]
+    root=ensure(['CK Cameron','Blog'],PUBLIC_ORIGIN+'blog.html')
+    root['source']=PUBLIC_ORIGIN+'blog.html'
+    root['lines']=['Announcements, writing, and site updates. Most recent posts:']
+    if not posts:root['lines'].append('No published posts are available.')
+    seen=set()
+    for idx,(day,title,category,body,links) in enumerate(posts):
+        name=dirname(title);key=day+'/'+name
+        if key in seen:continue
+        seen.add(key)
+        daily=ensure(['CK Cameron','Blog',day],PUBLIC_ORIGIN+'blog.html#date-'+day)
+        summary=day+' — '+title+' ('+category+')'
+        if idx<8:root['lines'].append(summary+'\n'+clean(' '.join(body))[:240])
+        daily['lines'].append(title+' — '+category)
+        post=ensure(['CK Cameron','Blog',day,name],PUBLIC_ORIGIN+'blog.html#date-'+day)
+        post['lines']=[day+' — '+category,title,*body,*links]
+    # Directory indexes include actual child names and concise descriptions from
+    # the same approved content. Keep deeply nested paths useful and bounded.
+    descriptions={
+        'Blog':'Published announcements and writing, organized by date.',
+        'Calendar':'Personal public calendar in Pacific Time.',
+        'Recent Activity':'Dated public updates from GitHub, LinkedIn and CommonWealth Collective.',
+        'Featured software Kagi Object Store':'Kagi demonstration, native manual and project information.',
+        'Languages DSLs and formats I write in':'Programming languages, DSLs and formats used in CK’s work.',
+        'Professional experience':'Employer history and selected responsibilities in reverse chronological order.',
+        'Professional strengths':'Leadership, systems engineering and cross-functional strengths.',
+        'Major projects & accomplishments':'Case studies and major technical accomplishments.',
+        'Education':'Academic background and study at Portland State University.',
+        'Education and languages':'Education, spoken languages and international experience.',
+        'Education details':'Portland State University sociology degree and involvement.',
+        'Campus and community':'University community engagement and leadership.',
+        'International experience':'Experience living and working in Japan.',
+        'Learning with others':'Personal learning interests and mentorship.',
+        'Interests':'Personal interests, illustrations and photographs.',
+    }
+    def child_summary(key):
+        name=key.rsplit('/',1)[-1]
+        if name in descriptions:return descriptions[name]
+        for candidate in [key,*[k for k in dirs if k.startswith(key+'/')]]:
+            for value in dirs[candidate]['lines']:
+                value=clean(value)
+                if len(value)>=24 and not value.startswith(('Public site:', 'Read:', 'Explore:', 'GitHub profile:')) and ' — https://' not in value:
+                    return value[:105].rstrip()+('…' if len(value)>105 else '')
+        return 'Public information and materials about '+name+'.'
     # Every intermediate directory gets a README and preview, even if it has
     # children only. Avoid claiming live feed freshness from an offline VM.
     for key in list(dirs):
@@ -164,6 +266,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
     result={}
     for key,record in sorted(dirs.items()):
         children=sorted(k.rsplit('/',1)[-1] for k in dirs if k.rsplit('/',1)[0]==key and '/' in k)
+        if key==blog_root:children.sort(reverse=True)
         if key=='Career/Professional experience':
             chronology=[dirname(row['company']) for row in identity['career']]
             children.sort(key=lambda child:(chronology.index(child) if child in chronology else len(chronology),child))
@@ -172,11 +275,11 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
             lines=[*lines,'Professional experience (most recent first):',*[row['company']+' — '+row['dates'] for row in identity['career']]]
         title=key.rsplit('/',1)[-1]
         header=title+'\n'+('='*min(60,len(title)))+'\nPublic site: '+record['source']+'\n'
-        tail='\nSubdirectories:\n'+''.join('  '+x+'\n' for x in children) if children else ''
+        tail='\nSubdirectories:\n'+''.join('  '+x+' — '+child_summary(key+'/'+x)+'\n' for x in children) if children else ''
         text=header+'\n'+'\n\n'.join(lines)+'\n'+tail
         preview_lines=[v for v in lines if len(v)>=35 and ' — https://' not in v][:2]
         if key=='CK Cameron':preview_lines=lines[:8]
-        if key=='Development':preview_lines=lines[:4]
+        if key=='Development':preview_lines=lines[:5]
         if not preview_lines:
             preview_lines=[v for child in children for v in dirs[key+'/'+child]['lines'] if len(v)>=35 and ' — https://' not in v][:2]
         short=header+'\n'+'\n'.join(preview_lines or lines[:3])[:600]+'\n'+tail
@@ -187,6 +290,17 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
                    *[label+': '+url for label,url in social_links if url],
                    '', 'Public profile / original portrait: '+PUBLIC_ORIGIN+'profile.html?view=page',
                    'Explore: ls ~ | cd ~/Development | help']
+    startup_lines.extend(['','Navigation: /home/ckguest — six sibling tab directories',
+                          '  CK Cameron | Development | Career | Activism | Personal | Services Offered',
+                          'Use ls to see directories; cd ~/Development or cd ~/"CK Cameron"/Blog.',
+                          'Top tabs, dropdowns and site map navigate these same native directories.',
+                          '',
+                          'CK Cameron subdirectories:',
+                          '  Blog — posts by date; Calendar — Pacific calendar; Recent Activity — public updates.',
+                          '  GitHub, LinkedIn, Patreon, Substack, CommonWealth Collective — verified public links.',
+                          '  CK Cameron Connect, OpenPGP contact key — contact and public key.',
+                          '  Terminal commands, Working with repositories, Kagi demo — native tools and guides.',
+                          '  Guest source and licenses, Privacy and attribution, Navigation — site information.'])
     startup='\n'.join(startup_lines)+'\n'
     if len(startup)>18000:raise ValueError('Profile startup exceeds bounded output')
     output.write_text(json.dumps({'version':1,'public_activity_checked_at':checked_at,'startup':startup,'directories':result,'development_projects':list(projects)},ensure_ascii=False,indent=2)+'\n')

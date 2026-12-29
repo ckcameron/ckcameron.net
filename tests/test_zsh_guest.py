@@ -161,6 +161,46 @@ class GuestTests(unittest.TestCase):
   self.assertTrue(any(x['name']=='kagi-demo' and x['kind']=='program' for x in nodes['/usr/bin']))
   self.assertTrue(any(x['name']=='man' and x['kind']=='program' for x in nodes['/usr/bin']))
   self.assertTrue(any(x['name']=='kagi-object-store' and x['kind']=='symlink' for x in nodes['/home/ckguest/Development/Repositories']))
+ def test_published_images_and_native_directory_content(self):
+  import sys,stat,hashlib
+  sys.path.insert(0,str(ROOT/'scripts'))
+  from build_zsh_guest import Ramdisk
+  from zsh_theme import existing_ramdisk
+  plan=json.loads((ASSETS/'ramdisk-parts.json').read_text())
+  fs=existing_ramdisk(Ramdisk(),b''.join((ASSETS/p['name']).read_bytes() for p in plan['parts']))
+  records=json.loads((ROOT/'scripts/zsh/public-images.json').read_text())
+  manifest=fs.entries['opt/portfolio/public-images.tsv'][3].decode()
+  self.assertEqual(len(records),len(manifest.splitlines()))
+  for item in records:
+   path='home/ckguest/'+item['path'];entry=fs.entries[path]
+   self.assertIn('/'+path+'\t'+item['id'],manifest)
+   if item.get('reference'):
+    self.assertTrue(path.endswith('.jpg.url'));self.assertIn(('https://www.ckcameron.net/assets/'+item['asset']).encode(),entry[3]);continue
+   if item.get('symlink'):
+    self.assertTrue(stat.S_ISLNK(entry[0]));entry=fs.entries[entry[3].decode().lstrip('/')]
+   blob=(ROOT/'site/assets'/item['asset']).read_bytes()
+   self.assertEqual(entry[3],blob);self.assertEqual(hashlib.sha256(blob).hexdigest(),item['sha256'])
+  data=json.loads((ROOT/'scripts/zsh/site-content.json').read_text());dirs=data['directories']
+  self.assertNotIn('CK Cameron/Recent Activity/Recent public activity',dirs)
+  self.assertIn('Recent public activity from GitHub',dirs['CK Cameron/Recent Activity']['readme'])
+  self.assertIn('Most recent posts:',dirs['CK Cameron/Blog']['readme'])
+  leaf='Development/Diagrams/System architecture/05 Reproduce the environment'
+  self.assertFalse(any(key.startswith(leaf+'/') for key in dirs))
+  self.assertIn('https://www.ckcameron.net/downloads/portfolio-deployment.zip',dirs[leaf]['readme'])
+  self.assertIn('https://github.com/ckcameron/ckcameron.net',dirs[leaf]['readme'])
+  self.assertIn('CK Cameron/Blog/2026-12-27/A portfolio you can inspect',dirs)
+  self.assertIn('CK Cameron/Blog/2026-12-27/Four role-focused resumes',dirs)
+  self.assertIn('Navigation: /home/ckguest',data['startup'])
+  self.assertIn('CK Cameron subdirectories:',data['startup'])
+  dev=dirs['Development']['readme']
+  for phrase in ('AI/ML','cybersecurity','Blood','Brainfuck','Ada/SPARK','CloudFormation','PineScript','Subdirectories:'):
+   self.assertIn(phrase,dev)
+  for key in ('Development','Career','Activism','Personal','Services Offered'):
+   self.assertRegex(dirs[key]['readme'],r'Subdirectories:\n  .+ — .+')
+  for record in dirs.values():
+   self.assertNotRegex(record['readme'],r'(?i)fabricated posts|unavailable sources are not fabricated|private drafts')
+  for page in (ROOT/'site').glob('*.html'):
+   self.assertNotRegex(page.read_text(),r'(?i)fabricated posts|unavailable sources are not fabricated|private drafts')
  def test_worker_only_csp(self):
   s=(ROOT/"infrastructure/site.yaml").read_text();v=re.findall(r'ContentSecurityPolicy: "([^"]+)"',s)
   self.assertEqual(len(v),2);self.assertIn("worker-src 'self'",v[0]);self.assertNotIn("wasm-unsafe-eval",v[0]);self.assertNotIn("blob:",v[0])

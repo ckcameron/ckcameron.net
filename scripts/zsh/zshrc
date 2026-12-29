@@ -59,6 +59,7 @@ _portfolio_directory_preview() {
   [[ -f "$file" && ! -L "$file" ]] || return 0
   /bin/head -c 18000 "$file"
   print -r -- "Read: cat README.txt | Help: cat HELP.txt | Explore: ls"
+  _portfolio_directory_images
 }
 _portfolio_chpwd() {
   _portfolio_report_directory
@@ -181,6 +182,7 @@ fast syntax highlighting. The Fuck suggests corrections: fuck (confirm before ru
 
 PORTFOLIO COMMANDS
 open <page> / go <page> / arch / architecture / deploy (click generated links)
+open illustration.svg | open architecture.svg (approved local images and diagrams)
 cats / cat ~/.cats/byte.svg / cat ~/.cats/packet.svg
 hash sha256 <text> / base64 encode|decode <text> / hex encode|decode <text>
 rot13 <text> / ports
@@ -206,7 +208,39 @@ help() {
     _portfolio_help_text
   fi
 }
-open() { __portfolio open "$@"; }
+# Only approved, real shipped image paths can trigger a fixed browser image.
+# The guest never supplies arbitrary bytes, URLs or markup to the renderer.
+_portfolio_public_image() {
+  local candidate=${1:a} filename id automatic
+  [[ -f "$candidate" ]] || return 1
+  while IFS=$'\t' read -r filename id automatic; do
+    if [[ "$candidate" == "$filename" ]]; then
+      printf '\nPORTFOLIO_IMAGE %s\n' "$id"
+      return 0
+    fi
+  done < /opt/portfolio/public-images.tsv
+  return 1
+}
+_portfolio_directory_images() {
+  local real=${PWD:A} filename id automatic
+  while IFS=$'\t' read -r filename id automatic; do
+    if [[ "${filename:h}" == "$real" && "$automatic" == yes && -f "$filename" ]]; then
+      print -r -- "Image: ${filename:t} (open ${filename:t} to display again)"
+      printf '\nPORTFOLIO_IMAGE %s\n' "$id"
+    fi
+  done < /opt/portfolio/public-images.tsv
+}
+open() {
+  if (( $# == 1 )); then
+    _portfolio_public_image "$1" && return 0
+    case "$1" in
+      *.svg|*.png|*.jpg|*.jpeg|*.jpg.url)
+        print -u2 -- 'Only approved published images can be displayed inline; inspect other files with native tools.'
+        return 2 ;;
+    esac
+  fi
+  __portfolio open "$@"
+}
 go() { __portfolio go "$@"; }
 arch() { __portfolio arch "$@"; }
 architecture() { __portfolio architecture "$@"; }

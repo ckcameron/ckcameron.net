@@ -138,6 +138,25 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await send('cd Repositories/kagi-object-store','Public site: https://www\\.ckcameron\\.net/software-kagi\\.html');
  await send('git status --porcelain >/tmp/kagi-repo-status && test ! -s /tmp/kagi-repo-status && echo DEVELOPMENT_GIT_CLEAN','DEVELOPMENT_GIT_CLEAN');
  await send('cd "/home/ckguest/Development/Diagrams/Kagi Object Store" && test -f architecture.svg && test -f architecture.txt && echo KAGI_DIAGRAMS','KAGI_DIAGRAMS');
+ await page.locator('.pt-native-image[data-image-id=kagi-architecture] img').last().waitFor({state:'visible'});
+ await page.waitForFunction(()=>{const img=document.querySelector('.pt-native-image[data-image-id=kagi-architecture] img');return img?.complete&&img.naturalWidth===1000&&img.src.endsWith('/assets/native-images/kagi-architecture.svg');});
+ await send('open logical-flow.svg');
+ await page.locator('.pt-native-image[data-image-id=flow-kagi] img').last().waitFor({state:'visible'});
+ await send('clear');await ready();
+ await page.waitForFunction(()=>document.querySelectorAll('.pt-native-image[data-image-id=kagi-architecture]').length===1&&!document.querySelector('.pt-native-image[data-image-id=flow-kagi]'));
+ await send('open ../../../../etc/passwd');assert.equal(await log.locator('.pt-native-image').count(),1);
+ await send('cd ~/Personal/Interests/Goth','Personal interest: Goth');
+ await page.locator('.pt-native-image[data-image-id=interest-goth] img').last().waitFor({state:'visible'});
+ await send('cd ~/Development/Diagrams/"System architecture"/"05 Reproduce the environment"','Download portfolio source and IaC:');
+ await log.locator('a[href$="/downloads/portfolio-deployment.zip"]').last().waitFor({state:'visible'});
+ await log.locator('a[href="https://github.com/ckcameron/ckcameron.net"]').last().waitFor({state:'visible'});
+ await send('find . -mindepth 1 -type d | wc -l','^0$');
+ await send('cd ~/"CK Cameron"/Blog','Most recent posts:');
+ assert.match(await log.innerText(),/2026-12-27 — Four role-focused resumes/);
+ await send('test -d 2026-12-27 && echo BLOG_DATE','BLOG_DATE');
+ await send('cd ~/"CK Cameron"/"Recent Activity"','Recent public activity from GitHub');
+ await send('find . -mindepth 1 -type d | wc -l','^0$');
+
  // Test markers must not use the guest bridge's reserved PORTFOLIO_ metadata prefix.
  await send('cd "/home/ckguest/Development/Templates/ckcameron.net" && test -s RESOURCES.txt && echo NATIVE_TEMPLATES_OK','NATIVE_TEMPLATES_OK');
  await send('MANPAGER=cat man kagi-demo | head -n 25','KAGI-DEMO');

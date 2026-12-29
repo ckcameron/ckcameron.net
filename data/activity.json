@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-27T20:04:19.547672+00:00",
+  "checked_at": "2026-12-29T11:49:31.739380+00:00",
   "statuses": {
     "GitHub": "current",
     "CommonWealth": "current",
@@ -10,122 +10,192 @@
   "entries": [
     {
       "source": "GitHub",
+      "title": "Pull request opened",
+      "date": "2026-12-29T11:42:07+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/70",
+      "detail": "ckcameron/ckcameron.net \u00b7 opened"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request closed",
+      "date": "2026-12-29T11:26:56+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/69",
+      "detail": "ckcameron/ckcameron.net \u00b7 closed"
+    },
+    {
+      "source": "GitHub",
       "title": "Pull request merged",
-      "date": "2026-12-27T20:00:18+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/pull/19",
+      "date": "2026-12-29T10:47:30+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/68",
       "detail": "ckcameron/ckcameron.net \u00b7 merged"
     },
     {
       "source": "GitHub",
-      "title": "Complete portfolio and strengths-led participatory management philosophy (#19)",
-      "date": "2026-12-27T20:00:18+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/commit/1ddc3ee6837c20ba0c327895e249d6cdc947bd46",
+      "title": "Expose all 48 native rows on mobile profile and Calendar (#68)",
+      "date": "2026-12-29T10:47:29+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/commit/7164e9579d9ee7c78ec309030efdd939d2b78d27",
       "detail": "ckcameron/ckcameron.net \u00b7 latest commit"
     },
     {
       "source": "GitHub",
       "title": "Pull request closed",
-      "date": "2026-12-27T19:41:19+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/pull/18",
-      "detail": "ckcameron/ckcameron.net \u00b7 closed"
-    },
-    {
-      "source": "GitHub",
-      "title": "Pull request closed",
-      "date": "2026-12-27T19:36:22+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/pull/17",
-      "detail": "ckcameron/ckcameron.net \u00b7 closed"
-    },
-    {
-      "source": "GitHub",
-      "title": "Pull request closed",
-      "date": "2026-12-27T19:33:36+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/pull/16",
-      "detail": "ckcameron/ckcameron.net \u00b7 closed"
-    },
-    {
-      "source": "GitHub",
-      "title": "Pull request closed",
-      "date": "2026-12-27T19:29:52+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/pull/15",
-      "detail": "ckcameron/ckcameron.net \u00b7 closed"
-    },
-    {
-      "source": "GitHub",
-      "title": "Pull request closed",
-      "date": "2026-12-27T19:24:50+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/pull/14",
-      "detail": "ckcameron/ckcameron.net \u00b7 closed"
-    },
-    {
-      "source": "GitHub",
-      "title": "Pull request closed",
-      "date": "2026-12-27T19:12:40+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/pull/13",
+      "date": "2026-12-29T10:28:24+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/67",
       "detail": "ckcameron/ckcameron.net \u00b7 closed"
     },
     {
       "source": "GitHub",
       "title": "Pull request merged",
-      "date": "2026-12-27T19:09:15+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/pull/11",
+      "date": "2026-12-29T10:03:12+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/66",
       "detail": "ckcameron/ckcameron.net \u00b7 merged"
     },
     {
       "source": "GitHub",
       "title": "Pull request closed",
-      "date": "2026-12-27T19:04:10+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/pull/12",
+      "date": "2026-12-29T09:36:12+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/65",
+      "detail": "ckcameron/ckcameron.net \u00b7 closed"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request closed",
+      "date": "2026-12-29T09:26:47+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/64",
+      "detail": "ckcameron/ckcameron.net \u00b7 closed"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request closed",
+      "date": "2026-12-29T09:17:31+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/63",
+      "detail": "ckcameron/ckcameron.net \u00b7 closed"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request closed",
+      "date": "2026-12-29T09:11:11+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/62",
+      "detail": "ckcameron/ckcameron.net \u00b7 closed"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request closed",
+      "date": "2026-12-29T09:08:58+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/61",
       "detail": "ckcameron/ckcameron.net \u00b7 closed"
     },
     {
       "source": "GitHub",
       "title": "Pull request merged",
-      "date": "2026-12-27T18:37:54+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/pull/10",
+      "date": "2026-12-29T09:02:03+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/60",
       "detail": "ckcameron/ckcameron.net \u00b7 merged"
     },
     {
       "source": "GitHub",
       "title": "Pull request merged",
-      "date": "2026-12-27T17:45:06+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/pull/9",
+      "date": "2026-12-29T06:45:32+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/59",
+      "detail": "ckcameron/ckcameron.net \u00b7 merged"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request merged",
+      "date": "2026-12-29T06:29:06+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/56",
       "detail": "ckcameron/ckcameron.net \u00b7 merged"
     },
     {
       "source": "GitHub",
       "title": "Pull request closed",
-      "date": "2026-12-27T17:12:03+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/pull/8",
+      "date": "2026-12-29T06:24:26+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/58",
+      "detail": "ckcameron/ckcameron.net \u00b7 closed"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request closed",
+      "date": "2026-12-29T06:21:52+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/57",
       "detail": "ckcameron/ckcameron.net \u00b7 closed"
     },
     {
       "source": "GitHub",
       "title": "Pull request merged",
-      "date": "2026-12-27T16:08:12+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/pull/7",
+      "date": "2026-12-29T06:13:17+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/54",
+      "detail": "ckcameron/ckcameron.net \u00b7 merged"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request closed",
+      "date": "2026-12-29T05:58:58+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/55",
+      "detail": "ckcameron/ckcameron.net \u00b7 closed"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request merged",
+      "date": "2026-12-29T05:12:26+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/53",
       "detail": "ckcameron/ckcameron.net \u00b7 merged"
     },
     {
       "source": "GitHub",
       "title": "Pull request merged",
-      "date": "2026-12-27T15:55:32+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/pull/6",
+      "date": "2026-12-29T04:58:35+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/52",
       "detail": "ckcameron/ckcameron.net \u00b7 merged"
     },
     {
       "source": "GitHub",
-      "title": "Pull request merged",
-      "date": "2026-12-27T15:36:43+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/pull/5",
-      "detail": "ckcameron/ckcameron.net \u00b7 merged"
+      "title": "Pull request closed",
+      "date": "2026-12-29T04:37:15+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/51",
+      "detail": "ckcameron/ckcameron.net \u00b7 closed"
+    },
+    {
+      "source": "GitHub",
+      "title": "Repository update \u00b7 ckcameron.net",
+      "date": "2026-12-29T04:23:52+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/commits/5166fb54be270a65dfde82f697139bce5e6ad705",
+      "detail": "ckcameron/ckcameron.net"
     },
     {
       "source": "GitHub",
       "title": "Pull request merged",
-      "date": "2026-12-27T15:36:00+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/pull/101",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective \u00b7 merged"
+      "date": "2026-12-29T04:23:50+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/50",
+      "detail": "ckcameron/ckcameron.net \u00b7 merged"
+    },
+    {
+      "source": "GitHub",
+      "title": "Pull request closed",
+      "date": "2026-12-29T04:11:51+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/pull/49",
+      "detail": "ckcameron/ckcameron.net \u00b7 closed"
+    },
+    {
+      "source": "GitHub",
+      "title": "Repository update \u00b7 ckcameron.net",
+      "date": "2026-12-28T04:09:46+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/commits/2180cab6eef71d35d7f39a5f547c22e19c7bc6bc",
+      "detail": "ckcameron/ckcameron.net"
+    },
+    {
+      "source": "GitHub",
+      "title": "Repository update \u00b7 ckcameron.net",
+      "date": "2026-12-28T01:59:02+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/commits/44ffcc01a9b78b7c64b6863aaecbd72e3bc18895",
+      "detail": "ckcameron/ckcameron.net"
+    },
+    {
+      "source": "GitHub",
+      "title": "Repository update \u00b7 ckcameron.net",
+      "date": "2026-12-27T23:49:55+00:00",
+      "url": "https://github.com/ckcameron/ckcameron.net/commits/4fc9bd53d740752f7b757d1d3754ab9fe64a927a",
+      "detail": "ckcameron/ckcameron.net"
     },
     {
       "source": "GitHub",
@@ -136,41 +206,6 @@
     },
     {
       "source": "GitHub",
-      "title": "Pull request merged",
-      "date": "2026-12-27T15:17:18+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/pull/100",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective \u00b7 merged"
-    },
-    {
-      "source": "GitHub",
-      "title": "Pull request merged",
-      "date": "2026-12-27T15:14:12+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/pull/4",
-      "detail": "ckcameron/ckcameron.net \u00b7 merged"
-    },
-    {
-      "source": "GitHub",
-      "title": "Pull request closed",
-      "date": "2026-12-27T15:10:31+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/pull/99",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective \u00b7 closed"
-    },
-    {
-      "source": "GitHub",
-      "title": "Pull request merged",
-      "date": "2026-12-27T15:08:39+00:00",
-      "url": "https://github.com/ckcameron/ckcameron.net/pull/3",
-      "detail": "ckcameron/ckcameron.net \u00b7 merged"
-    },
-    {
-      "source": "GitHub",
-      "title": "Repository update \u00b7 CommonWealth-Collective",
-      "date": "2026-12-27T04:50:18+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/98991d56f2db7b23c663d19b19ecab0d57b1dcc9afb478eae48e6d9bf5b039b9",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective"
-    },
-    {
-      "source": "GitHub",
       "title": "Play Kagi demo GIFs inline and thank upstream projects (#40)",
       "date": "2026-12-26T21:56:16+00:00",
       "url": "https://github.com/ckcameron/kagi-object-store/commit/b8fb4f80b402bfe36dc30b27957579fb7c04dc17",
@@ -178,38 +213,10 @@
     },
     {
       "source": "GitHub",
-      "title": "Repository update \u00b7 kagi-object-store",
-      "date": "2026-12-26T07:33:10+00:00",
-      "url": "https://github.com/ckcameron/kagi-object-store/commits/9bb3d87f3e2a1b33cbb2b4bd9925c4359731b02d",
-      "detail": "ckcameron/kagi-object-store"
-    },
-    {
-      "source": "GitHub",
-      "title": "Repository update \u00b7 CommonWealth-Collective",
-      "date": "2026-12-26T06:44:28+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/25a816c7f41da2a094b2a0a67439ad1990051f9dd9e01d683e62de61ef31ae62",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective"
-    },
-    {
-      "source": "GitHub",
-      "title": "Repository update \u00b7 CommonWealth-Collective",
-      "date": "2026-12-26T06:37:31+00:00",
-      "url": "https://github.com/CommonWealth-Collective/CommonWealth-Collective/commits/ce5d6f0eede05cc7df753e1a8ff0900ac3b6855edac94060d0c3e1c34f26db77",
-      "detail": "CommonWealth-Collective/CommonWealth-Collective"
-    },
-    {
-      "source": "GitHub",
       "title": "Consolidate prototype into XNU runtime and FKI provider KLDs (#2)",
       "date": "2026-12-07T01:11:48+00:00",
       "url": "https://github.com/ckcameron/XNUBSD/commit/4aa11bc99bc961c3fea099dde4066517cd45a96fc8e2c2dcd66623adff970999",
       "detail": "ckcameron/XNUBSD \u00b7 latest commit"
-    },
-    {
-      "source": "GitHub",
-      "title": "Use the GitHub social preview in the README (#7)",
-      "date": "2026-11-13T20:25:17+00:00",
-      "url": "https://github.com/ckcameron/spamalot/commit/f7378718613046b6467bc4466c492dd66ca633d5",
-      "detail": "ckcameron/spamalot \u00b7 latest commit"
     }
   ],
   "events": []
