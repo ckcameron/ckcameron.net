@@ -52,7 +52,7 @@ class GuestTests(unittest.TestCase):
   for required in ("vcs_info","Backends/VCS_INFO_detect_git","Backends/VCS_INFO_get_data_git"):
    self.assertGreater(len(entries["usr/share/zsh/5.9/functions/VCS_Info/"+required]),0,required)
   rc=entries["home/ckguest/.zshrc"]
-  self.assertIn(b"stty -echo cols 160 rows 36",rc)
+  self.assertIn(b"stty -echo cols 160 rows 34",rc)
   for v in (b"COMPLETION_WAITING_DOTS=true",b"HIST_STAMPS='dd/mm/yyyy'",b"extended_history",b"ZSH_THEME=powerlevel10k/powerlevel10k"):
    self.assertIn(v,rc)
   p10k=entries["home/ckguest/.p10k.zsh"]
@@ -118,11 +118,23 @@ class GuestTests(unittest.TestCase):
    startup=fs.entries['home/ckguest/CK Cameron/STARTUP'+language+'.txt'][3].decode()
    self.assertNotIn('Public profile / original portrait',startup)
    self.assertNotIn('commonwealthcollective.website',startup)
+   self.assertFalse(any(line.startswith(('Explore:','Top tabs')) for line in startup.splitlines()))
    rows=[line for line in startup.splitlines() if any(url in line for url in urls)]
    self.assertEqual(len(rows),2)
+   self.assertIn(' '*8+'Discord: ckcameron',rows[0]);self.assertNotIn('Discord:',rows[1])
+   grip=[line for line in startup.splitlines() if 'GPG keygrip' in line]
+   self.assertEqual(grip,['GPG keygrip (last 8): 8A91206E | Public key: https://www.ckcameron.net/assets/ck-cameron-public.asc'])
+   self.assertLess(startup.index(grip[0]),startup.index(rows[0]))
    for url in urls:self.assertEqual(sum(line.count(url) for line in rows),1)
    for line in rows:
     self.assertLessEqual(len(line),160);self.assertLessEqual(abs(len(line)-len(line.lstrip())-(160-len(line))),1);self.assertIn(' '*8,line.strip())
+  self.assertIn('SysML v2',data['directories']['Development']['readme'])
+  for field in ('readme','preview'):
+   self.assertNotIn('FEATURED: Kagi Object Store',data['directories']['Development'][field])
+   self.assertNotIn('Run kagi-demo up',data['directories']['Development'][field])
+  self.assertIn('FEATURED: Kagi Object Store',data['directories']['Development/Kagi demo']['readme'])
+  self.assertIn('Run kagi-demo up',data['directories']['Development/Kagi demo']['readme'])
+  self.assertEqual(data['directories']['Development/Kagi demo']['source'],'https://www.ckcameron.net/software-kagi-demo.html')
   self.assertEqual({k.split('/')[-1] for k in data['directories'] if k.startswith('Activism/') and k.count('/')==1},{'CommonWealth Collective'})
   for path,title in [('Resolutions Northwest','Court-appointed family mediator'),('Sexual & Gender Minority Youth Resource Center (SMYRC)','Youth leader'),('PSU Queer Resource Center','Coordinator and Founder'),('Noisebridge','Senior Volunteer and Community Educator'),('Pride Northwest','Board member'),('Q Center','Board member'),('Cascade AIDS Project','Board member')]:
    self.assertIn(path+' — '+title,data['directories']['Activism']['readme'])
@@ -142,12 +154,15 @@ class GuestTests(unittest.TestCase):
    self.assertNotIn('Offline release snapshot;',path['readme']);self.assertNotIn('Public site:',path['readme']);self.assertNotIn('Public site:',path['preview'])
   for name,entry in fs.entries.items():
    if name.startswith('home/ckguest/') and name.endswith(('README.txt','README.de.txt','README.ja.txt','README.es.txt')) and isinstance(entry[3],bytes) and '/repos/' not in name:
+    from build_locales import native_cells
+    self.assertTrue(all(native_cells(line)<=160 for line in entry[3].decode().splitlines()),name)
     for label in ('Public site:','Öffentliche Website:','公開サイト:','Sitio público:'):self.assertNotIn(label.encode(),entry[3],name)
   self.assertIn('home/ckguest/CK Cameron/STARTUP.txt',fs.entries)
   self.assertLess(len(data['startup']),1500);self.assertIn('(he/him/his)',data['startup']);self.assertNotIn('CK Cameron (he/him/his)',data['startup']);self.assertEqual(data['startup'].splitlines()[3],'Sr. Staff Engineer @ Graymatter Robotics')
   self.assertNotIn('home/ckguest/CK Cameron/PORTRAIT.ans',fs.entries);self.assertNotIn('portrait_palette',data);self.assertIn('PORTFOLIO_PROFILE_PORTRAIT',(ROOT/'scripts/zsh/zshrc').read_text())
   self.assertIn(b'-----BEGIN PGP PUBLIC KEY BLOCK-----',fs.entries['home/ckguest/CK Cameron/ck-cameron-public.asc'][3])
-  self.assertIn('3C5F BE3E 7F15 33A2 7CB1 7F57 41D8 C56C 1253 C7CB',data['startup'])
+  self.assertIn('GPG keygrip (last 8): 8A91206E | Public key:',data['startup'])
+  self.assertEqual(json.loads((ROOT/'data/profile.json').read_text())['gpg']['primary_keygrip'],'258A9EB4695449061BD4B7FFFE40A6458A91206E')
   for root in roots:
    self.assertTrue(__import__('stat').S_ISDIR(fs.entries['home/ckguest/'+root][0]));self.assertEqual(fs.entries['home/ckguest/'+root][1:3],(1000,1000))
   self.assertIn('home/ckguest/HELP.txt',fs.entries)
@@ -271,7 +286,7 @@ class GuestTests(unittest.TestCase):
   sys.path.insert(0,str(ROOT/'scripts'))
   from build_zsh_guest import Ramdisk
   from zsh_theme import existing_ramdisk
-  from build_locales import load_catalogs,localize_native
+  from build_locales import load_catalogs,localize_native,wrap_native
   plan=json.loads((ASSETS/'ramdisk-parts.json').read_text())
   fs=existing_ramdisk(Ramdisk(),b''.join((ASSETS/p['name']).read_bytes() for p in plan['parts']))
   data=json.loads((ROOT/'scripts/zsh/site-content.json').read_text());catalogs=load_catalogs()
@@ -282,7 +297,7 @@ class GuestTests(unittest.TestCase):
    self.assertIn('chase@ckcameron.net | +1(213)875-1186',startup)
    self.assertIn('https://www.ckcameron.net/assets/ck-cameron-public.asc',startup)
    self.assertIn('  CK Cameron | Development | Career | Activism | Personal | Services Offered',startup)
-   self.assertEqual(dev,localize_native(data['directories']['Development']['readme'],catalogs[lang]))
+   self.assertEqual(dev,wrap_native(localize_native(data['directories']['Development']['readme'],catalogs[lang])))
    self.assertIn('home/ckguest/CK Cameron/Blog/2026-12-27/README.'+lang+'.txt',fs.entries)
   self.assertIn(b'portfolio.language=',fs.entries['init'][3])
  def test_worker_only_csp(self):

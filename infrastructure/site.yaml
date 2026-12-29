@@ -157,6 +157,60 @@ Resources:
           CookiesConfig: {CookieBehavior: none}
           HeadersConfig: {HeaderBehavior: none}
           QueryStringsConfig: {QueryStringBehavior: none}
+  ViewerGithubRedirect:
+    Type: AWS::CloudFront::Function
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Provide fixed shortcuts to the owner’s public GitHub profile, repositories and LinkedIn at the edge without S3 origin or DNS changes.
+        must: Redirect GET/HEAD for exact allowlisted public paths only; never forward viewer input or modify other routes.
+    Properties:
+      Name: !Sub '${AWS::StackName}-viewer-github'
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Fixed public profile and repository shortcuts
+        Runtime: cloudfront-js-2.0
+      FunctionCode: !Sub
+        - |
+          // Exact public owner/repository URLs, verified against the GitHub
+          // public owner listing. A route never concatenates viewer input.
+          var destinations = {
+            '/github': 'https://github.com/ckcameron',
+            '/linkedin': 'https://www.linkedin.com/in/ckcameron',
+            '/resume': 'https://ckcameron.net/career.html#resume-downloads',
+            '/pubkey': 'https://ckcameron.net/assets/ck-cameron-public.asc',
+            '/patreon': 'https://patreon.com/CKCameron',
+            '/ckcameron.net': 'https://github.com/ckcameron/ckcameron.net',
+            '/freebsd-src': 'https://github.com/ckcameron/freebsd-src',
+            '/kagi-object-store': 'https://github.com/ckcameron/kagi-object-store',
+            '/python-blocklists': 'https://github.com/ckcameron/python-blocklists',
+            '/spamalot': 'https://github.com/ckcameron/spamalot',
+            '/XNUBSD': 'https://github.com/ckcameron/XNUBSD'
+          };
+          function handler(event) {
+            var request = event.request;
+            if (request.method !== 'GET' && request.method !== 'HEAD') {
+              return request;
+            }
+            var path = request.uri;
+            if (path.length > 1 && path.charAt(path.length - 1) === '/') {
+              path = path.slice(0, -1);
+            }
+            if (!Object.prototype.hasOwnProperty.call(destinations, path)) {
+              return request;
+            }
+            return {
+              statusCode: 302,
+              statusDescription: 'Found',
+              headers: {
+                'location': {value: destinations[path]},
+                'cache-control': {value: 'no-store'},
+                'referrer-policy': {value: 'no-referrer'},
+                'x-content-type-options': {value: 'nosniff'},
+                'strict-transport-security': {value: '${HstsHeader}'}
+              }
+            };
+          }
+        - HstsHeader: !FindInMap [HstsSettings, !Ref HstsMode, Header]
   ViewerInspect:
     Type: AWS::CloudFront::Function
     Metadata:
@@ -393,6 +447,9 @@ Resources:
           Compress: true
           CachePolicyId: !Ref SiteCache
           ResponseHeadersPolicyId: !Ref Headers
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt ViewerGithubRedirect.FunctionMetadata.FunctionARN
         ViewerCertificate: !If
           - CustomDomain
           - {AcmCertificateArn: !Ref CertificateArn, SslSupportMethod: sni-only, MinimumProtocolVersion: TLSv1.2_2025}
