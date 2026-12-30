@@ -10,6 +10,13 @@ const MAX_FRAME=700,MAX_PARTIAL=4096,MAX_BYTES=512,MAX_BRIDGES=32;
 const BOOT_TIMEOUT=180000,BOOT_CAP=480000,MAX_INFLATED_RAMDISK=64*1024*1024;
 export const BOOT_PROGRESS_INTERVAL=5000;
 export {BOOT_CAP};
+// Safari and some other engines do not report deviceMemory. On a
+// touch-class device with unknown memory, prefer the compressed safe path
+// rather than risk losing the entire browser tab to an OOM kill.
+export function nativeInflationAllowed({deviceMemory,coarsePointer=false,maxTouchPoints=0}={}){
+ if(typeof deviceMemory==='number'&&Number.isFinite(deviceMemory)&&deviceMemory>0)return deviceMemory>2;
+ return !coarsePointer&&!(maxTouchPoints>0);
+}
 
 // Browser-native gzip inflation avoids making emulated x86 inflate the same
 // verified initrd in software. No expanded asset is fetched from the network.
@@ -183,9 +190,9 @@ export function visitorClockSettings(zone,offset){
  return {zone:safeZone,offset:Number.isInteger(offset)&&Math.abs(offset)<=840?offset:0};
 }
 export class BrowserZsh{
- constructor({workerUrl=new URL('worker.js',import.meta.url),createWorker,onOutput=()=>{},onPartial=()=>{},onTerminal=null,onState=()=>{},onBootProgress=()=>{},onBridge=()=>{},onPortrait=()=>{},onImage=()=>{},onLanguage=()=>{},onDirectory=()=>{},onPrompt=()=>{},onClose=()=>{}}={}){
+ constructor({workerUrl=new URL('worker.js',import.meta.url),createWorker,allowNativeInflation=null,onOutput=()=>{},onPartial=()=>{},onTerminal=null,onState=()=>{},onBootProgress=()=>{},onBridge=()=>{},onPortrait=()=>{},onImage=()=>{},onLanguage=()=>{},onDirectory=()=>{},onPrompt=()=>{},onClose=()=>{}}={}){
   this.workerUrl=workerUrl;this.createWorker=createWorker||(url=>new Worker(url,{type:'module',name:'portfolio-zsh'}));
-  Object.assign(this,{onOutput,onPartial,onTerminal,onState,onBootProgress,onBridge,onPortrait,onImage,onLanguage,onDirectory,onPrompt,onClose,state:'idle',worker:null,stallTimer:null,capTimer:null,bootPhase:'download',bootCounter:0,guestReady:false,hidden:false,bridges:0});
+  Object.assign(this,{allowNativeInflation,onOutput,onPartial,onTerminal,onState,onBootProgress,onBridge,onPortrait,onImage,onLanguage,onDirectory,onPrompt,onClose,state:'idle',worker:null,stallTimer:null,capTimer:null,bootPhase:'download',bootCounter:0,guestReady:false,hidden:false,bridges:0});
  }
  start(){
   if(this.worker)return;this.state='booting';this.bridges=0;this.guestReady=false;this.hidden=false;this.bootCounter=0;this.bootPhase='download';this.onState(this.state);this.onBootProgress(this.bootPhase);
@@ -211,6 +218,9 @@ export class BrowserZsh{
    }
   };
   worker.onerror=()=>{if(this.worker===worker)this.close('Guest emulator failed to load. Check asset availability and browser WebAssembly support.');};
+  // Fixed local-only worker message. Never place memory/pointer information
+  // in the worker URL or a request; older clients default to compressed.
+  if(typeof this.allowNativeInflation==='boolean')worker.postMessage({type:'memory-policy',allowNative:this.allowNativeInflation});
   this.armStall(worker);
   this.capTimer=setTimeout(()=>{if(this.worker===worker&&this.state==='booting')this.close('Zsh boot timed out (8-minute limit); session discarded. Retry Start Zsh.');},BOOT_CAP);
  }

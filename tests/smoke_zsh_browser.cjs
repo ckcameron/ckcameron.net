@@ -215,6 +215,11 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await page.keyboard.press('Tab');await page.waitForFunction(()=>(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return /cd projects\/?$/.test(prefix.trimEnd())})(),{},{timeout:60000});
  await page.keyboard.press('Enter');
  await send('pwd','/home/ckguest/projects$');
+ // A build-time completion index must not freeze live filename completion.
+ await send("printf 'DYNAMIC_COMPLETION_OK\\n' > fresh-completion-proof.txt");await ready();
+ await page.keyboard.type('cat fresh-completion-pro',{delay:15});await page.keyboard.press('Tab');
+ await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('cat fresh-completion-proof.txt')},{},{timeout:60000});
+ await page.keyboard.press('Enter');await log.locator('.pt-native-row').filter({hasText:/^DYNAMIC_COMPLETION_OK$/}).last().waitFor({timeout:60000});
  await send('echo NATIVE_HISTORY_MARKER','NATIVE_HISTORY_MARKER$');
  const count=await log.locator('.pt-native-row').filter({hasText:/^NATIVE_HISTORY_MARKER$/}).count();
  await ready();await page.keyboard.press('ArrowUp');await page.waitForFunction(()=>(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('echo NATIVE_HISTORY_MARKER')})(),{},{timeout:60000});

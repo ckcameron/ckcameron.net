@@ -6,7 +6,7 @@ import {TERMINAL_KEYS,validTerminalText,visitorClockSettings,inflateRamdisk,BOOT
 const BASE=new URL('./',self.location.href),encoder=new TextEncoder();
 const MAX_INPUT=512,MAX_OUTPUT=512*1024;
 const pending=[];let vm=null,dead=false,count=0,timer=null;
-let initialized=false,paused=false,runQueue=Promise.resolve(),bootSampler=null,sampleLimit=null;
+let initialized=false,paused=false,allowNative=false,runQueue=Promise.resolve(),bootSampler=null,sampleLimit=null;
 function stopSampling(){clearInterval(bootSampler);clearTimeout(sampleLimit);bootSampler=sampleLimit=null;}
 function syncRunState(){
  // Pause requests can arrive before assets download and before v86 exists.
@@ -65,7 +65,7 @@ async function ramdisk(){
  // The compressed SHA is verified before any native decompression. Older
  // manifests lacking expanded metadata retain the verified compressed path.
  self.postMessage({type:'boot-phase',phase:'initializing'});
- return inflateRamdisk(joined.buffer,manifest);
+ return allowNative?inflateRamdisk(joined.buffer,manifest):{buffer:joined.buffer};
 }
 async function start(){
  const [bios,vga,kernel,guestRamdisk]=await Promise.all([...['seabios.bin','vgabios.bin','kernel.bin'].map(asset),ramdisk()]);
@@ -92,6 +92,7 @@ async function start(){
 }
 self.addEventListener('message',({data})=>{
  if(dead||!data||typeof data!=='object')return;
+ if(data.type==='memory-policy'){if(typeof data.allowNative==='boolean')allowNative=data.allowNative;return;}
  if(data.type==='boot-complete'){stopSampling();return;}
  if(data.type==='pause'||data.type==='resume'){paused=data.type==='pause';syncRunState();return;}
  if(!initialized)return;

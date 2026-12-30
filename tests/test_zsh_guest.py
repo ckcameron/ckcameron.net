@@ -64,6 +64,22 @@ class GuestTests(unittest.TestCase):
   p10k=entries["home/ckguest/.p10k.zsh"]
   for v in (b"POWERLEVEL9K_INSTANT_PROMPT=off",b"POWERLEVEL9K_DISABLE_GITSTATUS=true",b"POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true"):
    self.assertIn(v,p10k)
+ def test_precomputed_completion_cache_matches_exact_guest(self):
+  import sys,stat
+  sys.path.insert(0,str(ROOT/'scripts'))
+  from zsh_completion_cache import read_verified_guest,load_pinned_cache,inventory,add_completion_cache,DUMP_PATH,COMPLETIONS_DIR
+  fs=read_verified_guest(ASSETS); pin,dump=load_pinned_cache()
+  self.assertEqual(fs.entries.pop(DUMP_PATH),(stat.S_IFREG|0o600,1000,1000,dump,0,0))
+  self.assertEqual(inventory(fs,pin['fpath']),pin['inventory_sha256'])
+  self.assertIn(b'ZSH_DISABLE_COMPFIX=false',fs.entries['home/ckguest/.zshrc'][3])
+  self.assertIn(b'compinit -i -d',fs.entries['opt/oh-my-zsh/oh-my-zsh.sh'][3])
+  self.assertTrue(add_completion_cache(fs));self.assertEqual(fs.entries.pop(DUMP_PATH)[3],dump)
+  fs.file(COMPLETIONS_DIR+'/_unexpected',b'#compdef unexpected',uid=1000,gid=1000)
+  self.assertFalse(add_completion_cache(fs));self.assertNotIn(DUMP_PATH,fs.entries)
+  fs.entries.pop(COMPLETIONS_DIR+'/_unexpected')
+  name=next(n for n,e in fs.entries.items() if n.startswith('usr/share/zsh/') and stat.S_ISREG(e[0]))
+  mode,uid,gid,data,major,minor=fs.entries[name];fs.file(name,data+b'\n# changed',mode,uid,gid)
+  self.assertFalse(add_completion_cache(fs));self.assertNotIn(DUMP_PATH,fs.entries)
  def test_public_git_checkouts_and_owner(self):
   import gzip,stat
   lock=json.loads((ROOT/'scripts/zsh/repositories.json').read_text())

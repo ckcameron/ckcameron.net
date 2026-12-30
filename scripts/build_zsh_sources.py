@@ -74,7 +74,7 @@ def main():
         add(a,repositories,"guest-sources/upstream/"+repositories.name)
         for path in sorted(CONFIG.rglob("*")):
             if path.is_file() and "__pycache__" not in path.parts and path.suffix not in {".pyc",".pyo"}:add(a,path,"guest-sources/build/"+path.relative_to(CONFIG).as_posix())
-        for name in ("build_zsh_sources.py","build_zsh_guest.py","zsh_theme.py","zsh_python.py","zsh_repositories.py","bundle_guest_repositories.py","zsh_site_navigation.py","zsh_development.py","guest_site_content.py","build_site.py","build_guest_tree.py","build_native_images.py","architecture.py","build_locales.py"):
+        for name in ("build_zsh_sources.py","build_zsh_guest.py","zsh_theme.py","zsh_python.py","zsh_repositories.py","bundle_guest_repositories.py","zsh_site_navigation.py","zsh_development.py","zsh_completion_cache.py","refresh_zsh_runtime_manifest.py","guest_site_content.py","build_site.py","build_guest_tree.py","build_native_images.py","architecture.py","build_locales.py"):
             add(a,ROOT/"scripts"/name,"guest-sources/build/"+name)
         for notice in sorted((ROOT/"site/assets/zsh").glob("*LICENSE*.txt")):
             add(a,notice,"guest-sources/build/licenses/"+notice.name)

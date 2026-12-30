@@ -1337,12 +1337,12 @@
       const launch=++generation;delete root.dataset.guestLanguage;screen=null;pendingSudoEchoUntil=0;rows.clear();log.replaceChildren(input);partialRow=null;updateZsh('booting');
       append('Starting a real local Linux/Zsh guest. Resources are discarded on stop or exit; no persistent data.');
       try{
-        const [{BrowserZsh},{TerminalScreen}]=await Promise.all([import(new URL('zsh/client.js',scriptUrl).href),import(new URL('zsh/display.js',scriptUrl).href)]);
+        const [{BrowserZsh,nativeInflationAllowed},{TerminalScreen}]=await Promise.all([import(new URL('zsh/client.js',scriptUrl).href),import(new URL('zsh/display.js',scriptUrl).href)]);
         if(launch!==generation)return;
         guestShell=new Shell({api:root.dataset.kagiApi||'',notify:message=>{if(generation===launch)append(message,'pt-output');}});
         screen=new TerminalScreen({render:renderRow,remove:id=>{rows.get(id)?.remove();rows.delete(id);},clear:clearNativeRows});
         const workerUrl=new URL('zsh/worker.js',scriptUrl);workerUrl.searchParams.set('lang',window.PortfolioLocale?.current()||'en');
-        zsh=new BrowserZsh({workerUrl,onTerminal:raw=>{if(generation===launch){const follow=log.scrollHeight-log.clientHeight-log.scrollTop<40||document.activeElement===input;screen.write(raw);if(follow)log.scrollTop=log.scrollHeight;}},onOutput:(value,segments)=>append(value,'pt-output',segments),onPartial:setPartial,onState:updateZsh,onBootProgress:phase=>{if(generation===launch&&zshState==='booting'&&Object.hasOwn(bootLabels,phase)&&loadingText.textContent!==bootLabels[phase])loadingText.textContent=bootLabels[phase];},
+        zsh=new BrowserZsh({workerUrl,allowNativeInflation:nativeInflationAllowed({deviceMemory:navigator.deviceMemory,coarsePointer:coarsePointer(),maxTouchPoints:navigator.maxTouchPoints}),onTerminal:raw=>{if(generation===launch){const follow=log.scrollHeight-log.clientHeight-log.scrollTop<40||document.activeElement===input;screen.write(raw);if(follow)log.scrollTop=log.scrollHeight;}},onOutput:(value,segments)=>append(value,'pt-output',segments),onPartial:setPartial,onState:updateZsh,onBootProgress:phase=>{if(generation===launch&&zshState==='booting'&&Object.hasOwn(bootLabels,phase)&&loadingText.textContent!==bootLabels[phase])loadingText.textContent=bootLabels[phase];},
           onBridge:request=>handleBridge(request,launch),
           onPrompt:signal=>{if(generation===launch)directoryPrompt(signal);},
           onDirectory:path=>{if(generation===launch){if(!pendingDirectory)navigationStatus();root.dispatchEvent(new CustomEvent('portfolio:cwd',{bubbles:true,detail:path}));}},

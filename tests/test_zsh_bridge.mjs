@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import{BrowserZsh,decodeBridgeLine,decodeCwdLine,SerialDecoder,ansiSegments,inflateRamdisk}from'../site/assets/zsh/client.js';
+import{BrowserZsh,decodeBridgeLine,decodeCwdLine,SerialDecoder,ansiSegments,inflateRamdisk,nativeInflationAllowed}from'../site/assets/zsh/client.js';
 const frame=args=>'PORTFOLIO_BRIDGE '+Buffer.from(args.join('\0')+'\0').toString('base64');
 test('fixed pages and files; reject arbitrary URLs, paths, actions',()=>{
  assert.deepEqual(decodeBridgeLine(frame(['open','about'])),{args:['open','about'],command:'"open" "about"',confirmation:false});
@@ -303,4 +303,17 @@ test('native gzip inflation verifies the bounded raw CPIO size and SHA and other
   globalThis.DecompressionStream=undefined;
   assert.equal((await inflateRamdisk(buffer,plan,4)).buffer,buffer);
  }finally{globalThis.DecompressionStream=old;}
+});
+
+
+test('native inflation uses a conservative local-only memory policy for touch-class browsers',()=>{
+ assert.equal(nativeInflationAllowed({deviceMemory:2}),false);
+ assert.equal(nativeInflationAllowed({deviceMemory:4,coarsePointer:true,maxTouchPoints:5}),true);
+ assert.equal(nativeInflationAllowed({deviceMemory:undefined,coarsePointer:true}),false);
+ assert.equal(nativeInflationAllowed({deviceMemory:undefined,maxTouchPoints:5}),false);
+ assert.equal(nativeInflationAllowed({}),true);
+ const posts=[],worker={postMessage:data=>posts.push(data),terminate(){}};
+ const guest=new BrowserZsh({createWorker:()=>worker,allowNativeInflation:false});guest.start();
+ assert.deepEqual(posts,[{type:'memory-policy',allowNative:false}]);guest.close();
+ const oldClient=new BrowserZsh({createWorker:()=>worker});oldClient.start();assert.equal(posts.length,1);oldClient.close();
 });

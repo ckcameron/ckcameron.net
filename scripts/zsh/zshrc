@@ -11,7 +11,8 @@ zstyle ':omz:update' mode disabled
 DISABLE_AUTO_UPDATE=true
 DISABLE_AUTO_TITLE=true
 DISABLE_MAGIC_FUNCTIONS=true
-ZSH_DISABLE_COMPFIX=true
+# Retain normal compaudit and reject insecure completion paths.
+ZSH_DISABLE_COMPFIX=false
 # The offline guest inherits only reviewed, applicable shell/prompt preferences.
 export LANG=C.UTF-8 LC_ALL=C.UTF-8
 typeset -g PORTFOLIO_LANGUAGE=en
