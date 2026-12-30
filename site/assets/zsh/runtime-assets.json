@@ -64,7 +64,7 @@
     "size_bytes": 301065
   },
   "SOURCES.html": {
-    "sha256": "82856042970eaf768f40a7f361737de1096288f73f5c0561256ef1c282bd7fe6",
+    "sha256": "b4b1e086d6794ef1c64cca52e358f57331bd9253b7196df018d7ed0202878a02",
     "size_bytes": 4873
   },
   "THEFUCK-LICENSE.txt": {
@@ -84,8 +84,8 @@
     "size_bytes": 1963
   },
   "client.js": {
-    "sha256": "8f15755a2151558bb9f380eeb3c6c4140fd316e11b9d20cb148f6df224e58584",
-    "size_bytes": 13868
+    "sha256": "822a6979275b5f741a4c88ed029a8f238c606db0e187bd8938a2b3bac5a59a90",
+    "size_bytes": 18150
   },
   "display.js": {
     "sha256": "e96b7f52828f2e02b1bf761b51b45fc4d845680764ffa32969963f139c94479f",
@@ -156,8 +156,8 @@
     "size_bytes": 1001062
   },
   "ramdisk-parts.json": {
-    "sha256": "a03524cf123cb652cbd63f50767803d94d357cfa19ed5d29aadfc99d1384e9bb",
-    "size_bytes": 2767
+    "sha256": "a637d80631e5169a42cf383cfb83bea92bb0e132085525da2f4837636b9656c8",
+    "size_bytes": 2881
   },
   "seabios.bin": {
     "sha256": "73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98",
@@ -192,7 +192,7 @@
     "size_bytes": 6568
   },
   "worker.js": {
-    "sha256": "6fa4ae2e5f50b0cd5e16afd7143eac98821d86968fcfe550083460ffd4aca4b6",
-    "size_bytes": 5173
+    "sha256": "43b3fca3f2f48f0f3d611651e297165cda60d767a08a6e4ff107fcc65768a2a9",
+    "size_bytes": 6935
   }
 }

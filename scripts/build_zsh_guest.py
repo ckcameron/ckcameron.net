@@ -54,6 +54,12 @@ class Ramdisk:
 RAMDISK_PART_BYTES=1536*1024
 def write_ramdisk(data,output):
     """Fixed deterministic content-addressed pieces smaller than CI MD5 limit."""
+    # Validate before changing the immutable part inventory. Bound even the
+    # build-side decompression, so stale or malformed data cannot allocate
+    # arbitrary memory or produce a partially updated release.
+    with gzip.GzipFile(fileobj=io.BytesIO(data)) as expanded:
+        raw=expanded.read(64*1024*1024+1)
+    if len(raw)>64*1024*1024 or not raw.startswith(b"070701"):raise ValueError("Expanded initrd exceeds bound or is not newc")
     output.mkdir(parents=True,exist_ok=True)
     for path in output.glob("ramdisk-*.bin"):path.unlink()
     parts=[]
@@ -62,7 +68,8 @@ def write_ramdisk(data,output):
         name=f"ramdisk-{index:03d}-{sha[:16]}.bin"
         (output/name).write_bytes(part)
         parts.append({"name":name,"size_bytes":len(part),"sha256":sha})
-    plan={"version":1,"size_bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),"parts":parts}
+    plan={"version":1,"size_bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),
+          "raw_size_bytes":len(raw),"raw_sha256":hashlib.sha256(raw).hexdigest(),"parts":parts}
     (output/"ramdisk-parts.json").write_text(json.dumps(plan,indent=2)+"\n")
     (output/"initrd.cpio.gz").unlink(missing_ok=True)
     return plan

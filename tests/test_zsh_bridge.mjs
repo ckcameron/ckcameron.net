@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import{BrowserZsh,decodeBridgeLine,decodeCwdLine,SerialDecoder,ansiSegments}from'../site/assets/zsh/client.js';
+import{BrowserZsh,decodeBridgeLine,decodeCwdLine,SerialDecoder,ansiSegments,inflateRamdisk}from'../site/assets/zsh/client.js';
 const frame=args=>'PORTFOLIO_BRIDGE '+Buffer.from(args.join('\0')+'\0').toString('base64');
 test('fixed pages and files; reject arbitrary URLs, paths, actions',()=>{
  assert.deepEqual(decodeBridgeLine(frame(['open','about'])),{args:['open','about'],command:'"open" "about"',confirmation:false});
@@ -24,9 +24,9 @@ test('guest controller lifecycle, input budget and bridge budget',()=>{
  const guest=new BrowserZsh({createWorker:()=>worker,onState:s=>states.push(s),onBridge:r=>bridges.push(r)});
  assert.equal(guest.send('whoami'),false);guest.start();guest.start();
  const serial=s=>worker.onmessage({data:{type:'serial',bytes:new TextEncoder().encode(s)}});
- serial('PORTFOLIO_ZSH_READY\n');assert.ok(guest.send('echo $ZSH_VERSION'));assert.equal(guest.send('one\ntwo'),false);assert.equal(guest.send('é'.repeat(300)),false);
+ serial('PORTFOLIO_ZSH_READY\nPORTFOLIO_PROMPT_READY\n');assert.ok(guest.send('echo $ZSH_VERSION'));assert.equal(guest.send('one\ntwo'),false);assert.equal(guest.send('é'.repeat(300)),false);
  guest.interrupt();guest.pause(true);guest.pause(false);
- assert.deepEqual(sent,[{type:'line',line:'echo $ZSH_VERSION'},{type:'interrupt'},{type:'pause'},{type:'resume'}]);
+ assert.deepEqual(sent,[{type:'boot-complete'},{type:'line',line:'echo $ZSH_VERSION'},{type:'interrupt'},{type:'pause'},{type:'resume'}]);
  for(let i=0;i<33;i++)serial(frame(['open','about'])+'\n');assert.equal(bridges.length,32);
  serial('PORTFOLIO_ZSH_EXIT\n');assert.deepEqual(states,['booting','ready','idle']);assert.equal(terminated,1);
 });
@@ -47,7 +47,7 @@ test('native guest remains ready past former idle and wall-clock limits',t=>{
  let terminated=0;const sent=[],output=[],partial=[],worker={postMessage:d=>sent.push(d),terminate:()=>terminated++};
  const guest=new BrowserZsh({createWorker:()=>worker,onOutput:s=>output.push(s),onPartial:s=>partial.push(s)});
  const serial=s=>worker.onmessage({data:{type:'serial',bytes:new TextEncoder().encode(s)}});
- guest.start();serial('PORTFOLIO_ZSH_READY\n');
+ guest.start();serial('PORTFOLIO_ZSH_READY\nPORTFOLIO_PROMPT_READY\n');
  t.mock.timers.tick(121000);assert.equal(guest.state,'ready');
  t.mock.timers.tick(600000);assert.equal(guest.state,'ready');assert.equal(terminated,0);
  serial('inspect (opt-in local diagnostics) / inspect location (browser permission)\n');
@@ -62,7 +62,7 @@ test('native guest remains ready past former idle and wall-clock limits',t=>{
 test('terminal input transports bounded printable text and explicit native editing keys',()=>{
  let sent=[];const worker={postMessage:m=>sent.push(m),terminate(){}};
  const guest=new BrowserZsh({createWorker:()=>worker});guest.start();
- worker.onmessage({data:{type:'serial',bytes:new TextEncoder().encode('PORTFOLIO_ZSH_READY\n')}});
+ worker.onmessage({data:{type:'serial',bytes:new TextEncoder().encode('PORTFOLIO_ZSH_READY\nPORTFOLIO_PROMPT_READY\n')}});
  for(const key of ['Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','Escape','Ctrl+R','Shift+Tab','Backspace']){
   assert.equal(guest.key(key),true);assert.deepEqual(sent.at(-1),{type:'key',name:key});
  }
@@ -77,7 +77,7 @@ test('raw serial display retains CR and CSI for native editing, but never bridge
  const output=[],bridge=[],worker={postMessage(){},terminate(){}};
  const guest=new BrowserZsh({createWorker:()=>worker,onTerminal:v=>output.push(v),onBridge:r=>bridge.push(r)});
  guest.start();const serial=s=>worker.onmessage({data:{type:'serial',bytes:new TextEncoder().encode(s)}});
- serial('PORTFOLIO_ZSH_');serial('READY\n');serial('my prompt> ');serial('a');serial('\r\x1b[2Kmy prompt> b\r\n');
+ serial('PORTFOLIO_ZSH_');serial('READY\nPORTFOLIO_PROMPT_READY\n');serial('my prompt> ');serial('a');serial('\r\x1b[2Kmy prompt> b\r\n');
  serial('PORTFOLIO_BR');serial('IDGE '+Buffer.from('cats\0').toString('base64')+'\r\n');
  serial('inspect (opt-in local diagnostics) / inspect location (browser permission)\r\n');
  assert.equal(output.join(''),'my prompt> a\r\x1b[2Kmy prompt> b\r\n');
@@ -204,7 +204,7 @@ test('published image markers are hidden and cannot carry guest URLs or file pat
  assert.deepEqual(images,['interest-goth']);assert.equal(output.join(''),'');guest.close();
 });
 
-test('native locale token is fixed, private and accepted only in ready state',()=>{
+test('native locale token is fixed, private and accepted only after the genuine shell marker',()=>{
  const states=[],output=[],worker={postMessage(){},terminate(){}};
  const guest=new BrowserZsh({createWorker:()=>worker,onLanguage:v=>states.push(v),onTerminal:v=>output.push(v)});
  guest.start();const serial=v=>worker.onmessage({data:{type:'serial',bytes:new TextEncoder().encode(v+'\n')}});
@@ -212,4 +212,95 @@ test('native locale token is fixed, private and accepted only in ready state',()
  serial('PORTFOLIO_ZSH_READY');for(const language of ['en','de','ja','es'])serial('PORTFOLIO_LANGUAGE '+language);
  for(const bad of ['en; echo nope','../../etc/passwd','de extra','fr',''])serial('PORTFOLIO_LANGUAGE '+bad);
  assert.deepEqual(states,['en','de','ja','es']);assert.equal(output.join(''),'');guest.close();
+});
+
+
+function bootFixture(t){
+ t.mock.timers.enable({apis:['setTimeout']});
+ const states=[],phases=[],posts=[],closed=[];
+ let terminated=0;
+ const worker={postMessage:m=>posts.push(m),terminate:()=>terminated++};
+ const guest=new BrowserZsh({createWorker:()=>worker,onState:s=>states.push(s),onBootProgress:p=>phases.push(p),onClose:r=>closed.push(r)});
+ guest.start();
+ const emit=data=>worker.onmessage({data});
+ const serial=line=>emit({type:'serial',bytes:new TextEncoder().encode(line+'\n')});
+ return {guest,worker,states,phases,posts,closed,emit,serial,terminated:()=>terminated,tick:ms=>t.mock.timers.tick(ms)};
+}
+test('download completion and VM construction alone never extend the no-progress watchdog',t=>{
+ const f=bootFixture(t);
+ f.emit({type:'boot-progress',counter:1}); // before the emulator-loaded protocol
+ f.tick(60000);f.emit({type:'boot-phase',phase:'initializing'});
+ f.tick(60000);f.emit({type:'boot-phase',phase:'loaded'});
+ f.emit({type:'boot-progress',counter:0});
+ f.emit({type:'boot-progress',counter:4.5});
+ f.emit({type:'boot-progress',counter:Infinity});
+ f.emit({type:'boot-progress',counter:-1});
+ f.emit({type:'boot-progress',counter:0x100000000});
+ f.tick(59999);assert.equal(f.guest.state,'booting');
+ f.tick(1);assert.equal(f.guest.state,'idle');assert.equal(f.terminated(),1);
+ assert.match(f.closed[0],/no observed CPU progress/);
+ assert.deepEqual(f.phases,['download','initializing','loaded']);
+});
+test('actual instructions extend boot; only both native shell and first-prompt markers unlock input',t=>{
+ const f=bootFixture(t);
+ f.emit({type:'boot-phase',phase:'initializing'});f.emit({type:'boot-phase',phase:'loaded'});
+ f.tick(170000);f.emit({type:'boot-progress',counter:0xffffffff}); // uint32 max
+ f.tick(120000);f.emit({type:'boot-progress',counter:0}); // wrapping counter
+ f.serial('PORTFOLIO_PROMPT_READY');assert.equal(f.guest.state,'booting');
+ f.tick(21000);f.serial('PORTFOLIO_ZSH_READY');assert.equal(f.guest.state,'booting');
+ assert.equal(f.guest.send('echo $ZSH_VERSION'),false);
+ f.tick(10000);f.serial('PORTFOLIO_PROMPT_READY');
+ assert.equal(f.guest.state,'ready');assert.equal(f.guest.send('echo $ZSH_VERSION'),true);
+ assert.deepEqual(f.phases,['download','initializing','loaded','emulating','shell']);
+ assert.deepEqual(f.posts,[{type:'boot-complete'},{type:'line',line:'echo $ZSH_VERSION'}]);
+ f.tick(1000000);assert.equal(f.guest.state,'ready');assert.equal(f.terminated(),0);
+ f.serial('PORTFOLIO_ZSH_EXIT');assert.equal(f.guest.state,'idle');
+});
+test('duplicate instruction samples do not extend the stall timer',t=>{
+ const f=bootFixture(t);
+ f.emit({type:'boot-phase',phase:'initializing'});f.emit({type:'boot-phase',phase:'loaded'});
+ f.tick(120000);f.emit({type:'boot-progress',counter:42});
+ for(let n=0;n<2;n++){f.tick(60000);f.emit({type:'boot-progress',counter:42});}
+ f.tick(60000);assert.equal(f.guest.state,'idle');assert.equal(f.terminated(),1);assert.match(f.closed[0],/no observed CPU progress/);
+});
+test('eight-minute absolute cap remains even for ongoing CPU progress and ready-but-no-prompt',t=>{
+ const f=bootFixture(t);
+ f.emit({type:'boot-phase',phase:'initializing'});f.emit({type:'boot-phase',phase:'loaded'});
+ for(let n=1;n<=4;n++){f.tick(100000);f.emit({type:'boot-progress',counter:n});}
+ f.serial('PORTFOLIO_ZSH_READY');assert.equal(f.guest.state,'booting');
+ f.tick(79999);assert.equal(f.guest.state,'booting');
+ f.tick(1);assert.equal(f.guest.state,'idle');assert.equal(f.terminated(),1);assert.match(f.closed[0],/8-minute limit/);
+});
+test('hidden boot pauses, ignores late samples, resumes without granting fresh wall-clock budget',t=>{
+ const f=bootFixture(t);
+ f.tick(100000);f.guest.pause(true);assert.equal(f.phases.at(-1),'paused');
+ f.emit({type:'boot-phase',phase:'initializing'});f.emit({type:'boot-phase',phase:'loaded'});
+ f.tick(50000);f.emit({type:'boot-progress',counter:14});
+ f.guest.pause(false);assert.equal(f.phases.at(-1),'loaded');assert.deepEqual(f.posts,[{type:'pause'},{type:'resume'}]);
+ f.tick(30000);assert.equal(f.guest.state,'idle');assert.equal(f.terminated(),1);
+});
+test('error or stop during boot clears watchdog and stale worker messages cannot reopen guest',t=>{
+ const f=bootFixture(t);
+ f.emit({type:'error',message:'initialization failed'});
+ assert.deepEqual(f.closed,['initialization failed']);assert.equal(f.terminated(),1);
+ f.emit({type:'boot-progress',counter:4});f.serial('PORTFOLIO_ZSH_READY');f.serial('PORTFOLIO_PROMPT_READY');
+ f.tick(500000);assert.equal(f.closed.length,1);assert.equal(f.guest.state,'idle');
+});
+test('native gzip inflation verifies the bounded raw CPIO size and SHA and otherwise uses compressed bytes',async()=>{
+ const {gzipSync}=await import('node:zlib'),{createHash}=await import('node:crypto');
+ const raw=Buffer.from('070701deterministic initrd bytes');
+ const packed=gzipSync(raw),buffer=packed.buffer.slice(packed.byteOffset,packed.byteOffset+packed.byteLength);
+ const plan={raw_size_bytes:raw.length,raw_sha256:createHash('sha256').update(raw).digest('hex')};
+ const result=await inflateRamdisk(buffer,plan,4);
+ assert.deepEqual(Buffer.from(result.buffer),raw);
+ for(const invalid of [{...plan,raw_size_bytes:6},{...plan,raw_size_bytes:raw.length+1},{...plan,raw_size_bytes:64*1024*1024+1},{...plan,raw_sha256:'0'.repeat(64)},{}]){
+  assert.equal((await inflateRamdisk(buffer,invalid,4)).buffer,buffer);
+ }
+ assert.equal((await inflateRamdisk(buffer,plan,2)).buffer,buffer);
+ const corrupt=new Uint8Array(buffer.slice(0));corrupt[0]=0;
+ assert.equal((await inflateRamdisk(corrupt.buffer,plan,4)).buffer,corrupt.buffer);
+ const old=globalThis.DecompressionStream;try{
+  globalThis.DecompressionStream=undefined;
+  assert.equal((await inflateRamdisk(buffer,plan,4)).buffer,buffer);
+ }finally{globalThis.DecompressionStream=old;}
 });

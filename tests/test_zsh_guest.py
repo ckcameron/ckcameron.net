@@ -24,6 +24,12 @@ class GuestTests(unittest.TestCase):
    b=(ASSETS/part["name"]).read_bytes();self.assertEqual(len(b),part["size_bytes"]);self.assertLessEqual(len(b),1536*1024);self.assertEqual(hashlib.sha256(b).hexdigest(),part["sha256"])
    total+=len(b);sha.update(b)
   self.assertEqual(total,plan["size_bytes"]);self.assertEqual(sha.hexdigest(),plan["sha256"]);self.assertLessEqual(total,32*1024*1024)
+  from gzip import decompress
+  raw=decompress(b"".join((ASSETS/x["name"]).read_bytes() for x in plan["parts"]))
+  self.assertEqual(len(raw),plan["raw_size_bytes"])
+  self.assertLessEqual(len(raw),64*1024*1024)
+  self.assertEqual(hashlib.sha256(raw).hexdigest(),plan["raw_sha256"])
+  self.assertTrue(raw.startswith(b"070701"))
   self.assertFalse((ASSETS/"initrd.cpio.gz").exists())
   self.assertIn("sha256(joined)",(ASSETS/"worker.js").read_text())
  def test_powerlevel10k_pinned_config(self):
@@ -323,7 +329,10 @@ class GuestTests(unittest.TestCase):
   for forbidden in ("IDLE_TIMEOUT","LIFE_TIMEOUT","Guest idle for two minutes"):
    self.assertNotIn(forbidden,client)
   self.assertNotIn("MAX_LIFETIME_MS",worker)
-  self.assertIn("BOOT_TIMEOUT=180000",client)
+  self.assertIn("BOOT_TIMEOUT=180000,BOOT_CAP=480000",client)
+  self.assertIn("vm.get_instruction_counter()",worker)
+  self.assertIn("vm.is_running()",worker)
+  self.assertIn("inflateRamdisk(joined.buffer,manifest)",worker)
   self.assertIn("MAX_OUTPUT=512*1024",worker)
  def test_source_gate_and_bundle(self):
   self.assertIn("verify_zsh_release.py",(ROOT/"infrastructure/publish.sh").read_text())

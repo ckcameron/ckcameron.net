@@ -15,8 +15,9 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  const log=page.locator('#portfolio-terminal-log');
  await page.locator('.pt-guest-loading').waitFor({state:'visible'});
  assert.doesNotMatch(await log.innerText(),/diagnostics|inspect/i);
- const boot=async()=>{await page.getByRole('button',{name:'Start Zsh'}).click();await page.locator('.pt-guest-loading').waitFor({state:'visible'});await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});await page.locator('.pt-guest-loading').waitFor({state:'hidden'});};
+ const boot=async()=>{await page.getByRole('button',{name:'Start Zsh'}).click();await page.locator('.pt-guest-loading').waitFor({state:'visible'});await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:485000});await page.locator('.pt-guest-loading').waitFor({state:'hidden'});};
  const input=page.locator('#portfolio-command');
+ if(await page.locator('.pt-guest-loading').isVisible())assert.equal(await input.isDisabled(),true,'native keyboard stays gated during initial boot');
  const ready=()=>page.waitForFunction(()=>{const caret=document.querySelector('.pt-native-row .pt-native-caret');if(!caret)return false;let prefix='';for(let n=caret.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
  const send=async(line,pattern,timeout=60000)=>{
   await ready();
@@ -27,7 +28,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
   if(pattern)try{await page.waitForFunction(p=>Array.from(document.querySelectorAll('#portfolio-terminal-log .pt-output')).some(el=>!el.textContent.includes('❯')&&new RegExp(p).test(el.textContent.trim())),pattern,{timeout});}catch(e){console.log(await log.innerText());throw e;}
   console.log('Zsh:',line);
  };
- await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
+ await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:485000});
  assert.equal(await input.evaluate(e=>e===document.activeElement),true,'desktop Home auto-focuses only the native keyboard');
  await ready();await page.locator('.pt-guest-loading').waitFor({state:'hidden'});
  const motd=async()=>{

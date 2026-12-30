@@ -4,7 +4,46 @@
 // one guest command and the bridge-action count. Native interactive output
 // is streamed separately; it must never be reclassified as a browser command.
 const MAX_FRAME=700,MAX_PARTIAL=4096,MAX_BYTES=512,MAX_BRIDGES=32;
-const BOOT_TIMEOUT=180000;
+// The original three-minute limit remains the no-progress watchdog. Only
+// actual instruction-counter changes can extend it, and the absolute cap
+// prevents a stuck but executing kernel from consuming CPU indefinitely.
+const BOOT_TIMEOUT=180000,BOOT_CAP=480000,MAX_INFLATED_RAMDISK=64*1024*1024;
+export const BOOT_PROGRESS_INTERVAL=5000;
+export {BOOT_CAP};
+
+// Browser-native gzip inflation avoids making emulated x86 inflate the same
+// verified initrd in software. No expanded asset is fetched from the network.
+export async function inflateRamdisk(buffer,plan,deviceMemory=globalThis.navigator?.deviceMemory){
+ const size=plan.raw_size_bytes,checksum=plan.raw_sha256;
+ if(typeof DecompressionStream!=='function'||typeof ReadableStream!=='function'
+     ||typeof deviceMemory==='number'&&deviceMemory<=2
+     ||!Number.isInteger(size)||size<6||size>MAX_INFLATED_RAMDISK
+     ||typeof checksum!=='string'||! /^[a-f0-9]{64}$/.test(checksum))return {buffer};
+ let reader;
+ try{
+  // Stream into one size-bounded allocation; never materialize an unbounded
+  // response or trust the gzip header's modulo-2^32 size as an allocation.
+  const source=new Uint8Array(buffer),out=new Uint8Array(size);
+  reader=new ReadableStream({start(c){c.enqueue(source);c.close();}})
+   .pipeThrough(new DecompressionStream('gzip')).getReader();
+  let offset=0;
+  while(true){
+   const {value,done}=await reader.read();if(done)break;
+   if(offset+value.byteLength>size)throw Error('Expanded initrd exceeds manifest size');
+   out.set(value,offset);offset+=value.byteLength;
+  }
+  if(offset!==size||String.fromCharCode(...out.subarray(0,6))!=='070701')throw Error('Invalid expanded initrd');
+  const digest=await crypto.subtle.digest('SHA-256',out);
+  const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+  if(hash!==checksum)throw Error('Expanded initrd hash mismatch');
+  return {buffer:out.buffer};
+ }catch(_){
+  // Only the original, already SHA-verified compressed initrd is returned.
+  // A browser without working native gzip or available memory boots as before.
+  if(reader)try{await reader.cancel();}catch(_){}
+  return {buffer};
+ }finally{if(reader)reader.releaseLock();}
+}
 // Exact old guest help line is an undisclosed Easter egg; preserve all other guest output.
 const HIDDEN_HELP="inspect (opt-in local diagnostics) / inspect location (browser permission)";
 const PREFIX='PORTFOLIO_BRIDGE ',READY='PORTFOLIO_ZSH_READY',EXIT='PORTFOLIO_ZSH_EXIT',PROFILE_PORTRAIT='PORTFOLIO_PROFILE_PORTRAIT';
@@ -144,33 +183,68 @@ export function visitorClockSettings(zone,offset){
  return {zone:safeZone,offset:Number.isInteger(offset)&&Math.abs(offset)<=840?offset:0};
 }
 export class BrowserZsh{
- constructor({workerUrl=new URL('worker.js',import.meta.url),createWorker,onOutput=()=>{},onPartial=()=>{},onTerminal=null,onState=()=>{},onBridge=()=>{},onPortrait=()=>{},onImage=()=>{},onLanguage=()=>{},onDirectory=()=>{},onPrompt=()=>{},onClose=()=>{}}={}){
+ constructor({workerUrl=new URL('worker.js',import.meta.url),createWorker,onOutput=()=>{},onPartial=()=>{},onTerminal=null,onState=()=>{},onBootProgress=()=>{},onBridge=()=>{},onPortrait=()=>{},onImage=()=>{},onLanguage=()=>{},onDirectory=()=>{},onPrompt=()=>{},onClose=()=>{}}={}){
   this.workerUrl=workerUrl;this.createWorker=createWorker||(url=>new Worker(url,{type:'module',name:'portfolio-zsh'}));
-  Object.assign(this,{onOutput,onPartial,onTerminal,onState,onBridge,onPortrait,onImage,onLanguage,onDirectory,onPrompt,onClose,state:'idle',worker:null,timers:[],bridges:0});
+  Object.assign(this,{onOutput,onPartial,onTerminal,onState,onBootProgress,onBridge,onPortrait,onImage,onLanguage,onDirectory,onPrompt,onClose,state:'idle',worker:null,stallTimer:null,capTimer:null,bootPhase:'download',bootCounter:0,guestReady:false,hidden:false,bridges:0});
  }
  start(){
-  if(this.worker)return;this.state='booting';this.bridges=0;this.onState(this.state);
+  if(this.worker)return;this.state='booting';this.bridges=0;this.guestReady=false;this.hidden=false;this.bootCounter=0;this.bootPhase='download';this.onState(this.state);this.onBootProgress(this.bootPhase);
   this.decoder=new SerialDecoder({line:l=>this.line(l),terminal:this.onTerminal,partial:(value,segments)=>{if(value&&HIDDEN_HELP.startsWith(value))this.onPartial('',[]);else this.onPartial(value,segments);}});let worker;
   try{worker=this.createWorker(this.workerUrl);}catch(_){this.close('Zsh could not start in this browser. Check WebAssembly support and retry.');return;}
   this.worker=worker;worker.onmessage=({data})=>{
    if(this.worker!==worker||!data)return;
    if(data.type==='serial'&&data.bytes instanceof Uint8Array&&data.bytes.length<=4096)this.decoder.push(data.bytes);
    else if(data.type==='error')this.close(String(data.message||'Guest error').slice(0,200));
+   else if(this.state==='booting'&&data.type==='boot-phase'){
+    // Completing a download or constructing the emulator is not CPU progress.
+    if(data.phase==='initializing'&&this.bootPhase==='download')this.setBootPhase('initializing');
+    else if(data.phase==='loaded'&&this.bootPhase==='initializing')this.setBootPhase('loaded');
+   }else if(this.state==='booting'&&data.type==='boot-progress'){
+    const counter=data.counter;
+    // The pinned v86 API exposes a wrapping uint32 instruction count.
+    if(['loaded','emulating','shell'].includes(this.bootPhase)&&!this.hidden
+        &&Number.isInteger(counter)&&counter>=0&&counter<=0xffffffff&&counter!==this.bootCounter){
+     this.bootCounter=counter;
+     if(this.bootPhase==='loaded')this.setBootPhase('emulating');
+     this.armStall(worker);
+    }
+   }
   };
   worker.onerror=()=>{if(this.worker===worker)this.close('Guest emulator failed to load. Check asset availability and browser WebAssembly support.');};
-  this.timers.push(setTimeout(()=>{if(this.worker===worker&&this.state!=='ready')this.close('Zsh boot timed out; session discarded. Retry Start Zsh.');},BOOT_TIMEOUT));
+  this.armStall(worker);
+  this.capTimer=setTimeout(()=>{if(this.worker===worker&&this.state==='booting')this.close('Zsh boot timed out (8-minute limit); session discarded. Retry Start Zsh.');},BOOT_CAP);
+ }
+ armStall(worker){
+  clearTimeout(this.stallTimer);
+  this.stallTimer=setTimeout(()=>{if(this.worker===worker&&this.state==='booting')this.close('Zsh boot timed out (no observed CPU progress for 3 minutes); session discarded. Retry Start Zsh.');},BOOT_TIMEOUT);
+ }
+ clearBootTimers(){
+  clearTimeout(this.stallTimer);clearTimeout(this.capTimer);this.stallTimer=this.capTimer=null;
+ }
+ setBootPhase(phase){
+  if(this.bootPhase!==phase){this.bootPhase=phase;if(!this.hidden)this.onBootProgress(phase);}
  }
  line(line){
-  if(line===READY&&this.state==='booting'){this.state='ready';this.timers.forEach(clearTimeout);this.timers.length=0;this.onState(this.state);return;}
+  if(line===READY&&this.state==='booting'&&!this.guestReady){
+   // The shell reports that its init scripts have loaded before printing the
+   // profile and first prompt. Keep the watchdog and keyboard gate active
+   // until the following genuine prompt marker, not a worker heartbeat.
+   this.guestReady=true;this.setBootPhase('shell');return;
+  }
   // Fixed local portrait signal: no arguments, external URL, general image
   // protocol or remote/browser action quota. Exact line only, in ready state.
   const prompt=({PORTFOLIO_PROMPT_READY:'ready',PORTFOLIO_PROMPT_EMPTY:'empty',PORTFOLIO_PROMPT_DRAFT:'draft'})[line];
-  if(['ready','empty','draft'].includes(prompt)){if(this.state==='ready')this.onPrompt(prompt);return;}
-  const directory=decodeCwdLine(line);if(directory!==null){if(directory&&this.state==='ready')this.onDirectory(directory);return;}
-  if(line===PROFILE_PORTRAIT){if(this.state==='ready')this.onPortrait();return;}
+  if(['ready','empty','draft'].includes(prompt)){
+   if(prompt==='ready'&&this.state==='booting'&&this.guestReady){
+    this.clearBootTimers();this.state='ready';this.worker.postMessage({type:'boot-complete'});this.onState(this.state);
+   }
+   if(this.state==='ready')this.onPrompt(prompt);return;
+  }
+  const directory=decodeCwdLine(line);if(directory!==null){if(directory&&this.guestReady)this.onDirectory(directory);return;}
+  if(line===PROFILE_PORTRAIT){if(this.guestReady)this.onPortrait();return;}
   // The parent renderer independently checks an exact immutable image ID map.
-  if(line.startsWith('PORTFOLIO_LANGUAGE ')){const language=line.slice(19);if(this.state==='ready'&&['en','de','ja','es'].includes(language))this.onLanguage(language);return;}
-  if(line.startsWith('PORTFOLIO_IMAGE ')){const id=line.slice(16);if(this.state==='ready'&&/^[a-z0-9-]{1,64}$/.test(id))this.onImage(id);return;}
+  if(line.startsWith('PORTFOLIO_LANGUAGE ')){const language=line.slice(19);if(this.guestReady&&['en','de','ja','es'].includes(language))this.onLanguage(language);return;}
+  if(line.startsWith('PORTFOLIO_IMAGE ')){const id=line.slice(16);if(this.guestReady&&/^[a-z0-9-]{1,64}$/.test(id))this.onImage(id);return;}
   if(line===EXIT&&this.worker){this.close('Guest exited; RAM session discarded.');return;}
   if(line.startsWith(PREFIX)){
    const request=decodeBridgeLine(line);
@@ -201,10 +275,15 @@ export class BrowserZsh{
   this.worker.postMessage({type:'key',name});return true;
  }
  interrupt(){if(this.state==='ready'&&this.worker){this.worker.postMessage({type:'interrupt'});}}
- pause(hidden){if(this.worker)this.worker.postMessage({type:hidden?'pause':'resume'});}
+ pause(hidden){
+  if(!this.worker)return;
+  this.hidden=Boolean(hidden);
+  if(this.state==='booting')this.onBootProgress(this.hidden?'paused':this.bootPhase);
+  this.worker.postMessage({type:this.hidden?'pause':'resume'});
+ }
  close(reason='Guest stopped; RAM session discarded.'){
   const active=Boolean(this.worker||this.state!=='idle');this.worker?.terminate();this.worker=null;
-  this.timers.forEach(clearTimeout);this.timers.length=0;
+  this.clearBootTimers();this.guestReady=false;
   this.state='idle';this.decoder=null;this.onPartial('');if(active){this.onState('idle');this.onClose(reason);}
  }
 }

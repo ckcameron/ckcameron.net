@@ -2,6 +2,8 @@
   "version": 1,
   "size_bytes": 23021158,
   "sha256": "0f8849b0c3fec151fb72de2cec6ff926ee826bdee1c1f5be0639d2ed194a9439",
+  "raw_size_bytes": 60781720,
+  "raw_sha256": "73b3230513f1332c0437d85559d279de1db2c28a7091fe6820a0b6fc43838942",
   "parts": [
     {
       "name": "ramdisk-000-e4337d72eb251ab2.bin",
