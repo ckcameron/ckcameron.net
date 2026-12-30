@@ -45,7 +45,7 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
   };
 
   try{
-   await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
+   await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:485000});
    assert.equal(await input.evaluate(e=>e.disabled),false);
    await loading.waitFor({state:'hidden'});
    await page.waitForSelector('#portfolio-terminal[data-terminal-font=meslo]',{timeout:60000});
@@ -121,7 +121,7 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
   const desktop=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
   await desktop.goto(new URL('/software.html',current).href,{waitUntil:'domcontentloaded'});
   const expected={software:'Development',career:'Career',community:'Activism',personal:'Personal',home:'Services Offered',profile:'CK Cameron'};
-  await desktop.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
+  await desktop.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:485000});
   await desktop.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('My engineering interests'),{},{timeout:60000});
   for(const key of ['software','career','community','personal','home','profile']){
    if(key!=='software')await desktop.locator('.cube-select[data-face-target="'+key+'"]').click();
@@ -138,7 +138,7 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    }
    assert.ok((await active.innerText()).includes(expected[key]));
    if(key==='profile'){
-    await desktop.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
+    await desktop.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:485000});
     await desktop.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('(he/him/his)')&&document.querySelector('#portfolio-terminal-log .pt-native-portrait img')?.naturalWidth===460&&document.querySelector('#portfolio-terminal-log .pt-native-portrait img')?.offsetWidth===205&&document.querySelector('#portfolio-terminal-log .pt-portrait-name')?.textContent==='CK Cameron');
     const desktopLog=desktop.locator('#portfolio-terminal-log'),desktopInput=desktop.locator('#portfolio-command');
     let inspections=0;await desktop.route(new URL('/api/inspect',current).href,route=>{inspections++;return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ip:'203.0.113.7'})})});

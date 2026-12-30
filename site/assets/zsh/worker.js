@@ -1,16 +1,39 @@
 /* Dedicated disposable guest worker. Fixed local assets, no NIC, no host disk
- * or filesystem, no credentials. Only bounded serial bytes cross the boundary. */
+ * or filesystem, no credentials. Only bounded serial bytes and fixed boot
+ * status/counter messages cross the boundary. */
 import {V86} from './v86.js';
-import {TERMINAL_KEYS,validTerminalText,visitorClockSettings} from './client.js';
+import {TERMINAL_KEYS,validTerminalText,visitorClockSettings,inflateRamdisk,BOOT_PROGRESS_INTERVAL,BOOT_CAP} from './client.js';
 const BASE=new URL('./',self.location.href),encoder=new TextEncoder();
 const MAX_INPUT=512,MAX_OUTPUT=512*1024;
 const pending=[];let vm=null,dead=false,count=0,timer=null;
+let initialized=false,paused=false,allowNative=false,runQueue=Promise.resolve(),bootSampler=null,sampleLimit=null;
+function stopSampling(){clearInterval(bootSampler);clearTimeout(sampleLimit);bootSampler=sampleLimit=null;}
+function syncRunState(){
+ // Pause requests can arrive before assets download and before v86 exists.
+ // Serialize stop/run so a quick visibility change cannot leave the VM paused.
+ runQueue=runQueue.then(async()=>{
+  if(dead||!initialized)return;
+  if(paused){if(vm.is_running())await vm.stop();}
+  else if(!vm.is_running())await vm.run();
+ }).catch(e=>fatal('Guest emulator failed: '+String(e?.message||e)));
+}
+function sampleBoot(){
+ let last=0;
+ bootSampler=setInterval(()=>{
+  if(dead||paused||!vm.is_running())return;
+  const counter=vm.get_instruction_counter();
+  if(counter!==last){last=counter;self.postMessage({type:'boot-progress',counter});}
+ },BOOT_PROGRESS_INTERVAL);
+ // A cached earlier client might never send boot-complete. This retires
+ // only the sampler, never the running guest.
+ sampleLimit=setTimeout(stopSampling,BOOT_CAP);
+}
 function flush(){
  clearTimeout(timer);timer=null;if(dead||!pending.length)return;
  const bytes=Uint8Array.from(pending.splice(0));self.postMessage({type:'serial',bytes},[bytes.buffer]);
 }
 function fatal(message){
- if(dead)return;flush();dead=true;self.postMessage({type:'error',message});
+ if(dead)return;flush();dead=true;stopSampling();self.postMessage({type:'error',message});
  try{vm?.stop();}catch(_){}self.close();
 }
 async function asset(name){
@@ -39,7 +62,10 @@ async function ramdisk(){
  const joined=new Uint8Array(size);let offset=0;
  for(const part of checked){joined.set(part,offset);offset+=part.length;}
  if(await sha256(joined)!==manifest.sha256)throw Error('Guest ramdisk integrity failure');
- return {buffer:joined.buffer};
+ // The compressed SHA is verified before any native decompression. Older
+ // manifests lacking expanded metadata retain the verified compressed path.
+ self.postMessage({type:'boot-phase',phase:'initializing'});
+ return allowNative?inflateRamdisk(joined.buffer,manifest):{buffer:joined.buffer};
 }
 async function start(){
  const [bios,vga,kernel,guestRamdisk]=await Promise.all([...['seabios.bin','vgabios.bin','kernel.bin'].map(asset),ramdisk()]);
@@ -47,7 +73,7 @@ async function start(){
  let zone;try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone;}catch(_){}
  const clock=visitorClockSettings(zone,new Date().getTimezoneOffset());
  const requested=new URL(self.location.href).searchParams.get('lang');const language=['en','de','ja','es'].includes(requested)?requested:'en';
- vm=new V86({wasm_path:new URL('v86.wasm',BASE).href,memory_size:256*1024*1024,vga_memory_size:2*1024*1024,autostart:true,
+ vm=new V86({wasm_path:new URL('v86.wasm',BASE).href,memory_size:256*1024*1024,vga_memory_size:2*1024*1024,autostart:false,
    disable_keyboard:true,disable_mouse:true,disable_speaker:true,
    // Pinned v86 instantiates a NIC only for ne2k and virtio; verified loopback-only.
    net_device:{type:'none'},bios,vga_bios:vga,bzimage:kernel,initrd:guestRamdisk,
@@ -56,10 +82,20 @@ async function start(){
    if(dead)return;if(++count>MAX_OUTPUT)return fatal('Guest output quota exhausted; session discarded.');
    pending.push(byte);if(pending.length>=4096)flush();else if(!timer)timer=setTimeout(flush,35);
  });
- self.postMessage({type:'booting'});
+ // The pinned v86 sends emulator-loaded after all initialization is done.
+ // This message changes status only; CPU samples begin once it really runs.
+ vm.add_listener('emulator-loaded',()=>{
+  if(dead)return;initialized=true;
+  self.postMessage({type:'boot-phase',phase:'loaded'});
+  sampleBoot();syncRunState();
+ });
 }
 self.addEventListener('message',({data})=>{
- if(!vm||dead||!data||typeof data!=='object')return;
+ if(dead||!data||typeof data!=='object')return;
+ if(data.type==='memory-policy'){if(typeof data.allowNative==='boolean')allowNative=data.allowNative;return;}
+ if(data.type==='boot-complete'){stopSampling();return;}
+ if(data.type==='pause'||data.type==='resume'){paused=data.type==='pause';syncRunState();return;}
+ if(!initialized)return;
  if(data.type==='line'){
    if(typeof data.line!=='string'||data.line.length>MAX_INPUT||/[\x00-\x1f\x7f]/.test(data.line)||encoder.encode(data.line).length>MAX_INPUT)return;
    vm.serial_send_bytes(0,encoder.encode(data.line+'\r'));
@@ -74,6 +110,6 @@ self.addEventListener('message',({data})=>{
  }else if(data.type==='key'){
    if(Object.hasOwn(TERMINAL_KEYS,data.name))vm.serial_send_bytes(0,encoder.encode(TERMINAL_KEYS[data.name]));
  }else if(data.type==='interrupt')vm.serial_send_bytes(0,Uint8Array.of(3));
- else if(data.type==='pause')void vm.stop();else if(data.type==='resume')void vm.run();
+
 });
 start().catch(e=>fatal('Could not boot guest: '+String(e?.message||e)));

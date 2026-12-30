@@ -3,7 +3,7 @@ import sys,json,unittest,re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
-from build_locales import protect,restore,native_piece,localize_native,load_catalogs,corpus,TextCorpus,LANGS,refine,wrap_native,native_cells
+from build_locales import protect,restore,native_piece,localize_native,load_catalogs,corpus,TextCorpus,LANGS,refine,wrap_native,native_cells,LABELS
 class LocaleTests(unittest.TestCase):
     def test_preserved_technical_tokens_and_reject_corruption(self):
         original='CK Cameron uses AWS, Python, 48 rows, https://www.ckcameron.net/, and git status.'
@@ -58,4 +58,13 @@ class LocaleTests(unittest.TestCase):
             c=catalogs[lang];self.assertEqual(c['Development'],term);self.assertGreater(len(c),0.7*len(corpus()));self.assertIn("Leadership and Accomplishments",c);self.assertIn("Organizations I have worked for or with",c)
             self.assertFalse(any('\x1b' in v or v.startswith('PORTFOLIO_') for v in c.values()))
             self.assertTrue(all(isinstance(x,str) for x in c.values()))
+    def test_guest_boot_stage_labels_have_local_translations(self):
+        keys=[k for k in LABELS if k.startswith('Loading Zsh guest… ')]
+        self.assertEqual(len(keys),6)
+        script=(ROOT/'site/assets/terminal.js').read_text()
+        for i,(lang,catalog) in enumerate(load_catalogs().items()):
+            for key in keys:
+                with self.subTest(lang=lang,key=key):
+                    self.assertIn(key,script)
+                    self.assertEqual(catalog[key],LABELS[key][i])
 if __name__=='__main__':unittest.main()

@@ -7,6 +7,7 @@ from zsh_python import add_python_apps, APPS
 from zsh_repositories import add_repositories, add_offline_git
 from zsh_site_navigation import add_site_navigation, add_public_images
 from zsh_development import add_development
+from zsh_completion_cache import add_completion_cache
 ROOT=Path(__file__).resolve().parents[1]
 CONFIG=ROOT/"scripts/zsh";OUTPUT=ROOT/"site/assets/zsh"
 MANIFEST=json.loads((CONFIG/"manifest.json").read_text())["files"]
@@ -54,6 +55,12 @@ class Ramdisk:
 RAMDISK_PART_BYTES=1536*1024
 def write_ramdisk(data,output):
     """Fixed deterministic content-addressed pieces smaller than CI MD5 limit."""
+    # Validate before changing the immutable part inventory. Bound even the
+    # build-side decompression, so stale or malformed data cannot allocate
+    # arbitrary memory or produce a partially updated release.
+    with gzip.GzipFile(fileobj=io.BytesIO(data)) as expanded:
+        raw=expanded.read(64*1024*1024+1)
+    if len(raw)>64*1024*1024 or not raw.startswith(b"070701"):raise ValueError("Expanded initrd exceeds bound or is not newc")
     output.mkdir(parents=True,exist_ok=True)
     for path in output.glob("ramdisk-*.bin"):path.unlink()
     parts=[]
@@ -62,7 +69,8 @@ def write_ramdisk(data,output):
         name=f"ramdisk-{index:03d}-{sha[:16]}.bin"
         (output/name).write_bytes(part)
         parts.append({"name":name,"size_bytes":len(part),"sha256":sha})
-    plan={"version":1,"size_bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),"parts":parts}
+    plan={"version":1,"size_bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),
+          "raw_size_bytes":len(raw),"raw_sha256":hashlib.sha256(raw).hexdigest(),"parts":parts}
     (output/"ramdisk-parts.json").write_text(json.dumps(plan,indent=2)+"\n")
     (output/"initrd.cpio.gz").unlink(missing_ok=True)
     return plan
@@ -100,7 +108,7 @@ def add_calendar(fs):
     snapshot=calendar.public_snapshot(json.loads((ROOT/"data/activity.json").read_text()))
     fs.file("opt/portfolio/calendar.zsh",(CONFIG/"calendar.zsh").read_bytes())
     fs.file("opt/portfolio/public-calendar.tsv",calendar.snapshot_tsv(snapshot,require_pinned=True))
-def build(cache):
+def build(cache,with_completion_cache=True):
     files={name:download(cache,name) for name in MANIFEST};fs=Ramdisk()
     for name,p in files.items():
         if name.endswith(".apk") and not name.startswith(("git-","pcre2-")):fs.apk(p)
@@ -124,6 +132,7 @@ def build(cache):
     add_development(fs)
     add_public_images(fs)
     add_calendar(fs)
+    if with_completion_cache:add_completion_cache(fs)
     write_ramdisk(gzip.compress(fs.newc(),mtime=0),OUTPUT)
     for n in ("vmlinuz-lts","seabios.bin","vgabios.bin"):shutil.copyfile(files[n],OUTPUT/("kernel.bin" if n=="vmlinuz-lts" else n))
     with tarfile.open(files["v86-0.5.530.tgz"],"r:gz") as v86:
@@ -131,4 +140,4 @@ def build(cache):
     shutil.copyfile(CONFIG/"manifest.json",OUTPUT/"upstream.json")
     print("Guest runtime assembled")
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--cache",type=Path,required=True);a=p.parse_args();a.cache.mkdir(parents=True,exist_ok=True);build(a.cache)
+    p=argparse.ArgumentParser();p.add_argument("--cache",type=Path,required=True);p.add_argument("--without-completion-cache",action="store_true");a=p.parse_args();a.cache.mkdir(parents=True,exist_ok=True);build(a.cache,not a.without_completion_cache)

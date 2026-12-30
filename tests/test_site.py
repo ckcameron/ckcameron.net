@@ -43,6 +43,29 @@ class TestSite(unittest.TestCase):
   self.assertIn('data-portfolio-language="de"',source)
   self.assertIn('data-portfolio-language="es"',source)
   self.assertIn('src="../locale.js"',source)
+ def test_privacy_data_minimization_and_no_sale(self):
+  privacy=html.unescape((SITE/'privacy.html').read_text())
+  self.assertIn('does not collect or store personal visitor profiles',privacy)
+  self.assertIn('We do not and will not sell any visitor data or personal information',privacy)
+  self.assertIn('records of blocked requests for 14 days',privacy)
+  self.assertIn('temporary session data is removed during cleanup',privacy)
+  self.assertIn('no network adapter or shared host filesystem',privacy)
+  sys=__import__('sys')
+  sys.path.insert(0,str(ROOT/'scripts'))
+  from build_locales import LABELS,load_catalogs
+  titles=('No personal profiles or data sales','Public data only',
+          'Necessary security processing','Temporary and local sessions')
+  catalogs=load_catalogs()
+  for title in titles:
+   paragraph=next(key for key in LABELS if len(key)>70 and f'<h3>{title}</h3><p>{key}</p>' in privacy)
+   for i,lang in enumerate(('de','ja','es')):
+    self.assertEqual(catalogs[lang][title],LABELS[title][i])
+    self.assertEqual(catalogs[lang][paragraph],LABELS[paragraph][i])
+    self.assertNotEqual(catalogs[lang][paragraph],paragraph)
+  edge=(ROOT/'infrastructure/site.yaml').read_text()
+  self.assertIn('RetentionInDays: 14',edge)
+  self.assertIn('DefaultBehavior: DROP',edge)
+  self.assertIn('ActionCondition: {Action: BLOCK}',edge)
  def test_case_studies_and_organizations(self):
   data=json.loads((ROOT/'data/profile.json').read_text())
   index=(SITE/'achievements.html').read_text()

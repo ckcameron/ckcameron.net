@@ -927,7 +927,18 @@
     const loading=make('div','pt-guest-loading');
     loading.hidden=true;loading.setAttribute('role','status');loading.setAttribute('aria-live','polite');
     const loadingSpinner=make('span','pt-guest-spinner');loadingSpinner.setAttribute('aria-hidden','true');
-    loading.append(loadingSpinner,make('span','','Loading Zsh guest…'));
+    const loadingText=make('span','','Loading Zsh guest…');
+    loading.append(loadingSpinner,loadingText);
+    // Fixed host-side status only. CPU activity is not an estimated percentage
+    // or proof of a prompt; the real guest protocol unlocks interaction.
+    const bootLabels={
+      download:'Loading Zsh guest… Checking local downloads.',
+      initializing:'Loading Zsh guest… Preparing the verified Linux filesystem.',
+      loaded:'Loading Zsh guest… Starting the Linux emulator.',
+      emulating:'Loading Zsh guest… Linux is executing; slower devices may take several minutes.',
+      shell:'Loading Zsh guest… Preparing the first native prompt.',
+      paused:'Loading Zsh guest… Paused while this tab is hidden.'
+    };
     const log=make('div','pt-log');
     log.id='portfolio-terminal-log';log.setAttribute('role','log');log.setAttribute('aria-live','polite');
     log.setAttribute('aria-label','Terminal output');log.tabIndex=0;
@@ -1271,7 +1282,7 @@
       zshState=state;if(state!=='ready')resetDirectoryProbe();const active=state!=='idle';
       // Keep the loading status until the first genuine native prompt, not
       // merely the guest's early READY marker. Cancellation/failure hides it.
-      if(state==='booting')loading.hidden=false;
+      if(state==='booting'){loadingText.textContent='Loading Zsh guest…';loading.hidden=false;}
       else if(state==='idle')loading.hidden=true;
       badge.textContent=state==='ready'?'REAL ZSH / OFFLINE VM':active?'BOOTING ZSH':'ZSH / DISCONNECTED';
       startZsh.textContent=active?'Stop Zsh':'Start Zsh';
@@ -1326,18 +1337,18 @@
       const launch=++generation;delete root.dataset.guestLanguage;screen=null;pendingSudoEchoUntil=0;rows.clear();log.replaceChildren(input);partialRow=null;updateZsh('booting');
       append('Starting a real local Linux/Zsh guest. Resources are discarded on stop or exit; no persistent data.');
       try{
-        const [{BrowserZsh},{TerminalScreen}]=await Promise.all([import(new URL('zsh/client.js',scriptUrl).href),import(new URL('zsh/display.js',scriptUrl).href)]);
+        const [{BrowserZsh,nativeInflationAllowed},{TerminalScreen}]=await Promise.all([import(new URL('zsh/client.js',scriptUrl).href),import(new URL('zsh/display.js',scriptUrl).href)]);
         if(launch!==generation)return;
         guestShell=new Shell({api:root.dataset.kagiApi||'',notify:message=>{if(generation===launch)append(message,'pt-output');}});
         screen=new TerminalScreen({render:renderRow,remove:id=>{rows.get(id)?.remove();rows.delete(id);},clear:clearNativeRows});
         const workerUrl=new URL('zsh/worker.js',scriptUrl);workerUrl.searchParams.set('lang',window.PortfolioLocale?.current()||'en');
-        zsh=new BrowserZsh({workerUrl,onTerminal:raw=>{if(generation===launch){const follow=log.scrollHeight-log.clientHeight-log.scrollTop<40||document.activeElement===input;screen.write(raw);if(follow)log.scrollTop=log.scrollHeight;}},onOutput:(value,segments)=>append(value,'pt-output',segments),onPartial:setPartial,onState:updateZsh,
+        zsh=new BrowserZsh({workerUrl,allowNativeInflation:nativeInflationAllowed({deviceMemory:navigator.deviceMemory,coarsePointer:coarsePointer(),maxTouchPoints:navigator.maxTouchPoints}),onTerminal:raw=>{if(generation===launch){const follow=log.scrollHeight-log.clientHeight-log.scrollTop<40||document.activeElement===input;screen.write(raw);if(follow)log.scrollTop=log.scrollHeight;}},onOutput:(value,segments)=>append(value,'pt-output',segments),onPartial:setPartial,onState:updateZsh,onBootProgress:phase=>{if(generation===launch&&zshState==='booting'&&Object.hasOwn(bootLabels,phase)&&loadingText.textContent!==bootLabels[phase])loadingText.textContent=bootLabels[phase];},
           onBridge:request=>handleBridge(request,launch),
           onPrompt:signal=>{if(generation===launch)directoryPrompt(signal);},
           onDirectory:path=>{if(generation===launch){if(!pendingDirectory)navigationStatus();root.dispatchEvent(new CustomEvent('portfolio:cwd',{bubbles:true,detail:path}));}},
-          onPortrait:()=>{if(generation===launch&&zshState==='ready')renderNativePortrait();},
-          onImage:id=>{if(generation===launch&&zshState==='ready')renderNativeImage(id);},
-          onLanguage:language=>{if(generation===launch&&zshState==='ready'){root.dataset.guestLanguage=language;log.lang=language;}},
+          onPortrait:()=>{if(generation===launch&&zshState!=='idle')renderNativePortrait();},
+          onImage:id=>{if(generation===launch&&zshState!=='idle')renderNativeImage(id);},
+          onLanguage:language=>{if(generation===launch&&zshState!=='idle'){root.dataset.guestLanguage=language;log.lang=language;}},
           onClose:message=>{zsh=null;generation++;discardGuestBrowserState();append(message,'pt-hint-output');}});
         zsh.start();
         if(document.hidden)zsh.pause(true);

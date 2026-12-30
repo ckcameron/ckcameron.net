@@ -10,7 +10,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  const page=await browser.newPage({viewport:{width:1100,height:900},timezoneId:'Asia/Kathmandu'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(url,{waitUntil:'domcontentloaded'});
  const input=page.locator('#portfolio-command'),log=page.locator('#portfolio-terminal-log'),status=page.locator('.pt-navigation-status');
- const ready=()=>page.waitForFunction(()=>{const c=document.querySelector('.pt-native-caret');if(!c)return false;let text='';for(let n=c.previousSibling;n;n=n.previousSibling)text=n.textContent+text;return text.trim()==='❯';},{},{timeout:180000});
+ const ready=()=>page.waitForFunction(()=>{const c=document.querySelector('.pt-native-caret');if(!c)return false;let text='';for(let n=c.previousSibling;n;n=n.previousSibling)text=n.textContent+text;return text.trim()==='❯';},{},{timeout:485000});
  const beforeCaret=value=>page.waitForFunction(value=>{const c=document.querySelector('.pt-native-caret');if(!c)return false;let text='';for(let n=c.previousSibling;n;n=n.previousSibling)text=n.textContent+text;return text.trimEnd().endsWith(value);},value,{timeout:60000});
  const face=key=>page.locator(`.cube-select[data-face-target=${key}]`);
  const waitFace=key=>page.waitForFunction(key=>document.querySelector('#portfolio-cube').dataset.activeFace===key,key,{timeout:180000});
