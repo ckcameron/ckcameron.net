@@ -1279,7 +1279,7 @@
       log.scrollTop=log.scrollHeight;return true;
     }
     function updateZsh(state){
-      zshState=state;if(state!=='ready')resetDirectoryProbe();const active=state!=='idle';
+      zshState=state;document.dispatchEvent(new CustomEvent('portfolio:guest-state',{detail:state}));if(state!=='ready')resetDirectoryProbe();const active=state!=='idle';
       // Keep the loading status until the first genuine native prompt, not
       // merely the guest's early READY marker. Cancellation/failure hides it.
       if(state==='booting'){loadingText.textContent='Loading Zsh guest…';loading.hidden=false;}
@@ -1342,6 +1342,10 @@
         guestShell=new Shell({api:root.dataset.kagiApi||'',notify:message=>{if(generation===launch)append(message,'pt-output');}});
         screen=new TerminalScreen({render:renderRow,remove:id=>{rows.get(id)?.remove();rows.delete(id);},clear:clearNativeRows});
         const workerUrl=new URL('zsh/worker.js',scriptUrl);workerUrl.searchParams.set('lang',window.PortfolioLocale?.current()||'en');
+        // Pinned v86 recognizes this fixed opt-in and uses scheduler.postTask
+        // where supported, avoiding a nested scheduling-worker round trip per
+        // tick. Engines without the API retain the existing v86 fallback.
+        workerUrl.searchParams.set('use-scheduling-api','1');
         zsh=new BrowserZsh({workerUrl,allowNativeInflation:nativeInflationAllowed({deviceMemory:navigator.deviceMemory,coarsePointer:coarsePointer(),maxTouchPoints:navigator.maxTouchPoints}),onTerminal:raw=>{if(generation===launch){const follow=log.scrollHeight-log.clientHeight-log.scrollTop<40||document.activeElement===input;screen.write(raw);if(follow)log.scrollTop=log.scrollHeight;}},onOutput:(value,segments)=>append(value,'pt-output',segments),onPartial:setPartial,onState:updateZsh,onBootProgress:phase=>{if(generation===launch&&zshState==='booting'&&Object.hasOwn(bootLabels,phase)&&loadingText.textContent!==bootLabels[phase])loadingText.textContent=bootLabels[phase];},
           onBridge:request=>handleBridge(request,launch),
           onPrompt:signal=>{if(generation===launch)directoryPrompt(signal);},

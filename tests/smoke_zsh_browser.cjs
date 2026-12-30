@@ -9,6 +9,21 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  const browser=await pw.chromium.launch(launch);
  try{
  const page=await browser.newPage({viewport:{width:1100,height:900},timezoneId:"Asia/Kathmandu"}),origin=new URL(url).origin,errors=[],external=[];
+ // Count background draws during the real guest boot. The shader may use a
+ // CPU-backed WebGL renderer, so continuous animation must not steal CPU.
+ await page.addInitScript(()=>{
+  const probe=window.__guestBackdropProbe={draws:0,start:null,initial:null};
+  const original=window.WebGLRenderingContext?.prototype.drawArrays;
+  if(original)WebGLRenderingContext.prototype.drawArrays=function(...args){
+   if(this.canvas?.id==='ascii-field')probe.draws++;
+   return original.apply(this,args);
+  };
+  document.addEventListener('portfolio:guest-state',e=>{
+   if(e.detail==='booting')probe.start=probe.draws;
+   if(e.detail==='ready'&&probe.initial===null&&probe.start!==null)
+    probe.initial={before:probe.start,during:probe.draws-probe.start};
+  });
+ });
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(origin+'/')&&!r.url().startsWith('blob:'+origin+'/'))external.push(r.url());});
  await page.route(origin+'/api/inspect',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ip:'203.0.113.7'}),headers:{'Cache-Control':'private, no-store'}}));
  await page.goto(url,{waitUntil:'domcontentloaded'});
@@ -29,13 +44,16 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
   console.log('Zsh:',line);
  };
  await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:485000});
+ const backdrop=await page.evaluate(()=>window.__guestBackdropProbe.initial);
+ assert.ok(backdrop,'boot-state transitions observed by decorative shader');
+ if(backdrop.before>0)assert.ok(backdrop.during<=2,'background remains static during native guest boot');
  assert.equal(await input.evaluate(e=>e===document.activeElement),true,'desktop Home auto-focuses only the native keyboard');
  await ready();await page.locator('.pt-guest-loading').waitFor({state:'hidden'});
  const motd=async()=>{
   await ready();
   const text=await log.innerText();
   for(const value of ['(he/him/his)','chase@ckcameron.net | +1(213)875-1186','Los Angeles, California','Sr. Staff Engineer @ Graymatter Robotics','Founder & Executive Director @ CommonWealth Collective LA','Discord: ckcameron','GPG keygrip (last 8): 8A91206E | Public key:','linkedin.com/in/ckcameron','github.com/ckcameron','commonwealthcollective.org','substack.com/@ckcameron','patreon.com/CKCameron'])assert.ok(text.replace(/\n/g,'').includes(value),value);
-  await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')&&images[0].offsetWidth===205&&images[0].offsetWidth===images[0].offsetHeight&&images[0].nextElementSibling?.textContent==='CK Cameron'},{},{timeout:60000});
+  await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')&&Math.abs(images[0].getBoundingClientRect().width-184.5)<0.1&&Math.abs(images[0].getBoundingClientRect().width-images[0].getBoundingClientRect().height)<0.1&&images[0].nextElementSibling?.textContent==='CK Cameron'},{},{timeout:60000});
   assert.equal(await page.locator('.terminal-identity').count(),0);
   assert.equal(await log.locator('.pt-native-portrait + .pt-native-row').innerText(),'(he/him/his)');
   assert.equal(await log.locator('.pt-native-row').filter({hasText:/^CK Cameron \(he\/him\/his\)$/}).count(),0);

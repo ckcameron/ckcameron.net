@@ -6,7 +6,8 @@
   const canvas = document.querySelector('#ascii-field');
   if (!canvas) return;
   const media = matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = media.matches, raf = 0, last = 0;
+  let paused = media.matches, guestBooting = false, raf = 0, last = 0;
+  const animationSuspended = () => paused || guestBooting || document.hidden;
   const gl = canvas.getContext('webgl', {alpha:true, premultipliedAlpha:false, antialias:false, preserveDrawingBuffer:true, powerPreference:'low-power'});
   if (!gl) {
     const ctx=canvas.getContext('2d');
@@ -62,11 +63,19 @@
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   const resolution=gl.getUniformLocation(pr,'res'),time=gl.getUniformLocation(pr,'t');
   const draw = (s) => { gl.uniform2f(resolution,canvas.width,canvas.height);gl.uniform1f(time,s);gl.drawArrays(gl.TRIANGLE_STRIP,0,4); };
-  function resize(){const scale=Math.min(1,1360/innerWidth);canvas.width=Math.max(1,Math.floor(innerWidth*scale));canvas.height=Math.max(1,Math.floor(innerHeight*scale));gl.viewport(0,0,canvas.width,canvas.height);draw(paused?0:performance.now()/1000);}
-  function frame(now){if(paused||document.hidden){raf=0;return;}if(now-last>83){draw(now/1000);last=now;}raf=requestAnimationFrame(frame);}
-  function sync(){document.documentElement.classList.toggle('motion-off',paused);if(raf){cancelAnimationFrame(raf);raf=0;}draw(0);if(!paused&&!document.hidden)raf=requestAnimationFrame(frame);}
+  function resize(){const scale=Math.min(1,1360/innerWidth);canvas.width=Math.max(1,Math.floor(innerWidth*scale));canvas.height=Math.max(1,Math.floor(innerHeight*scale));gl.viewport(0,0,canvas.width,canvas.height);draw(animationSuspended()?0:performance.now()/1000);}
+  function frame(now){if(animationSuspended()){raf=0;return;}if(now-last>83){draw(now/1000);last=now;}raf=requestAnimationFrame(frame);}
+  function sync(){document.documentElement.classList.toggle('motion-off',paused);if(raf){cancelAnimationFrame(raf);raf=0;}draw(0);if(!animationSuspended())raf=requestAnimationFrame(frame);}
   media.addEventListener('change',e=>{paused=e.matches;sync();});
   document.addEventListener('visibilitychange',sync);
+  // WebGL can run on the host CPU (e.g. a software renderer). Keep the
+  // backdrop visible but static while v86 compiles code and boots Linux;
+  // resume after the real prompt or cancellation, not an intermediate phase.
+  document.addEventListener('portfolio:guest-state',event=>{
+    if(!['booting','ready','idle'].includes(event.detail))return;
+    const booting=event.detail==='booting';
+    if(booting!==guestBooting){guestBooting=booting;sync();}
+  });
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(raf)cancelAnimationFrame(raf);canvas.hidden=true;});
   window.addEventListener('resize',resize,{passive:true});resize();sync();
 })();
