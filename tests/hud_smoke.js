@@ -108,7 +108,7 @@ const server=http.createServer((req,res)=>{
    assert.ok(await page.locator('img[src$="ck-cameron-media.png"]').count()>0);
    for(const mark of await page.locator('img[src$="ck-cameron-media.png"]').all())assert.match(await mark.evaluate(img=>getComputedStyle(img).filter),/ck-cameron-blue\.svg#gradient/);
 
-   const portrait=await page.locator('#cube-face-profile .profile-json .portrait').evaluate(img=>{const r=img.getBoundingClientRect();return {width:r.width,height:r.height,natural:img.naturalWidth};});
+   const portrait=await page.locator('#cube-face-profile .profile-json .portrait').evaluate(img=>{const layout=getComputedStyle(img);return {width:parseFloat(layout.width),height:parseFloat(layout.height),natural:img.naturalWidth};});
    assert.equal(portrait.natural,460);assert.ok(Math.abs(portrait.width-portrait.height)<0.1);assert.ok(portrait.width<=184.6);if(viewport.width>=760)assert.ok(Math.abs(portrait.width-184.5)<0.1);
    assert.equal(await page.locator('.brand-ascii').getAttribute('aria-hidden'),'true');
    if(out)await page.screenshot({path:path.join(out,'cube-profile-'+viewport.width+'.png')});
