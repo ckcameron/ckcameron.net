@@ -108,8 +108,8 @@ const server=http.createServer((req,res)=>{
    assert.ok(await page.locator('img[src$="ck-cameron-media.png"]').count()>0);
    for(const mark of await page.locator('img[src$="ck-cameron-media.png"]').all())assert.match(await mark.evaluate(img=>getComputedStyle(img).filter),/ck-cameron-blue\.svg#gradient/);
 
-   const portrait=await page.locator('#cube-face-profile .profile-json .portrait').evaluate(img=>({width:img.offsetWidth,height:img.offsetHeight,natural:img.naturalWidth}));
-   assert.equal(portrait.natural,460);assert.equal(portrait.width,portrait.height);assert.ok(portrait.width<=205);if(viewport.width>=760)assert.equal(portrait.width,205);
+   const portrait=await page.locator('#cube-face-profile .profile-json .portrait').evaluate(img=>{const layout=getComputedStyle(img);return {width:parseFloat(layout.width),height:parseFloat(layout.height),natural:img.naturalWidth};});
+   assert.equal(portrait.natural,460);assert.ok(Math.abs(portrait.width-portrait.height)<0.1);assert.ok(portrait.width<=184.6);if(viewport.width>=760)assert.ok(Math.abs(portrait.width-184.5)<0.1);
    assert.equal(await page.locator('.brand-ascii').getAttribute('aria-hidden'),'true');
    if(out)await page.screenshot({path:path.join(out,'cube-profile-'+viewport.width+'.png')});
    await page.locator('#cube-face-profile').getByRole('link',{name:'Blog →',exact:true}).click();await page.waitForURL('**/blog.html?view=page');assert.match(await page.locator('.cube-detail[data-page="blog.html"]').innerText(),/Four role-focused resumes/);

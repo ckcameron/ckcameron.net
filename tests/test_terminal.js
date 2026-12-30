@@ -560,3 +560,35 @@ test('CloudFront public shortcuts are exact and never forward viewer input',()=>
  const behavior=yaml.split('        DefaultCacheBehavior:')[1].split('        ViewerCertificate:')[0];
  assert.match(behavior,/FunctionARN: !GetAtt ViewerGithubRedirect.FunctionMetadata.FunctionARN/);
 });
+
+
+test('decorative shader yields to native boot until real readiness or cancellation',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const callbacks=new Map(),frames=new Map();let id=0,draws=0,mediaListener;
+ const noop=()=>{};
+ const gl=new Proxy({drawArrays(){draws++;},getShaderParameter:()=>true,getProgramParameter:()=>true,
+  createShader:()=>({}),createProgram:()=>({}),createBuffer:()=>({}),createTexture:()=>({})},
+ {get:(target,key)=>target[key]??noop});
+ const canvas={getContext:()=>gl,addEventListener:noop};
+ const media={matches:false,addEventListener:(name,cb)=>{mediaListener=cb;}};
+ const document={hidden:false,querySelector:()=>canvas,
+  createElement:()=>({getContext:()=>({fillText:noop})}),
+  documentElement:{classList:{toggle:noop}},
+  addEventListener:(name,cb)=>callbacks.set(name,cb)};
+ const source=fs.readFileSync(require('node:path').join(__dirname,'../site/assets/ascii-shader.js'),'utf8');
+ const requestAnimationFrame=cb=>{frames.set(++id,cb);return id;};
+ const cancelAnimationFrame=n=>frames.delete(n);
+ vm.runInNewContext(source,{document,window:{addEventListener:noop},matchMedia:()=>media,
+  requestAnimationFrame,cancelAnimationFrame,innerWidth:1100,innerHeight:900,performance:{now:()=>1}});
+ const state=detail=>callbacks.get('portfolio:guest-state')({detail});
+ const tick=()=>{const next=[...frames.values()];frames.clear();for(const fn of next)fn(1000);};
+ assert.equal(frames.size,1,'normal backdrop animates');
+ state('booting');assert.equal(frames.size,0,'initial boot freezes decorative backdrop');
+ const frozen=draws;
+ for(const phase of ['download','initializing','loaded','emulating','shell']){state(phase);tick();}
+ assert.equal(draws,frozen,'intermediate CPU/shell phases cannot animate backdrop');
+ state('ready');assert.equal(frames.size,1,'the real ready prompt restores animation');
+ state('booting');assert.equal(frames.size,0,'retry freezes again');
+ state('idle');assert.equal(frames.size,1,'cancellation or error restores animation');
+ state('booting');mediaListener({matches:true});state('idle');assert.equal(frames.size,0,'reduced motion still respected');
+});

@@ -350,6 +350,21 @@ class GuestTests(unittest.TestCase):
   self.assertIn("vm.is_running()",worker)
   self.assertIn("inflateRamdisk(joined.buffer,manifest)",worker)
   self.assertIn("MAX_OUTPUT=512*1024",worker)
+ def test_guest_boot_timer_and_background_work(self):
+  worker=(ASSETS/"worker.js").read_text()
+  shader=(ROOT/"site/assets/ascii-shader.js").read_text()
+  terminal=(ROOT/"site/assets/terminal.js").read_text()
+  self.assertIn("fastboot:true",worker)
+  self.assertIn("highres=off",worker)
+  for disabled in ("nowatchdog","nosoftlockup","softlockup_panic=0","rcupdate.rcu_cpu_stall_suppress=1"):
+   self.assertNotIn(disabled,worker)
+  self.assertIn("portfolio:guest-state",terminal)
+  self.assertIn("workerUrl.searchParams.set('use-scheduling-api','1')",terminal)
+  emulator=(ASSETS/"v86.js").read_text()
+  self.assertIn('location.href.includes("use-scheduling-api")',emulator)
+  self.assertIn('globalThis.scheduler.postTask',emulator)
+  self.assertIn("paused || guestBooting || document.hidden",shader)
+  self.assertIn("if(animationSuspended())",shader)
  def test_source_gate_and_bundle(self):
   self.assertIn("verify_zsh_release.py",(ROOT/"infrastructure/publish.sh").read_text())
   manifest=json.loads((ASSETS/"source-archive.json").read_text());notice=(ASSETS/"SOURCES.html").read_text()
