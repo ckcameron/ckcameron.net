@@ -22,6 +22,11 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
   await old.getByText(/Guest emulator failed to load|Zsh boot timed out|Zsh could not start|Zsh unavailable/).last().waitFor({timeout:185000});
   await old.locator('.pt-guest-loading').waitFor({state:'hidden'});
   await old.getByRole('button',{name:'Start Zsh'}).waitFor({state:'visible'});
+  // A failed VM must not turn top-level navigation into a dead control.
+  await old.locator('.cube-select[data-face-target=career]').tap();
+  await old.waitForURL('**/career.html?view=page');
+  await old.waitForFunction(()=>document.querySelector('#portfolio-cube').dataset.activeFace==='career');
+  assert.equal(await old.locator('.terminal-primary').count(),0);
   await old.close();
   console.log('Verified legacy worker-src blob: fails WebKit module imports');
 

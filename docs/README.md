@@ -18,7 +18,7 @@ This directory is the in-repository source of truth for operator and developer d
 
 ## Public portfolio routes
 
-- [CK Cameron](https://ckcameron.net/) — real offline terminal, profile, contact links, Blog, Recent Activity and personal public calendar.
+- [CK Cameron](https://ckcameron.net/) — real offline terminal, profile, contact links, Blog and personal public calendar.
 - [Development](https://ckcameron.net/software.html) — engineering interests, languages, cloud provider skills, project repository links and the [Kagi demo](https://ckcameron.net/software-kagi-demo.html) subdirectory.
 - [Career](https://ckcameron.net/career.html) — employment, leadership, accomplishments and [four tailored résumés](https://ckcameron.net/resume).
 - [Activism](https://ckcameron.net/advocacy.html) — volunteering and [CommonWealth Collective](https://commonwealthcollective.org/).

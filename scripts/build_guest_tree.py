@@ -99,7 +99,7 @@ def tree():
             routes.setdefault(key,prefix+directory)
     explicit={
       'index.html':'CK Cameron','terminal.html':'CK Cameron','profile.html':'CK Cameron',
-      'profile.html#profile-activity':'CK Cameron/Recent Activity','profile.html#profile-calendar':'CK Cameron/Calendar',
+      'profile.html#profile-calendar':'CK Cameron/Calendar',
       'calendar.html':'CK Cameron/Calendar',
       'software.html':'Development','software.html#kagi-demo':'Development/Kagi demo','software-kagi-demo.html':'Development/Kagi demo',
       'career.html':'Career','career.html#professional-experience':'Career','career.html#professional-strengths':'Career/Leadership and Accomplishments','career.html#career-education':'Career','career.html#career-skills':'Career',

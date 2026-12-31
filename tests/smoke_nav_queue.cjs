@@ -20,7 +20,9 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  assert.notEqual(await loading.locator('.pt-guest-spinner').evaluate(el=>getComputedStyle(el).animationName),'none');
  // Real early click while guest boots. A visible pending state is useful but
  // may already be resolved on a particularly fast browser.
- await visit('career');
+ await face('career').click();
+ assert.match(await page.locator('.cube-nav-feedback').textContent(),/Opening Career|^$/);
+ await waitFace('career');await ready();
  await loading.waitFor({state:'hidden'});console.log('Early boot career resolved');
  const command=async(line,result)=>{await ready();await input.fill(line);await beforeCaret(line);await input.press('Enter');await log.locator('.pt-native-row').filter({hasText:new RegExp('^'+result+'$')}).last().waitFor({timeout:60000});await ready();};
  await command('stty size','34 160');await command('date +%z','\\+0545');
@@ -66,6 +68,11 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  await page.locator('[data-portfolio-language=en]').click();
  await page.waitForFunction(()=>document.querySelector('#portfolio-terminal').dataset.guestLanguage==='en'&&document.querySelector('#portfolio-terminal-log').textContent.includes('Professional experience'),{},{timeout:90000});await ready();
  await dimensions('career English restored');console.log('Verified all three actual guest locales, preserved typed draft, native command and same session locale navigation');
+ // Stopping Zsh cannot make the tab buttons inert.
+ await page.getByRole('button',{name:'Stop Zsh',exact:true}).click();
+ await page.getByRole('button',{name:'Start Zsh',exact:true}).waitFor();
+ await face('personal').click();await page.waitForURL('**/about.html?view=page');
+ await waitFace('personal');assert.equal(await page.locator('.terminal-primary').count(),0);
  assert.deepEqual(errors,[]);console.log('Verified early boot, arrows, Ctrl-L, draft preservation, busy latest intent, calendar and all six native faces');
  }catch(e){console.error('Navigation failure',e);throw e;}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

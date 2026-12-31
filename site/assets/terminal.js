@@ -1164,7 +1164,7 @@
       if(!zsh.probeDirectory()){probeRevision=null;return;}
       // Do not automatically flood a busy or overridden keymap with probes.
       clearTimeout(probeTimer);probeTimer=setTimeout(()=>{
-        navigationStatus('Navigation queued. Finish the current command to return to a fresh native prompt.');
+        navigationStatus('Navigation queued. Finish the current command or press Ctrl-C to return to a fresh native prompt.');
       },10000);
     }
     function directoryPrompt(signal){
@@ -1279,7 +1279,7 @@
       log.scrollTop=log.scrollHeight;return true;
     }
     function updateZsh(state){
-      zshState=state;document.dispatchEvent(new CustomEvent('portfolio:guest-state',{detail:state}));if(state!=='ready')resetDirectoryProbe();const active=state!=='idle';
+      zshState=state;document.dispatchEvent(new CustomEvent('portfolio:guest-state',{detail:state}));if(state!=='ready')resetDirectoryProbe();if(state==='idle'){pendingDirectory=null;navigationStatus();}const active=state!=='idle';
       // Keep the loading status until the first genuine native prompt, not
       // merely the guest's early READY marker. Cancellation/failure hides it.
       if(state==='booting'){loadingText.textContent='Loading Zsh guest…';loading.hidden=false;}

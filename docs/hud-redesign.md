@@ -23,7 +23,7 @@ JavaScript/WebAssembly to start. No external scripts or execution are added.
 
 Calendar content accepts only explicitly public personal calendar entries,
 not organizational events; absent a verified source it reports unconfigured.
-Community news and public project activity are aggregated in CK Cameron / Recent Activity.
+The CK Cameron menu contains Blog and Calendar.
 No private calendar entries are fetched or published.
 
 The browser checks cover desktop/mobile layout, controls, actual deep links and

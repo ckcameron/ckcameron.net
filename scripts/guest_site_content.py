@@ -93,39 +93,13 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
     activism['lines']=['Organizations and community projects in which I have served:',*[r['name']+' — '+r['role']+'\n'+r['body'] for r in identity['advocacy']]]
     collective=ensure(['Activism','CommonWealth Collective'],PUBLIC_ORIGIN+'commonwealth.html')
     collective['lines']=list(dict.fromkeys(('• ' if kind=='li' else '')+value for kind,value in read_sections(pages['commonwealth.html'][2])))
-    # CK Cameron's real children match its three visible dropdowns. Identity,
+    # CK Cameron's real children match its two visible dropdowns. Identity,
     # contact links and public key remain in the MOTD, while legal notices
     # and corresponding source are website footer resources.
-    profile_children={'Calendar','Recent Activity','Blog'}
+    profile_children={'Calendar','Blog'}
     for key in list(dirs):
         if key.startswith('CK Cameron/') and key.split('/',2)[1] not in profile_children:
             del dirs[key]
-    recent='CK Cameron/Recent Activity'
-    for key in list(dirs):
-        if key.startswith(recent+'/'):del dirs[key]
-    record=ensure(['CK Cameron','Recent Activity'],PUBLIC_ORIGIN+'profile.html#profile-activity')
-    record['source']=PUBLIC_ORIGIN+'profile.html#profile-activity'
-    record['lines']=['Recent public activity from GitHub, LinkedIn and CommonWealth Collective.']
-    sources={'GitHub','LinkedIn','CommonWealth'}
-    verified=[]
-    for item in activity_entries:
-        if item.get('source') not in sources:continue
-        try:
-            stamp=datetime.fromisoformat(item['date'].replace('Z','+00:00'))
-            target=urlsplit(item['url'])
-            if not stamp.tzinfo or target.scheme!='https' or not target.hostname or target.username or target.password:continue
-        except (ValueError,TypeError,KeyError):continue
-        verified.append((stamp,item))
-    with (Path(__file__).resolve().parent/'zsh/tzdata/America/Los_Angeles').open('rb') as timezone_file:
-        pacific=ZoneInfo.from_file(timezone_file,key='America/Los_Angeles')
-    for stamp,item in sorted(verified,key=lambda row:row[0],reverse=True)[:8]:
-        local=stamp.astimezone(pacific)
-        record['lines'].append(local.strftime('%Y-%m-%d %H:%M %Z')+' — '+item['source']+' — '+clean(item['title'])+'\n'+clean(item.get('detail',''))+'\n'+item['url'])
-    if not verified:record['lines'].append('No recent public activity is available.')
-    if checked_at:record['lines'].append('Last checked: '+checked_at)
-    for source in sorted(sources):
-        if activity_statuses and source in activity_statuses:record['lines'].append(source+': '+clean(activity_statuses[source]))
-
     if 'CK Cameron/Calendar' in dirs:
         dirs['CK Cameron/Calendar']['source']=PUBLIC_ORIGIN+'calendar.html#profile-calendar'
         dirs['CK Cameron/Calendar']['lines']=['Native text-only personal calendar. Enter this directory or type calendar to show the selected month.','calendar next | prev | today | YYYY-MM | YYYY-MM-DD selects a month or day. Pacific Time (America/Los_Angeles, PST/PDT); only the verified public personal snapshot is included. No private or organizational calendars.']
@@ -230,7 +204,6 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
         'Cats & Photographs':'Photos of Ayka and The Cattywampas.',
         'Blog':'Published announcements and writing, organized by date.',
         'Calendar':'Personal public calendar in Pacific Time.',
-        'Recent Activity':'Dated public updates from GitHub, LinkedIn and CommonWealth Collective.',
         'Kagi demo':'Kagi demonstration, native manual and project information.',
         'Languages DSLs and formats I write in':'Programming languages, DSLs and formats used in CK’s work.',
         'Professional experience':'Employer history and selected responsibilities in reverse chronological order.',
@@ -299,7 +272,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
                           'Use ls to see directories; cd ~/Development or cd ~/"CK Cameron"/Blog.',
                           '',
                           'CK Cameron subdirectories:',
-                          '  Blog — posts by date; Calendar — Pacific calendar; Recent Activity — public updates.',
+                          '  Blog — posts by date; Calendar — Pacific calendar.',
                           'Type help or man portfolio for native commands and navigation.'])
     startup='\n'.join(startup_lines)+'\n'
     if len(startup)>18000:raise ValueError('Profile startup exceeds bounded output')
