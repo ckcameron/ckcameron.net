@@ -83,6 +83,8 @@ def main():
         add(a,ROOT/"site/assets/brands/ck.jpg","guest-sources/build/site/assets/brands/ck.jpg")
         for name in ("profile.json","activity.json","brands.json","resumes.json","blog.json","translation-models.json"):
             add(a,ROOT/"data"/name,"guest-sources/build/data/"+name)
+        for sample in sorted((ROOT/"site/assets/kagi-samples").glob("*.txt")):
+            add(a,sample,"guest-sources/build/site/assets/kagi-samples/"+sample.name)
         for locale in sorted((ROOT/"site/assets/locales").glob("*.json")):
             add(a,locale,"guest-sources/build/site/assets/locales/"+locale.name)
     temp.replace(args.output)

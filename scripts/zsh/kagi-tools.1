@@ -1,0 +1,36 @@
+.TH KAGI-TOOLS 1 "December 2026" "CK Cameron Media" "Portfolio guest manual"
+.SH NAME
+kagi-tools \- native visitor command-line suite and upstream source inventory
+.SH DESCRIPTION
+All executable visitor utilities use the existing bounded browser bridge,
+require confirmation for remote actions, and share the live session budget.
+The full upstream host/build/admin tools are source and manuals only inside
+the offline 32-bit guest. Build on a supported external host for unrestricted use.
+.SH COMMANDS
+.nf
+kagi-tools upstream
+kagi-tools source kagi-config
+kagi-demo up | status | down | health | nodes
+kagi-put demo/key "text"
+kagi-get demo/key
+kagi-delete demo/key
+kagi-scrub demo/key
+kagi-repair demo/key
+kagi-import demo/key HTTPS_URL
+kagi-download demo/key
+kagi-smoke
+kagi-status | kagi-session | kagi-health | kagi-nodes
+kagi-sample list
+kagi-sample put sample-1024.txt [demo/key]
+.fi
+.SH SAMPLE OBJECTS
+Actual 64, 256, 512, 1024 and 2048-byte files are in /opt/kagi/samples.
+The sample helper imports the byte-identical public copy, not local edits.
+Every read/write shares the lease and budget. Never submit secrets.
+.SH NODE VIEWS
+After READY, the seven node interfaces offer inline and new-tab read-only views.
+The originating terminal owns the session; no private native ports are exposed.
+.SH SEE ALSO
+.BR kagi (1),
+.BR kagi-demo (1),
+.BR kagi-config (1)

@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from build_zsh_guest import Ramdisk
 from zsh_site_navigation import add_site_navigation
-from zsh_development import add_development, link_existing, PROJECT_REPOS
+from zsh_development import add_development, link_existing, PROJECT_REPOS, VISITOR_TOOLS, SAMPLE_SIZES
 
 
 class DevelopmentTests(unittest.TestCase):
@@ -50,6 +50,34 @@ class DevelopmentTests(unittest.TestCase):
         # separate duplicated portfolio presentation asset.
         self.assertIn("home/ckguest/repos/kagi-object-store/docs/visual/architecture.svg",fs.entries)
         self.assertNotIn("home/ckguest/repos/kagi-object-store/.portfolio-preview.txt", fs.entries)
+
+    def test_visitor_utilities_and_sample_inventory(self):
+        fs, _ = self.fixture()
+        fs.file("home/ckguest/repos/kagi-object-store/src/main.rs","fn main(){}")
+        add_development(fs)
+        for name in VISITOR_TOOLS:
+            self.assertEqual(fs.entries["usr/bin/"+name][3],b"/opt/kagi/bin/kagi-tool")
+        for size in SAMPLE_SIZES:
+            name=f"sample-{size}.txt"
+            data=(ROOT/"site/assets/kagi-samples"/name).read_bytes()
+            self.assertEqual(len(data),size)
+            self.assertEqual(fs.entries["opt/kagi/samples/"+name][3],data)
+        self.assertIn(b"kagi-config",fs.entries["opt/kagi/upstream-tools.tsv"][3])
+        self.assertEqual(fs.entries["home/ckguest/Development/Kagi demo/samples"][3],b"/opt/kagi/samples")
+
+    def test_sample_wrapper_uses_fixed_import(self):
+        import base64, subprocess, tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/"kagi-sample"
+            path.symlink_to(ROOT/"scripts/zsh/kagi-tool.sh")
+            result=subprocess.run(["/bin/sh",str(path),"put","sample-2048.txt","demo/largest"],capture_output=True)
+            self.assertEqual(result.returncode,0,result.stderr)
+            self.assertEqual(base64.b64decode(result.stdout.strip().removeprefix(b"PORTFOLIO_BRIDGE ")).split(b"\0")[:-1],
+              [b"kagi",b"live",b"import",b"demo/largest",b"https://www.ckcameron.net/assets/kagi-samples/sample-2048.txt"])
+            for name in ("../etc/passwd","file:///etc/passwd"):
+                result=subprocess.run(["/bin/sh",str(path),"put",name],capture_output=True)
+                self.assertNotEqual(result.returncode,0)
+                self.assertNotIn(b"PORTFOLIO_BRIDGE",result.stdout)
 
     def test_resource_links_only_to_existing_files(self):
         fs = Ramdisk()

@@ -224,7 +224,8 @@ guess start|<1-20> / dice / coin / rps rock|paper|scissors
 
 KAGI
 man kagi / man kagi-demo / man kagi-config (original upstream manuals)
-kagi-demo up|status|down|health / kagi demo (native launcher at /opt/kagi)
+kagi-demo up|status|down|health|nodes / kagi demo (native launcher at /opt/kagi)
+kagi-tools / kagi-tools upstream / kagi-sample list / kagi-sample put sample-1024.txt
 kagi help / kagi sim start / kagi sim put demo/key "text" / kagi sim get demo/key
 kagi health / kagi start / kagi status / kagi put|get|delete / kagi stop
   Short commands target the real remote demo only if independently available.
@@ -289,6 +290,8 @@ rps() { __portfolio rps "$@"; }
 kagi() {
   case "${1-}" in
     demo) shift; /usr/bin/kagi-demo "$@";;
+    tools) shift; /usr/bin/kagi-tools "$@";;
+    sample) shift; /usr/bin/kagi-sample "$@";;
     start|health|session|status|stop|close|put|get|delete|scrub|repair|smoke) __portfolio kagi live "$@";;
     *) __portfolio kagi "$@";;
   esac
