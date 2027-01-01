@@ -307,7 +307,7 @@
     }
     return ok?r:null;
   }
-  const GET_STARTED='Try kagi live status, kagi live put demo/hello "Hello Kagi", kagi live get demo/hello, kagi live delete demo/hello, then kagi-demo down. Every live view or command shares the same 24-command budget. Never submit secrets.';
+  const GET_STARTED='Try kagi live status, kagi live put demo/hello "Hello Kagi", kagi live get demo/hello, kagi live delete demo/hello, or kagi-sample put sample-1024.txt; run kagi-tools for the visitor suite, then kagi-demo down. Every live view or command shares the same 24-command budget. Never submit secrets.';
   const liveCommands=new Set(['status','put','get','delete','scrub','repair','smoke','import','download']);
   function kagiRequest(command,args) {
     if(!liveCommands.has(command))throw Error('Unknown Kagi operation. Type kagi help.');
@@ -436,7 +436,7 @@
       this.now=deps.now||Date.now;
       this.session=null;this.inFlight=false;this.pollTimer=null;this.heartbeatTimer=null;
       this.pollBusy=false;this.heartbeatBusy=false;this.uncertainUntil=0;this.uncertainCommand=false;this.lastCommand=null;
-      this.consoleGeneration=0;this.pendingCommand=null;this.pendingPayload=null;this.serverCommandActive=false;this.healthState=this.base?"unknown":"unavailable";this.healthPromise=null;this.pageHidden=false;
+      this.consoleGeneration=0;this.pendingCommand=null;this.pendingPayload=null;this.serverCommandActive=false;this.healthState=this.base?"unknown":"unavailable";this.healthPromise=null;this.pageHidden=false;this.viewerActive=()=>false;
     }
     async call(path,method='GET',body,token=this.session?.token){
       if(!this.base||!this.fetch)throw Error('Live Kagi API is not configured. Try kagi sim start.');
@@ -597,7 +597,7 @@
     }
     async heartbeat(){
       if(!this.session||this.heartbeatBusy||
-         (typeof document!=='undefined'&&document.visibilityState==='hidden'))return;
+         (typeof document!=='undefined'&&document.visibilityState==='hidden'&&!this.viewerActive()))return;
       const s=this.session;this.heartbeatBusy=true;
       try{
         const data=await this.call('/sessions/'+s.id+'/heartbeat','POST',{});
@@ -799,14 +799,53 @@
     if(state==='booting')return 'Booting Linux locally (about 37 MiB downloads). No server shell or visitor uploads.';
     return 'Start Zsh to launch a new offline Linux guest. No remote shell or persistent state.';
   }
-  function createNodeView({make,log,input,getOwner}){
-    // In-document node links are deliberately not public TCP endpoints.
-    // The live session owner remains this terminal; URLs only contain a fixed
-    // public anchor label. No secret is copied to storage or another window.
+  function createNodeView({make,log,input,getOwner,viewerWindow=null,viewerURL=null}){
+    // The terminal alone retains the broker credentials. The child can only
+    // request read-only projections of its registered fixed node and generation.
+    const children=new Map(),origin=viewerWindow?.location.origin;
+    let popupLinks=[];
+    function sendChild(child,type,extra={}){
+      try{if(child.window.closed){children.delete(child.node);return;}child.window.postMessage({type,node:child.node,...extra},origin);}catch(_){children.delete(child.node);}
+    }
+    function stateForChildren(){
+      for(const child of children.values()){
+        if(child.generation!==consoleState?.generation){sendChild(child,'kagi-node-state',{state:null});children.delete(child.node);}
+        else sendChild(child,'kagi-node-state',{state:consoleState});
+      }
+    }
+    function visibleChild(){
+      for(const child of children.values()){
+        try{if(child.window.closed){children.delete(child.node);continue;}
+          if(child.generation===consoleState?.generation&&child.window.location.href===child.href&&child.window.document.visibilityState==='visible')return true;
+        }catch(_){children.delete(child.node);}
+      }
+      return false;
+    }
+    async function childRead(child,view){
+      const owner=getOwner(),state=consoleState;
+      if(!owner||!state||state.generation!==child.generation||owner.consoleState()?.generation!==state.generation||state.busy||!(state.remaining>0)||!CONSOLE_VIEWS.includes(view)){
+        sendChild(child,'kagi-node-unavailable',{generation:child.generation});return;
+      }
+      child.pending=view;sendChild(child,'kagi-node-reading',{generation:child.generation,view});
+      try{await owner.console(child.node,view);}catch(_){child.pending=null;sendChild(child,'kagi-node-unavailable',{generation:child.generation});}
+    }
+    viewerWindow?.addEventListener('message',event=>{
+      const m=event.data;
+      if(event.origin!==origin||!m||typeof m!=='object'||!CONSOLE_NODES.includes(m.node))return;
+      const child=children.get(m.node);
+      if(!child||event.source!==child.window||child.generation!==consoleState?.generation)return;
+      try{if(child.window.location.href!==child.href)return;}catch(_){return;}
+      const keys=Object.keys(m).sort().join(',');
+      if(m.type==='kagi-node-ready'&&keys==='node,type'){
+        sendChild(child,'kagi-node-state',{state:consoleState});
+        if(child.initial){child.initial=false;void childRead(child,'summary');}
+      }else if(m.type==='kagi-node-read'&&keys==='node,type,view'&&CONSOLE_VIEWS.includes(m.view))void childRead(child,m.view);
+    });
     let consoleRow=null,consoleSelection=null,consoleState=null,consoleStatus=null,consoleData=null,consoleButtons=[];
     function refreshConsoleControls(){
       const disabled=!consoleState||consoleState.busy||!Number.isInteger(consoleState.remaining)||consoleState.remaining<=0;
       for(const anchor of consoleRow?.querySelectorAll('.pt-node-links a')||[])anchor.setAttribute('aria-disabled',String(disabled));
+      for(const anchor of popupLinks)anchor.setAttribute('aria-disabled',String(disabled));
       for(const button of consoleButtons)button.disabled=!consoleState||consoleState.busy||!Number.isInteger(consoleState.remaining)||consoleState.remaining<=0;
     }
     function consoleFields(parent,data){
@@ -833,12 +872,12 @@
       catch(e){if(consoleSelection?.generation===state.generation&&consoleSelection.node===nodeId&&consoleSelection.view===view)consoleStatus.textContent=e.message||'Native view unavailable.';}
     }
     function renderConsoleState(state){
-      if(!state){consoleRow?.remove();consoleRow=null;consoleSelection=null;consoleState=null;consoleStatus=null;consoleData=null;consoleButtons=[];return;}
+      if(!state){consoleRow?.remove();consoleRow=null;consoleSelection=null;consoleState=null;consoleStatus=null;consoleData=null;consoleButtons=[];popupLinks=[];stateForChildren();return;}
       if(consoleState?.generation!==state.generation){consoleRow?.remove();consoleRow=null;consoleSelection=null;}
-      consoleState=state;
+      consoleState=state;stateForChildren();
       if(!consoleRow?.isConnected){
         consoleRow=make('section','pt-node-console');consoleRow.setAttribute('aria-label','Live Kagi node consoles');
-        consoleRow.append(make('h3','','KAGI / LIVE NODE VIEWS'),make('p','pt-hint-output','Seven native listeners verified. Read-only selected views, not the full upstream admin console. Links are session-scoped on this HTTPS terminal; no public node ports. Each read costs one command.'));
+        consoleRow.append(make('h3','','KAGI / LIVE NODE VIEWS'),make('p','pt-hint-output','Seven native listeners verified. Read-only selected views, not the full upstream admin console. Choose inline views or dedicated browser tabs; no public node ports. Each read costs one command.'));
         const links=make('nav','pt-node-links');links.setAttribute('aria-label','Open a node overview');
         const anchors=make('div','pt-node-anchors');
         for(const nodeId of CONSOLE_NODES){
@@ -846,7 +885,24 @@
           const target=make('span','');target.id='kagi-node-'+nodeId;anchors.append(target);
           anchor.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!event.isTrusted||consoleState?.busy||!(consoleState?.remaining>0))return;void requestNode(nodeId,'summary');});
         }
-        consoleRow.append(links,anchors,make('p','pt-node-guide',GET_STARTED));
+        consoleRow.append(links,anchors);popupLinks=[];
+        if(viewerWindow&&viewerURL){
+          const nav=make('nav','pt-node-links pt-node-tab-links');nav.setAttribute('aria-label','Open live node interfaces in new tabs');
+          for(const nodeId of CONSOLE_NODES){
+            const link=make('a','pt-link',nodeId+' ↗'),href=new URL(viewerURL);href.hash=nodeId;
+            link.href=href.href;link.target='_blank';link.rel='noopener';popupLinks.push(link);nav.append(link);
+            link.addEventListener('click',event=>{
+              event.preventDefault();event.stopPropagation();if(!event.isTrusted||consoleState?.busy||!(consoleState?.remaining>0))return;
+              const previous=children.get(nodeId);
+              try{if(previous&&!previous.window.closed&&previous.generation===consoleState.generation&&previous.window.location.href===href.href){previous.window.focus();return;}}catch(_){}
+              let popup=null;try{popup=viewerWindow.open(href.href,'_blank');}catch(_){}
+              if(!popup){void requestNode(nodeId,'summary');return;}
+              children.set(nodeId,{node:nodeId,href:href.href,window:popup,generation:consoleState.generation,initial:true,pending:null});
+            });
+          }
+          consoleRow.append(nav);
+        }
+        consoleRow.append(make('p','pt-node-guide',GET_STARTED));
         consoleStatus=make('p','pt-node-status','Choose a node to read its live overview.');consoleStatus.setAttribute('role','status');
         const controls=make('div','pt-node-controls');consoleButtons=[];
         for(const view of CONSOLE_VIEWS){const button=make('button','pt-chip',NODE_LABELS[view]);button.type='button';button.addEventListener('click',event=>{if(event.isTrusted&&consoleSelection&&!button.disabled)void requestNode(consoleSelection.node,view);});controls.append(button);consoleButtons.push(button);}
@@ -858,13 +914,16 @@
       refreshConsoleControls();if(!consoleSelection)for(const button of consoleButtons)button.disabled=true;
     }
     function renderConsoleResult(value){
-      const chosen=consoleSelection,result=value.consoleResult||value.consoleFailure;
+      const chosen=consoleSelection,result=value.consoleResult||value.consoleFailure,child=children.get(result.node);
+      if(child&&consoleState&&child.generation===consoleState.generation&&value.generation===child.generation&&child.pending===result.view){
+        child.pending=null;sendChild(child,'kagi-node-result',{generation:child.generation,view:result.view,failed:!!value.consoleFailure,data:value.consoleResult?.data||null});
+      }
       if(!consoleState||!chosen||value.generation!==consoleState.generation||chosen.node!==result.node||chosen.view!==result.view||!consoleData)return;
       consoleData.replaceChildren();
       consoleStatus.textContent=result.node+' / '+NODE_LABELS[result.view]+(value.consoleFailure?' • Read failed; no data displayed.':' • Last completed native read');
       if(value.consoleResult){const fields=make('dl','pt-node-fields');consoleFields(fields,result.data);consoleData.append(fields);}
     }
-    return {renderState:renderConsoleState,renderResult:renderConsoleResult};
+    return {renderState:renderConsoleState,renderResult:renderConsoleResult,visibleChild};
   }
   // Native OSC hyperlinks remain rejected. Only fixed, exact public
   // MOTD lines can become anchors. No guest-controlled destination or markup.
@@ -1002,7 +1061,7 @@
       if(p)progressRow.append(make('div','pt-kagi-provenance','Pinned release • source '+p.sourceRevision+' • image '+p.imageDigest));
       log.scrollTop=log.scrollHeight;
     }
-    const nodeView=createNodeView({make,log,input,getOwner:()=>guestShell?.live});
+    const nodeView=createNodeView({make,log,input,getOwner:()=>guestShell?.live,viewerWindow:window,viewerURL:new URL('kagi-node.html',scriptUrl)});
     function append(value,cls='pt-output',segments=null){
       if(value===undefined||value===null||value==='')return;
       if(value.startupProgress){renderStartup(value.startupProgress);return;}
@@ -1340,6 +1399,7 @@
         const [{BrowserZsh,nativeInflationAllowed},{TerminalScreen}]=await Promise.all([import(new URL('zsh/client.js',scriptUrl).href),import(new URL('zsh/display.js',scriptUrl).href)]);
         if(launch!==generation)return;
         guestShell=new Shell({api:root.dataset.kagiApi||'',notify:message=>{if(generation===launch)append(message,'pt-output');}});
+        guestShell.live.viewerActive=nodeView.visibleChild;
         screen=new TerminalScreen({render:renderRow,remove:id=>{rows.get(id)?.remove();rows.delete(id);},clear:clearNativeRows});
         const workerUrl=new URL('zsh/worker.js',scriptUrl);workerUrl.searchParams.set('lang',window.PortfolioLocale?.current()||'en');
         // Pinned v86 recognizes this fixed opt-in and uses scheduler.postTask

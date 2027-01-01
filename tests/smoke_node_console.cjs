@@ -3,12 +3,13 @@
 const assert=require('node:assert/strict');
 let pw;try{pw=require('playwright');}catch{pw=require('playwright-core');}
 (async()=>{
- const origin='http://127.0.0.1:8912';
+ const origin=new URL(process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912').origin;
  const launch={headless:true};if(process.env.CHROMIUM_EXECUTABLE)launch.executablePath=process.env.CHROMIUM_EXECUTABLE;
  if(process.env.CHROMIUM_NO_SANDBOX==='1')launch.args=['--no-sandbox','--disable-dev-shm-usage','--single-process'];
  const browser=await pw.chromium.launch(launch);
  try{
-  const page=await browser.newPage({viewport:{width:1100,height:900}}),errors=[],requests=[];
+  const context=await browser.newContext({viewport:{width:1100,height:900}});
+  const page=await context.newPage(),errors=[],requests=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   const sid='node-smoke-local',token='mock-only-sensitive-session-token',nodes=Array.from({length:7},(_,i)=>`demo-host-${i+1}`),views=['summary','cluster','telemetry','objects','buckets'];
@@ -39,15 +40,32 @@ let pw;try{pw=require('playwright');}catch{pw=require('playwright-core');}
   await input.fill('kagi-demo up');await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].some(row=>row.textContent.includes('kagi-demo up')));await input.press('Enter');
   await page.getByRole('button',{name:'Run browser action: kagi live start',exact:true}).click();
   await page.getByText(/session starting; requesting/).waitFor();assert.equal(await panel.count(),0);
-  state='ready';await panel.waitFor({timeout:15000});assert.equal(await panel.getByRole('link').count(),7);assert.equal(count,0);
+  state='ready';await panel.waitFor({timeout:15000});assert.equal(await panel.locator('.pt-node-links:not(.pt-node-tab-links) a').count(),7);assert.equal(await panel.locator('.pt-node-tab-links a').count(),7);assert.equal(count,0);
   await panel.getByRole('link',{name:'demo-host-3',exact:true}).click();await panel.getByText('demo-host-3 / Overview • Last completed native read',{exact:true}).waitFor();assert.equal(count,1);
   assert.equal(await panel.getByText('88',{exact:true}).count(),1);assert.equal(await panel.getByText('23 shared commands remaining',{exact:true}).count(),1);
   await page.waitForTimeout(3000);assert.equal(count,1,'no autonomous view polling');
   wrong=true;await panel.getByRole('button',{name:'Performance',exact:true}).click();await panel.getByText(/Read failed; no data displayed/).waitFor();assert.equal(count,2);assert.equal(await panel.locator('.pt-node-data').innerText(),'');
   wrong=false;await panel.getByRole('button',{name:'Objects',exact:true}).click();await panel.getByText('demo-host-3 / Objects • Last completed native read',{exact:true}).waitFor();assert.equal(count,3);assert.equal(await panel.getByText('1798432384285557879',{exact:true}).count(),1);assert.equal(await panel.getByText('21 shared commands remaining',{exact:true}).count(),1);
-  for(const link of await panel.getByRole('link').all())assert.match(await link.getAttribute('href'),/^#kagi-node-demo-host-[1-7]$/);
+  for(const link of await panel.locator('.pt-node-links:not(.pt-node-tab-links) a').all())assert.match(await link.getAttribute('href'),/^#kagi-node-demo-host-[1-7]$/);
+  for(const link of await panel.locator('.pt-node-tab-links a').all())assert.match(await link.getAttribute('href'),/assets\/kagi-node.html#demo-host-[1-7]$/);
+  const popupPromise=page.waitForEvent('popup');
+  await panel.getByRole('link',{name:'demo-host-5 ↗',exact:true}).click();
+  const viewer=await popupPromise;
+  viewer.on('pageerror',e=>errors.push(e.message));
+  await viewer.getByText('demo-host-5 / Overview • Last completed native read',{exact:true}).waitFor({timeout:20000});
+  assert.equal(count,4);assert.equal(await viewer.getByText('88',{exact:true}).count(),1);
+  assert.equal(viewer.url(),origin+'/assets/kagi-node.html#demo-host-5');
+  assert.equal((await viewer.locator('body').innerText()).includes(token),false);
+  await viewer.getByRole('button',{name:'Objects',exact:true}).click();
+  await viewer.getByText('demo-host-5 / Objects • Last completed native read',{exact:true}).waitFor({timeout:20000});
+  assert.equal(count,5);assert.equal(await viewer.getByText('1798432384285557879',{exact:true}).count(),1);
+  await viewer.waitForTimeout(3000);assert.equal(count,5);
+  const unbound=await context.newPage();await unbound.goto(viewer.url());
+  await unbound.getByText(/Open a node’s new-tab link from an active Kagi terminal session/).waitFor();assert.equal(count,5);await unbound.close();
+  await page.bringToFront();
   assert.equal((await page.locator('body').innerText()).includes(token),false);assert.equal(page.url().includes(token),false);
   await page.getByRole('button',{name:'Stop Zsh'}).click();await panel.waitFor({state:'detached'});
+  await viewer.getByText(/originating session ended/).waitFor();assert.equal(await viewer.locator('#node-data').innerText(),'');await viewer.close();
   await page.waitForFunction(()=>!document.querySelector('.pt-node-console'));
   for(let i=0;i<30&&!closed;i++)await page.waitForTimeout(100);assert.equal(closed,true,'stop requests session close');assert.deepEqual(errors,[]);
   console.log('Mock API only: seven READY links, actual native shell start bridge, one scoped read, manual refresh, wrong node rejection, exact uint64 object version display, stop and no token leakage.');
