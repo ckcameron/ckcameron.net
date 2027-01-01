@@ -70,6 +70,20 @@ class TestHUD(unittest.TestCase):
             self.assertEqual(q.ids.count("portfolio-terminal"),1,filename)
             self.assertIn(f'data-active-face="{key}"',page,filename)
             self.assertEqual(len(q.ids),len(set(q.ids)),filename)
+    def test_solid_electric_blue_logo(self):
+        from xml.etree import ElementTree
+        ns = {"svg": "http://www.w3.org/2000/svg"}
+        svg = ElementTree.parse(SITE/"assets/brands/ck-cameron-blue.svg")
+        filters = svg.findall(".//svg:filter", ns)
+        self.assertEqual(len(filters), 1)
+        self.assertEqual(filters[0].get("id"), "electric-blue")
+        self.assertEqual(filters[0].find("svg:feFlood", ns).get("flood-color"), "#00A7FF")
+        last = list(filters[0])[-1]
+        self.assertEqual(last.get("operator"), "atop")
+        self.assertEqual(last.get("in2"), "SourceGraphic")
+        self.assertIn('ck-cameron-blue.svg#electric-blue', (SITE/"assets/cube.css").read_text())
+        self.assertNotIn('ck-cameron-blue.svg#gradient', (SITE/"assets/cube.css").read_text())
+
     def test_cube_assets(self):
         for name in ("hud.css","hud-frame.svg","cube.css","cube.js"):
             self.assertTrue((SITE/"assets"/name).is_file())

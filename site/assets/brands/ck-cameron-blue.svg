@@ -1,14 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
   <defs>
-    <!-- Linear sRGB transfer maps the original chartreuse and electric-blue
-         endpoints to ultramarine #2743EF and electric blue #00A7FF.
-         Each RGB row sums to one, preserving neutral black/white artwork;
-         alpha and original geometry are untouched. -->
-    <filter id="gradient" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
-      <feColorMatrix type="matrix" values="1.344602 -0.761329 0.416727 0 0
-        0.277281 0.073449 0.649270 0 0
-        -0.690693 1.409671 0.281022 0 0
-        0 0 0 1 0"/>
+    <!-- Replace chromatic artwork with electric blue (#00A7FF), regardless of
+         its original hue. Pairwise RGB differences form a chroma mask: neutral
+         black, white, and gray remain unchanged; saturated outlines use one
+         blue throughout. Composite atop the source to preserve its alpha. -->
+    <filter id="electric-blue" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  8 -8 0 0 0" result="rg"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -8 8 0 0 0" result="gr"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  8 0 -8 0 0" result="rb"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -8 0 8 0 0" result="br"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 8 -8 0 0" result="gb"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 -8 8 0 0" result="bg"/>
+      <feMerge result="chroma">
+        <feMergeNode in="rg"/><feMergeNode in="gr"/><feMergeNode in="rb"/>
+        <feMergeNode in="br"/><feMergeNode in="gb"/><feMergeNode in="bg"/>
+      </feMerge>
+      <feFlood flood-color="#00A7FF" result="blue"/>
+      <feComposite in="blue" in2="chroma" operator="in" result="colored"/>
+      <feComposite in="colored" in2="SourceGraphic" operator="atop"/>
     </filter>
   </defs>
 </svg>
