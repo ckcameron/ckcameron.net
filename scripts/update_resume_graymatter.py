@@ -87,6 +87,7 @@ def modify(data, lead):
     raw=raw[:m.start()]+m.group(1)+f'{x:.5f}'.encode()+m.group(3)+b'Nov 2022 '+m.group(5)+b' Present'+m.group(6)+raw[m.end():]
     raw=replace_once(raw,b'('+TITLE.encode()+b')',b'('+NEW_TITLE.encode()+b')')
     if lead:
+        raw=replace_once(raw,b'last-mile delivery telematics systems, coordinating',b'last-mile delivery telematics systems; coordinating')
         raw=replace_once(raw,b'(directors and team managers.)',b'(directors and team managers, championing inclusive recruiting and mentoring.)')
         raw=replace_once(raw,b'(and engineering. Championed inclusive recruiting and mentoring.)',b'(and engineering.)')
         assert width(doc,p,'F3+0',9.917,b'directors and team managers, championing inclusive recruiting and mentoring.')<=510
@@ -158,6 +159,7 @@ def modify(data, lead):
         if lead:
             expected=expected.replace('SELECTED TECHNICAL PORTFOLIO','CODE SAMPLE').replace('Founder and interim Executive Director','Founder and Executive Director').replace('COMMUNITY AND INDEPENDENT LEADERSHIP','COMMUNITY AND VOLUNTEERING').replace('Collective; Owner of CK Cameron Media, LLC;','Collective | Owner of CK Cameron Media, LLC |').replace('co-founder, Free Geek; member/instructor, Noisebridge; court-appointed mediator, Resolutions Northwest.','co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator, Resolutions Northwest.')
         if i==0 and lead:
+            expected=expected.replace('last-mile delivery telematics systems, coordinating','last-mile delivery telematics systems; coordinating')
             expected=expected.replace('directors and team managers.','directors and team managers, championing inclusive recruiting and mentoring.').replace('and engineering. Championed inclusive recruiting and mentoring.','and engineering.')
             expected=expected.replace('\n'.join(expertise_old),'\n'.join(expertise_new)).replace('\n'.join(graymatter_old),'\n'.join(graymatter_new)).replace('\n'.join(vision_old),'\n'.join(vision_new))
             expected=expected.replace('CommonWealth Collective','commonwealthcollective.org').replace('Engineering management · Organizational design · Technical strategy','Team management · Organizational design · Technical strategy')
@@ -183,7 +185,7 @@ def modify(data, lead):
             for line in block["lines"]:
                 rect=fitz.Rect(line["bbox"])
                 text="".join(s["text"] for s in line["spans"])
-                if end.y1 < rect.y0 <= last_body.y0 and text.removeprefix("• ") not in (OLD,TITLE,*expertise_old,*graymatter_old,*vision_old,'directors and team managers.','and engineering. Championed inclusive recruiting and mentoring.'):
+                if end.y1 < rect.y0 <= last_body.y0 and not text.startswith('last-mile delivery telematics systems, coordinating') and text.removeprefix("• ") not in (OLD,TITLE,*expertise_old,*graymatter_old,*vision_old,'directors and team managers.','and engineering. Championed inclusive recruiting and mentoring.'):
                     moved=box(after[0],text)
                     assert abs(moved.y0-rect.y0-shift)<.03 and abs(moved.x0-rect.x0)<.03, text
         bands.append(fitz.Rect(0,start.y0,612,last_body.y1+shift))

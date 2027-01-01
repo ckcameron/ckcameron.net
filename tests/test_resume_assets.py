@@ -47,6 +47,7 @@ class ResumeTests(unittest.TestCase):
                     self.assertIn('Architected machine learning and manufacturing systems, computer vision and Cuda tooling, and customer-facing interfaces, contributing to rapid company growth.',' '.join(text.split()))
                     self.assertIn('directors and team managers, championing inclusive recruiting and mentoring.',text)
                     self.assertNotIn('Championed inclusive recruiting and mentoring.',text)
+                    self.assertIn('last-mile delivery telematics systems; coordinating',text)
                     self.assertIn('Team management · Organizational design · Technical strategy',text)
                     self.assertNotIn('Engineering management · Organizational design · Technical strategy',text)
                     self.assertIn('CODE SAMPLE',text)
