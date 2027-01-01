@@ -36,7 +36,7 @@ class ResumeTests(unittest.TestCase):
                 self.assertNotIn('vendor catalogs', ''.join(page.get_text() for page in pdf))
                 self.assertEqual(len(pdf),2)
                 text=' '.join(''.join(page.get_text() for page in pdf).split())
-                for phrase in ('Founder and Executive Director, CommonWealth Collective | Teacher, Free Geek |','Member, NoiseBridge | Court-Appointed Mediator, Resolutions Northwest.','Standards: SOC 2, FedRAMP, PCI, SEC, FINRA, HIPAA, GDPR.','CODE AND INFRASTRUCTURE SAMPLE','Free demo cluster','1.5 million email signatures per second, 365 days a year.','reducing overall systems downtime by half.','20% increase in surveyed customer satisfaction.','deepened relationships with existing customers.','original Git-driven','Azure','CUDA, OpenCL'):
+                for phrase in ('Founder and Executive Director, CommonWealth Collective | Teacher, Free Geek |','Member, NoiseBridge | Court-Appointed Mediator, Resolutions Northwest.','Standards: SOC 2, FedRAMP, PCI, SEC, FINRA, HIPAA, GDPR.','CODE AND INFRASTRUCTURE SAMPLE','Free demo cluster','1.5 million email signatures per second, 365 days a year.','reducing overall systems downtime by half.','20% increase in surveyed customer satisfaction.','deepened relationships with existing customers.','Git, Puppet, Ruby, and Python','Azure','CUDA, OpenCL'):
                     self.assertIn(phrase,text)
                 for phrase in ('Founder and interim Executive Director','Owner of CK Cameron Media, LLC','zero-downtime','with zero downtime','SELECTED TECHNICAL PORTFOLIO','audit oversight across'):
                     self.assertNotIn(phrase,text)
@@ -68,16 +68,16 @@ class ResumeTests(unittest.TestCase):
                 self.assertIn('CUDA, OpenCL',text)
                 if 'Engineering_Leadership' in row['path']:
                     self.assertIn('project management, employee development, team building, hiring and mentoring, cross-functional delivery, customer SLA and vendor management, process development, product development, systems design, platform reliability, SRE, CI/CD, infrastructure as code, security and compliance',' '.join(text.split()))
-                    self.assertIn('Established engineering structure, implemented SCRUM and agile methodologies, processes, quality controls and Kubernetes/Jenkins CI/CD.',' '.join(text.split()))
+                    self.assertIn('Established engineering structure, SCRUM practices, processes, quality controls, and Kubernetes/Jenkins CI/CD.',' '.join(text.split()))
                     self.assertNotIn('also served as IT manager',text)
                     self.assertTrue(pdf[1].get_text().startswith('PROFESSIONAL EXPERIENCE · CONTINUED'))
                     self.assertNotIn('CK Cameron\nEngineering Leadership\n',pdf[1].get_text())
                     self.assertIn('relationship between product stakeholders and engineering.', ' '.join(text.split()))
                     self.assertNotIn('relationship between customers and engineering.', ' '.join(text.split()))
-                    self.assertIn('Architected machine learning and manufacturing systems, computer vision and Cuda tooling, and customer-facing interfaces, contributing to rapid company growth.',' '.join(text.split()))
+                    self.assertIn('Architected machine learning and manufacturing systems, computer vision and CUDA tooling, and customer-facing interfaces, contributing to rapid company growth.',' '.join(text.split()))
                     self.assertIn('directors and team managers, championing inclusive recruiting and mentoring.',text)
                     self.assertNotIn('Championed inclusive recruiting and mentoring.',text)
-                    self.assertIn('last-mile delivery telematics systems; coordinating',text)
+                    self.assertIn('last-mile delivery telematics systems, and coordinated', ' '.join(text.split()))
                     self.assertIn('overseeing a 20% increase in surveyed customer satisfaction.',text)
                     self.assertIn('space agencies, academic bodies, vast archives, and enterprises of every size.',text)
                     self.assertIn('Built systems replication and operational automation using VMware, SaltStack, Python and Puppet',text)
@@ -86,9 +86,9 @@ class ResumeTests(unittest.TestCase):
                     self.assertIn('Operated infrastructure behind the world’s largest spam-filtering service',text)
                     self.assertNotIn('what was then the world’s largest',text)
                     self.assertIn('processing 1.5 million email signatures per second, 365 days a year.',text)
-                    self.assertIn('Supported AWS cloud migration and distributed storage design by integrating heterogenous storage systems including GlusterFS, HDFS, Lustre, ZFS, NetApp and SAN fabrics.',' '.join(text.split()))
-                    self.assertIn('with original Git-driven Puppet, Ruby and Python, reducing overall systems downtime by half.', ' '.join(text.split()))
-                    self.assertIn('Directed border-network hardware replacement and improved maintenance reliability;',text)
+                    self.assertIn('Supported AWS cloud migration and distributed storage design by integrating heterogeneous storage systems, including GlusterFS, HDFS, Lustre, ZFS, NetApp, and SAN fabrics.',' '.join(text.split()))
+                    self.assertIn('using Git, Puppet, Ruby, and Python across virtualization and production release/CI/CD', ' '.join(text.split()))
+                    self.assertIn('Led Operations, Production Engineering, Quality Assurance, and Support through border-network router and switch replacement.', ' '.join(text.split()))
                     self.assertNotIn('Directed zero-downtime border-network',text)
                     self.assertIn('Team management · Organizational design · Technical strategy',text)
                     self.assertNotIn('Engineering management · Organizational design · Technical strategy',text)
@@ -107,7 +107,7 @@ class ResumeTests(unittest.TestCase):
                     self.assertNotIn('SELECTED TECHNICAL PORTFOLIO',text)
                     self.assertIn('Founder and Executive Director, CommonWealth Collective',text)
                     self.assertNotIn('interim Executive Director',text)
-                    self.assertIn("I have 12 years’ experience leading engineering teams at start-ups;",' '.join(text.split()))
+                    self.assertIn('with 12 years of engineering leadership and 24 years in software development.', ' '.join(text.split()))
                     self.assertNotIn('manager-of-managers',text.lower())
                     self.assertIn('COMMUNITY AND VOLUNTEERING',text)
                     self.assertIn('Collective | Teacher, Free Geek |',text)
@@ -115,6 +115,11 @@ class ResumeTests(unittest.TestCase):
                     self.assertIn('Member, NoiseBridge | Court-Appointed Mediator, Resolutions Northwest.',text)
                 self.assertNotIn('Jul 2017 – Nov 2020',text)
                 self.assertNotIn('Rackspace',text)
+                normalized=' '.join(text.split())
+                for phrase in ('Technical Roadmapping, Resource Planning, Architecture Governance', 'reducing technical debt, and enabling cost savings', '2019', '2021', 'driver compliance', 'Git, Puppet, Ruby, and Python', 'German (conversational); Spanish (conversational)'):
+                    self.assertIn(phrase, normalized)
+                self.assertNotIn('Cuda tooling',text)
+                self.assertNotIn('heterogenous', text)
                 self.assertTrue(any((link.get('uri') or '').rstrip('/') in {'https://www.ckcameron.net','https://ckcameron.net'} for page in pdf for link in page.get_links()))
     def test_every_resume_has_full_clickable_contact_header(self):
         rows=json.loads((ROOT/'data/resumes.json').read_text())
@@ -130,14 +135,10 @@ class ResumeTests(unittest.TestCase):
                 for metric in ('24 years software development','18 years engineering','15 years project management & consulting','12 years engineering leadership & management'):
                     self.assertIn(metric,text)
                 if 'Engineering_Leadership' in row['path']:
-                    approved=("Engineering leader and enterprise architect combining deep technical knowledge, extensive development experience, "
-                              "organizational strategy, and cultural innovation. I have 12 years’ experience leading engineering teams at start-ups; "
-                              "mentoring devs and managers, architecting systems, building company culture, and overseeing rapid growth across "
-                              "multiple engineering disciplines. My successes include stark increases in customer satisfaction and sharp declines "
-                              "in support resolution time. I have extensive experience in organizational development, having worked alongside a CTO "
-                              "to build an engineering department from the ground up to nearly 200 people. I believe effective leadership means "
-                              "cultivating the strengths of individuals, giving them the autonomy to excel, and fostering a culture of curiosity, "
-                              "collaboration, and mutual accountability.")
+                    approved=("Engineering leader and enterprise architect with 12 years of engineering leadership and "
+                              "24 years in software development. Builds engineering organizations, develops leaders, and guides "
+                              "cross-functional infrastructure and product delivery, drawing on experience establishing "
+                              "engineering practices and leading distributed teams.")
                     self.assertIn(approved,' '.join(text.split()))
 
     def test_live_verifies_bytes_and_mime(self):
