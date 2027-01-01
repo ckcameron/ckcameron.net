@@ -51,6 +51,7 @@ class ResumeTests(unittest.TestCase):
                     self.assertIn('overseeing a 20% increase in surveyed customer satisfaction.',text)
                     self.assertIn('space agencies, academic bodies, and vast archives.',text)
                     self.assertIn('Built systems replication and operational automation using VMware, SaltStack, Python and Puppet',text)
+                    self.assertIn('Designed metadata and supervisory control for Scality RING across AWS and GCP, introducing hybrid architectures to company product offerings.',' '.join(text.split()))
                     self.assertIn('Team management · Organizational design · Technical strategy',text)
                     self.assertNotIn('Engineering management · Organizational design · Technical strategy',text)
                     self.assertIn('CODE SAMPLE',text)
