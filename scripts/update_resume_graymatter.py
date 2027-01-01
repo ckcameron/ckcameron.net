@@ -100,9 +100,9 @@ def modify(data, lead):
         assert all(width(doc,p,'F3+0',9.917,line.encode('ascii'))<=510 for line in graymatter_new)
         raw=replace_once(raw,b'(Built corporate IT, hybrid AWS infrastructure, internal engineering and release systems. Established) Tj T* (engineering structure, processes, quality controls and Kubernetes/Jenkins CI/CD; also served as IT) Tj T* (manager.) Tj T*',b'(Built corporate IT, hybrid AWS infrastructure, internal engineering and release systems. Established) Tj T* (engineering structure, implemented SCRUM and agile methodologies, processes, quality controls and) Tj T* (Kubernetes/Jenkins CI/CD; also served as IT manager.) Tj T*')
         expertise_old=['Engineering management, technical strategy, organizational design, hiring and mentoring, cross-functional', 'delivery, customer SLAs and vendor management, engineering quality, platform reliability, CI/CD, infrastructure', 'as code, security and compliance.']
-        expertise_new=['project management, employee development, team building, hiring and mentoring, cross-functional delivery,', 'customer SLAs and vendor management, process development, product development, systems design,', 'platform reliability, SRE, CI/CD, infrastructure as code, security and compliance']
+        expertise_new=['project management, employee development, team building, hiring and mentoring, cross-functional delivery,', 'customer SLA and vendor management, process development, product development, systems design,', 'platform reliability, SRE, CI/CD, infrastructure as code, security and compliance']
         assert all(width(doc,p,"F3+0",9.917,line.encode("ascii"))<=524 for line in expertise_new)
-        raw=replace_once(raw, b'(Engineering management, technical strategy, organizational design, hiring and mentoring, cross-functional) Tj T* (delivery, customer SLAs and vendor management, engineering quality, platform reliability, CI/CD, infrastructure) Tj T* (as code, security and compliance.) Tj T*', b'(project management, employee development, team building, hiring and mentoring, cross-functional delivery,) Tj T* (customer SLAs and vendor management, process development, product development, systems design,) Tj T* (platform reliability, SRE, CI/CD, infrastructure as code, security and compliance) Tj T*')
+        raw=replace_once(raw, b'(Engineering management, technical strategy, organizational design, hiring and mentoring, cross-functional) Tj T* (delivery, customer SLAs and vendor management, engineering quality, platform reliability, CI/CD, infrastructure) Tj T* (as code, security and compliance.) Tj T*', b'(project management, employee development, team building, hiring and mentoring, cross-functional delivery,) Tj T* (customer SLA and vendor management, process development, product development, systems design,) Tj T* (platform reliability, SRE, CI/CD, infrastructure as code, security and compliance) Tj T*')
         raw=replace_once(raw,b'(Engineering management \\001 Organizational design \\001 Technical strategy)',b'(Team management \\001 Organizational design \\001 Technical strategy)')
         raw=replace_once(raw,b'(CommonWealth Collective) Tj T* ET',b'(commonwealthcollective.org) Tj T* ET')
         header_delta=width(doc,p,'F3+0',9.5,b'commonwealthcollective.org')-width(doc,p,'F3+0',9.5,b'CommonWealth Collective')
@@ -261,6 +261,8 @@ def main():
         result=modify(data,'Engineering_Leadership' in name)
         (args.output/name).write_bytes(result)
         row.update(sha256=sha(result),size_bytes=len(result))
+        if 'Engineering_Leadership' in name:
+            row['summary'] = 'Organization design, engineering strategy, delivery and engineering leadership.'
         print(name,len(result),sha(result))
     (args.output/'resumes.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n')
 if __name__=='__main__':
