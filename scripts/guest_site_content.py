@@ -12,6 +12,7 @@ from pathlib import Path,PurePosixPath
 from datetime import date,datetime
 from zoneinfo import ZoneInfo
 from urllib.parse import urljoin,urlsplit
+from build_locales import pipe_rows
 
 PUBLIC_ORIGIN='https://www.ckcameron.net/'
 TAB_PAGES={'profile':'index.html','software':'software.html','career':'career.html','community':'advocacy.html','personal':'about.html','home':'services.html'}
@@ -109,12 +110,19 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
         rec=ensure(path,PUBLIC_ORIGIN+page)
         rec['lines']=list(dict.fromkeys(('• ' if kind=='li' else '')+v for kind,v in read_sections(fragment)))
     career=ensure(['Career'],PUBLIC_ORIGIN+'career.html')
-    career['lines']=['LinkedIn: https://www.linkedin.com/in/ckcameron','Professional experience (most recent first):',
-        *[r['company']+' — '+r['dates'] for r in identity['career']],
-        *[label+': '+years+' years' for label,years in identity['experience_years']],
-        'Education','Portland State University — Bachelor of Arts, Sociology · 2003–2007 · Portland, Oregon',identity['education_perspective'],
-        *[name+': '+level for name,level in identity['languages']],
-        'Technologies & skills',*[name+': '+', '.join(values) for name,values in identity['skills'].items() if name!='Leadership and nontechnical']]
+    # Pack whole labels into the real 160-column terminal, not one card
+    # per language/product. Preserve chronology and the exact shared Dev list.
+    programming='Languages, DSLs and formats I write in: '+', '.join(identity['programming_languages'])+'.'
+    spoken=[name+': '+level for name,level in identity['languages']]
+    employers=[r['company']+' — '+r['dates'] for r in identity['career']]
+    experience=[label+': '+years+' years' for label,years in identity['experience_years']]
+    career['lines']=['LinkedIn: https://www.linkedin.com/in/ckcameron',
+        'Professional experience (most recent first):\n'+pipe_rows(employers[:2],columns=144)+'\n'+pipe_rows(employers[2:],columns=144),
+        pipe_rows(experience[:2],columns=144)+'\n'+pipe_rows(experience[2:],columns=144),
+        'Education\nPortland State University — Bachelor of Arts, Sociology · 2003–2007 · Portland, Oregon\n'+identity['education_perspective'],
+        'Languages spoken\n'+pipe_rows(spoken,columns=160,center=True),
+        programming+'\n'+identity['cloud_provider_skills'],
+        'Technologies & skills\n'+pipe_rows(identity['career_technology_categories'],columns=160)]
     resumes=ensure(['Career','Tailored resumes'],PUBLIC_ORIGIN+'career.html#resume-downloads')
     resumes['lines']=[value for row in resume_rows for value in (row['title']+' — '+row['summary'],PUBLIC_ORIGIN+row['path'])]
     major=['Career','Leadership and Accomplishments']

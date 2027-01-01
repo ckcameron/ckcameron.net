@@ -1385,5 +1385,35 @@
     "commands": "Use kagi-demo status, kagi-tools, kagi-sample list, kagi-sample put sample-1024.txt, kagi-demo nodes, and kagi-demo down. Sample objects of 64 to 2048 bytes are in /opt/kagi/samples. Full upstream host/build utilities are source and manuals only in this offline visitor guest; kagi sim start is an explicitly labelled simulation.",
     "limits": "Visitor limits: 4 simultaneous sessions, 24 admissions per UTC day; 30-minute absolute lease, 90-second inactivity lease, 24 commands per session. Never submit sensitive data.",
     "source": "https://github.com/ckcameron/kagi-object-store"
-  }
+  },
+  "career_technology_categories": [
+    "Object and distributed storage",
+    "Data informatics and encoding",
+    "AI/ML and inferential development",
+    "Cloud architecture",
+    "LLMs and agentic operations",
+    "Configuration management systems",
+    "Databases (SQL and NoSQL)",
+    "Compliance and standards",
+    "Penetration testing and cybersecurity",
+    "Big data systems",
+    "Engineering planning",
+    "Monitoring and incident management",
+    "Software testing and quality engineering",
+    "Heterogeneous and supercomputer systems",
+    "Data architecture and science",
+    "Project management",
+    "Network infrastructure",
+    "Agile development",
+    "Site reliability engineering (SRE)",
+    "High availability and disaster recovery",
+    "Infrastructure as code and orchestration",
+    "Containers and virtualization",
+    "Performance and capacity engineering",
+    "Systems migrations and modernization",
+    "Systems programming and operating systems",
+    "API and service architecture",
+    "CI/CD and release engineering",
+    "Engineering leadership and organizational development"
+  ]
 }
