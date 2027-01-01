@@ -86,15 +86,14 @@ class CareerProfileTests(unittest.TestCase):
             self.assertIn("now standard across its global enterprise",page)
             self.assertLess(page.index("Built the engineering department at GrayMatter Robotics"),page.index("Novel infrastructure automation"))
             self.assertLess(page.index("Architected and delivered Amazon.com’s global last-mile telematics"),page.index("Novel infrastructure automation"))
-    def test_social_science_leadership_perspective(self):
-        text=self.profile["education_perspective"]
-        self.assertIn("social sciences",text)
-        self.assertIn("interpersonal and organizational dynamics",text)
-        self.assertIn("turn the highly technical into the understandable",text)
-        for f in ("career.html",):
-            html=(SITE/f).read_text()
-            self.assertIn(text,html)
-            self.assertIn("Bachelor of Arts, Sociology",html)
+    def test_career_education_is_concise(self):
+        html=(SITE/"career.html").read_text()
+        self.assertIn("Bachelor of Arts, Sociology",html)
+        self.assertIn("2003–2007 · Portland, Oregon",html)
+        self.assertNotIn(self.profile["education_perspective"],html)
+        self.assertNotIn("Sociology taught me to understand",html)
+        guest=json.loads((ROOT/"scripts/zsh/site-content.json").read_text())
+        self.assertNotIn(self.profile["education_perspective"],json.dumps(guest,ensure_ascii=False))
     def test_mentorship_is_reciprocal_and_practical(self):
         text=self.profile["learning_philosophy"]
         self.assertIn("Practicality and endless curiosity",text)

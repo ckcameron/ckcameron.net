@@ -29,6 +29,14 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  assert.match(await log.innerText(),/Cloud provider skills: AWS: 5\/5,  GCP: 4\/5,  Azure: 3.5\/5/);
  assert.match(await log.innerText(),/Object and distributed storage \| Data informatics and encoding/);
  assert.doesNotMatch(await log.innerText(),/AWS S3, Redshift, EC2, RDS/);
+ assert.match(await log.innerText(),/Bachelor of Arts, Sociology/);
+ assert.doesNotMatch(await log.innerText(),/Sociology taught me to understand/);
+ const careerMenu=page.getByRole('button',{name:'Show Career pages'});
+ if(await careerMenu.getAttribute('aria-expanded')!=='true')await careerMenu.click();
+ await page.locator('#nav-menu-career').getByRole('link',{name:'Leadership and Accomplishments',exact:true}).click();
+ await page.waitForURL('**/achievements.html',{timeout:90000});
+ await page.waitForFunction(()=>document.querySelector('#portfolio-terminal-log').textContent.includes('Selected major accomplishments'),{},{timeout:90000});
+ await ready();await visit('career');
 
  const command=async(line,result)=>{await ready();await input.fill(line);await beforeCaret(line);await input.press('Enter');await log.locator('.pt-native-row').filter({hasText:new RegExp('^'+result+'$')}).last().waitFor({timeout:60000});await ready();};
  await command('stty size','34 160');await command('date +%z','\\+0545');

@@ -101,6 +101,37 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
     await page.waitForFunction(f=>document.querySelector('#portfolio-cube').dataset.activeFace===f,face,{timeout:60000});
     await nativeReady();await tapVisibleLog();await dimensions(face);
    }
+   const careerMenu=page.getByRole('button',{name:'Show Career pages'});
+   for(const [href,label,output] of [
+    ['career-graymatter.html','GrayMatter Robotics','Sr. Staff Engineer'],
+    ['career-aws.html','Amazon Web Services','Cloud Infrastructure Architect'],
+    ['career-scality.html','Scality','Senior Systems Reliability Engineer'],
+    ['career-cloudmark.html','Cloudmark','Senior Linux Systems Engineer'],
+    ['achievements.html','Leadership and Accomplishments','Selected major accomplishments']
+   ]){
+    if(await careerMenu.getAttribute('aria-expanded')!=='true')await careerMenu.tap();
+    const dropdown=page.locator('#nav-menu-career');
+    await dropdown.waitFor({state:'visible'});
+    // A touch-induced blur may omit relatedTarget; the menu must survive until click.
+    await dropdown.locator('a').first().evaluate(a=>a.dispatchEvent(new FocusEvent('focusout',{bubbles:true,relatedTarget:null})));
+    await dropdown.getByRole('link',{name:label,exact:true}).tap();
+    await page.waitForURL('**/'+href,{timeout:90000});
+    await page.waitForFunction(value=>document.querySelector('#portfolio-terminal-log').textContent.includes(value),output,{timeout:90000});
+    await nativeReady();
+   }
+   for(const [key,button,href,label,output] of [
+    ['software','Show Development pages','software-kagi-demo.html','Kagi demo','FEATURED: Kagi Object Store'],
+    ['community','Show Activism pages','commonwealth.html','CommonWealth Collective','Building a community-centered volunteer organization'],
+    ['personal','Show Personal pages','personal-interests.html','Interests and Hobbies','Carnivorous plants'],
+    ['home','Show Services Offered pages','services.html#service-engineering-consultation','Engineering consultation','Technical direction and independent judgment']
+   ]){
+    const toggle=page.getByRole('button',{name:button});
+    if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.tap();
+    await page.locator('#nav-menu-'+key).getByRole('link',{name:label,exact:true}).tap();
+    await page.waitForURL('**/'+href,{timeout:90000});
+    await page.waitForFunction(value=>document.querySelector('#portfolio-terminal-log').textContent.includes(value),output,{timeout:90000});
+    await nativeReady();
+   }
    const profileMenu=page.getByRole('button',{name:'Show CK Cameron pages'});
    if(await profileMenu.getAttribute('aria-expanded')!=='true')await profileMenu.tap();
    await page.locator('#nav-menu-profile').getByRole('link',{name:'Calendar',exact:true}).tap();

@@ -16,8 +16,17 @@
   const btn=item.querySelector('.cube-menu-toggle');
   item.addEventListener('pointerenter',()=>{if(fine.matches){closeMenus(item);menu(item,true);}});
   item.addEventListener('pointerleave',()=>{if(fine.matches&&!item.querySelector('.cube-dropdown').contains(document.activeElement))menu(item,false);});
-  btn.addEventListener('click',()=>{const open=btn.getAttribute('aria-expanded')!=='true';closeMenus(item);menu(item,open);if(open&&!fine.matches)item.querySelector('.cube-dropdown a')?.focus({preventScroll:true});});
-  item.addEventListener('focusout',e=>{if(!item.contains(e.relatedTarget))menu(item,false);});
+  btn.addEventListener('click',event=>{
+   const open=btn.getAttribute('aria-expanded')!=='true';closeMenus(item);menu(item,open);
+   // Touch activation need not move focus. Safari may blur a focused link
+   // before delivering the tap on another link, with relatedTarget=null.
+   if(open&&event.detail===0)item.querySelector('.cube-dropdown a')?.focus({preventScroll:true});
+  });
+  item.addEventListener('focusout',e=>{
+   // A null destination is not proof that focus left the menu. Outside
+   // clicks, Escape, and explicit navigation close it independently.
+   if(e.relatedTarget&&!item.contains(e.relatedTarget))menu(item,false);
+  });
   item.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();menu(item,false);btn.focus();}});
  }
  let state=null,loading=null,closingTimer;
@@ -91,5 +100,9 @@
  document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a&&new URL(a.href,location.href).origin===location.origin&&new URL(a.href,location.href).pathname.endsWith('.html')){closeDrawer();closeMenus();}else if(!e.target.closest('.cube-nav-item'))closeMenus();});
  window.addEventListener('popstate',()=>{closeDrawer();closeMenus();});
  // Includes face changes via keyboard/gesture navigation, not just clicks.
- const cube=hub.querySelector('#portfolio-cube');new MutationObserver(()=>{closeDrawer();closeMenus();}).observe(cube,{attributes:true,attributeFilter:['data-active-face']});
+ const cube=hub.querySelector('#portfolio-cube');let activeFace=cube.dataset.activeFace;
+ new MutationObserver(()=>{
+  if(cube.dataset.activeFace===activeFace)return;
+  activeFace=cube.dataset.activeFace;closeDrawer();closeMenus();
+ }).observe(cube,{attributes:true,attributeFilter:['data-active-face']});
 })();
