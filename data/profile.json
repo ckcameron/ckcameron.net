@@ -17,20 +17,19 @@
       "role": "Sr. Staff Engineer · Engineering and corporate infrastructure leadership",
       "dates": "Nov 2022 – Present",
       "logo": "graymatter.svg",
-      "summary": "Built the systems and internal organization behind robotic manufacturing: corporate IT, hybrid cloud, engineering and release infrastructure, software/ML development, customer interfaces, and cross-functional delivery.",
+      "summary": "Built the systems and internal organization behind robotic manufacturing, partnering with the CTO to grow the engineering department from the ground up to nearly 200 people.",
       "responsibilities": [
-        "Oversaw the build-out of corporate infrastructure and served as IT manager, with responsibility for the hybrid AWS environment and internal engineering and release infrastructure.",
-        "Established engineering processes, quality-control systems, organizational structure, and CI/CD pipelines.",
-        "Oversaw hiring of directors and team managers who reported to me; hired the infrastructure and software/machine-learning development teams.",
-        "Architected machine-learning and manufacturing software and systems; wrote the customer-facing interfaces of the product.",
-        "Negotiated customer service-level agreements (SLAs), oversaw customer feedback and managed the relationship between customers and the engineering department.",
+        "Partnered with the CTO to build the engineering department from the ground up, growing to nearly 200 people. Directed teams and managers; hired infrastructure and software/ML teams and oversaw hiring of directors and team managers, championing inclusive recruiting and mentoring.",
+        "Built corporate IT, hybrid AWS infrastructure, and internal engineering and release systems. Established engineering structure, SCRUM practices, processes, quality controls, and Kubernetes/Jenkins CI/CD.",
+        "Architected machine learning and manufacturing systems, computer vision and CUDA tooling, and customer-facing interfaces, contributing to rapid company growth.",
+        "Negotiated customer SLAs, directed customer feedback and managed the relationship between product stakeholders and engineering.",
         "Coordinated with cross-functional teams to translate product and customer requirements into engineering priorities."
       ],
       "outcomes": [
         "Built the corporate and hybrid-cloud infrastructure enabling engineering, manufacturing and internal operations.",
         "Created a repeatable release and quality-control system spanning engineering workflows, CI/CD and internal tooling.",
-        "Built the infrastructure and software/ML teams and developed the engineering department's operating structure.",
-        "Connected customer-facing product development, customer SLAs and feedback directly to engineering planning."
+        "Built the infrastructure and software/ML teams and helped grow the engineering department to nearly 200 people.",
+        "Connected customer-facing product development, customer SLAs and feedback directly to product stakeholders and engineering planning."
       ],
       "stack": [
         "Robotics",
@@ -44,7 +43,10 @@
         "Quality control",
         "SLA negotiation",
         "Organizational design",
-        "Technical recruiting"
+        "Technical recruiting",
+        "CUDA",
+        "Computer vision",
+        "SCRUM"
       ]
     },
     {
@@ -54,19 +56,18 @@
       "role": "Cloud Infrastructure Architect (L6) · Professional Services",
       "dates": "Jul 2017 – Oct 2022",
       "logo": "aws.svg",
-      "summary": "Managed teams of architects serving large Fortune 500 organizations across the United States; architected and led enterprise transformations, while personally leading complex global transportation and delivery systems for Amazon.com.",
+      "summary": "Led architect teams serving Fortune 500 customers across the US, managing practice responsibilities, mentoring architects, and coordinating migrations, modernization, and greenfield delivery.",
       "responsibilities": [
-        "Led teams of AWS Professional Services (ProServe) architects at large Fortune 500 customers nationwide, traveling approximately 80% of the time.",
-        "Led application modernization, data-center and workload migrations, greenfield systems development and infrastructure development.",
-        "Designed, architected, managed and built Amazon.com's global transportation risk and compliance systems, driver supervision and last-mile delivery telematics.",
-        "Project-managed and coordinated AWS Professional Services, Amazon.com Legal and HR, AWS service and feature development teams, vendors and compliance disciplines through launch.",
+        "Led architect teams serving Fortune 500 customers across the US, managing practice responsibilities, mentoring architects, and coordinating migrations, modernization, and greenfield delivery. Completed customer infrastructure migrations, improving organizational agility and reliability, reducing technical debt, and enabling cost savings.",
+        "Designed, architected, and led Amazon.com's global transportation risk and compliance, driver supervision, and last-mile delivery telematics systems, and coordinated legal, HR, vendor, AWS engineering, and compliance teams. Brought the last-mile telematics system online in 2019; by 2021, it had become the standard system across Amazon's global enterprise and was used to unify driver compliance frameworks and performance analysis tools.",
+        "Led AWS Professional Services (ProServe) architecture teams at Fortune 500 customers nationwide, traveling approximately 80% of the time.",
         "Directed the migration of American Genetics from its data centers into AWS.",
-        "Mentored architects, managed practice responsibilities and developed CloudFormation-to-Terraform migration patterns with functional parity; represented customer needs to S3 and Redshift product engineering."
+        "Co-developed CloudFormation-to-Terraform migration patterns with functional parity and represented enterprise customer needs to AWS S3 and Redshift product engineering."
       ],
       "outcomes": [
-        "Delivered global transportation risk/compliance and driver supervision/last-mile telematics systems.",
+        "Completed customer infrastructure migrations, improving organizational agility and reliability, reducing technical debt, and enabling cost savings.",
+        "Brought the last-mile telematics system online in 2019; by 2021, it had become the standard system across Amazon's global enterprise and was used to unify driver compliance frameworks and performance analysis tools.",
         "Managed complex multi-stakeholder delivery, including vendors, legal, HR, service teams and compliance requirements.",
-        "Led nationwide enterprise modernization and migration engagements at large Fortune 500 organizations.",
         "Enabled repeatable infrastructure-as-code migrations and represented customer requirements to AWS product teams."
       ],
       "stack": [
@@ -94,17 +95,18 @@
       "logo": "scality.svg",
       "summary": "Distributed object storage at exabyte scale, reliability engineering and operational leadership. At Scality I led and built storage and archival systems for national research laboratories, NASA’s Jet Propulsion Laboratory (JPL) and the University of Alaska Fairbanks (UAF) archive partnership, and the Vatican’s email archive.",
       "responsibilities": [
-        "Lead eight global systems support and customer-solutions engineering groups.",
-        "Architect distributed exabyte-scale storage for enterprise, research, and public-sector customers.",
-        "Design metadata management and supervisory control for Scality RING deployments in GCP and AWS.",
-        "Build infrastructure replication, data-integrity tooling, recovery automation and performance engineering; direct identity, security and disaster recovery operations.",
+        "Led a global organization spanning eight systems support and customer-solutions engineering groups, overseeing a 20% increase in surveyed customer satisfaction.",
+        "Directed architecture and delivery of exabyte-scale distributed object storage for enterprise and research organizations, including space agencies, academic bodies, vast archives, and enterprises of every size.",
+        "Designed metadata and supervisory control for Scality RING across AWS and GCP, introducing hybrid architectures to company product offerings.",
+        "Built systems replication and operational automation using VMware, SaltStack, Python and Puppet, reducing support issue resolution time by 65%, driving revenue from deepened relationships with existing customers.",
+        "Developed data-integrity tooling, recovery automation and performance engineering; directed identity, security and disaster recovery operations.",
         "Led the design and construction of multi-exabyte storage systems for Oak Ridge National Laboratory, Lawrence Livermore National Laboratory and Los Alamos National Laboratory.",
         "Built scientific storage for NASA/JPL and associated archival infrastructure at its University of Alaska Fairbanks archive partner; built the Vatican’s email storage and archiving system."
       ],
       "outcomes": [
         "20% increase in surveyed customer satisfaction.",
-        "65% reduction in support issue resolution time through infrastructure replication and operational automation.",
-        "Created hybrid infrastructure for Scality products across AWS and GCP."
+        "65% reduction in support issue resolution time through systems replication and operational automation, driving revenue from deepened relationships with existing customers.",
+        "Introduced hybrid architectures to Scality product offerings across AWS and GCP."
       ],
       "stack": [
         "Object storage",
@@ -126,15 +128,15 @@
       "role": "Senior Linux Systems Engineer",
       "dates": "Jun 2009 – May 2012",
       "logo": "cloudmark.png",
-      "summary": "Operate and modernize the infrastructure underpinning what was then the world's largest spam-filtering service, serving telecommunications providers and ISPs worldwide.",
+      "summary": "Operated infrastructure behind the world's largest spam-filtering service, serving global telecom providers and ISPs, processing 1.5 million email signatures per second, 365 days a year.",
       "responsibilities": [
-        "Maintain high-throughput messaging-security and network infrastructure.",
-        "Automate infrastructure through Git-driven Puppet, Ruby and Python; contribute to AWS SQS, EC2 and RDS migrations.",
-        "Engineer centralized monitoring, storage and network maintenance; design distributed storage and SAN systems."
+        "Led Operations, Production Engineering, Quality Assurance, and Support through border-network router and switch replacement. Evaluated vendor hardware against network traffic, selected virtualized appliances, set cutover timing, and assigned Operations responsibilities. Standardized infrastructure change automation using Git, Puppet, Ruby, and Python across virtualization and production release/CI/CD, improving maintenance reliability and reducing overall systems downtime by half.",
+        "Supported AWS cloud migration and distributed storage design by integrating heterogeneous storage systems, including GlusterFS, HDFS, Lustre, ZFS, NetApp, and SAN fabrics.",
+        "Engineered centralized monitoring, storage and network maintenance; contributed to AWS SQS, EC2, and RDS migrations."
       ],
       "outcomes": [
-        "Supported infrastructure handling 20 million signatures per second.",
-        "Directed zero-downtime border-network hardware replacements and reduced maintenance interruptions.",
+        "Processed 1.5 million email signatures per second, 365 days a year.",
+        "Improved maintenance reliability, reducing overall systems downtime by half.",
         "Improved SAN throughput by 21%."
       ],
       "stack": [
@@ -147,7 +149,12 @@
         "HDFS",
         "Lustre",
         "ZFS",
-        "SAN"
+        "SAN",
+        "Git",
+        "NetApp",
+        "Virtualization",
+        "CI/CD",
+        "Network infrastructure"
       ]
     }
   ],
@@ -484,7 +491,7 @@
       "name": "Free Geek",
       "url": "https://www.freegeek.org/",
       "logo": "freegeek.svg",
-      "role": "Co-founder · community technology",
+      "role": "Teacher",
       "body": "My time with Free Geek connected community organizing, technology reuse, open source and access to computing. It helped shape my conviction that technology should be something people can understand, repair and share."
     },
     {
@@ -516,7 +523,7 @@
       "name": "Noisebridge",
       "url": "https://www.noisebridge.net/",
       "logo": "noisebridge.png",
-      "role": "Senior Volunteer and Community Educator",
+      "role": "Member",
       "body": "As a member of the San Francisco hackerspace, I served as a senior volunteer and community educator. My time there shaped my view of collaborative learning and open governance: be excellent to each other."
     },
     {
@@ -616,7 +623,7 @@
       "Consensus building",
       "Mediation",
       "Communication",
-      "Enterprise SLA and vendor management",
+      "Customer SLA and vendor management",
       "Customer advocacy",
       "Technical writing",
       "Project and stakeholder management",
@@ -633,7 +640,10 @@
       "Enterprise-wide initiative leadership",
       "Creative problem solving",
       "Integrity and accountability",
-      "Coaching and mediation"
+      "Coaching and mediation",
+      "Technical Roadmapping",
+      "Resource Planning",
+      "Architecture Governance"
     ]
   },
   "languages": [
@@ -643,7 +653,7 @@
     ],
     [
       "Japanese",
-      "Professional proficiency"
+      "Professional and literate"
     ],
     [
       "German",
@@ -829,7 +839,7 @@
       "domain": "Global transportation / enterprise compliance",
       "scale": "Global transportation operations",
       "lead": "Lead architect · project manager · hands-on engineering",
-      "intro": "I designed, architected, managed and built Amazon.com's global transportation risk and compliance systems, bringing together the organization's transportation operations and the service teams and vendors needed to deliver them.",
+      "intro": "I designed, architected, and led Amazon.com's global transportation risk and compliance, driver supervision, and last-mile delivery telematics systems, and coordinated legal, HR, vendor, AWS engineering, and compliance teams.",
       "work": [
         "Personally led system architecture, project management and implementation.",
         "Coordinated AWS Professional Services, Amazon.com Legal, Amazon.com HR, AWS service engineering and feature development.",
@@ -856,11 +866,12 @@
       "domain": "Last-mile logistics / telemetry",
       "scale": "Global last-mile delivery",
       "lead": "Lead architect · project manager · engineering coordination",
-      "intro": "I designed, architected, managed and built Amazon.com's driver supervision and last-mile delivery telematics system as part of my broader global transportation work.",
+      "intro": "I designed, architected, and led Amazon.com's driver supervision and last-mile delivery telematics system as part of my broader global transportation work.",
       "work": [
         "Led architecture, implementation and cross-functional delivery.",
         "Coordinated AWS ProServe, Amazon.com Legal and HR, AWS services and feature-development teams, and external vendors.",
-        "Managed relationships and compliance workstreams necessary to bring the system live."
+        "Managed relationships and compliance workstreams necessary to bring the system live.",
+        "Brought the last-mile telematics system online in 2019; by 2021, it had become the standard system across Amazon's global enterprise and was used to unify driver compliance frameworks and performance analysis tools."
       ],
       "takeaway": "Telematics is as much a problem of distributed data, integration and operational accountability as it is a software problem. The scope of my work included both the technical system and the organizational interfaces around it.",
       "tags": [
@@ -905,11 +916,12 @@
       "domain": "Professional Services / enterprise architecture",
       "scale": "Nationwide · ~80% travel",
       "lead": "Practice and architecture team leadership",
-      "intro": "At AWS Professional Services, I managed teams of other architects at large Fortune 500 companies across the United States, traveling approximately 80% of the time to lead work alongside enterprise customers.",
+      "intro": "At AWS Professional Services, I led architect teams serving Fortune 500 customers across the US, managing practice responsibilities, mentoring architects, and coordinating migrations, modernization, and greenfield delivery. I traveled approximately 80% of the time.",
       "work": [
         "Managed teams responsible for application modernization, migration, greenfield systems and infrastructure development.",
         "Led technical strategy and execution across varied enterprise environments.",
-        "Coordinated architecture teams and customer stakeholders throughout engagements."
+        "Coordinated architecture teams and customer stakeholders throughout engagements.",
+        "Completed customer infrastructure migrations, improving organizational agility and reliability, reducing technical debt, and enabling cost savings."
       ],
       "takeaway": "The role required deep technical competence and consistent leadership across different organizations, business demands and technical domains, not just expertise in one AWS service.",
       "tags": [
@@ -930,14 +942,14 @@
       "domain": "Robotics / developer platform / corporate IT",
       "scale": "Corporate-wide build-out",
       "lead": "Infrastructure and engineering lead · IT manager",
-      "intro": "I oversaw the build-out of GrayMatter Robotics' corporate infrastructure, built the internal engineering and release infrastructure and our hybrid AWS environment, and served as IT manager.",
+      "intro": "I partnered with the CTO to build GrayMatter Robotics' engineering department from the ground up, growing to nearly 200 people. I built corporate IT, hybrid AWS infrastructure, and internal engineering and release systems.",
       "work": [
         "Built corporate IT and hybrid AWS infrastructure.",
-        "Created internal engineering and release systems, CI/CD and quality-control systems.",
-        "Developed the engineering department's processes and structure.",
-        "Hired the infrastructure and software/ML development teams and oversaw hiring of directors and team managers reporting to me."
+        "Created internal engineering and release systems, CI/CD and quality controls.",
+        "Established engineering structure, SCRUM practices, processes, and quality controls.",
+        "Hired the infrastructure and software/ML development teams and oversaw hiring of directors and team managers reporting to me, championing inclusive recruiting and mentoring."
       ],
-      "takeaway": "I was responsible for building both the technical foundation and the organization that operated it. The work combined infrastructure architecture, software delivery, quality systems and management-of-managers responsibilities.",
+      "takeaway": "I was responsible for building both the technical foundation and the organization that operated it. The work combined infrastructure architecture, software delivery, quality systems and leading engineering teams and managers.",
       "tags": [
         "Robotics",
         "AWS",
@@ -957,11 +969,11 @@
       "domain": "Product software / customer relationship",
       "scale": "Customer-facing product and SLAs",
       "lead": "Hands-on developer · customer and engineering lead",
-      "intro": "At GrayMatter Robotics, I wrote the customer-facing interfaces of the product, negotiated SLAs with customers, and oversaw customer feedback and the customer relationship to our engineering department.",
+      "intro": "I architected machine learning and manufacturing systems, computer vision and CUDA tooling, and customer-facing interfaces, contributing to rapid company growth. I negotiated customer SLAs and managed the relationship between product stakeholders and engineering.",
       "work": [
         "Developed customer-facing product interfaces for robotic manufacturing.",
         "Negotiated customer SLAs and aligned service commitments with engineering responsibilities.",
-        "Oversaw customer feedback and the relationship between customers and engineers."
+        "Directed customer feedback and managed the relationship between product stakeholders and engineering."
       ],
       "takeaway": "My role crossed the product, infrastructure and people boundaries: hands-on implementation, customer accountability, engineering planning and operational expectations.",
       "tags": [
@@ -1265,8 +1277,7 @@
   "media_logo": "ck-cameron-media.png",
   "leadership": {
     "team_scope": "3",
-    "direct_manager_reports": "3–5",
-    "summary": "I have led teams as small as three and, with the CTO, built and scaled an engineering department from the ground up to nearly 200 people. I have directly supervised individual contributors, teams and managers, including three to five engineering managers reporting directly to me. I use coaching, mentoring and facilitation to help people develop, align stakeholders and deliver measurable results.",
+    "summary": "I have led teams as small as three and, with the CTO, built and scaled an engineering department from the ground up to nearly 200 people. I have directly supervised individual contributors, teams and managers. I use coaching, mentoring and facilitation to help people develop, align stakeholders and deliver measurable results.",
     "philosophy": "I approach management as a facilitative role: understand the strengths and aspirations of each person, help them build meaningful relationships with the rest of the organization, and create conditions in which they can develop their skills and take satisfaction in their work. My approach draws on extensive coaching, mentoring and mediation techniques.",
     "complexity": "I have extensive experience navigating adverse circumstances, continually evolving stakeholder groups and volatile organizational power dynamics, while leading complex and long-term initiatives. I work to make the tradeoffs legible, sustain alignment as priorities and relationships shift, and keep teams focused on outcomes.",
     "department_scale": "Nearly 200",
@@ -1325,8 +1336,36 @@
   ],
   "technical_accomplishments": [
     {
+      "title": "Built the engineering department at GrayMatter Robotics",
+      "body": "Partnered with the CTO to build and scale the engineering department from the ground up at the fastest-growing robotics company on Earth, growing it to nearly 200 people. Established engineering structure, SCRUM practices, quality controls and release systems, hired infrastructure and software/ML teams, and oversaw recruiting and mentoring of engineering leadership.",
+      "links": [
+        [
+          "achievements.html#case-graymatter-infrastructure",
+          "Engineering department and infrastructure"
+        ],
+        [
+          "achievements.html#case-graymatter-product",
+          "Robotics and product engineering"
+        ]
+      ]
+    },
+    {
+      "title": "Architected and delivered Amazon.com’s global last-mile telematics, compliance and monitoring systems",
+      "body": "Architected and delivered Amazon.com’s last-mile delivery telematics, driver compliance and monitoring systems, now standard across its global enterprise. Brought the telematics system online in 2019; by 2021 it had become the global standard, unifying driver compliance frameworks and performance analysis tools across the enterprise. Coordinated engineering, legal, HR, vendor and compliance teams.",
+      "links": [
+        [
+          "achievements.html#case-amazon-telematics",
+          "Last-mile telematics"
+        ],
+        [
+          "achievements.html#case-amazon-risk",
+          "Transportation risk and compliance"
+        ]
+      ]
+    },
+    {
       "title": "Novel infrastructure automation & change testing systems",
-      "body": "Designed novel infrastructure automation and change-validation systems. At Cloudmark, Git-driven Puppet, Ruby and Python automation and infrastructure change testing helped make maintenance more repeatable and reduced interruptions; I also established repeatable release and quality-control systems at GrayMatter Robotics.",
+      "body": "Designed novel infrastructure automation and change-validation systems. At Cloudmark, standardized infrastructure change automation using Git, Puppet, Ruby, and Python across virtualization and production release/CI/CD, improving maintenance reliability and reducing overall systems downtime by half. Established repeatable release and quality-control systems at GrayMatter Robotics.",
       "links": [
         [
           "career-cloudmark.html",
@@ -1340,7 +1379,7 @@
     },
     {
       "title": "Remote systems replication frameworks",
-      "body": "Created remote systems replication frameworks and operational tooling for distributed infrastructure at Scality, combining replication with data-integrity checks and recovery automation. These capabilities supported more repeatable operation and disaster recovery.",
+      "body": "Built systems replication and operational automation using VMware, SaltStack, Python and Puppet at Scality, reducing support issue resolution time by 65%, driving revenue from deepened relationships with existing customers. These frameworks included data-integrity checks and recovery automation.",
       "links": [
         [
           "career-scality.html",
@@ -1369,7 +1408,7 @@
   "pronouns": "he/him/his",
   "public_phone": "+1(213)875-1186",
   "public_phone_uri": "tel:+12138751186",
-  "public_identity_roles": "Sr. Staff Engineer @ Graymatter Robotics | Owner @ CK Cameron Media, LLC | Founder & Executive Director @ CommonWealth Collective LA | Enterprise Systems Architect | Engineering Leader",
+  "public_identity_roles": "Sr. Staff Engineer @ GrayMatter Robotics | Owner @ CK Cameron Media, LLC | Founder & Executive Director @ CommonWealth Collective LA | Enterprise Systems Architect | Engineering Leader",
   "discord_handle": "ckcameron",
   "social_profile_source": "https://api.github.com/users/ckcameron/social_accounts",
   "featured_kagi": {
@@ -1415,6 +1454,10 @@
     "Systems programming and operating systems",
     "API and service architecture",
     "CI/CD and release engineering",
-    "Engineering leadership and organizational development"
-  ]
+    "Engineering leadership and organizational development",
+    "Technical Roadmapping",
+    "Resource Planning",
+    "Architecture Governance"
+  ],
+  "professional_profile": "Engineering leader and enterprise architect with 12 years of engineering leadership and 24 years in software development. Builds engineering organizations, develops leaders, and guides cross-functional infrastructure and product delivery, drawing on experience establishing engineering practices and leading distributed teams."
 }

@@ -128,6 +128,21 @@ class GuestTests(unittest.TestCase):
    self.assertIn(b'cd ~',fs.entries['home/ckguest/'+path+'/HELP.txt'][3])
   self.assertEqual(data['directories']['Activism/CommonWealth Collective']['source'],'https://www.ckcameron.net/commonwealth.html')
   self.assertNotIn('CommonWealth Collective',roots)
+  major='Career/Leadership and Accomplishments'
+  self.assertFalse(any(k.startswith(major+'/') for k in data['directories']))
+  text=data['directories'][major]['readme']
+  self.assertIn('fastest-growing robotics company on Earth',text)
+  self.assertIn('now standard across its global enterprise',text)
+  self.assertNotIn('including three to five engineering managers reporting directly to me',text)
+  for row in json.loads((ROOT/'data/profile.json').read_text())['case_studies']:
+   self.assertIn(row['title'],text)
+   self.assertIn(row['takeaway'],text)
+  actual=json.loads((ROOT/'site/assets/guest-tree.json').read_text())
+  self.assertFalse(any(x['kind']=='directory' for x in actual['nodes']['/home/ckguest/'+major]))
+  for row in json.loads((ROOT/'data/profile.json').read_text())['case_studies']:
+   self.assertEqual(actual['routes']['case-'+row['id']+'.html'],'/home/ckguest/'+major)
+   self.assertEqual(actual['routes']['achievements.html#case-'+row['id']],'/home/ckguest/'+major)
+
   for path in data['directories']:
    self.assertNotIn('Anti-fascist organizing',path)
    if path.startswith('Personal'):
@@ -159,7 +174,7 @@ class GuestTests(unittest.TestCase):
   self.assertIn('Run kagi-demo up',data['directories']['Development/Kagi demo']['readme'])
   self.assertEqual(data['directories']['Development/Kagi demo']['source'],'https://www.ckcameron.net/software-kagi-demo.html')
   self.assertEqual({k.split('/')[-1] for k in data['directories'] if k.startswith('Activism/') and k.count('/')==1},{'CommonWealth Collective'})
-  for path,title in [('Resolutions Northwest','Court-appointed family mediator'),('Sexual & Gender Minority Youth Resource Center (SMYRC)','Youth leader'),('PSU Queer Resource Center','Coordinator and Founder'),('Noisebridge','Senior Volunteer and Community Educator'),('Pride Northwest','Board member'),('Q Center','Board member'),('Cascade AIDS Project','Board member')]:
+  for path,title in [('Resolutions Northwest','Court-appointed family mediator'),('Sexual & Gender Minority Youth Resource Center (SMYRC)','Youth leader'),('PSU Queer Resource Center','Coordinator and Founder'),('Noisebridge','Member'),('Free Geek','Teacher'),('Pride Northwest','Board member'),('Q Center','Board member'),('Cascade AIDS Project','Board member')]:
    self.assertIn(path+' — '+title,data['directories']['Activism']['readme'])
   self.assertNotIn('Open-source development',data['directories']['Activism']['readme'])
   self.assertEqual({k.split('/')[-1] for k in data['directories'] if k.startswith('Career/') and k.count('/')==1},{'GrayMatter Robotics','Amazon Web Services','Scality','Cloudmark','Leadership and Accomplishments','Tailored resumes'})
@@ -200,7 +215,7 @@ class GuestTests(unittest.TestCase):
     self.assertTrue(all(native_cells(line)<=160 for line in entry[3].decode().splitlines()),name)
     for label in ('Public site:','Öffentliche Website:','公開サイト:','Sitio público:'):self.assertNotIn(label.encode(),entry[3],name)
   self.assertIn('home/ckguest/CK Cameron/STARTUP.txt',fs.entries)
-  self.assertLess(len(data['startup']),1500);self.assertIn('(he/him/his)',data['startup']);self.assertNotIn('CK Cameron (he/him/his)',data['startup']);self.assertEqual(data['startup'].splitlines()[3],'Sr. Staff Engineer @ Graymatter Robotics')
+  self.assertLess(len(data['startup']),1500);self.assertIn('(he/him/his)',data['startup']);self.assertNotIn('CK Cameron (he/him/his)',data['startup']);self.assertEqual(data['startup'].splitlines()[3],'Sr. Staff Engineer @ GrayMatter Robotics')
   self.assertNotIn('home/ckguest/CK Cameron/PORTRAIT.ans',fs.entries);self.assertNotIn('portrait_palette',data);self.assertIn('PORTFOLIO_PROFILE_PORTRAIT',(ROOT/'scripts/zsh/zshrc').read_text())
   self.assertIn(b'-----BEGIN PGP PUBLIC KEY BLOCK-----',fs.entries['home/ckguest/CK Cameron/ck-cameron-public.asc'][3])
   self.assertIn('GPG keygrip (last 8): 8A91206E | Public key:',data['startup'])

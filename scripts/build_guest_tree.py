@@ -112,6 +112,9 @@ def tree():
     }
     profile=json.loads((ROOT/'data/profile.json').read_text())
     for row in profile['career']:explicit['career-'+row['id']+'.html']='Career/'+dirname(row['company'])
+    for row in profile['case_studies']:
+        for url in ('case-'+row['id']+'.html','achievements.html#case-'+row['id']):
+            explicit[url]='Career/Leadership and Accomplishments'
     for row in profile['advocacy']:explicit['advocacy.html#'+row['id']]='Activism/CommonWealth Collective' if row['id']=='commonwealth' else 'Activism'
     for path in snapshot:
         if path.startswith('Services Offered/') and path.count('/')==1:
