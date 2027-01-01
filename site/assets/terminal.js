@@ -307,7 +307,10 @@
     }
     return ok?r:null;
   }
-  const GET_STARTED='Try kagi live status, kagi live put demo/hello "Hello Kagi", kagi live get demo/hello, kagi live delete demo/hello, or kagi-sample put sample-1024.txt; run kagi-tools for the visitor suite, then kagi-demo down. Every live view or command shares the same 24-command budget. Never submit secrets.';
+  const DEMO_LIMITS='Temporary demo: up to 30 minutes total (including startup), 90 seconds without a heartbeat, and 24 shared operations. Data is disposable; restart erases existing objects. Four concurrent clusters; 24 new launches per UTC day across all visitors.';
+  const HUMAN_CHECK='/assets/kagi-verify.html';
+  const CAPTCHA_REQUIRED='Human verification required or expired. Open Verify human, complete the puzzle, return, then retry the launch. No cluster was started.';
+  const GET_STARTED='KAGI / GETTING STARTED\n'+DEMO_LIMITS+'\nThe CLI is available at the existing Zsh prompt. Type kagi-tools for the suite or man kagi-tools for usage.\nFive sample files (64, 256, 512, 1024, 2048 bytes) are shipped under /opt/kagi/samples; run kagi-sample list to see their paths.\n  kagi-sample put sample-1024.txt\n  kagi-get demo/sample-1024.txt\n  kagi-delete demo/sample-1024.txt\n  kagi-put demo/hello "Hello Kagi" (or kagi live put demo/hello "Hello Kagi")\n  kagi-status\n  kagi-nodes\n  kagi-demo down\nEvery live view and operation shares the same command budget. Never submit secrets.';
   const liveCommands=new Set(['status','put','get','delete','scrub','repair','smoke','import','download']);
   function kagiRequest(command,args) {
     if(!liveCommands.has(command))throw Error('Unknown Kagi operation. Type kagi help.');
@@ -436,7 +439,7 @@
       this.now=deps.now||Date.now;
       this.session=null;this.inFlight=false;this.pollTimer=null;this.heartbeatTimer=null;
       this.pollBusy=false;this.heartbeatBusy=false;this.uncertainUntil=0;this.uncertainCommand=false;this.lastCommand=null;
-      this.consoleGeneration=0;this.pendingCommand=null;this.pendingPayload=null;this.serverCommandActive=false;this.healthState=this.base?"unknown":"unavailable";this.healthPromise=null;this.pageHidden=false;this.viewerActive=()=>false;
+      this.consoleGeneration=0;this.restarting=false;this.pendingCommand=null;this.pendingPayload=null;this.serverCommandActive=false;this.healthState=this.base?"unknown":"unavailable";this.healthPromise=null;this.pageHidden=false;this.viewerActive=()=>false;
     }
     async call(path,method='GET',body,token=this.session?.token){
       if(!this.base||!this.fetch)throw Error('Live Kagi API is not configured. Try kagi sim start.');
@@ -450,7 +453,7 @@
           credentials:'same-origin',cache:'no-store',redirect:'error',signal:controller.signal});
         if(!response.ok){
           const errors={404:'Live Kagi API is unavailable.',410:'Session expired.',429:'Live demo is at capacity or its command budget was exhausted.',409:'Session is starting or already running a command.'};
-          const e=Error(errors[response.status]||'Live demo API error (HTTP '+response.status+').');
+          const e=Error(response.status===405&&path==='/sessions'&&method==='POST'?CAPTCHA_REQUIRED:errors[response.status]||'Live demo API error (HTTP '+response.status+').');
           e.httpStatus=response.status;throw e;
         }
         try{return await response.json();}catch{throw Error('Live demo API unavailable (invalid response). Try kagi sim start.');}
@@ -488,12 +491,15 @@
         (Number.isInteger(this.session.remainingCommands)?' | '+this.session.remainingCommands+' commands remaining':'')+
         (this.uncertainCommand?' | previous command outcome unknown; poll session state':'');
     }
-    async start(){
+    async start(fromRestart=false){
+      if(this.pageHidden)return 'This terminal session ended.';
+      if(this.restarting&&!fromRestart)return 'A restart is already in progress.';
       if(!this.base)return this.summary();
       if(this.session)return this.summary();
       if(this.inFlight)return 'Live session launch is in progress.';
       await this.checkHealth(this.healthState==='unavailable');
       if(this.healthState!=='enabled')return this.summary();
+      if(this.restarting&&!fromRestart)return 'A restart is already in progress.';
       if(this.inFlight)return 'Live session launch is in progress.';
       if(this.session)return this.summary();
       if(this.now()<this.uncertainUntil)return 'A prior launch outcome is unknown. Wait for its idle lease to expire; no duplicate launch was made.';
@@ -510,7 +516,7 @@
         this.updateStartup(data,true);
         this.pollTimer=setInterval(()=>this.poll(),2500);
         this.heartbeatTimer=setInterval(()=>this.heartbeat(),20000);
-        return 'LIVE KAGI: session starting; requesting the immutable, prebuilt container image. A source build is not running in this visitor session. Polling for real bootstrap observations.\nUse kagi live session for state, or kagi live stop to close.';
+        return 'LIVE KAGI: session starting; requesting the immutable, prebuilt container image. A source build is not running in this visitor session. Polling for real bootstrap observations.\n'+DEMO_LIMITS+'\nUse kagi live session for state, or kagi live stop to close.';
       }catch(error){
         if(!error.httpStatus)this.uncertainUntil=this.now()+90000;
         throw error;
@@ -529,7 +535,7 @@
     consoleState(){
       const s=this.session;
       if(!s?.consoleAvailable||s.state!=='ready'||s.expiresAt<=this.now()/1000)return null;
-      return {generation:s.consoleGeneration,remaining:s.remainingCommands,busy:this.inFlight||this.serverCommandActive||this.uncertainCommand,...(s.adminAvailable?{admin:true}:{})};
+      return {generation:s.consoleGeneration,remaining:s.remainingCommands,busy:this.restarting||this.inFlight||this.serverCommandActive||this.uncertainCommand,...(s.adminAvailable?{admin:true}:{})};
     }
     publishConsole(){if(this.session?.consoleAvailable||this.session?.consolePublished)this.notify({consoleState:this.consoleState()});}
     showNodes(){
@@ -566,7 +572,7 @@
         this.serverCommandActive=['queued','running'].includes(data.commandState);
         s.consoleAvailable=consoleCapability(data,s.id)&&s.expiresAt>this.now()/1000&&Number.isInteger(data.remainingCommands)&&data.remainingCommands>=0&&data.remainingCommands<=24;
         s.adminAvailable=s.consoleAvailable&&exactList(data.adminNodes,CONSOLE_NODES);
-        if(previous!==s.state)this.notify('LIVE KAGI: '+s.state+'.');
+        if(previous!==s.state){this.notify('LIVE KAGI: '+s.state+'.');if(s.state==='ready'){this.notify(GET_STARTED);this.notify({localDemoDownload:true});}}
         this.updateStartup(data);
         if((!s.startupStages||s.startupStages.length===1||s.state==='ready'||['closing','closed','failed'].includes(s.state)) && !data.commandId && typeof data.output==='string' && data.output && data.output!==s.startupOutput){
           s.startupOutput=data.output;
@@ -621,13 +627,13 @@
     async command(command,args){
       if(!this.session)throw Error('No live Kagi session. Try kagi live start.');
       if(this.session.state!=='ready')throw Error('Live demo is not ready. Type kagi live session.');
-      if(this.inFlight||this.uncertainCommand||this.serverCommandActive)throw Error('A command is in progress or its outcome is unknown. Wait for session polling.');
+      if(this.restarting||this.inFlight||this.uncertainCommand||this.serverCommandActive)throw Error('A command is in progress or its outcome is unknown. Wait for session polling.');
       return this.submit(kagiRequest(command,args));
     }
     async submit(payload){
       const s=this.session;
       if(!s||s.state!=='ready'||s.expiresAt<=this.now()/1000)throw Error('Live demo is not ready.');
-      if(this.inFlight||this.uncertainCommand||this.serverCommandActive)throw Error('A command is in progress or its outcome is unknown. Wait for session polling.');
+      if(this.restarting||this.inFlight||this.uncertainCommand||this.serverCommandActive)throw Error('A command is in progress or its outcome is unknown. Wait for session polling.');
       this.inFlight=true;this.publishConsole();
       try{
         const data=await this.call('/sessions/'+s.id+'/commands','POST',payload);
@@ -640,6 +646,25 @@
         if(this.session===s&&!error.httpStatus)this.uncertainCommand=true;
         throw error;
       }finally{this.inFlight=false;this.publishConsole();}
+    }
+    async restart(){
+      if(this.pageHidden||!this.base||!this.fetch)throw Error('Live demo unavailable.');
+      if(this.restarting||this.inFlight||this.serverCommandActive||this.uncertainCommand)throw Error('A launch, restart, or operation is in progress. Wait for it to finish.');
+      this.restarting=true;this.publishConsole();
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+      try{
+        // A non-interactive preflight must pass the same WAF CAPTCHA rule
+        // before we close a useful session. POST admission is separately
+        // enforced by WAF; a successful preflight never overrides it.
+        const response=await this.fetch(HUMAN_CHECK,{method:'GET',headers:{Accept:'application/json'},credentials:'same-origin',cache:'no-store',redirect:'error',signal:controller.signal});
+        if(!response.ok)throw Error(response.status===405?'Human verification required or expired. Open Verify human and retry; the current cluster was not closed.':'Human verification unavailable; the current cluster was not closed.');
+        clearTimeout(timer);
+        if(this.pageHidden)throw Error('This terminal session ended.');
+        if(this.session)await this.stop();
+        // One fresh admission after an acknowledged close. Existing global
+        // capacity and daily caps remain authoritative: never retry 429s.
+        return await this.start(true);
+      }finally{clearTimeout(timer);this.restarting=false;this.publishConsole();}
     }
     async stop(){
       const s=this.session;
@@ -845,7 +870,7 @@
       if(!row?.isConnected){
         row=make('section','pt-node-console');row.setAttribute('aria-label','Native node administration');
         row.append(make('h3','','KAGI / NATIVE ADMINISTRATION'),
-          make('p','pt-hint-output','Open the actual Kagi console for each isolated node. Demo-only login: admin / admin. Each action consumes one existing session command; no public management ports.'));
+          make('p','pt-hint-output','These prominent links are solely for the visitor demo. In a normal production deployment, administration would be private, access-controlled, and not Internet-exposed. The isolated demo uses admin / admin only through its scoped broker; no public management ports. Each action consumes one existing session command.'));
         const links=make('nav','pt-node-links pt-admin-tab-links');links.setAttribute('aria-label','Open native administration tabs');
         for(const node of CONSOLE_NODES){
           const href=new URL(adminURL);href.hash=node;
@@ -1077,7 +1102,9 @@
     const interruptZsh=make('button','pt-run pt-zsh-interrupt','Ctrl-C');
     interruptZsh.type='button';interruptZsh.hidden=true;
     const profileLink=make('a','pt-profile-link','Accessible page');profileLink.href='profile.html?view=page';profileLink.target='_blank';profileLink.rel='noopener';
-    header.append(lights,title,profileLink,badge,startZsh,interruptZsh);
+    const verifyKagi=make('a','pt-link pt-kagi-verify','Verify human ↗');verifyKagi.href=new URL(HUMAN_CHECK,location.origin).href;verifyKagi.target='_blank';verifyKagi.rel='noopener noreferrer';verifyKagi.hidden=true;
+    const restartKagi=make('button','pt-run pt-kagi-restart','Restart cluster');restartKagi.type='button';restartKagi.hidden=true;
+    header.append(lights,title,profileLink,badge,startZsh,interruptZsh,verifyKagi,restartKagi);
     const loading=make('div','pt-guest-loading');
     loading.hidden=true;loading.setAttribute('role','status');loading.setAttribute('aria-live','polite');
     const loadingSpinner=make('span','pt-guest-spinner');loadingSpinner.setAttribute('aria-hidden','true');
@@ -1193,6 +1220,11 @@
       setPartial('');
       const row=make('div',cls+' pt-bridge-row');
       if(typeof value==='string'){if(segments)appendAnsi(row,segments);else row.textContent=value;}
+      else if(value.localDemoDownload===true){
+        const link=make('a','pt-link','Download local Kagi cluster launcher (v0.0.2) ↓');
+        link.href=new URL('kagi-local-demo.sh',scriptUrl).href;link.download='kagi-local-demo.sh';
+        row.append(link,make('p','pt-hint-output','Use sh kagi-local-demo.sh up on your own computer with a local Docker Compose or Podman engine. First run fetches source and builds a portable CPU image. Use status, smoke, or down to manage it.'));
+      }
       else if(value.buildWalkthrough){
         const details=make('details','pt-kagi-walkthrough');details.open=true;details.append(make('summary','pt-kagi-walkthrough-title',value.buildWalkthrough.label));
         for(const line of value.buildWalkthrough.lines)details.append(make('div','pt-kagi-walkthrough-step',line));
@@ -1482,7 +1514,7 @@
       else if(decision==='start')startZsh.focus();
     }
     function discardGuestBrowserState(){
-      nodeView.renderState(null);
+      nodeView.renderState(null);verifyKagi.hidden=true;restartKagi.hidden=true;restartKagi.disabled=false;
       // The generation is already invalidated during Stop Zsh, so the live
       // client's notification is ignored. Explicitly revoke both tab types.
       adminLauncher.renderState(null);
@@ -1509,10 +1541,28 @@
         if(request.args[0]==='inspect'&&request.args.length===1)row.append(make('p','pt-hint-output',INSPECT_NOTICE));
         const button=make('button','pt-run','Run browser action: '+request.args.join(' '));
         button.type='button';
-        button.addEventListener('click',event=>{
-          if(!event.isTrusted||button.disabled)return;button.disabled=true;void executeBridge();
-        },{once:true});
-        row.append(button);insertBrowserOutput(row);
+        const launchRequest=request.args.join(' ')==='kagi live start';
+        if(launchRequest){
+          row.append(make('p','pt-hint-output',DEMO_LIMITS));
+          const verify=make('a','pt-link','Verify human ↗');
+          verify.href=new URL(HUMAN_CHECK,location.origin).href;verify.target='_blank';verify.rel='noopener noreferrer';
+          row.append(verify,make('p','pt-hint-output','Complete the human verification in a separate tab first, then launch. The server independently rejects missing or expired verification.'));
+          button.addEventListener('click',async event=>{
+            if(!event.isTrusted||button.disabled||generation!==launch)return;
+            button.disabled=true;restartKagi.disabled=true;
+            await executeBridge();
+            if(generation===launch){button.disabled=false;restartKagi.disabled=false;verifyKagi.hidden=false;restartKagi.hidden=false;}
+          });
+          const local=make('a','pt-link','Download local Kagi cluster launcher ↓');
+          local.href=new URL('kagi-local-demo.sh',scriptUrl).href;local.download='kagi-local-demo.sh';
+          row.append(button,document.createTextNode(' '),local);
+        }else{
+          button.addEventListener('click',event=>{
+            if(!event.isTrusted||button.disabled)return;button.disabled=true;void executeBridge();
+          },{once:true});
+          row.append(button);
+        }
+        insertBrowserOutput(row);
         while(log.querySelectorAll('.pt-bridge-row').length>100)log.querySelector('.pt-bridge-row').remove();
       }else await executeBridge();
     }
@@ -1548,6 +1598,14 @@
       focusAfterBoot=true;
       if(zshState!=='idle')return stopZsh();
       void launchZsh(true);
+    });
+    restartKagi.addEventListener('click',async event=>{
+      if(!event.isTrusted||restartKagi.disabled||!guestShell||zshState!=='ready')return;
+      if(!window.confirm('Restart the disposable Kagi cluster? All existing demo objects will be lost. A fresh launch uses the daily quota.'))return;
+      const launch=generation,owner=guestShell.live;restartKagi.disabled=true;
+      try{const result=await owner.restart();if(generation===launch)append(result);}
+      catch(e){if(generation===launch)append(e instanceof Error?e.message:'Restart failed.','pt-error');}
+      finally{if(generation===launch)restartKagi.disabled=false;}
     });
     interruptZsh.addEventListener('click',()=>{if(sendKey('Ctrl+C'))focusInput();});
 

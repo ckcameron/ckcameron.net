@@ -143,6 +143,37 @@ class DeploymentTests(unittest.TestCase):
         self.assertIn('no renegotiation attempted',verify)
         self.assertNotIn('-client_renegotiation',verify)
         self.assertIn('umask 077',verify)
+    def test_local_kagi_launcher_pins_source_and_passes_only_scoped_actions(self):
+        launcher=ROOT/'site/assets/kagi-local-demo.sh'
+        pin='be0a412b4f8c5b033594da42cd8551f1e248b2cc'
+        with tempfile.TemporaryDirectory() as temporary:
+            root=Path(temporary);bin_dir=root/'bin';bin_dir.mkdir();log=root/'calls'
+            fake='''#!/bin/sh
+printf '%s %s\n' "${0##*/}" "$*" >> "$CALL_LOG"
+case "${0##*/}:$*" in
+ id:*) echo 1000 ;;
+ git:*rev-parse*) echo "$PIN" ;;
+esac
+exit 0
+'''
+            for name in ('id','git','python3','curl','docker'):
+                path=bin_dir/name;path.write_text(fake);path.chmod(0o755)
+            env={**os.environ,'PATH':str(bin_dir)+':/usr/bin:/bin','CALL_LOG':str(log),'PIN':pin,
+                 'XDG_DATA_HOME':str(root/'data')}
+            for action in ('up','status','smoke','down'):
+                completed=subprocess.run(['sh',str(launcher),action],env=env,capture_output=True,text=True)
+                self.assertEqual(completed.returncode,0,completed.stderr)
+            calls=log.read_text()
+            self.assertEqual(calls.count('fetch --depth=1 https://github.com/ckcameron/kagi-object-store.git '+pin),1)
+            self.assertIn('checkout -q --detach '+pin,calls)
+            self.assertIn('--build-profile portable up',calls)
+            self.assertIn('--state-dir '+str(root/'data/kagi-demo-v0.0.2/state')+' down',calls)
+            self.assertNotIn('prune',calls)
+            previous=calls
+            result=subprocess.run(['sh',str(launcher),'unknown'],env=env,capture_output=True,text=True)
+            self.assertNotEqual(result.returncode,0)
+            self.assertEqual(log.read_text(),previous)
+
     def test_regional_and_edge_contract(self):
         deploy=(INFRA/"deploy-site.sh").read_text()
         for region in ("us-west-2","us-east-2","us-east-1"):

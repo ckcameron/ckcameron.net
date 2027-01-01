@@ -61,7 +61,12 @@ let pw;try{pw=require('playwright');}catch{pw=require('playwright-core');}
   const input=page.locator('#portfolio-command'),panel=page.getByRole('region',{name:'Live Kagi node consoles'});
   await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let p='';for(let n=c.previousSibling;n;n=n.previousSibling)p=n.textContent+p;return p.trimEnd().endsWith('❯');},{},{timeout:60000});
   await input.fill('kagi-demo up');await page.waitForFunction(()=>[...document.querySelectorAll('.pt-native-row')].some(row=>row.textContent.includes('kagi-demo up')));await input.press('Enter');
-  await page.getByRole('button',{name:'Run browser action: kagi live start',exact:true}).click();
+  const launchButton=page.getByRole('button',{name:'Run browser action: kagi live start',exact:true});
+  await launchButton.waitFor();
+  const warning=launchButton.locator('..');
+  assert.match(await warning.innerText(),/30 minutes.*90 seconds.*24 shared operations/);
+  assert.equal(await warning.getByRole('link',{name:'Verify human ↗'}).getAttribute('href'),origin+'/assets/kagi-verify.html');
+  await launchButton.click();
   await page.getByText(/session starting; requesting/).waitFor();assert.equal(await panel.count(),0);
   // Keep typing a native command while actual broker milestones and READY
   // node panels arrive asynchronously. The original ZLE buffer must survive,
@@ -73,6 +78,9 @@ let pw;try{pw=require('playwright');}catch{pw=require('playwright-core');}
   stageCount=5;await page.getByText(/5\/9 verified milestones/).waitFor({timeout:15000});
   assert.match(await caretText(),/echo PROMPT_DURING_STARTUP$/);await caretVisible();assert.equal(await input.isEnabled(),true);
   state='ready';stageCount=9;await panel.waitFor({timeout:15000});
+  await page.getByText(/KAGI \/ GETTING STARTED/).first().waitFor({timeout:15000});
+  assert.match(await page.locator('#portfolio-terminal-log').innerText(),/kagi-sample put sample-1024.txt/);
+  const restart=page.getByRole('button',{name:'Restart cluster',exact:true});assert.equal(await restart.isVisible(),true);
   assert.match(await caretText(),/echo PROMPT_DURING_STARTUP$/);await caretVisible();assert.equal(await input.isEnabled(),true);
   assert.equal(await page.evaluate(()=>{const c=document.querySelector('.pt-native-caret');return [...document.querySelectorAll('#portfolio-terminal-log .pt-node-console')].every(panel=>Boolean(panel.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_FOLLOWING));}),true);
   await input.press('Enter');await page.locator('.pt-native-row').filter({hasText:/^PROMPT_DURING_STARTUP$/}).last().waitFor({timeout:30000});

@@ -456,6 +456,42 @@ class InfrastructureTests(unittest.TestCase):
                          {"AggregateKeyType":"IP","EvaluationWindowSec":300,"Limit":1800})
         self.assertIn("/stages/visitor",r["RegionalApiAclAssociation"]["Properties"]["ResourceArn"]["Sub"])
         self.assertNotIn("DemoOriginSecretArn",str(acl))
+    def test_edge_admission_captcha_and_rate_cap(self):
+        import re
+        import yaml
+        from pathlib import Path
+        class CfnLoader(yaml.SafeLoader): pass
+        def tagged(loader,tag,node):
+            if isinstance(node,yaml.SequenceNode): value=loader.construct_sequence(node,deep=True)
+            elif isinstance(node,yaml.MappingNode): value=loader.construct_mapping(node,deep=True)
+            else: value=loader.construct_scalar(node)
+            return {tag:value}
+        CfnLoader.add_multi_constructor("!",tagged)
+        edge=yaml.load((Path(__file__).parents[1]/"site.yaml").read_text(),Loader=CfnLoader)["Resources"]
+        rules={r["Name"]:r for r in edge["EdgeWebAcl"]["Properties"]["Rules"]}
+        rate=rules["DemoAdmissionRateLimit"]
+        captcha=rules["DemoAdmissionCaptcha"]
+        self.assertLess(rate["Priority"],captcha["Priority"])
+        self.assertEqual(rate["Action"],{"Block":{}})
+        self.assertEqual(captcha["Action"],{"Captcha":{}})
+        self.assertEqual(captcha["CaptchaConfig"]["ImmunityTimeProperty"]["ImmunityTime"],60)
+        limit=rate["Statement"]["RateBasedStatement"]
+        self.assertEqual((limit["AggregateKeyType"],limit["Limit"],limit["EvaluationWindowSec"]),("IP",10,300))
+        matcher=captcha["Statement"]["RegexMatchStatement"]
+        self.assertEqual(matcher,limit["ScopeDownStatement"]["RegexMatchStatement"])
+        self.assertEqual([t["Type"] for t in matcher["TextTransformations"]],["URL_DECODE","NORMALIZE_PATH"])
+        pattern=re.compile(matcher["RegexString"])
+        self.assertTrue(pattern.fullmatch("/api/demo/sessions"))
+        self.assertTrue(pattern.fullmatch("/assets/kagi-verify.html"))
+        for path in ("/api/demo/health","/api/demo/sessions/id/commands","/api/demo/sessions/id/heartbeat","/api/demo/sessions/id/close","/index.html"):
+            self.assertFalse(pattern.fullmatch(path))
+        self.assertFalse(captcha["VisibilityConfig"]["SampledRequestsEnabled"])
+        redacted=edge["EdgeWafLogging"]["Properties"]["RedactedFields"]
+        self.assertIn({"SingleHeader":{"Name":"x-aws-waf-token"}},redacted)
+        self.assertIn({"SingleHeader":{"Name":"cookie"}},redacted)
+        self.assertIn("x-demo-origin",str(edge["Distribution"]["Properties"]).lower())
+        self.assertIn("resolve:secretsmanager",str(edge["Distribution"]["Properties"]))
+
     def test_shell_discovery_fails_closed_before_first_write(self):
         from pathlib import Path
         import subprocess,tempfile

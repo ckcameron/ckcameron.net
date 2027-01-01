@@ -392,3 +392,51 @@ The [native node-view backend foundation](node-view-boundary.md) defines strict 
 ## Visitor CLI and sample objects
 
 Run `kagi-tools` for the executable visitor suite and `kagi-tools upstream` or `kagi-tools source kagi-config` for the complete pinned CLI source inventory. The upstream host/build/admin binaries are not compiled in this offline 32-bit guest. After `kagi-demo up` and verified readiness, `kagi-sample list` prints sizes and SHA-256 digests for 64-, 256-, 512-, 1024- and 2048-byte objects in `/opt/kagi/samples` and the demo directory. `kagi-sample put sample-1024.txt` imports the byte-identical public copy, not local edits. Retrieve with `kagi-get demo/sample-1024.txt` or `kagi-download demo/sample-1024.txt`; remove with `kagi-delete demo/sample-1024.txt`. Remote operations remain browser-confirmed, broker-validated and consume the existing budget. Separate node-view tabs receive only generation-scoped read-only data via exact same-origin registered-window messaging. No token, session ID or private node port is exposed; mobile background suspension may require switching to the original terminal.
+
+
+## Human verification, restart, and local alternatives
+
+The existing CloudFront WAF ACL protects the dedicated top-level verification
+document, `/assets/kagi-verify.html`, and every admission request to
+`/api/demo/sessions` with a managed CAPTCHA rule. The HTML navigation lets WAF
+issue its own same-origin verification cookie; the terminal itself never reads
+or copies the token. Admission requests without valid CAPTCHA verification
+return HTTP 405 before reaching the broker. The origin secret still prevents
+direct bypass of the public distribution. A scoped rule limits the combined
+verification/admission route requests to ten per five minutes per IP; existing
+regional and broker limits remain in force. CAPTCHA and rate controls mitigate
+automated use, not a guarantee against determined human-solving services.
+
+Existing active sessions keep their normal bearer-token command and heartbeat
+routes, and the 30-minute maximum, 90-second idle lease, 24-command allowance,
+four concurrent sessions and 24 daily launches remain unchanged. Restart first
+checks WAF verification without closing the current cluster if the check fails,
+then requests closure and performs a single separate admission. It discards
+demo objects, never automatically retries ambiguous or rate-limited requests,
+and consumes existing capacity/daily budget.
+
+Deploy the updated scoped edge ACL before announcing human verification as live.
+This does not require provisioning a new ACL, compute image, or database. In the
+dedicated portfolio account, preview the CloudFormation change set for the
+existing site stack; only the edge ACL and redacted logging configuration should
+change. After deployment, test both custom hostnames using a fresh browser or a
+no-cookie HTTP client: GET the verification document (HTML Accept) and POST
+an intentionally invalid JSON body to the admission route (the broker would
+reject the body even if the edge rule were absent). Both should return CAPTCHA
+HTTP 405; health and existing session routes should remain available. Do not
+solve a puzzle or launch a paid cluster during an unauthenticated probe.
+Through Jan 31, 2027, the published AWS pay-as-you-go list price is $1/month
+per extra rule and $0.40 per 1,000 CAPTCHA attempts; CloudFront billing plans
+may differ. See https://aws.amazon.com/waf/pricing/ for current fees.
+
+The browser launch output links to `assets/kagi-local-demo.sh` as an alternative
+to using the hosted demo. It fetches the v0.0.2 tag's exact commit
+`be0a412b4f8c5b033594da42cd8551f1e248b2cc`, builds the upstream portable CPU
+profile, and starts the upstream seven-container directory-backed local demo.
+Requires Git, Python 3.9+, curl with AWS SigV4 capability, and a local Docker
+Compose v2 or Podman engine; no AWS provisioning or remote Docker endpoint.
+Run `sh kagi-local-demo.sh up`, then `status`, `smoke`, or `down`. The
+first build requires Internet access and adequate disk/memory; the upstream
+launcher binds the console ports to loopback and creates fresh local credentials.
+Production administration should be restricted to private, authenticated
+management networks, not exposed as public Internet links.

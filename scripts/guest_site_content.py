@@ -284,7 +284,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
                           'Use ls to see directories; cd ~/Development or cd ~/"CK Cameron"/Blog.',
                           '',
                           'CK Cameron subdirectories:',
-                          '  Blog — posts by date; Calendar — Pacific calendar.',
+                          '  Blog — posts by date; Calendar.',
                           'Type help or man portfolio for native commands and navigation.'])
     startup='\n'.join(startup_lines)+'\n'
     if len(startup)>18000:raise ValueError('Profile startup exceeds bounded output')
