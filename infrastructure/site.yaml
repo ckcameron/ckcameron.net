@@ -315,6 +315,34 @@ Resources:
                   SearchString: /api/demo/
                   TextTransformations: [{Priority: 0, Type: NONE}]
           VisibilityConfig: {CloudWatchMetricsEnabled: true, MetricName: DemoPerIpFloodLimit, SampledRequestsEnabled: false}
+        # Protect only the admission endpoint and the browser's dedicated
+        # puzzle page. Existing sessions, health and CLI operations retain
+        # the existing authenticated/rate-limited paths. Normalize paths
+        # before matching, so an encoded spelling cannot bypass admission.
+        - Name: DemoAdmissionRateLimit
+          Priority: 4
+          Action: {Block: {}}
+          Statement:
+            RateBasedStatement:
+              AggregateKeyType: IP
+              Limit: 10
+              EvaluationWindowSec: 300
+              ScopeDownStatement:
+                RegexMatchStatement:
+                  RegexString: '^(/api/demo/sessions/?|/assets/kagi-verify[.]html)$'
+                  FieldToMatch: {UriPath: {}}
+                  TextTransformations: [{Priority: 0, Type: URL_DECODE}, {Priority: 1, Type: NORMALIZE_PATH}]
+          VisibilityConfig: {CloudWatchMetricsEnabled: true, MetricName: DemoAdmissionRateLimit, SampledRequestsEnabled: false}
+        - Name: DemoAdmissionCaptcha
+          Priority: 5
+          Action: {Captcha: {}}
+          CaptchaConfig: {ImmunityTimeProperty: {ImmunityTime: 60}}
+          Statement:
+            RegexMatchStatement:
+              RegexString: '^(/api/demo/sessions/?|/assets/kagi-verify[.]html)$'
+              FieldToMatch: {UriPath: {}}
+              TextTransformations: [{Priority: 0, Type: URL_DECODE}, {Priority: 1, Type: NORMALIZE_PATH}]
+          VisibilityConfig: {CloudWatchMetricsEnabled: true, MetricName: DemoAdmissionCaptcha, SampledRequestsEnabled: false}
       Tags: [{Key: Project, Value: ckcameron.net}]
   EdgeWafLogGroup:
     Type: AWS::Logs::LogGroup
@@ -331,6 +359,7 @@ Resources:
         - SingleHeader: {Name: authorization}
         - SingleHeader: {Name: cookie}
         - SingleHeader: {Name: x-demo-origin}
+        - SingleHeader: {Name: x-aws-waf-token}
         - QueryString: {}
       LoggingFilter:
         DefaultBehavior: DROP

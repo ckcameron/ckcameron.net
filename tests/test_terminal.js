@@ -105,6 +105,31 @@ test('live session exact allowlist, command result, lease and close contract',as
   }finally{client.clearSession();}
 });
 
+test('CAPTCHA rejection does not launch or retry, and restart requires a verified preflight',async()=>{
+  const calls=[];let human=false,launches=0;
+  const client=new LiveDemo('/api/demo',()=>{},{now:()=>1000,fetch:async(path,opts)=>{
+    calls.push([path,opts.method]);
+    if(path.endsWith('/health'))return res(200,{enabled:true});
+    if(path==='/assets/kagi-verify.html')return res(human?200:405,{});
+    if(path.endsWith('/close'))return res(202,{state:'closing'});
+    if(path.endsWith('/sessions')){
+      if(!human)return res(405,{});
+      return res(202,{sessionId:'session'+(++launches),token:'private-token',state:'starting',expiresAt:2000});
+    }
+    throw Error('unexpected path '+path);
+  }});
+  try{
+    await assert.rejects(client.start(),/Human verification required/);
+    assert.equal(client.session,null);assert.equal(launches,0);
+    assert.equal(calls.filter(([p])=>p.endsWith('/sessions')).length,1);
+    human=true;await client.start();assert.equal(launches,1);
+    human=false;await assert.rejects(client.restart(),/current cluster was not closed/);
+    assert.equal(client.session.id,'session1');assert.equal(calls.filter(([p])=>p.endsWith('/close')).length,0);
+    human=true;await client.restart();assert.equal(launches,2);assert.equal(client.session.id,'session2');
+    assert.deepEqual(calls.slice(-3),[['/assets/kagi-verify.html','GET'],['/api/demo/sessions/session1/close','POST'],['/api/demo/sessions','POST']]);
+  }finally{client.clearSession();}
+});
+
 test('ambiguous creation never automatically launches again and pagehide requests cleanup',async()=>{
   let posts=0;
   const client=new LiveDemo('/api/demo',()=>{},{now:()=>0,fetch:async(path,opts)=>{

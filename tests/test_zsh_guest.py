@@ -326,6 +326,8 @@ class GuestTests(unittest.TestCase):
   self.assertIn('CK Cameron/Blog/2026-12-27/Four role-focused resumes',dirs)
   self.assertIn('Navigation: /home/ckguest',data['startup'])
   self.assertIn('CK Cameron subdirectories:',data['startup'])
+  self.assertIn('Blog — posts by date; Calendar.', data['startup'])
+  self.assertNotIn('Pacific calendar',data['startup'])
   self.assertIn('man portfolio',data['startup'])
   for phrase in ('CK Cameron Connect','Working with repositories','Guest source and licenses','Terminal commands','Privacy and attribution'):
    self.assertNotIn(phrase,data['startup'])

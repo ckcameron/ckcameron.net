@@ -263,7 +263,7 @@ for row in CASES:
 sk=heading("Technologies & skills")+ '<section class="card career-compact"><h3>Languages spoken</h3><p class="career-spoken">'+ ' | '.join(f'<span>{e(n+": "+l)}</span>' for n,l in P["languages"])+'</p><h3>Languages, DSLs and formats I write in</h3>'+tags(P["programming_languages"])+'<p>'+e(P["cloud_provider_skills"])+'</p><h3>Technical disciplines</h3>'+tags(P["career_technology_categories"])+'</section>'
 render("skills.html","Technologies & skills","Expertise",sk)
 edu=desc("01 / education","Portland State University","Bachelor of Arts, Sociology · 2003–2007 · Portland, Oregon")
-edu+=f'<div class="card job-card">{brand("Portland State University","psu.svg")}<div><p>{e(P["education_perspective"])}</p></div></div>'
+edu=f'<div class="card job-card">{brand("Portland State University","psu.svg")}<div>{edu}</div></div>'
 render("education.html","Education","Career",edu)
 about=desc("05 / about me","Personal","Engineer, scientist, autistic, humanist, cat dad, idealist, sociologist, musician and lifelong troublemaker. Based in LA, originally from the People's Republic of Portland, Oregon. I’ve also lived and worked in Japan.")
 about+='<section id="interests">'+heading("Interests and Hobbies")+'<p>'+e(', '.join(label for _,label in P["interests"]))+'</p></section><div id="household"></div>'

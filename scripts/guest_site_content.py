@@ -119,7 +119,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
     career['lines']=['LinkedIn: https://www.linkedin.com/in/ckcameron',identity['professional_profile'].split('. ',1)[0]+'.',
         'Professional experience (most recent first):\n'+pipe_rows(employers[:2],columns=144)+'\n'+pipe_rows(employers[2:],columns=144),
         pipe_rows(experience[:2],columns=144)+'\n'+pipe_rows(experience[2:],columns=144),
-        'Education\nPortland State University — Bachelor of Arts, Sociology · 2003–2007 · Portland, Oregon\n'+identity['education_perspective'],
+        'Education\nPortland State University — Bachelor of Arts, Sociology · 2003–2007 · Portland, Oregon',
         'Languages spoken\n'+pipe_rows(spoken,columns=160,center=True),
         programming+'\n'+identity['cloud_provider_skills'],
         'Technologies & skills\n'+pipe_rows(identity['career_technology_categories'],columns=160)]
@@ -284,7 +284,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
                           'Use ls to see directories; cd ~/Development or cd ~/"CK Cameron"/Blog.',
                           '',
                           'CK Cameron subdirectories:',
-                          '  Blog — posts by date; Calendar — Pacific calendar.',
+                          '  Blog — posts by date; Calendar.',
                           'Type help or man portfolio for native commands and navigation.'])
     startup='\n'.join(startup_lines)+'\n'
     if len(startup)>18000:raise ValueError('Profile startup exceeds bounded output')
