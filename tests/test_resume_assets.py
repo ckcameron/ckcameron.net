@@ -37,6 +37,20 @@ class ResumeTests(unittest.TestCase):
                 positions=[text.index(employer) for employer in employers]
                 self.assertEqual(positions,sorted(positions))
                 self.assertEqual(text.count('Jul 2017 – Oct 2022'),1)
+                self.assertEqual(text.count('Nov 2022 – Present'),1)
+                self.assertIn('Sr. Staff Engineer | Engineering and corporate infrastructure leadership',text)
+                self.assertNotIn('Nov 2022 – Jun 2024',text)
+                self.assertIn('CUDA, OpenCL',text)
+                if 'Engineering_Leadership' in row['path']:
+                    self.assertIn('CODE SAMPLE',text)
+                    self.assertNotIn('SELECTED TECHNICAL PORTFOLIO',text)
+                    self.assertIn('Founder and Executive Director, CommonWealth Collective',text)
+                    self.assertNotIn('interim Executive Director',text)
+                    self.assertIn("I have 12 years’ experience leading engineering teams at start-ups;",' '.join(text.split()))
+                    self.assertNotIn('manager-of-managers',text.lower())
+                    self.assertIn('COMMUNITY AND VOLUNTEERING',text)
+                    self.assertIn('Collective | Owner of CK Cameron Media, LLC |',text)
+                    self.assertIn('co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator',text)
                 self.assertNotIn('Jul 2017 – Nov 2020',text)
                 self.assertNotIn('Rackspace',text)
                 self.assertTrue(any((link.get('uri') or '').rstrip('/') in {'https://www.ckcameron.net','https://ckcameron.net'} for page in pdf for link in page.get_links()))
@@ -45,7 +59,7 @@ class ResumeTests(unittest.TestCase):
         for row in rows:
             with self.subTest(path=row['path']), fitz.open(ROOT/'site'/row['path']) as pdf:
                 text=pdf[0].get_text()
-                for token in ('Los Angeles, CA','+1 (213) 875-1186','chase@ckcameron.net','www.ckcameron.net','github.com/ckcameron','linkedin.com/in/ckcameron','CommonWealth Collective'):
+                for token in ('Los Angeles, CA','+1 (213) 875-1186','chase@ckcameron.net','www.ckcameron.net','github.com/ckcameron','linkedin.com/in/ckcameron','commonwealthcollective.org' if 'Engineering_Leadership' in row['path'] else 'CommonWealth Collective'):
                     self.assertIn(token,text)
                 keys={link.get('uri') for link in pdf[0].get_links() if link['from'].y0<200}
                 self.assertTrue({'mailto:chase@ckcameron.net','https://www.ckcameron.net/','https://github.com/ckcameron','https://www.linkedin.com/in/ckcameron','https://commonwealthcollective.org/','tel:+12138751186'} <= keys)
@@ -54,8 +68,16 @@ class ResumeTests(unittest.TestCase):
                 for metric in ('24 years software development','18 years engineering','15 years project management & consulting','12 years engineering leadership & management'):
                     self.assertIn(metric,text)
                 if 'Engineering_Leadership' in row['path']:
-                    for phrase in ('space and authority','coach and mentor','flat structures','open stakeholder voice','investment in people','evidence-based accountability','complex institutional dynamics'):
-                        self.assertIn(phrase,' '.join(text.split()))
+                    approved=("Engineering leader and enterprise architect combining deep technical knowledge, extensive development experience, "
+                              "organizational strategy, and cultural innovation. I have 12 years’ experience leading engineering teams at start-ups; "
+                              "mentoring devs and managers, architecting systems, building company culture, and overseeing rapid growth across "
+                              "multiple engineering disciplines. My successes include stark increases in customer satisfaction and sharp declines "
+                              "in support resolution time. I have extensive experience in organizational development, having worked alongside a CTO "
+                              "to build an engineering department from the ground up to nearly 200 people. I believe effective leadership means "
+                              "cultivating the strengths of individuals, giving them the autonomy to excel, and fostering a culture of curiosity, "
+                              "collaboration, and mutual accountability.")
+                    self.assertIn(approved,' '.join(text.split()))
+
     def test_live_verifies_bytes_and_mime(self):
         def response(url,timeout):
             return Response(url,(ROOT/'site'/url.split('www.ckcameron.net/',1)[1]).read_bytes())

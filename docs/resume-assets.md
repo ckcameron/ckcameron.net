@@ -30,3 +30,7 @@ Use the released PDFs, not a rebuilt browser screenshot or downloaded third-part
 ### CommonWealth Collective domain migration
 
 `scripts/update_resume_collective_domain.py` accepts the exact four revised PDFs above and changes both CommonWealth Collective URI annotations per résumé to the owner's new canonical `https://commonwealthcollective.org/` URL. The visible organization-name label is unchanged. It verifies all other hyperlinks and unchanged metadata, page geometry, extracted text, and full-page 2× raster equality. The new release manifest records the final PDF bytes.
+
+### GrayMatter chronology and leadership résumé correction
+
+The owner confirmed GrayMatter Robotics as Sr. Staff Engineer, November 2022 – present. The four public PDF files apply that title and date and include CUDA and OpenCL in the technical foundation. The engineering leadership PDF opens with the owner’s exact lowercase “with 12 years’ experience building and transforming engineering departments” wording and additionally uses CODE SAMPLE and Founder and Executive Director, CommonWealth Collective, plus COMMUNITY AND VOLUNTEERING with pipe-separated roles, and displays commonwealthcollective.org rather than the organization name in its contact header. Reproduce the vector-only changes with `scripts/update_resume_graymatter.py` (PyMuPDF 1.26.6) and the immediately preceding release's PDFs and manifest. The script preserves every other extracted line, metadata, page geometry, hyperlink target and rendered row outside the edited text bands.

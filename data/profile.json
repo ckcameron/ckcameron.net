@@ -15,7 +15,7 @@
       "company": "GrayMatter Robotics",
       "url": "https://www.graymatter-robotics.com/",
       "role": "Sr. Staff Engineer · Engineering and corporate infrastructure leadership",
-      "dates": "Nov 2022 – Jun 2024",
+      "dates": "Nov 2022 – Present",
       "logo": "graymatter.svg",
       "summary": "Built the systems and internal organization behind robotic manufacturing: corporate IT, hybrid cloud, engineering and release infrastructure, software/ML development, customer interfaces, and cross-functional delivery.",
       "responsibilities": [
@@ -609,7 +609,7 @@
       "GDPR"
     ],
     "Leadership and nontechnical": [
-      "Manager-of-managers leadership",
+      "Leadership of engineering teams and managers",
       "Organizational development",
       "Mentorship",
       "Inclusive recruiting",
@@ -1266,7 +1266,7 @@
   "leadership": {
     "team_scope": "3",
     "direct_manager_reports": "3–5",
-    "summary": "I have led teams as small as three and, with the CTO, built and scaled an engineering department from the ground up to nearly 200 people. I have directly supervised individual contributors, teams and managers, including three to five engineering managers in a manager-of-managers role. I use coaching, mentoring and facilitation to help people develop, align stakeholders and deliver measurable results.",
+    "summary": "I have led teams as small as three and, with the CTO, built and scaled an engineering department from the ground up to nearly 200 people. I have directly supervised individual contributors, teams and managers, including three to five engineering managers reporting directly to me. I use coaching, mentoring and facilitation to help people develop, align stakeholders and deliver measurable results.",
     "philosophy": "I approach management as a facilitative role: understand the strengths and aspirations of each person, help them build meaningful relationships with the rest of the organization, and create conditions in which they can develop their skills and take satisfaction in their work. My approach draws on extensive coaching, mentoring and mediation techniques.",
     "complexity": "I have extensive experience navigating adverse circumstances, continually evolving stakeholder groups and volatile organizational power dynamics, while leading complex and long-term initiatives. I work to make the tradeoffs legible, sustain alignment as priorities and relationships shift, and keep teams focused on outcomes.",
     "department_scale": "Nearly 200",
@@ -1401,6 +1401,7 @@
     "Monitoring and incident management",
     "Software testing and quality engineering",
     "Heterogeneous and supercomputer systems",
+    "GPU computing (CUDA and OpenCL)",
     "Data architecture and science",
     "Project management",
     "Network infrastructure",
