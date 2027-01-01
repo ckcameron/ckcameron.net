@@ -284,7 +284,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
 
  // Face navigation and a real deep-link must not recreate the native VM.
  await page.locator('.cube-select[data-face-target=personal]').click();
- await page.waitForURL('**/index.html#face=personal');await page.locator('.cube-select[data-face-target=profile]').click();
+ await page.waitForURL('**/about.html');await page.waitForFunction(()=>document.querySelector('#portfolio-cube').dataset.activeFace==='personal');await page.locator('.cube-select[data-face-target=profile]').click();
  await page.waitForURL('**/index.html');
  const profileMenu=page.getByRole('button',{name:'Show CK Cameron pages'});if(await profileMenu.getAttribute('aria-expanded')!=='true')await profileMenu.press('Enter');
  await page.locator('#nav-menu-profile').getByRole('link',{name:'Calendar',exact:true}).click();
