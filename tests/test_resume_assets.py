@@ -42,6 +42,8 @@ class ResumeTests(unittest.TestCase):
                 self.assertNotIn('Nov 2022 – Jun 2024',text)
                 self.assertIn('CUDA, OpenCL',text)
                 if 'Engineering_Leadership' in row['path']:
+                    self.assertIn('Team management · Organizational design · Technical strategy',text)
+                    self.assertNotIn('Engineering management · Organizational design · Technical strategy',text)
                     self.assertIn('CODE SAMPLE',text)
                     self.assertNotIn('SELECTED TECHNICAL PORTFOLIO',text)
                     self.assertIn('Founder and Executive Director, CommonWealth Collective',text)

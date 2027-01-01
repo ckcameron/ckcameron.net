@@ -87,6 +87,7 @@ def modify(data, lead):
     raw=raw[:m.start()]+m.group(1)+f'{x:.5f}'.encode()+m.group(3)+b'Nov 2022 '+m.group(5)+b' Present'+m.group(6)+raw[m.end():]
     raw=replace_once(raw,b'('+TITLE.encode()+b')',b'('+NEW_TITLE.encode()+b')')
     if lead:
+        raw=replace_once(raw,b'(Engineering management \\001 Organizational design \\001 Technical strategy)',b'(Team management \\001 Organizational design \\001 Technical strategy)')
         raw=replace_once(raw,b'(CommonWealth Collective) Tj T* ET',b'(commonwealthcollective.org) Tj T* ET')
         header_delta=width(doc,p,'F3+0',9.5,b'commonwealthcollective.org')-width(doc,p,'F3+0',9.5,b'CommonWealth Collective')
         raw=replace_once(raw,b'n 0 1.3125 m 119.0098 1.3125 l S',f'n 0 1.3125 m {119.0098+header_delta:.5f} 1.3125 l S'.encode())
@@ -142,7 +143,7 @@ def modify(data, lead):
         if lead:
             expected=expected.replace('SELECTED TECHNICAL PORTFOLIO','CODE SAMPLE').replace('Founder and interim Executive Director','Founder and Executive Director').replace('COMMUNITY AND INDEPENDENT LEADERSHIP','COMMUNITY AND VOLUNTEERING').replace('Collective; Owner of CK Cameron Media, LLC;','Collective | Owner of CK Cameron Media, LLC |').replace('co-founder, Free Geek; member/instructor, Noisebridge; court-appointed mediator, Resolutions Northwest.','co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator, Resolutions Northwest.')
         if i==0 and lead:
-            expected=expected.replace('CommonWealth Collective','commonwealthcollective.org')
+            expected=expected.replace('CommonWealth Collective','commonwealthcollective.org').replace('Engineering management · Organizational design · Technical strategy','Team management · Organizational design · Technical strategy')
             first=expected.index('Engineering leader and enterprise architect')
             last=expected.index('24 years software development',first)
             expected=expected[:first]+'\n'.join(lines)+'\n'+expected[last:]
@@ -170,6 +171,7 @@ def modify(data, lead):
                     assert abs(moved.y0-rect.y0-shift)<.03 and abs(moved.x0-rect.x0)<.03, text
         bands.append(fitz.Rect(0,start.y0,612,last_body.y1+shift))
         bands.append(box(before[0],'CommonWealth Collective'))
+        bands.append(box(before[0],'Engineering management · Organizational design · Technical strategy'))
     assert_outside_same(before[0],after[0],bands)
     if lead:
         oldlinks=[l for l in links(before[0]) if l[1]!='https://commonwealthcollective.org/']
