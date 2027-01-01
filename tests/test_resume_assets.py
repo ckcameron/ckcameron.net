@@ -17,6 +17,31 @@ class Response(BytesIO):
         from email.message import Message
         self.headers=Message();self.headers['Content-Type']=kind
 class ResumeTests(unittest.TestCase):
+    def test_all_resume_metadata_has_exact_approved_keywords(self):
+        import xml.etree.ElementTree as ET
+        inventory=json.loads((ROOT/'data/resume-keywords.json').read_text())
+        rows=json.loads((ROOT/'data/resumes.json').read_text())
+        ns={'dc':'http://purl.org/dc/elements/1.1/','rdf':'http://www.w3.org/1999/02/22-rdf-syntax-ns#','pdf':'http://ns.adobe.com/pdf/1.3/'}
+        for row in rows:
+            with self.subTest(path=row['path']),fitz.open(ROOT/'site'/row['path']) as pdf:
+                root=ET.fromstring(pdf.get_xml_metadata())
+                terms=[e.text for e in root.findall('.//dc:subject/rdf:Bag/rdf:li',ns)]
+                self.assertEqual(terms,inventory['keywords'])
+                self.assertEqual(len(terms),3429)
+                self.assertEqual(len(terms),len({t.casefold() for t in terms}))
+                core='; '.join(inventory['core_keywords'])
+                self.assertEqual(pdf.metadata['keywords'],core)
+                self.assertEqual(root.find('.//pdf:Keywords',ns).text,core)
+                self.assertIn(inventory['scope'],root.find('.//dc:description/rdf:Alt/rdf:li',ns).text)
+                self.assertNotIn('vendor catalogs', ''.join(page.get_text() for page in pdf))
+                self.assertEqual(len(pdf),2)
+                text=' '.join(''.join(page.get_text() for page in pdf).split())
+                for phrase in ('Founder and Executive Director, CommonWealth Collective | Teacher, Free Geek |','Member, NoiseBridge | Court-Appointed Mediator, Resolutions Northwest.','Standards: SOC 2, FedRAMP, PCI, SEC, FINRA, HIPAA, GDPR.','CODE AND INFRASTRUCTURE SAMPLE','Free demo cluster','1.5 million email signatures per second, 365 days a year.','reducing overall systems downtime by half.','20% increase in surveyed customer satisfaction.','deepened relationships with existing customers.','original Git-driven','Azure','CUDA, OpenCL'):
+                    self.assertIn(phrase,text)
+                for phrase in ('Founder and interim Executive Director','Owner of CK Cameron Media, LLC','zero-downtime','with zero downtime','SELECTED TECHNICAL PORTFOLIO','audit oversight across'):
+                    self.assertNotIn(phrase,text)
+                self.assertTrue(pdf[1].get_text().startswith('PROFESSIONAL EXPERIENCE · CONTINUED'))
+                self.assertTrue(any(link.get('uri')=='https://ckcameron.net/software-kagi-demo.html' for link in pdf[1].get_links()))
     def test_approved_public_pdfs_are_exact(self):
         verify.verify()
         rows=json.loads((ROOT/'data/resumes.json').read_text())
@@ -96,7 +121,7 @@ class ResumeTests(unittest.TestCase):
         for row in rows:
             with self.subTest(path=row['path']), fitz.open(ROOT/'site'/row['path']) as pdf:
                 text=pdf[0].get_text()
-                for token in ('Los Angeles, CA','+1 (213) 875-1186','chase@ckcameron.net','www.ckcameron.net','github.com/ckcameron','linkedin.com/in/ckcameron','commonwealthcollective.org' if 'Engineering_Leadership' in row['path'] else 'CommonWealth Collective'):
+                for token in ('Los Angeles, CA','+1 (213) 875-1186','chase@ckcameron.net','www.ckcameron.net','github.com/ckcameron','linkedin.com/in/ckcameron','commonwealthcollective.org'):
                     self.assertIn(token,text)
                 keys={link.get('uri') for link in pdf[0].get_links() if link['from'].y0<200}
                 self.assertTrue({'mailto:chase@ckcameron.net','https://www.ckcameron.net/','https://github.com/ckcameron','https://www.linkedin.com/in/ckcameron','https://commonwealthcollective.org/','tel:+12138751186'} <= keys)

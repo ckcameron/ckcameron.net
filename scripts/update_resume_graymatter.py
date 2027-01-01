@@ -284,6 +284,12 @@ def main():
         data=(args.input/name).read_bytes()
         assert sha(data)==row['sha256'], name
         result=modify(data,'Engineering_Leadership' in name)
+        if 'Engineering_Leadership' not in name:
+            from reconcile_related_resumes import reconcile
+            role = 'Systems' if 'Systems_Architecture' in name else 'Storage' if 'Storage_Engineering' in name else 'SRE'
+            result=reconcile(result,role)
+        from embed_resume_keywords import apply_keywords
+        result=apply_keywords(result)
         (args.output/name).write_bytes(result)
         row.update(sha256=sha(result),size_bytes=len(result))
         if 'Engineering_Leadership' in name:
