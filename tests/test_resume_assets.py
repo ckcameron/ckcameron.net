@@ -68,7 +68,7 @@ class ResumeTests(unittest.TestCase):
                 self.assertNotIn('Nov 2022 – Jun 2024',text)
                 self.assertIn('CUDA, OpenCL',text)
                 if 'Engineering_Leadership' in row['path']:
-                    self.assertIn('project management, employee development, team building, hiring and mentoring, cross-functional delivery, customer SLA and vendor management, process development, product development, systems design, platform reliability, SRE, CI/CD, infrastructure as code, security and compliance',' '.join(text.split()))
+                    self.assertIn('Project management, employee development, team building, hiring and mentoring, cross-functional delivery, customer SLA and vendor management, process development, product development, systems design, platform reliability, SRE, CI/CD, infrastructure as code, security and compliance',' '.join(text.split()))
                     self.assertIn('Established engineering structure, SCRUM practices, processes, quality controls, and Kubernetes/Jenkins CI/CD.',' '.join(text.split()))
                     self.assertNotIn('also served as IT manager',text)
                     self.assertTrue(pdf[1].get_text().startswith('PROFESSIONAL EXPERIENCE · CONTINUED'))
@@ -117,7 +117,7 @@ class ResumeTests(unittest.TestCase):
                 self.assertNotIn('Jul 2017 – Nov 2020',text)
                 self.assertNotIn('Rackspace',text)
                 normalized=' '.join(text.split())
-                for phrase in ('Technical Roadmapping, Resource Planning, Architecture Governance', 'reducing technical debt, and enabling cost savings', '2019', '2021', 'driver compliance', 'Git, Puppet, Ruby, and Python', 'German (conversational); Spanish (conversational)'):
+                for phrase in ('technical roadmapping, resource planning, architecture governance', 'reducing technical debt, and enabling cost savings', '2019', '2021', 'driver compliance', 'Git, Puppet, Ruby, and Python', 'German (conversational); Spanish (conversational)'):
                     self.assertIn(phrase, normalized)
                 self.assertNotIn('Cuda tooling',text)
                 self.assertNotIn('heterogenous', text)
