@@ -91,6 +91,8 @@ def public(row):
     if row["state"]=="ready" and row.get("consoleNodes")==list(CONSOLE_NODES):
         result["consoleNodes"]=list(CONSOLE_NODES)
         result["consoleViews"]=list(CONSOLE_VIEWS)
+    if row["state"]=="ready" and row.get("adminNodes")==list(CONSOLE_NODES):
+        result["adminNodes"]=list(CONSOLE_NODES)
     if "startupStages" in row:
         result["startupStages"]=[{"id":item["id"],"elapsedSeconds":int(item["elapsedSeconds"])} for item in row["startupStages"]]
     if "provenance" in row:
@@ -211,6 +213,8 @@ class Broker:
         if row["state"]!="ready": return error(409,"Kagi is still starting.")
         if command["command"]=="console" and row.get("consoleNodes")!=list(CONSOLE_NODES):
             return error(409,"Native console views are not verified for this session.")
+        if command["command"]=="admin" and (row.get("adminNodes")!=list(CONSOLE_NODES) or (command["path"]!="/ui" and command["node"] not in row.get("adminAuthenticated",[]))):
+            return error(409,"Native administration unavailable or login required.")
         if row.get("commandState") in {"queued","running"}:
             return error(409,"Another command is in flight.")
         if row["remainingCommands"]<=0: return error(429,"Session command limit reached.")

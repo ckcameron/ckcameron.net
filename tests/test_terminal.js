@@ -592,3 +592,78 @@ test('decorative shader yields to native boot until real readiness or cancellati
  state('idle');assert.equal(frames.size,1,'cancellation or error restores animation');
  state('booting');mediaListener({matches:true});state('idle');assert.equal(frames.size,0,'reduced motion still respected');
 });
+
+test('native admin capability and responses are scoped to exact session, node and command',async()=>{
+ const {validateAdminResult}=require('../site/assets/terminal.js'),zlib=require('node:zlib');
+ const encoded=JSON.stringify({type:'kagi-admin-response-v1',node:'demo-host-1',path:'/ui',status:200,
+   contentType:'application/json',size:22,deflate:zlib.deflateSync('{"authenticated":true}').toString('base64')});
+ const request={node:'demo-host-1',path:'/ui'};
+ assert.ok(validateAdminResult(encoded,request,'private-token'));
+ for(const invalid of ['{','x'.repeat(24577),encoded.replace('demo-host-1','demo-host-2'),encoded.replace('"/ui"','"/v1"'),
+  encoded.replace('"size":22','"size":524289'),encoded.replace('"status":200','"status":100'),encoded.replace('"application/json"','"text/html"'),
+  encoded.replace('"deflate":','"extra":0,"deflate":')])assert.equal(validateAdminResult(invalid,request,'private-token'),null);
+ assert.equal(validateAdminResult(encoded,request,'demo-host-1'),null);
+ let current=consoleCap('session1'),seq=0;const messages=[],calls=[];
+ const client=new LiveDemo('/api/demo',m=>messages.push(m),{now:()=>1000,fetch:async(path,opts)=>{
+  calls.push([path,opts]);if(path.endsWith('/health'))return res(200,{enabled:true});
+  if(path.endsWith('/sessions'))return res(202,{sessionId:'session1',token:'private-token',state:'starting',expiresAt:2000});
+  if(path.endsWith('/commands'))return res(202,{commandId:'a'+(++seq)});
+  return res(200,{expiresAt:2000,remainingCommands:24,...current});
+ }});
+ try{
+  await client.start();await client.poll();
+  await assert.rejects(client.admin('demo-host-1','GET','/ui',''),/not available/);
+  current={...current,adminNodes:[...CONSOLE_NODES]};await client.poll();assert.equal(client.consoleState().admin,true);
+  for(const args of [['other','GET','/ui',''],['demo-host-1','TRACE','/ui',''],['demo-host-1','GET','https://test.invalid',''],['demo-host-1','POST','/ui','x'.repeat(2733)]])
+   await assert.rejects(client.admin(...args),/not available/);
+  await client.admin('demo-host-1','GET','/ui','');
+  assert.deepEqual(JSON.parse(calls.at(-1)[1].body),{command:'admin',node:'demo-host-1',method:'GET',path:'/ui',body:''});
+  await assert.rejects(client.admin('demo-host-1','GET','/ui',''),/not available/);
+  current={...current,commandId:'a1',commandState:'completed',output:encoded,remainingCommands:23};
+  await client.poll();assert.equal(messages.filter(x=>x.adminResult).length,1);
+  assert.equal(messages.find(x=>x.adminResult).adminResult.result.status,200);
+  await client.admin('demo-host-1','GET','/ui/api/summary','');
+  current={...current,commandId:'a2',commandState:'completed',output:encoded,remainingCommands:22};
+  await client.poll();assert.equal(messages.filter(x=>x.adminResult).at(-1).adminResult.result,null);
+  current={...current,adminNodes:['demo-host-1']};await client.poll();
+  assert.equal(client.consoleState().admin,undefined);
+ }finally{client.clearSession();}
+});
+
+test('native admin launcher validates trusted popup, exact node, generation and login',async()=>{
+ const {createAdminLauncher}=require('../site/assets/terminal.js');
+ class E{
+  constructor(tag,cls='',text=''){this.tag=tag;this.cls=cls;this.textContent=text;this.children=[];this.attrs={};this.events={};this.isConnected=true;}
+  append(...items){this.children.push(...items);}setAttribute(k,v){this.attrs[k]=v;}remove(){this.isConnected=false;}
+  all(){return this.children.flatMap(c=>[c,...c.all()]);}querySelectorAll(){return this.all().filter(x=>x.tag==='a');}
+  addEventListener(k,f){this.events[k]=f;}click(trusted=true){this.events.click?.({isTrusted:trusted,preventDefault(){},stopPropagation(){}});}
+ }
+ const origin='https://example.test',sent=[],requests=[];
+ let state={generation:1,remaining:24,busy:false,admin:true},popup;
+ const win={location:{origin},events:{},addEventListener(k,f){this.events[k]=f;},open(href){
+  popup={location:{href},document:{visibilityState:'visible'},closed:false,postMessage:m=>sent.push(m),focus(){}};
+  return popup;
+ }};
+ const log=new E('div');log.insertBefore=x=>log.append(x);
+ const owner={consoleState:()=>state,admin:async(...request)=>requests.push(request)};
+ const launch=createAdminLauncher({make:(...args)=>new E(...args),log,input:new E('input'),getOwner:()=>owner,viewerWindow:win,adminURL:new URL(origin+'/assets/kagi-admin.html')});
+ launch.renderState({...state,admin:false});assert.equal(log.children.length,0);
+ launch.renderState(state);const row=log.children[0],links=row.querySelectorAll();
+ assert.equal(links.length,7);links[3].click(false);assert.equal(popup,undefined);links[3].click();assert.match(popup.location.href,/#demo-host-4$/);
+ assert.equal(launch.visibleChild(),true);
+ const event=async(m,source=popup,o=origin)=>win.events.message({data:{node:'demo-host-4',...m},source,origin:o});
+ await event({type:'kagi-admin-ready'});assert.equal(sent.at(-1).state.admin,true);
+ const requestId='11111111-1111-1111-1111-111111111111';
+ const req={type:'kagi-admin-request',requestId,path:'/ui/api/summary',method:'GET',body:''};
+ await event(req);assert.equal(requests.length,0);assert.equal(sent.at(-1).result,null);
+ await event({...req,path:'/ui'},{});assert.equal(requests.length,0);
+ await event({...req,path:'/ui'},popup,'https://evil.test');assert.equal(requests.length,0);
+ await event({...req,path:'/ui'});assert.deepEqual(requests[0],['demo-host-4','GET','/ui','']);
+ launch.renderResult({generation:2,adminResult:{node:'demo-host-4',path:'/ui',result:{status:200}}});assert.equal(sent.at(-1).result,null);
+ launch.renderResult({generation:1,adminResult:{node:'demo-host-4',path:'/ui',result:{status:200}}});assert.equal(sent.at(-1).result.status,200);
+ await event(req);assert.equal(requests.length,2);
+ launch.renderResult({generation:1,adminResult:{node:'demo-host-4',path:'/ui/api/summary',result:null}});assert.equal(sent.at(-1).result,null);
+ state={...state,busy:true};launch.renderState(state);assert.equal(links[0].attrs['aria-disabled'],'true');
+ await event(req);assert.equal(requests.length,2);
+ launch.renderState(null);assert.equal(sent.at(-1).state,null);assert.equal(row.isConnected,false);assert.equal(launch.visibleChild(),false);
+});

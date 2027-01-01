@@ -17,8 +17,9 @@ import time
 import urllib.error
 import urllib.parse
 import uuid
-from protocol import command_payload, safe_output, MAX_IMPORT, parse_url, CONSOLE_NODES
+from protocol import command_payload, safe_output, MAX_IMPORT, parse_url, CONSOLE_NODES, DEMO_ADMIN_USER, DEMO_ADMIN_PASSWORD
 from console_view import VIEWER, native_get, project, diagnostic_code
+from admin_gateway import verify_login_page, perform_admin
 
 ROOT = Path("/opt/visitor-demo")
 STATE = Path("/opt/kagi-demo")
@@ -46,22 +47,27 @@ def native_config(demo,node,project,join,join_hash,metadata,hosts,plan,state=STA
     cfg["listen"]=hosts[node]["endpoint"].split("https://",1)[1]
     # Real viewer console on the private loopback listener only.
     cfg["web_console"]["enabled"]=True
-    cfg["web_console"]["object_unix_identities"]={VIEWER:{"uid":1000,"gids":[1000]}}
+    cfg["web_console"]["object_unix_identities"]={VIEWER:{"uid":1000,"gids":[1000]},DEMO_ADMIN_USER:{"uid":1000,"gids":[1000]}}
     return cfg
 
-def create_viewer(directory,password):
-    """Install a viewer hash using only an exclusive private password file."""
-    private=directory/"viewer.pass"
+def create_console_user(directory,username,role,password):
+    """Install a session-local console identity using a private temporary file."""
+    if (username,role) not in ((VIEWER,"viewer"),(DEMO_ADMIN_USER,"admin")):
+        raise ValueError("Unknown demo console identity")
+    private=directory/("viewer.pass" if role=="viewer" else "admin.pass")
     fd=os.open(private,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
     try:
         with os.fdopen(fd,"w") as stream:
             stream.write(password+"\n")
         subprocess.run([KAGI,"--config",str(directory/"node.yaml"),
-                        "web-user-add",VIEWER,"--role","viewer",
+                        "web-user-add",username,"--role",role,
                         "--password-file",str(private)],check=True,timeout=10,
                        stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     finally:
         private.unlink(missing_ok=True)
+
+def create_viewer(directory,password):
+    return create_console_user(directory,VIEWER,"viewer",password)
 
 class NativeRuntime:
     def __init__(self):
@@ -77,6 +83,8 @@ class NativeRuntime:
         self.processes=[]
         self.viewer_passwords={}
         self.console_nodes=[]
+        self.admin_nodes=[]
+        self.admin_authenticated=set()
         self.console_probe_failure=None
         self.demo=self.module.Demo(STATE,timeout=55)
         self.demo.plan=self.plan
@@ -107,6 +115,7 @@ class NativeRuntime:
                 self.module,node,self.project,join,join_hash,metadata,self.hosts,self.plan))
             (directory/"password").unlink(missing_ok=True)
             create_viewer(directory,password)
+            create_console_user(directory,DEMO_ADMIN_USER,"admin",DEMO_ADMIN_PASSWORD)
             self.viewer_passwords[host["id"]]=password
         for name in ("join.b64","join.hash","metadata.b64","password"):
             (STATE/name).unlink(missing_ok=True)
@@ -133,6 +142,12 @@ class NativeRuntime:
             self.console_nodes=[]
             # Operator-only fixed category and fixed node ID; not a browser payload.
             self.console_probe_failure=(ident,diagnostic_code(exc))
+        try:
+            for ident in CONSOLE_NODES:
+                verify_login_page(ident,STATE/"ca.pem")
+            self.admin_nodes=list(CONSOLE_NODES)
+        except (ValueError,OSError,urllib.error.HTTPError):
+            self.admin_nodes=[]
         return self.status()
 
     def ensure_live(self):
@@ -189,6 +204,14 @@ class NativeRuntime:
         name=body["command"]
         if name=="status": return self.status()
         if name=="smoke": return self.smoke()
+        if name=="admin":
+            self.ensure_live()
+            node=body["node"]
+            if node not in self.admin_nodes or (body["path"]!="/ui" and node not in self.admin_authenticated):
+                raise ValueError("Native administrator login required")
+            result=perform_admin(body,STATE/"ca.pem")
+            if body["path"]=="/ui": self.admin_authenticated.add(node)
+            return result
         if name=="console":
             self.ensure_live()
             node,view=body["node"],body["view"]
@@ -227,6 +250,8 @@ class NativeRuntime:
 
     def close(self):
         self.console_nodes=[]
+        self.admin_nodes=[]
+        self.admin_authenticated.clear()
         self.viewer_passwords.clear()
         for proc in self.processes:
             if proc.poll() is None:
