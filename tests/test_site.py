@@ -122,7 +122,7 @@ class TestSite(unittest.TestCase):
  def test_curated_repository_and_activism_content(self):
   p=json.loads((ROOT/'data/profile.json').read_text());pages={k:html.unescape((SITE/k).read_text()) for k in ('software.html','software-repositories.html','software-linuxulator.html','advocacy.html','career.html','profile.html')}
   self.assertNotIn('FreeBSD Linuxulator',pages['software-repositories.html']);self.assertNotIn('github.com/ckcameron/freebsd-src',pages['software-repositories.html']);self.assertNotIn('Latest GitHub activity',pages['software.html'])
-  self.assertNotIn('id="portfolio-terminal"',pages['software-repositories.html']);self.assertNotIn('id="portfolio-terminal"',pages['software-linuxulator.html']);self.assertIn('Recent Activity',pages['profile.html'])
+  self.assertNotIn('id="portfolio-terminal"',pages['software-repositories.html']);self.assertNotIn('id="portfolio-terminal"',pages['software-linuxulator.html']);self.assertNotIn('Recent Activity',pages['profile.html'])
   for title in ('Court-appointed family mediator','Youth leader','Coordinator and Founder','wrote its constitution','Senior Volunteer and Community Educator','Pride Northwest','Q Center','Cascade AIDS Project','Board member'):
    self.assertIn(title,pages['advocacy.html'])
   career=pages['career.html'];menu=career.split('id="nav-menu-career"',1)[1].split('</div>',1)[0]

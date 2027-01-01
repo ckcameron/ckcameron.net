@@ -17,7 +17,20 @@
   const wrapper=terminal?.closest('.cube-terminal-slot');
   const roots={profile:'CK Cameron',software:'Development',career:'Career',community:'Activism',personal:'Personal',home:'Services Offered'};
   const prefix='/home/ckguest';
-  let pending=null,nativeTree=null,lastNativePath=null;
+  let pending=null,nativeTree=null,lastNativePath=null,guestState='idle',guestAttempted=false;
+  // A failed guest must not swallow ordinary navigation. Preserve real shell
+  // sessions when possible; expose an explicit document link while queued.
+  const feedback=document.createElement('p');feedback.className='cube-nav-feedback';feedback.hidden=true;feedback.setAttribute('role','status');
+  hub.querySelector('.cube-controls').after(feedback);
+  const publicDocument=url=>{const target=new URL(url.href);target.searchParams.set('view','page');return target;};
+  function navFeedback(message='',url=null){
+    feedback.replaceChildren(document.createTextNode(message));feedback.hidden=!message;
+    if(url){const link=document.createElement('a');link.href=publicDocument(url).href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open page without Zsh ↗';feedback.append(document.createTextNode(' '),link);}
+  }
+  document.addEventListener('portfolio:guest-state',event=>{
+    guestState=event.detail;if(guestState==='booting')guestAttempted=true;
+    if(guestState==='idle'&&guestAttempted&&pending){navFeedback('Zsh stopped or failed to start.',pending.url);pending=null;}
+  });
   const localeAPI=window.PortfolioLocale;
   const carryLocale=(url,{push=true}={})=>{if(push&&!url.searchParams.has('lang')&&(localeAPI?.current()||'en')!=='en')url.searchParams.set('lang',localeAPI.current());return url;};
   const allowedPath=p=>typeof p==='string'&&p.length<=480&&(p===prefix||p.startsWith(prefix+'/'))&&!/[\x00-\x1f\x7f]/.test(p)&&!p.split('/').some(x=>x==='.'||x==='..');
@@ -52,22 +65,26 @@
   }
   async function nativeNavigate(url,{push=true}={}){
     carryLocale(url,{push});
-    const launch=++navigation;const data=await treeLoading;
-    if(!data||launch!==navigation)return false;
     const selected=route(url);if(!selected)return false;
+    const launch=++navigation;
+    if(push)navFeedback('Opening '+roots[selected.face]+'…',url);
+    if(guestState==='idle'&&guestAttempted){if(push)location.assign(publicDocument(url).href);return false;}
+    const data=await treeLoading;
+    if(launch!==navigation)return false;
+    if(!data){navFeedback('Navigation index unavailable.',url);if(push&&guestState!=='ready')location.assign(publicDocument(url).href);return false;}
     let path;
     if(url.hash.startsWith('#dir=')){try{path=decodeURIComponent(url.hash.slice(5));}catch(_){return false;}}
     else path=(url.hash.startsWith('#face=')?null:data.routes[filename(url)+url.hash])||prefix+'/'+roots[selected.face];
-    if(!allowedPath(path)||!Object.hasOwn(data.nodes,path))return false;
+    if(!allowedPath(path)||!Object.hasOwn(data.nodes,path)){navFeedback('Directory unavailable in this guest.',url);return false;}
     pending={path,url,push,language:localeAPI?.parse(url.href)||'en'};
-    if(!terminal.requestNativeDirectory?.(path,localeAPI?.parse(url.href)||'en')){pending=null;return false;}return true;
+    if(!terminal.requestNativeDirectory?.(path,localeAPI?.parse(url.href)||'en')){pending=null;navFeedback('Zsh navigation unavailable.',url);if(push&&guestState!=='ready')location.assign(publicDocument(url).href);return false;}return true;
   }
   if(nativePrimary){
     hub.classList.add('terminal-primary');for(const panel of hub.querySelectorAll('.cube-overview,.cube-detail,.cube-back'))panel.hidden=true;wrapper.hidden=false;
     terminal.addEventListener('portfolio:cwd',event=>{
       const path=event.detail;if(!nativeTree||!allowedPath(path)||!Object.hasOwn(nativeTree.nodes,path))return;
-      if(pending&&path===pending.path&&(!terminal.dataset.guestLanguage||terminal.dataset.guestLanguage===pending.language)){const next=pending;pending=null;displayNative(path,next.url,next.push);}
-      else if(!pending||path!==pending.path)displayNative(path,nativeURL(path),lastNativePath!==null&&path!==lastNativePath);
+      if(pending&&path===pending.path&&(!terminal.dataset.guestLanguage||terminal.dataset.guestLanguage===pending.language)){const next=pending;pending=null;navFeedback();displayNative(path,next.url,next.push);}
+      else if(!pending)displayNative(path,nativeURL(path),lastNativePath!==null&&path!==lastNativePath);
       lastNativePath=path;
     });
     hub.addEventListener('portfolio:navigate',event=>{
@@ -125,7 +142,8 @@
     if(element)requestAnimationFrame(()=>element.scrollIntoView({block:'start',behavior:'instant'}));
   }
   function faceURL(key){
-    return new URL(key==='home'?'services.html':key==='profile'?(nativePrimary?'index.html':'profile.html'):'index.html#face='+key,base);
+    if(nativePrimary)return new URL({home:'services.html',profile:'index.html',software:'software.html',career:'career.html',community:'advocacy.html',personal:'about.html'}[key],base);
+    return new URL(key==='home'?'services.html':key==='profile'?'profile.html':'index.html#face='+key,base);
   }
   async function navigate(url,{push=true,focus=false}={}){
     if(nativePrimary)return nativeNavigate(url,{push,focus});
@@ -176,7 +194,7 @@
   function selectControl(key,focus=false){if(keys.includes(key))void navigate(faceURL(key),{focus});}
   document.addEventListener('click',event=>{
     const link=event.target.closest('a[href]');
-    if(!link||link.getAttribute('href')?.startsWith('#')||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||link.download||link.target)return;
+    if(!link||link.getAttribute('href')?.startsWith('#')||event.defaultPrevented||(event.button!=null&&event.button!==0)||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||link.download||link.target)return;
     if(link.classList.contains('interest-link'))return;
     if(link.dataset.faceTarget&&keys.includes(link.dataset.faceTarget)){
       event.preventDefault();selectControl(link.dataset.faceTarget,true);return;

@@ -1,4 +1,4 @@
-/* Shared Month navigator for two actual, public-only scrollable outputs.
+/* Month navigator for the public personal calendar.
  * Date keys are Pacific civil dates from the approved static snapshot. UTC is
  * used only for artificial grid arithmetic to avoid browser-local DST. */
 (()=>{
@@ -12,24 +12,21 @@
   if(workbench.dataset.ready)return;
   workbench.dataset.ready='true';
   const days=workbench.querySelector('[data-month-days]'),title=workbench.querySelector('[data-month-title]'),status=workbench.querySelector('[data-month-status]');
-  const panel=workbench.querySelector('.activity-stream'),calendar=workbench.querySelector('.public-calendar');
-  if(!days||!title||!status||!panel||!calendar)return;
-  const feedRows=[...panel.querySelectorAll('[data-date]')],eventRows=[...calendar.querySelectorAll('[data-date]')];
-  const source=panel.querySelector('[data-feed-filter]'),reference=workbench.dataset.month;
+  const calendar=workbench.querySelector('.public-calendar');
+  if(!days||!title||!status||!calendar)return;
+  const eventRows=[...calendar.querySelectorAll('[data-date]')];
+  const reference=workbench.dataset.month;
   const now=Object.fromEntries(pacificNow.formatToParts(new Date()).map(p=>[p.type,p.value])),valid=/^\d{4}-(?:0[1-9]|1[0-2])$/.test(reference||'');
   let year=valid?Number(reference.slice(0,4)):Number(now.year),month=valid?Number(reference.slice(5))-1:Number(now.month)-1,selected='';
   function filter(){
    const prefix=dateKey(year,month,1).slice(0,7),period=selected||prefix;
    const match=row=>selected?row.dataset.date===selected:row.dataset.date?.startsWith(prefix+'-');
-   let count=0,events=0;
-   for(const row of feedRows){const show=match(row)&&(!source||source.value==='all'||source.value===row.dataset.source);row.hidden=!show;row.classList.toggle('hidden',!show);if(show)count++;}
+   let events=0;
    for(const row of eventRows){const show=match(row);row.hidden=!show;if(show)events++;}
-   const feedEmpty=panel.querySelector('[data-feed-empty]'),eventEmpty=calendar.querySelector('[data-calendar-empty]');
-   panel.querySelector('[data-feed-count]').textContent=count+' updates shown';
-   feedEmpty.classList.toggle('hidden',count!==0);feedEmpty.textContent='No public activity matches '+period+' and the selected source.';
+   const eventEmpty=calendar.querySelector('[data-calendar-empty]');
    eventEmpty.classList.toggle('hidden',events!==0);
    eventEmpty.textContent=calendar.querySelector('.meta')?.textContent.includes('not configured')?'Personal public calendar not configured; no events are available.':'No verified personal public events match '+period+'.';
-   status.textContent=(selected?'Selected '+selected:'Month '+prefix)+' · '+count+' public updates · '+events+' personal public events';
+   status.textContent=(selected?'Selected '+selected:'Month '+prefix)+' · '+events+' personal public events';
    for(const day of days.querySelectorAll('button[data-day]'))day.setAttribute('aria-pressed',String(day.dataset.day===selected));
   }
   function render(){
@@ -37,9 +34,9 @@
    title.textContent=monthFormat.format(first);days.replaceChildren();
    for(let i=0;i<first.getUTCDay();i++){const blank=document.createElement('span');blank.setAttribute('aria-hidden','true');days.append(blank);}
    for(let d=1;d<=limit;d++){
-    const key=dateKey(year,month,d),activity=feedRows.filter(row=>row.dataset.date===key).length,events=eventRows.filter(row=>row.dataset.date===key).length,b=document.createElement('button');
-    b.type='button';b.dataset.day=key;b.textContent=String(d)+(activity?' ●':'')+(events?' ◆':'');
-    b.setAttribute('aria-label',dayFormat.format(new Date(Date.UTC(year,month,d)))+', '+activity+' public updates, '+events+' personal public events');
+    const key=dateKey(year,month,d),events=eventRows.filter(row=>row.dataset.date===key).length,b=document.createElement('button');
+    b.type='button';b.dataset.day=key;b.textContent=String(d)+(events?' ◆':'');
+    b.setAttribute('aria-label',dayFormat.format(new Date(Date.UTC(year,month,d)))+', '+events+' personal public events');
     b.setAttribute('aria-pressed',String(key===selected));b.addEventListener('click',()=>{selected=key;filter();});days.append(b);
    }
    filter();
@@ -48,7 +45,6 @@
   workbench.querySelector('[data-month-prev]').addEventListener('click',()=>move(-1));
   workbench.querySelector('[data-month-next]').addEventListener('click',()=>move(1));
   workbench.querySelector('[data-month-all]').addEventListener('click',()=>{selected='';filter();});
-  source?.addEventListener('change',filter);
   days.addEventListener('keydown',e=>{
    const key=e.target.closest('[data-day]');if(!key)return;
    const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(delta===undefined)return;

@@ -119,9 +119,9 @@ class GuestTests(unittest.TestCase):
   data=json.loads((ROOT/'scripts/zsh/site-content.json').read_text())
   roots={k for k in data['directories'] if '/' not in k}
   self.assertEqual(roots,{'CK Cameron','Development','Career','Activism','Personal','Services Offered'})
-  self.assertEqual({k.split('/')[-1] for k in data['directories'] if k.startswith('CK Cameron/') and k.count('/')==1},{'Calendar','Recent Activity','Blog'})
+  self.assertEqual({k.split('/')[-1] for k in data['directories'] if k.startswith('CK Cameron/') and k.count('/')==1},{'Calendar','Blog'})
   self.assertEqual({k.split('/')[-1] for k in data['directories'] if k.startswith('Personal/') and k.count('/')==1},{'Interests and Hobbies','Cats & Photographs'})
-  for path in ('CK Cameron/Calendar','CK Cameron/Recent Activity','CK Cameron/Blog','Development/Kagi demo','Development/Kagi Object Store','Career/GrayMatter Robotics','Activism/CommonWealth Collective','Personal/Interests and Hobbies','Services Offered/Enterprise cloud and systems architecture'):
+  for path in ('CK Cameron/Calendar','CK Cameron/Blog','Development/Kagi demo','Development/Kagi Object Store','Career/GrayMatter Robotics','Activism/CommonWealth Collective','Personal/Interests and Hobbies','Services Offered/Enterprise cloud and systems architecture'):
    self.assertIn('home/ckguest/'+path+'/README.txt',fs.entries)
    self.assertIn('home/ckguest/'+path+'/.portfolio-preview.txt',fs.entries)
    self.assertIn('home/ckguest/'+path+'/HELP.txt',fs.entries)
@@ -274,8 +274,9 @@ class GuestTests(unittest.TestCase):
    blob=(ROOT/'site/assets'/item['asset']).read_bytes()
    self.assertEqual(entry[3],blob);self.assertEqual(hashlib.sha256(blob).hexdigest(),item['sha256'])
   data=json.loads((ROOT/'scripts/zsh/site-content.json').read_text());dirs=data['directories']
-  self.assertNotIn('CK Cameron/Recent Activity/Recent public activity',dirs)
-  self.assertIn('Recent public activity from GitHub',dirs['CK Cameron/Recent Activity']['readme'])
+  self.assertFalse(any('Recent Activity' in path for path in dirs))
+  self.assertNotIn('Recent Activity',data['startup'])
+  self.assertFalse(any('Recent Activity' in path for path in fs.entries))
   self.assertIn('Most recent posts:',dirs['CK Cameron/Blog']['readme'])
   profile=json.loads((ROOT/'data/profile.json').read_text())
   from guest_site_content import dirname

@@ -152,13 +152,12 @@ def calendar(c):
 def snapshot():
     c=json.loads(CONFIG.read_text());old=json.loads(OUT.read_text()) if OUT.exists() else {"entries":[],"events":[]}
     entries=[];events=[];statuses={};now=dt.datetime.now(UTC)
-    handlers={"GitHub":github,"CommonWealth":commonwealth,"Substack":substack,"LinkedIn":linkedin,"Public calendar":calendar}
+    handlers={"Substack":substack,"Public calendar":calendar}
     def run(name_f):
         name,f=name_f
         try:
             e,v=f(c)
             status="current"
-            if name=="LinkedIn" and not e:status="public links needed"
             if name=="Public calendar" and not v:
                 configured=bool(c.get("personal_public_events") or (c.get("public_calendar_json") and c.get("public_calendar_verified_public") is True))
                 status="no public events" if configured else "not configured · personal public calendar only"
@@ -182,11 +181,10 @@ def snapshot():
     upcoming={x["url"]+"|"+x["date"]+"|"+x["title"]:x for x in events if dt.datetime.fromisoformat(x["date"])>=now}
     if statuses.get("Public calendar")=="current" and not upcoming:
         statuses["Public calendar"]="no public events"
-    # Bound each public source independently so GitHub churn cannot crowd all
-    # other sources out of the default personal activity snapshot.
+    # Bound the public writing feed; no general activity is collected.
     counts={}; retained=[]
     for x in unique.values():
-        source=x["source"];cap=30 if source=="GitHub" else 14
+        source=x["source"];cap=14
         if counts.get(source,0)>=cap:continue
         counts[source]=counts.get(source,0)+1;retained.append(x)
     out={"checked_at":now.isoformat(),"statuses":statuses,"entries":retained,"events":sorted(upcoming.values(),key=lambda x:x["date"])[:14]}

@@ -86,15 +86,13 @@ const server=http.createServer((req,res)=>{
    // same visual cube's explicitly accessible document fallback stays usable.
    await page.goto(base+'/profile.html?view=page');await page.waitForSelector('.cube-ready');
    assert.equal(await page.locator('.pt-badge').textContent(),'ZSH / DISCONNECTED');
-   await page.locator('#cube-face-profile .cube-detail #profile-activity').waitFor();
+   await page.locator('#cube-face-profile .cube-detail #profile-calendar').waitFor();
    assert.equal(await page.locator('.terminal-primary').count(),0);
-   assert.ok(await page.locator('#profile-activity .feed-row[data-source="GitHub"]').count()>0);
+   assert.equal(await page.locator('#profile-activity').count(),0);
    assert.equal(await page.locator('#profile-activity .feed-row[data-source="Substack"]').count(),0);
-   const workbench=page.locator('.calendar-workbench'),day=await page.locator('#profile-activity .feed-row[data-date]').first().getAttribute('data-date');
+   const workbench=page.locator('.calendar-workbench'),day=await workbench.locator('button[data-day]').first().getAttribute('data-day');
    const dateButton=workbench.locator('button[data-day="'+day+'"]');
    await dateButton.click();assert.equal(await dateButton.getAttribute('aria-pressed'),'true');
-   assert.ok(await workbench.locator('#profile-activity .feed-row:not([hidden])').count()>0);
-   assert.equal(await workbench.locator('#profile-activity .feed-row:not([hidden]):not([data-date="'+day+'"])').count(),0);
    await page.waitForFunction(()=>{const el=document.querySelector('[data-calendar-empty]');return el?.textContent.includes('not configured')&&!el.classList.contains('hidden')});assert.match(await workbench.locator('[data-calendar-empty]').textContent(),/not configured/);
    await workbench.getByRole('button',{name:'Next month'}).click();assert.notEqual(await workbench.locator('[data-month-title]').innerText(),'December 2026');
    assert.equal(await workbench.locator('#profile-activity .feed-row:not([hidden])').count(),0);

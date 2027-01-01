@@ -175,8 +175,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await send('cd ~/"CK Cameron"/Blog','Most recent posts:');
  assert.match(await log.innerText(),/2026-12-27 — Four role-focused resumes/);
  await send('test -d 2026-12-27 && echo BLOG_DATE','BLOG_DATE');
- await send('cd ~/"CK Cameron"/"Recent Activity"','Recent public activity from GitHub');
- await send('find . -mindepth 1 -type d | wc -l','^0$');
+ await send('test ! -d ~/"CK Cameron"/"Recent Activity" && echo NO_ACTIVITY_FEED','NO_ACTIVITY_FEED');
 
  // Test markers must not use the guest bridge's reserved PORTFOLIO_ metadata prefix.
  await send('cd ~/Development/"Kagi demo"','Explore the Kagi Object Store visitor demo');
@@ -201,8 +200,8 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  assert.ok(spacing&&spacing.blank.length>=1&&spacing.blank.every(row=>row.text===''&&row.height>0&&row.visible)&&spacing.gap>=0.9*spacing.rowHeight,JSON.stringify(spacing));
  assert.doesNotMatch(await log.innerText(),/Public site:/);
  await send('cd ~/\"CK Cameron\"');
- await send("find . -mindepth 1 -maxdepth 1 -type d | sort",'^./Recent Activity$');
- assert.match(await log.innerText(),/\.\/Blog\n\.\/Calendar\n\.\/Recent Activity/);
+ await send("find . -mindepth 1 -maxdepth 1 -type d | sort",'^./Calendar$');
+ assert.match(await log.innerText(),/\.\/Blog\n\.\/Calendar/);
  await send("MANPAGER=cat man portfolio | head -n 18",'PORTFOLIO');
  await send('cd /home/ckguest/Career/"GrayMatter Robotics"','Sr. Staff Engineer · Engineering and corporate infrastructure leadership');
  await send('clear','Sr. Staff Engineer · Engineering and corporate infrastructure leadership');
@@ -279,7 +278,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
 
  // Face navigation and a real deep-link must not recreate the native VM.
  await page.locator('.cube-select[data-face-target=personal]').click();
- await page.waitForURL('**/index.html#face=personal');await page.locator('.cube-select[data-face-target=profile]').click();
+ await page.waitForURL('**/about.html');await page.waitForFunction(()=>document.querySelector('#portfolio-cube').dataset.activeFace==='personal');await page.locator('.cube-select[data-face-target=profile]').click();
  await page.waitForURL('**/index.html');
  const profileMenu=page.getByRole('button',{name:'Show CK Cameron pages'});if(await profileMenu.getAttribute('aria-expanded')!=='true')await profileMenu.press('Enter');
  await page.locator('#nav-menu-profile').getByRole('link',{name:'Calendar',exact:true}).click();

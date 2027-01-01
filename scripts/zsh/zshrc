@@ -206,7 +206,7 @@ SITE NAVIGATION
 Explore public site content: cd ~, ls, cd "CK Cameron", cd Career, cd Development,
 cd Activism, cd Personal,
 cd "Services Offered". Calendar: cd "CK Cameron/Calendar", calendar next or prev.
-Under CK Cameron: Calendar, Recent Activity and Blog. Use man portfolio.
+Under CK Cameron: Calendar and Blog. Use man portfolio.
 Enter subfolders for native page text; cat README.txt or cat HELP.txt for navigation. The six page directories are directly in /home/ckguest.
 
 TOOLS AND DEVELOPMENT

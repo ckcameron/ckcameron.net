@@ -396,7 +396,7 @@ body::before{background:radial-gradient(ellipse at 24% 8%,#2743ef32,transparent 
  html:not(.motion-off) .terminal-primary.cube-ready .cube-scene{left:clamp(0px,calc(620px - 50vw),56px)}
 }
 
-/* The profile face also hosts Calendar, Recent Activity and Blog. Its
+/* The profile face also hosts Calendar and Blog. Its
    older ID-specific compact mobile rules must not override the shared 40
    native rows. Let the page scroll vertically to keep normal glyph size. */
 .cube-ready.terminal-primary #cube-face-profile .pt-log{flex:1;min-height:calc(34 * 1.32em + 10px);max-height:none;height:auto}
@@ -428,3 +428,8 @@ body::before{background:radial-gradient(ellipse at 24% 8%,#2743ef32,transparent 
 .cube-hub:not(.terminal-primary) .cube-face-body,.cube-ready #cube-face-profile .cube-face-body:has(.cube-detail:not([hidden])){overflow-x:auto;word-break:normal;hyphens:none}
 .cube-dropdown,#site-map-tree,.cube-hub:not(.terminal-primary) .card,.identity-key,.identity-text p,.key-fingerprint{word-break:normal;overflow-wrap:normal;hyphens:none}
 .cube-hub:not(.terminal-primary) .links{min-width:0;max-width:100%;overflow-x:auto}
+
+/* Navigation feedback is outside the booting/scrolling terminal. */
+.cube-nav-feedback{margin:4px auto 8px;width:min(900px,100%);color:var(--cyan);font:12px/1.4 var(--mono)}
+.cube-nav-feedback[hidden]{display:none}
+.cube-nav-feedback a{white-space:nowrap}
