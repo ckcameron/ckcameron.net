@@ -824,7 +824,7 @@
       return o;
     }catch(_){return null;}
   }
-  function createAdminLauncher({make,log,input,getOwner,viewerWindow,adminURL}){
+  function createAdminLauncher({make,log,input,getOwner,viewerWindow,adminURL,insertOutput=row=>{log.insertBefore(row,input);log.scrollTop=log.scrollHeight;}}){
     // Only the originating tab holds the broker token. A registered tab may
     // submit bounded native admin operations for its own node and generation.
     const children=new Map(),origin=viewerWindow.location.origin;
@@ -858,7 +858,7 @@
             children.set(node,{node,window:popup,href:href.href,generation:state.generation,authenticated:false,pending:null});
           });
         }
-        row.append(links);log.insertBefore(row,input);log.scrollTop=log.scrollHeight;
+        row.append(links);insertOutput(row);
       }
       for(const link of row.querySelectorAll('a'))link.setAttribute('aria-disabled',String(state.busy||!(state.remaining>0)));
       for(const [node,child] of children){
@@ -894,7 +894,7 @@
     }
     return {renderState,renderResult,visibleChild};
   }
-  function createNodeView({make,log,input,getOwner,viewerWindow=null,viewerURL=null}){
+  function createNodeView({make,log,input,getOwner,viewerWindow=null,viewerURL=null,insertOutput=row=>{log.insertBefore(row,input);log.scrollTop=log.scrollHeight;}}){
     // The terminal alone retains the broker credentials. The child can only
     // request read-only projections of its registered fixed node and generation.
     const children=new Map(),origin=viewerWindow?.location.origin;
@@ -1002,7 +1002,7 @@
         const controls=make('div','pt-node-controls');consoleButtons=[];
         for(const view of CONSOLE_VIEWS){const button=make('button','pt-chip',NODE_LABELS[view]);button.type='button';button.addEventListener('click',event=>{if(event.isTrusted&&consoleSelection&&!button.disabled)void requestNode(consoleSelection.node,view);});controls.append(button);consoleButtons.push(button);}
         consoleData=make('div','pt-node-data');consoleRow.append(consoleStatus,controls,consoleData);
-        log.insertBefore(consoleRow,input);log.scrollTop=log.scrollHeight;
+        insertOutput(consoleRow);
       }
       let quota=consoleRow.querySelector('.pt-node-quota');if(!quota){quota=make('p','pt-node-quota');consoleRow.prepend(quota);}
       quota.textContent=Number.isInteger(state.remaining)?state.remaining+' shared commands remaining'+(state.busy?' • command in progress':''):'Command budget unavailable';
@@ -1129,13 +1129,39 @@
       if(!partialRow){partialRow=make('div','pt-output pt-zsh-partial');log.insertBefore(partialRow,input);}
       if(segments)appendAnsi(partialRow,segments);else partialRow.textContent=value;log.scrollTop=log.scrollHeight;
     }
+    // Browser-action output is asynchronous with the real guest. Never
+    // append a growing Kagi panel below an already displayed native prompt:
+    // doing so scrolls that prompt out of sight while its ZLE input is active.
+    // Insert before the current two-line prompt; neither move native cells
+    // nor synthesize or submit visitor input.
+    function followingOutput(){
+      return document.activeElement===input||log.scrollHeight-log.clientHeight-log.scrollTop<40;
+    }
+    function followPrompt(){
+      const caret=log.querySelector('.pt-native-caret');
+      if(caret){
+        const bounds=log.getBoundingClientRect(),position=caret.getBoundingClientRect();
+        if(position.bottom>bounds.bottom)log.scrollTop+=position.bottom-bounds.bottom+4;
+        else if(position.top<bounds.top)log.scrollTop-=bounds.top-position.top+4;
+      }else log.scrollTop=log.scrollHeight;
+    }
+    function insertBrowserOutput(row,follow=followingOutput()){
+      const current=promptReady&&screen?rows.get(screen.lines[screen.row]?.id):null;
+      // The line preceding the caret is the Powerlevel10k context line.
+      // Keep both together, even when the command line already has a draft.
+      const previous=current?.previousElementSibling;
+      const anchor=previous?.classList.contains('pt-native-row')?previous:current;
+      log.insertBefore(row,anchor||input);
+      if(follow)followPrompt();
+    }
     let progressRow=null;
     function renderStartup(progress){
       const stages=validatedStages(progress.stages);
       if(!stages)return;
+      const follow=followingOutput();
       if(!progressRow||!progressRow.isConnected||progress.state==='starting'&&stages.length===1){
         progressRow=make('div','pt-output pt-bridge-row pt-kagi-progress');
-        log.insertBefore(progressRow,input);
+        insertBrowserOutput(progressRow,false);
       }
       const running=progress.state==='starting';
       progressRow.replaceChildren();
@@ -1154,10 +1180,10 @@
       if(running)progressRow.append(make('div','pt-kagi-pending','Awaiting next verified milestone…'));
       const p=verifiedProvenance(progress.provenance?{...progress.provenance,mode:'prebuilt'}:null);
       if(p)progressRow.append(make('div','pt-kagi-provenance','Pinned release • source '+p.sourceRevision+' • image '+p.imageDigest));
-      log.scrollTop=log.scrollHeight;
+      if(follow)followPrompt();
     }
-    const nodeView=createNodeView({make,log,input,getOwner:()=>guestShell?.live,viewerWindow:window,viewerURL:new URL('kagi-node.html',scriptUrl)});
-    const adminLauncher=createAdminLauncher({make,log,input,getOwner:()=>guestShell?.live,viewerWindow:window,adminURL:new URL('kagi-admin.html',scriptUrl)});
+    const nodeView=createNodeView({make,log,input,getOwner:()=>guestShell?.live,viewerWindow:window,viewerURL:new URL('kagi-node.html',scriptUrl),insertOutput:insertBrowserOutput});
+    const adminLauncher=createAdminLauncher({make,log,input,getOwner:()=>guestShell?.live,viewerWindow:window,adminURL:new URL('kagi-admin.html',scriptUrl),insertOutput:insertBrowserOutput});
     function append(value,cls='pt-output',segments=null){
       if(value===undefined||value===null||value==='')return;
       if(value.startupProgress){renderStartup(value.startupProgress);return;}
@@ -1208,9 +1234,8 @@
         if(pendingSudoEchoUntil>performance.now())pendingSudoEchoUntil=0;else showSudo();
       }
       else row.textContent=String(value);
-      log.insertBefore(row,input);
+      insertBrowserOutput(row);
       while(log.querySelectorAll('.pt-bridge-row').length>100)log.querySelector('.pt-bridge-row').remove();
-      log.scrollTop=log.scrollHeight;
     }
     // Local operator-supplied video, with the original silent CRT gag as fallback.
     // No external embed, confirmation, or privileged operation.
@@ -1348,6 +1373,7 @@
       // must happen after the click's default action, not only on pointerdown.
       // Touch uses a synchronous trusted click so mobile browsers can open the IME.
       input.focus({preventScroll:true});
+      followPrompt();
       return document.activeElement===input;
     }
     function showKeyboardFocus(){
@@ -1419,7 +1445,7 @@
       if(!sent)return false;
       inputChanged();
       if(draftKnown){draft+=value;if(draft.length>MAX_LINE)draftKnown=false;}
-      log.scrollTop=log.scrollHeight;return true;
+      followPrompt();return true;
     }
     function sendKey(key){
       if(zshState!=='ready'||prankOpen||!zsh?.key(key))return false;
@@ -1432,7 +1458,7 @@
       }else if(key==='Backspace'&&draftKnown)draft=Array.from(draft).slice(0,-1).join('');
       else if(key==='Ctrl+C'||key==='Ctrl+U'){draft='';draftKnown=true;}
       else draftKnown=false;
-      log.scrollTop=log.scrollHeight;return true;
+      followPrompt();return true;
     }
     function updateZsh(state){
       zshState=state;document.dispatchEvent(new CustomEvent('portfolio:guest-state',{detail:state}));if(state!=='ready')resetDirectoryProbe();if(state==='idle'){pendingDirectory=null;navigationStatus();}const active=state!=='idle';
@@ -1486,8 +1512,8 @@
         button.addEventListener('click',event=>{
           if(!event.isTrusted||button.disabled)return;button.disabled=true;void executeBridge();
         },{once:true});
-        row.append(button);log.insertBefore(row,input);
-        while(log.querySelectorAll('.pt-bridge-row').length>100)log.querySelector('.pt-bridge-row').remove();log.scrollTop=log.scrollHeight;
+        row.append(button);insertBrowserOutput(row);
+        while(log.querySelectorAll('.pt-bridge-row').length>100)log.querySelector('.pt-bridge-row').remove();
       }else await executeBridge();
     }
     async function launchZsh(manual=false){
@@ -1506,7 +1532,7 @@
         // where supported, avoiding a nested scheduling-worker round trip per
         // tick. Engines without the API retain the existing v86 fallback.
         workerUrl.searchParams.set('use-scheduling-api','1');
-        zsh=new BrowserZsh({workerUrl,allowNativeInflation:nativeInflationAllowed({deviceMemory:navigator.deviceMemory,coarsePointer:coarsePointer(),maxTouchPoints:navigator.maxTouchPoints}),onTerminal:raw=>{if(generation===launch){const follow=log.scrollHeight-log.clientHeight-log.scrollTop<40||document.activeElement===input;screen.write(raw);if(follow)log.scrollTop=log.scrollHeight;}},onOutput:(value,segments)=>append(value,'pt-output',segments),onPartial:setPartial,onState:updateZsh,onBootProgress:phase=>{if(generation===launch&&zshState==='booting'&&Object.hasOwn(bootLabels,phase)&&loadingText.textContent!==bootLabels[phase])loadingText.textContent=bootLabels[phase];},
+        zsh=new BrowserZsh({workerUrl,allowNativeInflation:nativeInflationAllowed({deviceMemory:navigator.deviceMemory,coarsePointer:coarsePointer(),maxTouchPoints:navigator.maxTouchPoints}),onTerminal:raw=>{if(generation===launch){const follow=followingOutput();screen.write(raw);if(follow)followPrompt();}},onOutput:(value,segments)=>append(value,'pt-output',segments),onPartial:setPartial,onState:updateZsh,onBootProgress:phase=>{if(generation===launch&&zshState==='booting'&&Object.hasOwn(bootLabels,phase)&&loadingText.textContent!==bootLabels[phase])loadingText.textContent=bootLabels[phase];},
           onBridge:request=>handleBridge(request,launch),
           onPrompt:signal=>{if(generation===launch)directoryPrompt(signal);},
           onDirectory:path=>{if(generation===launch){if(!pendingDirectory)navigationStatus();root.dispatchEvent(new CustomEvent('portfolio:cwd',{bubbles:true,detail:path}));}},
