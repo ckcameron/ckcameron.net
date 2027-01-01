@@ -25,7 +25,7 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  await waitFace('career');await ready();
  await loading.waitFor({state:'hidden'});console.log('Early boot career resolved');
  assert.match(await log.innerText(),/Languages spoken/);
- assert.match(await log.innerText(),/English: Native \| Japanese: Professional proficiency \| German: Conversational \| Spanish: Conversational/);
+ assert.match(await log.innerText(),/English: Native \| Japanese: Professional and literate \| German: Conversational \| Spanish: Conversational/);
  assert.match(await log.innerText(),/Cloud provider skills: AWS: 5\/5,  GCP: 4\/5,  Azure: 3.5\/5/);
  assert.match(await log.innerText(),/Object and distributed storage \| Data informatics and encoding/);
  assert.doesNotMatch(await log.innerText(),/AWS S3, Redshift, EC2, RDS/);
