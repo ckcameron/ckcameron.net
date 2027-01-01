@@ -87,6 +87,10 @@ def modify(data, lead):
     raw=raw[:m.start()]+m.group(1)+f'{x:.5f}'.encode()+m.group(3)+b'Nov 2022 '+m.group(5)+b' Present'+m.group(6)+raw[m.end():]
     raw=replace_once(raw,b'('+TITLE.encode()+b')',b'('+NEW_TITLE.encode()+b')')
     if lead:
+        vision_old=['Architected machine-learning and manufacturing software, robot vision APIs and customer-facing product', 'interfaces; connected technical work to product priorities.']
+        vision_new=['Architected machine learning and manufacturing systems, computer vision and Cuda tooling, and', 'customer-facing interfaces, contributing to rapid company growth.']
+        assert all(width(doc,p,'F3+0',9.917,line.encode('ascii'))<=510 for line in vision_new)
+        raw=replace_once(raw,b'(Architected machine-learning and manufacturing software, robot vision APIs and customer-facing product) Tj T* (interfaces; connected technical work to product priorities.) Tj T*',b'(Architected machine learning and manufacturing systems, computer vision and Cuda tooling, and) Tj T* (customer-facing interfaces, contributing to rapid company growth.) Tj T*')
         graymatter_old=['Built corporate IT, hybrid AWS infrastructure, internal engineering and release systems. Established', 'engineering structure, processes, quality controls and Kubernetes/Jenkins CI/CD; also served as IT', 'manager.']
         graymatter_new=['Built corporate IT, hybrid AWS infrastructure, internal engineering and release systems. Established', 'engineering structure, implemented SCRUM and agile methodologies, processes, quality controls and', 'Kubernetes/Jenkins CI/CD; also served as IT manager.']
         assert all(width(doc,p,'F3+0',9.917,line.encode('ascii'))<=510 for line in graymatter_new)
@@ -151,7 +155,7 @@ def modify(data, lead):
         if lead:
             expected=expected.replace('SELECTED TECHNICAL PORTFOLIO','CODE SAMPLE').replace('Founder and interim Executive Director','Founder and Executive Director').replace('COMMUNITY AND INDEPENDENT LEADERSHIP','COMMUNITY AND VOLUNTEERING').replace('Collective; Owner of CK Cameron Media, LLC;','Collective | Owner of CK Cameron Media, LLC |').replace('co-founder, Free Geek; member/instructor, Noisebridge; court-appointed mediator, Resolutions Northwest.','co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator, Resolutions Northwest.')
         if i==0 and lead:
-            expected=expected.replace('\n'.join(expertise_old),'\n'.join(expertise_new)).replace('\n'.join(graymatter_old),'\n'.join(graymatter_new))
+            expected=expected.replace('\n'.join(expertise_old),'\n'.join(expertise_new)).replace('\n'.join(graymatter_old),'\n'.join(graymatter_new)).replace('\n'.join(vision_old),'\n'.join(vision_new))
             expected=expected.replace('CommonWealth Collective','commonwealthcollective.org').replace('Engineering management · Organizational design · Technical strategy','Team management · Organizational design · Technical strategy')
             first=expected.index('Engineering leader and enterprise architect')
             last=expected.index('24 years software development',first)
@@ -175,7 +179,7 @@ def modify(data, lead):
             for line in block["lines"]:
                 rect=fitz.Rect(line["bbox"])
                 text="".join(s["text"] for s in line["spans"])
-                if end.y1 < rect.y0 <= last_body.y0 and text not in (OLD,TITLE,*expertise_old,*graymatter_old):
+                if end.y1 < rect.y0 <= last_body.y0 and text.removeprefix("• ") not in (OLD,TITLE,*expertise_old,*graymatter_old,*vision_old):
                     moved=box(after[0],text)
                     assert abs(moved.y0-rect.y0-shift)<.03 and abs(moved.x0-rect.x0)<.03, text
         bands.append(fitz.Rect(0,start.y0,612,last_body.y1+shift))
