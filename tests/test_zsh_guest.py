@@ -159,7 +159,7 @@ class GuestTests(unittest.TestCase):
   self.assertIn('Run kagi-demo up',data['directories']['Development/Kagi demo']['readme'])
   self.assertEqual(data['directories']['Development/Kagi demo']['source'],'https://www.ckcameron.net/software-kagi-demo.html')
   self.assertEqual({k.split('/')[-1] for k in data['directories'] if k.startswith('Activism/') and k.count('/')==1},{'CommonWealth Collective'})
-  for path,title in [('Resolutions Northwest','Court-appointed family mediator'),('Sexual & Gender Minority Youth Resource Center (SMYRC)','Youth leader'),('PSU Queer Resource Center','Coordinator and Founder'),('Noisebridge','Senior Volunteer and Community Educator'),('Pride Northwest','Board member'),('Q Center','Board member'),('Cascade AIDS Project','Board member')]:
+  for path,title in [('Resolutions Northwest','Court-appointed family mediator'),('Sexual & Gender Minority Youth Resource Center (SMYRC)','Youth leader'),('PSU Queer Resource Center','Coordinator and Founder'),('Noisebridge','Member'),('Free Geek','Teacher'),('Pride Northwest','Board member'),('Q Center','Board member'),('Cascade AIDS Project','Board member')]:
    self.assertIn(path+' — '+title,data['directories']['Activism']['readme'])
   self.assertNotIn('Open-source development',data['directories']['Activism']['readme'])
   self.assertEqual({k.split('/')[-1] for k in data['directories'] if k.startswith('Career/') and k.count('/')==1},{'GrayMatter Robotics','Amazon Web Services','Scality','Cloudmark','Leadership and Accomplishments','Tailored resumes'})
@@ -200,7 +200,7 @@ class GuestTests(unittest.TestCase):
     self.assertTrue(all(native_cells(line)<=160 for line in entry[3].decode().splitlines()),name)
     for label in ('Public site:','Öffentliche Website:','公開サイト:','Sitio público:'):self.assertNotIn(label.encode(),entry[3],name)
   self.assertIn('home/ckguest/CK Cameron/STARTUP.txt',fs.entries)
-  self.assertLess(len(data['startup']),1500);self.assertIn('(he/him/his)',data['startup']);self.assertNotIn('CK Cameron (he/him/his)',data['startup']);self.assertEqual(data['startup'].splitlines()[3],'Sr. Staff Engineer @ Graymatter Robotics')
+  self.assertLess(len(data['startup']),1500);self.assertIn('(he/him/his)',data['startup']);self.assertNotIn('CK Cameron (he/him/his)',data['startup']);self.assertEqual(data['startup'].splitlines()[3],'Sr. Staff Engineer @ GrayMatter Robotics')
   self.assertNotIn('home/ckguest/CK Cameron/PORTRAIT.ans',fs.entries);self.assertNotIn('portrait_palette',data);self.assertIn('PORTFOLIO_PROFILE_PORTRAIT',(ROOT/'scripts/zsh/zshrc').read_text())
   self.assertIn(b'-----BEGIN PGP PUBLIC KEY BLOCK-----',fs.entries['home/ckguest/CK Cameron/ck-cameron-public.asc'][3])
   self.assertIn('GPG keygrip (last 8): 8A91206E | Public key:',data['startup'])

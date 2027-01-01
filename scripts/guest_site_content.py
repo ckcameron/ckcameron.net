@@ -116,7 +116,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
     spoken=[name+': '+level for name,level in identity['languages']]
     employers=[r['company']+' — '+r['dates'] for r in identity['career']]
     experience=[label+': '+years+' years' for label,years in identity['experience_years']]
-    career['lines']=['LinkedIn: https://www.linkedin.com/in/ckcameron',
+    career['lines']=['LinkedIn: https://www.linkedin.com/in/ckcameron',identity['professional_profile'].split('. ',1)[0]+'.',
         'Professional experience (most recent first):\n'+pipe_rows(employers[:2],columns=144)+'\n'+pipe_rows(employers[2:],columns=144),
         pipe_rows(experience[:2],columns=144)+'\n'+pipe_rows(experience[2:],columns=144),
         'Education\nPortland State University — Bachelor of Arts, Sociology · 2003–2007 · Portland, Oregon\n'+identity['education_perspective'],
@@ -128,7 +128,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
     major=['Career','Leadership and Accomplishments']
     accomplishments=ensure(major,PUBLIC_ORIGIN+'achievements.html')
     accomplishments['lines']=['Selected major accomplishments and projects.',
-        *[row['title']+' — '+row['body'] for row in identity['technical_accomplishments']],'Leadership experience',identity['leadership']['summary'],identity['leadership']['complexity'],
+        *[row['title']+' — '+row['body'] for row in identity['technical_accomplishments']],'Leadership experience',identity['professional_profile'],identity['leadership']['summary'],identity['leadership']['complexity'],
         'Professional strengths',identity['leadership']['strengths'],identity['management_philosophy'],identity['learning_philosophy'],identity['leadership']['philosophy'],', '.join(identity['skills']['Leadership and nontechnical'])]
     accomplishments['lines']+=['Organizations I have worked for or with',', '.join(dict.fromkeys([r['company'] for r in identity['career']]+[r['name'] for r in identity['clients']]))]
     for page,(title,_,fragment) in pages.items():

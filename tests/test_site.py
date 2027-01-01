@@ -123,11 +123,27 @@ class TestSite(unittest.TestCase):
   p=json.loads((ROOT/'data/profile.json').read_text());pages={k:html.unescape((SITE/k).read_text()) for k in ('software.html','software-repositories.html','software-linuxulator.html','advocacy.html','career.html','profile.html')}
   self.assertNotIn('FreeBSD Linuxulator',pages['software-repositories.html']);self.assertNotIn('github.com/ckcameron/freebsd-src',pages['software-repositories.html']);self.assertNotIn('Latest GitHub activity',pages['software.html'])
   self.assertNotIn('id="portfolio-terminal"',pages['software-repositories.html']);self.assertNotIn('id="portfolio-terminal"',pages['software-linuxulator.html']);self.assertNotIn('Recent Activity',pages['profile.html'])
-  for title in ('Court-appointed family mediator','Youth leader','Coordinator and Founder','wrote its constitution','Senior Volunteer and Community Educator','Pride Northwest','Q Center','Cascade AIDS Project','Board member'):
+  for title in ('Court-appointed family mediator','Youth leader','Coordinator and Founder','wrote its constitution','Teacher','Member','Pride Northwest','Q Center','Cascade AIDS Project','Board member'):
    self.assertIn(title,pages['advocacy.html'])
   career=pages['career.html'];menu=career.split('id="nav-menu-career"',1)[1].split('</div>',1)[0]
   self.assertTrue(menu.rfind('Tailored resumes')>menu.rfind('Leadership and Accomplishments'))
   self.assertEqual([r['company'] for r in p['career']],['GrayMatter Robotics','Amazon Web Services','Scality','Cloudmark'])
+ def test_owner_rephrasing_is_consistent_across_site_surfaces(self):
+  p=json.loads((ROOT/'data/profile.json').read_text())
+  guest=json.loads((ROOT/'scripts/zsh/site-content.json').read_text())['directories']
+  for page,directory,phrases in [
+   ('career.html','Career',('12 years of engineering leadership and 24 years in software development','Technical Roadmapping','Architecture Governance')),
+   ('career-graymatter.html','Career/GrayMatter Robotics',('computer vision and CUDA tooling','SCRUM practices','product stakeholders and engineering')),
+   ('career-aws.html','Career/Amazon Web Services',('enabling cost savings','online in 2019; by 2021','driver compliance frameworks and performance analysis tools')),
+   ('career-cloudmark.html','Career/Cloudmark',('1.5 million email signatures per second, 365 days a year','heterogeneous storage systems','reducing overall systems downtime by half')),
+   ('career-scality.html','Career/Scality',('driving revenue from deepened relationships with existing customers','vast archives, and enterprises of every size'))]:
+   html_text=html.unescape((SITE/page).read_text())
+   for phrase in phrases:
+    self.assertIn(phrase,html_text,page)
+    self.assertIn(phrase,guest[directory]['readme'],directory)
+  for text in [json.dumps(p),*(r['readme'] for r in guest.values())]:
+   for stale in ('20 million signatures','zero-downtime border-network','served as IT manager','heterogenous storage','Cuda tooling'):
+    self.assertNotIn(stale,text)
  def test_public_url_boundary(self):
   for u in ['http://localhost','https://user:pass@github.com','https://github.com.evil.invalid/','javascript:alert(1)']:
    self.assertIsNone(refresh.safe_url(u,{'github.com'}))
