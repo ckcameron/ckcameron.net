@@ -62,7 +62,7 @@ class ResumeTests(unittest.TestCase):
                     self.assertNotIn('Directed zero-downtime border-network',text)
                     self.assertIn('Team management · Organizational design · Technical strategy',text)
                     self.assertNotIn('Engineering management · Organizational design · Technical strategy',text)
-                    self.assertIn('CODE SAMPLE',text)
+                    self.assertIn('CODE AND INFRASTRUCTURE SAMPLE',text)
                     self.assertNotIn('SELECTED TECHNICAL PORTFOLIO',text)
                     self.assertIn('Founder and Executive Director, CommonWealth Collective',text)
                     self.assertNotIn('interim Executive Director',text)
