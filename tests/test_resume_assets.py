@@ -42,6 +42,7 @@ class ResumeTests(unittest.TestCase):
                 self.assertNotIn('Nov 2022 – Jun 2024',text)
                 self.assertIn('CUDA, OpenCL',text)
                 if 'Engineering_Leadership' in row['path']:
+                    self.assertIn('project management, employee development, team building, hiring and mentoring, cross-functional delivery, customer SLAs and vendor management, process development, product development, systems design, platform reliability, SRE, CI/CD, infrastructure as code, security and compliance',' '.join(text.split()))
                     self.assertIn('Team management · Organizational design · Technical strategy',text)
                     self.assertNotIn('Engineering management · Organizational design · Technical strategy',text)
                     self.assertIn('CODE SAMPLE',text)

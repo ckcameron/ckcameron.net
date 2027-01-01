@@ -87,6 +87,10 @@ def modify(data, lead):
     raw=raw[:m.start()]+m.group(1)+f'{x:.5f}'.encode()+m.group(3)+b'Nov 2022 '+m.group(5)+b' Present'+m.group(6)+raw[m.end():]
     raw=replace_once(raw,b'('+TITLE.encode()+b')',b'('+NEW_TITLE.encode()+b')')
     if lead:
+        expertise_old=['Engineering management, technical strategy, organizational design, hiring and mentoring, cross-functional', 'delivery, customer SLAs and vendor management, engineering quality, platform reliability, CI/CD, infrastructure', 'as code, security and compliance.']
+        expertise_new=['project management, employee development, team building, hiring and mentoring, cross-functional delivery,', 'customer SLAs and vendor management, process development, product development, systems design,', 'platform reliability, SRE, CI/CD, infrastructure as code, security and compliance']
+        assert all(width(doc,p,"F3+0",9.917,line.encode("ascii"))<=524 for line in expertise_new)
+        raw=replace_once(raw, b'(Engineering management, technical strategy, organizational design, hiring and mentoring, cross-functional) Tj T* (delivery, customer SLAs and vendor management, engineering quality, platform reliability, CI/CD, infrastructure) Tj T* (as code, security and compliance.) Tj T*', b'(project management, employee development, team building, hiring and mentoring, cross-functional delivery,) Tj T* (customer SLAs and vendor management, process development, product development, systems design,) Tj T* (platform reliability, SRE, CI/CD, infrastructure as code, security and compliance) Tj T*')
         raw=replace_once(raw,b'(Engineering management \\001 Organizational design \\001 Technical strategy)',b'(Team management \\001 Organizational design \\001 Technical strategy)')
         raw=replace_once(raw,b'(CommonWealth Collective) Tj T* ET',b'(commonwealthcollective.org) Tj T* ET')
         header_delta=width(doc,p,'F3+0',9.5,b'commonwealthcollective.org')-width(doc,p,'F3+0',9.5,b'CommonWealth Collective')
@@ -143,6 +147,7 @@ def modify(data, lead):
         if lead:
             expected=expected.replace('SELECTED TECHNICAL PORTFOLIO','CODE SAMPLE').replace('Founder and interim Executive Director','Founder and Executive Director').replace('COMMUNITY AND INDEPENDENT LEADERSHIP','COMMUNITY AND VOLUNTEERING').replace('Collective; Owner of CK Cameron Media, LLC;','Collective | Owner of CK Cameron Media, LLC |').replace('co-founder, Free Geek; member/instructor, Noisebridge; court-appointed mediator, Resolutions Northwest.','co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator, Resolutions Northwest.')
         if i==0 and lead:
+            expected=expected.replace('\n'.join(expertise_old),'\n'.join(expertise_new))
             expected=expected.replace('CommonWealth Collective','commonwealthcollective.org').replace('Engineering management · Organizational design · Technical strategy','Team management · Organizational design · Technical strategy')
             first=expected.index('Engineering leader and enterprise architect')
             last=expected.index('24 years software development',first)
@@ -166,7 +171,7 @@ def modify(data, lead):
             for line in block["lines"]:
                 rect=fitz.Rect(line["bbox"])
                 text="".join(s["text"] for s in line["spans"])
-                if end.y1 < rect.y0 <= last_body.y0 and text not in (OLD,TITLE):
+                if end.y1 < rect.y0 <= last_body.y0 and text not in (OLD,TITLE,*expertise_old):
                     moved=box(after[0],text)
                     assert abs(moved.y0-rect.y0-shift)<.03 and abs(moved.x0-rect.x0)<.03, text
         bands.append(fitz.Rect(0,start.y0,612,last_body.y1+shift))
