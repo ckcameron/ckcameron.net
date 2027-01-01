@@ -12,14 +12,30 @@ OLD = "Nov 2022 – Jun 2024"
 NEW = "Nov 2022 – Present"
 TITLE = "Staff Engineer | Engineering and corporate infrastructure leadership"
 NEW_TITLE = "Sr. " + TITLE
-PROFILE_LINES = [
-    "with 12 years’ experience building and transforming engineering departments,",
-    "I combine hands-on development and technical strategy in robotics, cloud and exabyte-scale storage.",
-    "I have led individual contributors and teams, with three to five engineering managers reporting directly.",
-    "I give professionals space and authority to work in their strengths, coach and mentor them, and align teams",
-    "with organizational goals. I favor flat structures, open stakeholder voice, investment in people,",
-    "evidence-based accountability, and skillful navigation of complex institutional dynamics.",
-]
+# Verbatim text approved by the site owner.
+PROFILE = (
+    "Engineering leader and enterprise architect combining deep technical knowledge, extensive development experience, "
+    "organizational strategy, and cultural innovation. I have 12 years’ experience leading engineering teams at start-ups; "
+    "mentoring devs and managers, architecting systems, building company culture, and overseeing rapid growth across "
+    "multiple engineering disciplines. My successes include stark increases in customer satisfaction and sharp declines "
+    "in support resolution time. I have extensive experience in organizational development, having worked alongside a CTO "
+    "to build an engineering department from the ground up to nearly 200 people. I believe effective leadership means "
+    "cultivating the strengths of individuals, giving them the autonomy to excel, and fostering a culture of curiosity, "
+    "collaboration, and mutual accountability."
+)
+
+def profile_lines(doc, page, size):
+    """Wrap at actual embedded-font widths; preserve words and punctuation."""
+    lines = [""]
+    for word in PROFILE.split():
+        candidate = (lines[-1] + " " + word).strip()
+        if width(doc, page, "F3+0", size, candidate.replace("’", chr(4)).encode("ascii")) > 524:
+            lines.append(word)
+        else:
+            lines[-1] = candidate
+    assert " ".join(lines) == PROFILE
+    return lines
+
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
@@ -78,12 +94,21 @@ def modify(data, lead):
         header_rect=fitz.Rect(header_link['from']);header_rect.x1+=header_delta
         header_link['from']=header_rect;p.update_link(header_link)
         match=re.search(rb'(/F3\+0 ([0-9.]+) Tf [0-9.]+ TL )(\(Engineering leader and enterprise architect.*? Tj T\*.*?) ET',raw,re.S)
-        assert match and match.group(3).count(b'Tj T*')==len(PROFILE_LINES)
+        assert match and match.group(3).count(b'Tj T*')==6
         size=float(match.group(2))
-        encoded=[line.replace('’','').encode('ascii') for line in PROFILE_LINES]
+        lines=profile_lines(doc,p,size)
+        encoded=[line.replace('’','').encode('ascii') for line in lines]
         assert all(width(doc,p,'F3+0',size,line)<=524 for line in encoded)
         operators=b' '.join(b'('+line.replace(b'',b'\\004')+b') Tj T*' for line in encoded)
         raw=raw[:match.start(3)]+operators+raw[match.end(3):]
+        # Keep the original font size and line spacing. Translate the entire
+        # body following the profile, but leave the header and footer fixed.
+        shift=(len(lines)-6)*12.831
+        assert shift == 25.662
+        raw=replace_once(raw,b"ET\nQ\nQ\nq\n1 0 0 1 0 -25.662000 cm",
+            f"ET\nQ\nQ\nq\n1 0 0 1 0 -{shift:.6f} cm\nq\n1 0 0 1 0 -25.662000 cm".encode())
+        raw=replace_once(raw,b".796078 .854902 .870588 RG\n.6 w\nn 44 76 m 568 76 l S",
+            b"Q\n.796078 .854902 .870588 RG\n.6 w\nn 44 76 m 568 76 l S")
     doc.update_stream(p.get_contents()[0],raw,compress=True)
     if lead:
         p=doc[1]; raw=p.read_contents()
@@ -120,7 +145,7 @@ def modify(data, lead):
             expected=expected.replace('CommonWealth Collective','commonwealthcollective.org')
             first=expected.index('Engineering leader and enterprise architect')
             last=expected.index('24 years software development',first)
-            expected=expected[:first]+'\n'.join(PROFILE_LINES)+'\n'+expected[last:]
+            expected=expected[:first]+'\n'.join(lines)+'\n'+expected[last:]
         if i==1: expected=expected.replace(tech_end,new_tech_end)
         assert after[i].get_text()==expected, f"Unexpected text change on page {i+1}"
         assert after[i].rect==before[i].rect
@@ -131,7 +156,19 @@ def modify(data, lead):
     if lead:
         start=box(before[0],'Engineering leader and enterprise architect combining hands-on development with manager-of-managers')
         end=box(before[0],'evidence-based accountability, and skillful navigation of complex institutional dynamics.')
-        bands.append(fitz.Rect(0,start.y0,612,end.y1))
+        # All content after the profile moves as a unit; preserve footer.
+        last_body=box(before[0],"enterprise customer needs to AWS S3 and Redshift product engineering.")
+        assert box(after[0],"enterprise customer needs to AWS S3 and Redshift product engineering.").y1 < 716
+        for block in before[0].get_text("dict")["blocks"]:
+            if block["type"] != 0:
+                continue
+            for line in block["lines"]:
+                rect=fitz.Rect(line["bbox"])
+                text="".join(s["text"] for s in line["spans"])
+                if end.y1 < rect.y0 <= last_body.y0 and text not in (OLD,TITLE):
+                    moved=box(after[0],text)
+                    assert abs(moved.y0-rect.y0-shift)<.03 and abs(moved.x0-rect.x0)<.03, text
+        bands.append(fitz.Rect(0,start.y0,612,last_body.y1+shift))
         bands.append(box(before[0],'CommonWealth Collective'))
     assert_outside_same(before[0],after[0],bands)
     if lead:

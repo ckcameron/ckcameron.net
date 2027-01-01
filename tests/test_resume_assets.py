@@ -46,7 +46,7 @@ class ResumeTests(unittest.TestCase):
                     self.assertNotIn('SELECTED TECHNICAL PORTFOLIO',text)
                     self.assertIn('Founder and Executive Director, CommonWealth Collective',text)
                     self.assertNotIn('interim Executive Director',text)
-                    self.assertIn('with 12 years’ experience building and transforming engineering departments,',text)
+                    self.assertIn("I have 12 years’ experience leading engineering teams at start-ups;",' '.join(text.split()))
                     self.assertNotIn('manager-of-managers',text.lower())
                     self.assertIn('COMMUNITY AND VOLUNTEERING',text)
                     self.assertIn('Collective | Owner of CK Cameron Media, LLC |',text)
@@ -68,8 +68,16 @@ class ResumeTests(unittest.TestCase):
                 for metric in ('24 years software development','18 years engineering','15 years project management & consulting','12 years engineering leadership & management'):
                     self.assertIn(metric,text)
                 if 'Engineering_Leadership' in row['path']:
-                    for phrase in ('space and authority','coach and mentor','flat structures','open stakeholder voice','investment in people','evidence-based accountability','complex institutional dynamics'):
-                        self.assertIn(phrase,' '.join(text.split()))
+                    approved=("Engineering leader and enterprise architect combining deep technical knowledge, extensive development experience, "
+                              "organizational strategy, and cultural innovation. I have 12 years’ experience leading engineering teams at start-ups; "
+                              "mentoring devs and managers, architecting systems, building company culture, and overseeing rapid growth across "
+                              "multiple engineering disciplines. My successes include stark increases in customer satisfaction and sharp declines "
+                              "in support resolution time. I have extensive experience in organizational development, having worked alongside a CTO "
+                              "to build an engineering department from the ground up to nearly 200 people. I believe effective leadership means "
+                              "cultivating the strengths of individuals, giving them the autonomy to excel, and fostering a culture of curiosity, "
+                              "collaboration, and mutual accountability.")
+                    self.assertIn(approved,' '.join(text.split()))
+
     def test_live_verifies_bytes_and_mime(self):
         def response(url,timeout):
             return Response(url,(ROOT/'site'/url.split('www.ckcameron.net/',1)[1]).read_bytes())
