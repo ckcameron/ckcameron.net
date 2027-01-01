@@ -56,6 +56,7 @@ class ResumeTests(unittest.TestCase):
                     self.assertIn('Operated infrastructure behind the world’s largest spam-filtering service',text)
                     self.assertNotIn('what was then the world’s largest',text)
                     self.assertIn('processing 1.5 million email signatures per second, 365 days a year.',text)
+                    self.assertIn('Supported AWS cloud migration and distributed storage design by integrating heterogenous storage systems including GlusterFS, HDFS, Lustre, ZFS, NetApp and SAN fabrics.',' '.join(text.split()))
                     self.assertIn('Team management · Organizational design · Technical strategy',text)
                     self.assertNotIn('Engineering management · Organizational design · Technical strategy',text)
                     self.assertIn('CODE SAMPLE',text)
