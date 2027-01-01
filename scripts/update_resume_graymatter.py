@@ -131,7 +131,7 @@ def modify(data, lead):
     doc.update_stream(p.get_contents()[0],raw,compress=True)
     if lead:
         p=doc[1]; raw=p.read_contents()
-        raw=replace_once(raw,b'(AWS, GCP, Kubernetes, Terraform, CloudFormation, Jenkins, Puppet, SaltStack, Linux, Rust, C/C++, Python,) Tj T* (Ruby, shell, TypeScript; audit oversight across SOC 2, FedRAMP, PCI, SEC and FINRA; GDPR and data)',b'(AWS, GCP, Azure, Kubernetes, Terraform, CloudFormation, Jenkins, Puppet, SaltStack, Linux, Rust, C/C++,) Tj T* (Python, Ruby, shell, TypeScript; audit oversight across SOC 2, FedRAMP, PCI, SEC and FINRA; GDPR and data)')
+        raw=replace_once(raw,b'(AWS, GCP, Kubernetes, Terraform, CloudFormation, Jenkins, Puppet, SaltStack, Linux, Rust, C/C++, Python,) Tj T* (Ruby, shell, TypeScript; audit oversight across SOC 2, FedRAMP, PCI, SEC and FINRA; GDPR and data) Tj T* (residency.)',b'(AWS, GCP, Azure, Kubernetes, Terraform, CloudFormation, Jenkins, Puppet, SaltStack, Linux, Rust, C/C++,) Tj T* (Python, Ruby, shell, TypeScript, CUDA, OpenCL) Tj T* (Standards: SOC 2, FedRAMP, PCI, SEC, FINRA, HIPAA, GDPR and data residency.)')
         # Remove the repeated page-two name, role, decorative bar and rule.
         # Reclaim their vertical space, keeping the footer fixed.
         header_shift=44
@@ -191,9 +191,10 @@ def modify(data, lead):
         p.insert_link({'kind':fitz.LINK_URI,'from':demo_rect,'uri':DEMO_URL})
     p=doc[1]
     raw=p.read_contents()
-    tech_end=next(text for text in ('residency.','oversight, GDPR/data residency.','audit oversight and operational compliance.','testing, DR automation.') if ('('+text+')').encode() in raw)
-    new_tech_end=tech_end[:-1]+'; CUDA, OpenCL.'
-    raw=replace_once(raw,('('+tech_end+')').encode(),('('+new_tech_end+')').encode())
+    if not lead:
+        tech_end=next(text for text in ('residency.','oversight, GDPR/data residency.','audit oversight and operational compliance.','testing, DR automation.') if ('('+text+')').encode() in raw)
+        new_tech_end=tech_end[:-1]+'; CUDA, OpenCL.'
+        raw=replace_once(raw,('('+tech_end+')').encode(),('('+new_tech_end+')').encode())
     doc.update_stream(p.get_contents()[0],raw,compress=True)
     result=doc.tobytes(garbage=4,deflate=True,no_new_id=True)
     after=fitz.open(stream=result,filetype='pdf')
@@ -214,9 +215,9 @@ def modify(data, lead):
         if i==1 and lead:
             assert expected.startswith('CK Cameron\nEngineering Leadership\n')
             expected=expected.removeprefix('CK Cameron\nEngineering Leadership\n')
-            expected=expected.replace('AWS, GCP, Kubernetes, Terraform, CloudFormation, Jenkins, Puppet, SaltStack, Linux, Rust, C/C++, Python,\nRuby, shell, TypeScript; audit oversight across SOC 2, FedRAMP, PCI, SEC and FINRA; GDPR and data','AWS, GCP, Azure, Kubernetes, Terraform, CloudFormation, Jenkins, Puppet, SaltStack, Linux, Rust, C/C++,\nPython, Ruby, shell, TypeScript; audit oversight across SOC 2, FedRAMP, PCI, SEC and FINRA; GDPR and data')
+            expected=expected.replace('AWS, GCP, Kubernetes, Terraform, CloudFormation, Jenkins, Puppet, SaltStack, Linux, Rust, C/C++, Python,\nRuby, shell, TypeScript; audit oversight across SOC 2, FedRAMP, PCI, SEC and FINRA; GDPR and data\nresidency.','AWS, GCP, Azure, Kubernetes, Terraform, CloudFormation, Jenkins, Puppet, SaltStack, Linux, Rust, C/C++,\nPython, Ruby, shell, TypeScript, CUDA, OpenCL\nStandards: SOC 2, FedRAMP, PCI, SEC, FINRA, HIPAA, GDPR and data residency.')
             expected=expected.replace('demonstrations at github.com/ckcameron/kagi-object-store.','demonstrations at github.com/ckcameron/kagi-object-store. | '+DEMO_LABEL+'\n'+'\n'.join(kagi_lines))
-        if i==1: expected=expected.replace(tech_end,new_tech_end)
+        if i==1 and not lead: expected=expected.replace(tech_end,new_tech_end)
         assert after[i].get_text()==expected, f"Unexpected text change on page {i+1}"
         assert after[i].rect==before[i].rect
         assert [(k,u) for k,u,_ in links(before[i])]==[(k,u) for k,u,_ in links(after[i]) if not (lead and i==1 and u==DEMO_URL)]
@@ -267,7 +268,7 @@ def modify(data, lead):
     else:
         assert links(before[1])==links(after[1])
         assert_outside_same(before[1],after[1],[box(before[1],tech_end)])
-    assert box(after[1],new_tech_end).x1<568
+    assert box(after[1],'Standards: SOC 2, FedRAMP, PCI, SEC, FINRA, HIPAA, GDPR and data residency.' if lead else new_tech_end).x1<568
     return result
 
 def main():

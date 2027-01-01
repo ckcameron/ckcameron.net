@@ -69,6 +69,8 @@ class ResumeTests(unittest.TestCase):
                     self.assertNotIn('Engineering management · Organizational design · Technical strategy',text)
                     self.assertIn('CODE AND INFRASTRUCTURE SAMPLE',text)
                     self.assertIn('TECHNICAL FOUNDATION AWS, GCP, Azure, Kubernetes', ' '.join(text.split()))
+                    self.assertIn('Python, Ruby, shell, TypeScript, CUDA, OpenCL\nStandards: SOC 2, FedRAMP, PCI, SEC, FINRA, HIPAA, GDPR and data residency.',text)
+                    self.assertNotIn('audit oversight across',text)
                     self.assertIn('github.com/ckcameron/kagi-object-store. | Free demo cluster',text)
                     self.assertTrue(any(link.get('uri')=='https://ckcameron.net/software-kagi-demo.html' for link in pdf[1].get_links()))
                     self.assertIn('Kagi deployment tooling: Docker/Podman, QEMU/KVM, Kubernetes CSI; demo IaC: CloudFormation/Terraform.',text)
