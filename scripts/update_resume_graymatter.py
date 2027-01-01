@@ -146,14 +146,14 @@ def modify(data, lead):
         assert m
         delta=width(doc,p,'F3+0',float(m.group(1)),b'interim ')
         raw=replace_once(raw,b'n 188.8733 14.50537 m 313.107 14.50537 l S',f'n {188.8733-delta:.5f} 14.50537 m {313.107-delta:.5f} 14.50537 l S'.encode())
-        kagi_lines=['Kagi deployment tooling: Docker/Podman, QEMU/KVM, Kubernetes CSI; demo IaC: CloudFormation/Terraform.', 'Demo AWS services: CloudFront, WAF, API Gateway, Lambda, DynamoDB, ECS/Fargate, ECR, S3, VPC.', 'Architecture: Browser-hosted Zsh starts a seven-node Kagi cluster in an isolated Fargate task.', 'API Gateway and Lambda broker requests through a DynamoDB mailbox; each node has a native web console', 'via same-origin, capability-scoped routes. No inbound worker ports; leases enforce automatic teardown.']
+        kagi_lines=['Kagi deployment tooling: Docker/Podman, QEMU/KVM, Kubernetes CSI; demo IaC: CloudFormation/Terraform.', 'Demo AWS services: CloudFront, WAF, API Gateway, Lambda, DynamoDB, ECS/Fargate, ECR, S3, VPC.', 'Architecture: Browser-hosted Zsh starts a seven-node Kagi cluster in an isolated Fargate task.', 'API Gateway and Lambda broker requests through a DynamoDB mailbox; each node has a native web console', 'via same-origin, capability-scoped routes. No inbound worker ports; leases enforce automatic teardown.', 'CI/CD: GitHub Actions, Cargo tests, Python/JS coverage, Chromium/WebKit smoke tests, OIDC deployments.', 'Release: CodeBuild, ECR vulnerability scans, digest-pinned images, S3 artifacts, CloudFront delivery.', 'Security: ML-DSA node signatures, XChaCha20-Poly1305, WORM, TLS 1.2/1.3, encrypted storage, scoped IAM.']
         assert all(width(doc,p,'F3+0',9.917,line.encode('ascii'))<=524 for line in kagi_lines)
         shift3=len(kagi_lines)*12.831
         ops=b' '.join(b'('+line.encode('ascii')+b') Tj T*' for line in kagi_lines)
         raw=replace_once(raw,b'(github.com/ckcameron/kagi-object-store) Tj .082353 .152941 .184314 rg (.) Tj T* ET',
             b'(github.com/ckcameron/kagi-object-store) Tj .082353 .152941 .184314 rg (.) Tj T* '+ops+b' ET')
         raw=replace_once(raw,b'0 .415686 .45098 rg\nBT 1 0 0 1 44 348.293 Tm',
-            b'q\n1 0 0 1 0 -64.155 cm\n0 .415686 .45098 rg\nBT 1 0 0 1 44 348.293 Tm')
+            b'q\n1 0 0 1 0 -102.648 cm\n0 .415686 .45098 rg\nBT 1 0 0 1 44 348.293 Tm')
         # Add one full-height line to the Cloudmark bullet and move the remaining
         # page body and its links down by the same amount; footer remains fixed.
         shift2=12.831
