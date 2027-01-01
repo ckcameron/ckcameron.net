@@ -87,6 +87,23 @@ def modify(data, lead):
     raw=raw[:m.start()]+m.group(1)+f'{x:.5f}'.encode()+m.group(3)+b'Nov 2022 '+m.group(5)+b' Present'+m.group(6)+raw[m.end():]
     raw=replace_once(raw,b'('+TITLE.encode()+b')',b'('+NEW_TITLE.encode()+b')')
     if lead:
+        raw=replace_once(raw,b'last-mile delivery telematics systems, coordinating',b'last-mile delivery telematics systems; coordinating')
+        raw=replace_once(raw,b'(directors and team managers.)',b'(directors and team managers, championing inclusive recruiting and mentoring.)')
+        raw=replace_once(raw,b'(and engineering. Championed inclusive recruiting and mentoring.)',b'(and engineering.)')
+        assert width(doc,p,'F3+0',9.917,b'directors and team managers, championing inclusive recruiting and mentoring.')<=510
+        vision_old=['Architected machine-learning and manufacturing software, robot vision APIs and customer-facing product', 'interfaces; connected technical work to product priorities.']
+        vision_new=['Architected machine learning and manufacturing systems, computer vision and Cuda tooling, and', 'customer-facing interfaces, contributing to rapid company growth.']
+        assert all(width(doc,p,'F3+0',9.917,line.encode('ascii'))<=510 for line in vision_new)
+        raw=replace_once(raw,b'(Architected machine-learning and manufacturing software, robot vision APIs and customer-facing product) Tj T* (interfaces; connected technical work to product priorities.) Tj T*',b'(Architected machine learning and manufacturing systems, computer vision and Cuda tooling, and) Tj T* (customer-facing interfaces, contributing to rapid company growth.) Tj T*')
+        graymatter_old=['Built corporate IT, hybrid AWS infrastructure, internal engineering and release systems. Established', 'engineering structure, processes, quality controls and Kubernetes/Jenkins CI/CD; also served as IT', 'manager.']
+        graymatter_new=['Built corporate IT, hybrid AWS infrastructure, internal engineering and release systems. Established', 'engineering structure, implemented SCRUM and agile methodologies, processes, quality controls and', 'Kubernetes/Jenkins CI/CD; also served as IT manager.']
+        assert all(width(doc,p,'F3+0',9.917,line.encode('ascii'))<=510 for line in graymatter_new)
+        raw=replace_once(raw,b'(Built corporate IT, hybrid AWS infrastructure, internal engineering and release systems. Established) Tj T* (engineering structure, processes, quality controls and Kubernetes/Jenkins CI/CD; also served as IT) Tj T* (manager.) Tj T*',b'(Built corporate IT, hybrid AWS infrastructure, internal engineering and release systems. Established) Tj T* (engineering structure, implemented SCRUM and agile methodologies, processes, quality controls and) Tj T* (Kubernetes/Jenkins CI/CD; also served as IT manager.) Tj T*')
+        expertise_old=['Engineering management, technical strategy, organizational design, hiring and mentoring, cross-functional', 'delivery, customer SLAs and vendor management, engineering quality, platform reliability, CI/CD, infrastructure', 'as code, security and compliance.']
+        expertise_new=['project management, employee development, team building, hiring and mentoring, cross-functional delivery,', 'customer SLAs and vendor management, process development, product development, systems design,', 'platform reliability, SRE, CI/CD, infrastructure as code, security and compliance']
+        assert all(width(doc,p,"F3+0",9.917,line.encode("ascii"))<=524 for line in expertise_new)
+        raw=replace_once(raw, b'(Engineering management, technical strategy, organizational design, hiring and mentoring, cross-functional) Tj T* (delivery, customer SLAs and vendor management, engineering quality, platform reliability, CI/CD, infrastructure) Tj T* (as code, security and compliance.) Tj T*', b'(project management, employee development, team building, hiring and mentoring, cross-functional delivery,) Tj T* (customer SLAs and vendor management, process development, product development, systems design,) Tj T* (platform reliability, SRE, CI/CD, infrastructure as code, security and compliance) Tj T*')
+        raw=replace_once(raw,b'(Engineering management \\001 Organizational design \\001 Technical strategy)',b'(Team management \\001 Organizational design \\001 Technical strategy)')
         raw=replace_once(raw,b'(CommonWealth Collective) Tj T* ET',b'(commonwealthcollective.org) Tj T* ET')
         header_delta=width(doc,p,'F3+0',9.5,b'commonwealthcollective.org')-width(doc,p,'F3+0',9.5,b'CommonWealth Collective')
         raw=replace_once(raw,b'n 0 1.3125 m 119.0098 1.3125 l S',f'n 0 1.3125 m {119.0098+header_delta:.5f} 1.3125 l S'.encode())
@@ -112,7 +129,15 @@ def modify(data, lead):
     doc.update_stream(p.get_contents()[0],raw,compress=True)
     if lead:
         p=doc[1]; raw=p.read_contents()
-        raw=replace_once(raw,b'(SELECTED TECHNICAL PORTFOLIO)',b'(CODE SAMPLE)')
+        raw=replace_once(raw,b'(Directed zero-downtime border-network hardware replacement and improved maintenance reliability;) Tj T* (standardized infrastructure change automation with Git-driven Puppet, Ruby and Python.) Tj T*',b'(Directed border-network hardware replacement and improved maintenance reliability;) Tj T* (standardized infrastructure change automation with Git-driven Puppet, Ruby and Python, reducing overall) Tj T* (systems downtime by half.) Tj T*')
+        raw=replace_once(raw,b'(Supported AWS cloud migration and distributed storage design, including GlusterFS, HDFS, Lustre, ZFS,) Tj T* (NetApp and SAN fabrics.) Tj T*',b'(Supported AWS cloud migration and distributed storage design by integrating heterogenous storage) Tj T* (systems including GlusterFS, HDFS, Lustre, ZFS, NetApp and SAN fabrics.) Tj T*')
+        raw=replace_once(raw,b'Operated infrastructure behind what was then the world',b'Operated infrastructure behind the world')
+        raw=replace_once(raw,b'(Operated infrastructure behind the world\\004s largest spam-filtering service, serving global) Tj T* (telecom providers and ISPs.) Tj T*',b'(Operated infrastructure behind the world\\004s largest spam-filtering service, serving global telecom providers) Tj T* (and ISPs, processing 1.5 million email signatures per second, 365 days a year.) Tj T*')
+        raw=replace_once(raw,b'(Designed metadata and supervisory control for Scality RING across AWS and GCP; developed performance,) Tj T* (integrity and recovery tools in Python, C/C++ and shell.) Tj T*',b'(Designed metadata and supervisory control for Scality RING across AWS and GCP, introducing hybrid) Tj T* (architectures to company product offerings.) Tj T*')
+        raw=replace_once(raw,b'(Built replication and operational automation using VMware, SaltStack, Python and Puppet, reducing support) Tj T* (issue resolution time by 65%; directed identity operations, security and disaster recovery.) Tj T*',b'(Built systems replication and operational automation using VMware, SaltStack, Python and Puppet, reducing) Tj T* (support issue resolution time by 65%, driving revenue from deepened relationships with existing customers.) Tj T*')
+        raw=replace_once(raw,b'(organizations, including national laboratory, space-agency and archival workloads.)',b'(organizations, including space agencies, academic bodies, and vast archives.)')
+        raw=replace_once(raw,b'(increasing surveyed customer satisfaction by 20%.)',b'(overseeing a 20% increase in surveyed customer satisfaction.)')
+        raw=replace_once(raw,b'(SELECTED TECHNICAL PORTFOLIO)',b'(CODE AND INFRASTRUCTURE SAMPLE)')
         raw=replace_once(raw,b'(COMMUNITY AND INDEPENDENT LEADERSHIP)',b'(COMMUNITY AND VOLUNTEERING)')
         raw=replace_once(raw,b'(; Owner of CK Cameron Media, LLC;)',b'( | Owner of CK Cameron Media, LLC |)')
         raw=replace_once(raw,b'(co-founder, Free Geek; member/instructor, Noisebridge; court-appointed mediator, Resolutions Northwest.)',b'(co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator, Resolutions Northwest.)')
@@ -121,11 +146,28 @@ def modify(data, lead):
         assert m
         delta=width(doc,p,'F3+0',float(m.group(1)),b'interim ')
         raw=replace_once(raw,b'n 188.8733 14.50537 m 313.107 14.50537 l S',f'n {188.8733-delta:.5f} 14.50537 m {313.107-delta:.5f} 14.50537 l S'.encode())
-        target=[l for l in p.get_links() if l.get('uri')=='https://commonwealthcollective.org/']
-        assert len(target)==1
-        link=target[0]; rect=fitz.Rect(link['from']); rect.x0-=delta;rect.x1-=delta
-        link['from']=rect
-        p.update_link(link)
+        kagi_lines=['Kagi deployment tooling: Docker/Podman, QEMU/KVM, Kubernetes CSI; demo IaC: CloudFormation/Terraform.', 'Demo AWS services: CloudFront, WAF, API Gateway, Lambda, DynamoDB, ECS/Fargate, ECR, S3, VPC.', 'Architecture: Browser-hosted Zsh starts a seven-node Kagi cluster in an isolated Fargate task.', 'API Gateway and Lambda broker requests through a DynamoDB mailbox; each node has a native web console', 'via same-origin, capability-scoped routes. No inbound worker ports; leases enforce automatic teardown.', 'CI/CD: GitHub Actions, Cargo tests, Python/JS coverage, Chromium/WebKit smoke tests, OIDC deployments.', 'Release: CodeBuild, ECR vulnerability scans, digest-pinned images, S3 artifacts, CloudFront delivery.', 'Security: ML-DSA node signatures, XChaCha20-Poly1305, WORM, TLS 1.2/1.3, encrypted storage, scoped IAM.']
+        assert all(width(doc,p,'F3+0',9.917,line.encode('ascii'))<=524 for line in kagi_lines)
+        shift3=len(kagi_lines)*12.831
+        ops=b' '.join(b'('+line.encode('ascii')+b') Tj T*' for line in kagi_lines)
+        raw=replace_once(raw,b'(github.com/ckcameron/kagi-object-store) Tj .082353 .152941 .184314 rg (.) Tj T* ET',
+            b'(github.com/ckcameron/kagi-object-store) Tj .082353 .152941 .184314 rg (.) Tj T* '+ops+b' ET')
+        raw=replace_once(raw,b'0 .415686 .45098 rg\nBT 1 0 0 1 44 348.293 Tm',
+            b'q\n1 0 0 1 0 -102.648 cm\n0 .415686 .45098 rg\nBT 1 0 0 1 44 348.293 Tm')
+        # Add one full-height line to the Cloudmark bullet and move the remaining
+        # page body and its links down by the same amount; footer remains fixed.
+        shift2=12.831
+        raw=replace_once(raw,b"0 .415686 .45098 rg\nBT 1 0 0 1 45 442.624 Tm",b"q\n1 0 0 1 0 -12.831 cm\n0 .415686 .45098 rg\nBT 1 0 0 1 45 442.624 Tm")
+        raw=replace_once(raw,b".796078 .854902 .870588 RG\n.6 w\nn 44 76 m 568 76 l S",b"Q\nQ\n.796078 .854902 .870588 RG\n.6 w\nn 44 76 m 568 76 l S")
+        for link in p.get_links():
+            rect=fitz.Rect(link['from'])
+            if 335 < rect.y0 < 716:
+                rect.y0+=shift2;rect.y1+=shift2
+                if link.get('uri')=='https://commonwealthcollective.org/':
+                    rect.x0-=delta;rect.x1-=delta
+                    rect.y0+=shift3;rect.y1+=shift3
+                link['from']=rect
+                p.update_link(link)
         doc.update_stream(p.get_contents()[0],raw,compress=True)
     p=doc[1]
     raw=p.read_contents()
@@ -140,12 +182,17 @@ def modify(data, lead):
         oldtext=before[i].get_text()
         expected=oldtext.replace(OLD,NEW).replace(TITLE,NEW_TITLE)
         if lead:
-            expected=expected.replace('SELECTED TECHNICAL PORTFOLIO','CODE SAMPLE').replace('Founder and interim Executive Director','Founder and Executive Director').replace('COMMUNITY AND INDEPENDENT LEADERSHIP','COMMUNITY AND VOLUNTEERING').replace('Collective; Owner of CK Cameron Media, LLC;','Collective | Owner of CK Cameron Media, LLC |').replace('co-founder, Free Geek; member/instructor, Noisebridge; court-appointed mediator, Resolutions Northwest.','co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator, Resolutions Northwest.')
+            expected=expected.replace('Directed zero-downtime border-network hardware replacement and improved maintenance reliability;\nstandardized infrastructure change automation with Git-driven Puppet, Ruby and Python.','Directed border-network hardware replacement and improved maintenance reliability;\nstandardized infrastructure change automation with Git-driven Puppet, Ruby and Python, reducing overall\nsystems downtime by half.').replace('Operated infrastructure behind what was then the world','Operated infrastructure behind the world').replace('Supported AWS cloud migration and distributed storage design, including GlusterFS, HDFS, Lustre, ZFS,\nNetApp and SAN fabrics.','Supported AWS cloud migration and distributed storage design by integrating heterogenous storage\nsystems including GlusterFS, HDFS, Lustre, ZFS, NetApp and SAN fabrics.').replace('Operated infrastructure behind the world’s largest spam-filtering service, serving global\ntelecom providers and ISPs.','Operated infrastructure behind the world’s largest spam-filtering service, serving global telecom providers\nand ISPs, processing 1.5 million email signatures per second, 365 days a year.').replace('Designed metadata and supervisory control for Scality RING across AWS and GCP; developed performance,\nintegrity and recovery tools in Python, C/C++ and shell.','Designed metadata and supervisory control for Scality RING across AWS and GCP, introducing hybrid\narchitectures to company product offerings.').replace('Built replication and operational automation using VMware, SaltStack, Python and Puppet, reducing support\nissue resolution time by 65%; directed identity operations, security and disaster recovery.','Built systems replication and operational automation using VMware, SaltStack, Python and Puppet, reducing\nsupport issue resolution time by 65%, driving revenue from deepened relationships with existing customers.').replace('organizations, including national laboratory, space-agency and archival workloads.','organizations, including space agencies, academic bodies, and vast archives.').replace('increasing surveyed customer satisfaction by 20%.','overseeing a 20% increase in surveyed customer satisfaction.').replace('SELECTED TECHNICAL PORTFOLIO','CODE AND INFRASTRUCTURE SAMPLE').replace('Founder and interim Executive Director','Founder and Executive Director').replace('COMMUNITY AND INDEPENDENT LEADERSHIP','COMMUNITY AND VOLUNTEERING').replace('Collective; Owner of CK Cameron Media, LLC;','Collective | Owner of CK Cameron Media, LLC |').replace('co-founder, Free Geek; member/instructor, Noisebridge; court-appointed mediator, Resolutions Northwest.','co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator, Resolutions Northwest.')
         if i==0 and lead:
-            expected=expected.replace('CommonWealth Collective','commonwealthcollective.org')
+            expected=expected.replace('last-mile delivery telematics systems, coordinating','last-mile delivery telematics systems; coordinating')
+            expected=expected.replace('directors and team managers.','directors and team managers, championing inclusive recruiting and mentoring.').replace('and engineering. Championed inclusive recruiting and mentoring.','and engineering.')
+            expected=expected.replace('\n'.join(expertise_old),'\n'.join(expertise_new)).replace('\n'.join(graymatter_old),'\n'.join(graymatter_new)).replace('\n'.join(vision_old),'\n'.join(vision_new))
+            expected=expected.replace('CommonWealth Collective','commonwealthcollective.org').replace('Engineering management · Organizational design · Technical strategy','Team management · Organizational design · Technical strategy')
             first=expected.index('Engineering leader and enterprise architect')
             last=expected.index('24 years software development',first)
             expected=expected[:first]+'\n'.join(lines)+'\n'+expected[last:]
+        if i==1 and lead:
+            expected=expected.replace('demonstrations at github.com/ckcameron/kagi-object-store.','demonstrations at github.com/ckcameron/kagi-object-store.\n'+'\n'.join(kagi_lines))
         if i==1: expected=expected.replace(tech_end,new_tech_end)
         assert after[i].get_text()==expected, f"Unexpected text change on page {i+1}"
         assert after[i].rect==before[i].rect
@@ -165,11 +212,12 @@ def modify(data, lead):
             for line in block["lines"]:
                 rect=fitz.Rect(line["bbox"])
                 text="".join(s["text"] for s in line["spans"])
-                if end.y1 < rect.y0 <= last_body.y0 and text not in (OLD,TITLE):
+                if end.y1 < rect.y0 <= last_body.y0 and not text.startswith('last-mile delivery telematics systems, coordinating') and text.removeprefix("• ") not in (OLD,TITLE,*expertise_old,*graymatter_old,*vision_old,'directors and team managers.','and engineering. Championed inclusive recruiting and mentoring.'):
                     moved=box(after[0],text)
                     assert abs(moved.y0-rect.y0-shift)<.03 and abs(moved.x0-rect.x0)<.03, text
         bands.append(fitz.Rect(0,start.y0,612,last_body.y1+shift))
         bands.append(box(before[0],'CommonWealth Collective'))
+        bands.append(box(before[0],'Engineering management · Organizational design · Technical strategy'))
     assert_outside_same(before[0],after[0],bands)
     if lead:
         oldlinks=[l for l in links(before[0]) if l[1]!='https://commonwealthcollective.org/']
@@ -184,13 +232,14 @@ def modify(data, lead):
                       for l in b['lines'] if any('Founder and interim' in s['text'] for s in l['spans']))
         old_community_heading=box(before[1],'COMMUNITY AND INDEPENDENT LEADERSHIP')
         old_community_second=box(before[1],'co-founder, Free Geek; member/instructor, Noisebridge; court-appointed mediator, Resolutions Northwest.')
-        assert_outside_same(before[1],after[1],[old_heading,old_community_heading,fitz.Rect(old_line),old_community_second,box(before[1],tech_end)])
+        assert_outside_same(before[1],after[1],[old_heading,old_community_heading,fitz.Rect(old_line),old_community_second,box(before[1],tech_end),box(before[1],'increasing surveyed customer satisfaction by 20%.'),box(before[1],'organizations, including national laboratory, space-agency and archival workloads.'),box(before[1],'• Built replication and operational automation using VMware, SaltStack, Python and Puppet, reducing support'),box(before[1],'issue resolution time by 65%; directed identity operations, security and disaster recovery.'),box(before[1],'• Designed metadata and supervisory control for Scality RING across AWS and GCP; developed performance,'),box(before[1],'integrity and recovery tools in Python, C/C++ and shell.'),box(before[1],'• Operated infrastructure behind what was then the world’s largest spam-filtering service, serving global'),box(before[1],'telecom providers and ISPs.'),box(before[1],'• Supported AWS cloud migration and distributed storage design, including GlusterFS, HDFS, Lustre, ZFS,'),box(before[1],'NetApp and SAN fabrics.'),fitz.Rect(0,box(before[1],"• Directed zero-downtime border-network hardware replacement and improved maintenance reliability;").y0,612,old_community_second.y1+shift2+shift3)])
         assert box(after[1],'co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator, Resolutions Northwest.').x1<568
         spans=[s for b in after[1].get_text('dict')['blocks'] if b['type']==0 for l in b['lines'] for s in l['spans'] if s['text']=='CommonWealth Collective']
         assert len(spans)==1
         new_link=next(l for l in after[1].get_links() if l.get('uri')=='https://commonwealthcollective.org/')
         assert abs(new_link['from'].x0-spans[0]['bbox'][0])<0.15
         assert abs(new_link['from'].x1-spans[0]['bbox'][2])<0.15
+        assert abs(new_link['from'].y0-(next(l['from'].y0 for l in before[1].get_links() if l.get('uri')=='https://commonwealthcollective.org/')+shift2+shift3))<.05
     else:
         assert links(before[1])==links(after[1])
         assert_outside_same(before[1],after[1],[box(before[1],tech_end)])
