@@ -27,7 +27,8 @@ class ResumeTests(unittest.TestCase):
                 root=ET.fromstring(pdf.get_xml_metadata())
                 terms=[e.text for e in root.findall('.//dc:subject/rdf:Bag/rdf:li',ns)]
                 self.assertEqual(terms,inventory['keywords'])
-                self.assertEqual(len(terms),3429)
+                self.assertEqual(len(terms),3527)
+                self.assertTrue({"Technical Roadmapping", "Architecture Governance", "driver supervision", "CloudFormation-to-Terraform migration", "heterogeneous storage systems", "ECR vulnerability scans", "OIDC deployments"} <= set(terms))
                 self.assertEqual(len(terms),len({t.casefold() for t in terms}))
                 core='; '.join(inventory['core_keywords'])
                 self.assertEqual(pdf.metadata['keywords'],core)
