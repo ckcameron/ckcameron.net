@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Apply the owner-confirmed GrayMatter chronology and leadership résumé edits.
+
+Modify vector text operators in the exact previously released PDFs, preserve
+embedded fonts and image assets, and move the Collective link with its label.
+"""
+import argparse, hashlib, json, re
+from pathlib import Path
+import fitz
+
+OLD = "Nov 2022 – Jun 2024"
+NEW = "Nov 2022 – Present"
+TITLE = "Staff Engineer | Engineering and corporate infrastructure leadership"
+NEW_TITLE = "Sr. " + TITLE
+PROFILE_LINES = [
+    "with 12 years’ experience building and transforming engineering departments,",
+    "I combine hands-on development and technical strategy in robotics, cloud and exabyte-scale storage.",
+    "I have led individual contributors and teams, with three to five engineering managers reporting directly.",
+    "I give professionals space and authority to work in their strengths, coach and mentor them, and align teams",
+    "with organizational goals. I favor flat structures, open stakeholder voice, investment in people,",
+    "evidence-based accountability, and skillful navigation of complex institutional dynamics.",
+]
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+def width(doc, page, font, size, encoded):
+    ref = next(f[0] for f in page.get_fonts() if f[4] == font)
+    assert doc.xref_get_key(ref, 'FirstChar') == ('int', '0')
+    widths = list(map(float, doc.xref_get_key(ref, 'Widths')[1].strip('[]').split()))
+    return sum(widths[b] for b in encoded) * size / 1000
+
+def replace_once(raw, old, new):
+    if raw.count(old) != 1:
+        raise ValueError("Expected one matching text operator")
+    return raw.replace(old, new)
+
+def links(page):
+    return [(x['kind'], x.get('uri'), tuple(x['from'])) for x in page.get_links()]
+
+def box(page, text):
+    result = [fitz.Rect(line['bbox']) for b in page.get_text('dict')['blocks'] if b['type']==0
+              for line in b['lines'] if ''.join(x['text'] for x in line['spans'])==text]
+    assert len(result)==1, text
+    return result[0]
+
+def pix(page):
+    return page.get_pixmap(matrix=fitz.Matrix(2,2),alpha=False)
+
+def assert_outside_same(before, after, rectangles):
+    a,b=pix(before),pix(after)
+    assert a.width==b.width and a.height==b.height
+    # Compare complete rows except the small text bands explicitly modified.
+    for y in range(a.height):
+        if any(r.y0*2-4 <= y <= r.y1*2+4 for r in rectangles):
+            continue
+        lo=y*a.stride; hi=lo+a.stride
+        assert a.samples_mv[lo:hi]==b.samples_mv[lo:hi], f"Unrelated pixel change at row {y}"
+
+def modify(data, lead):
+    before=fitz.open(stream=data,filetype='pdf')
+    doc=fitz.open(stream=data,filetype='pdf')
+    p=doc[0]
+    raw=p.read_contents()
+    pattern=rb'(BT 1 0 0 1 )([0-9.]+)( [0-9.]+ Tm /F3\+0 ([0-9.]+) Tf [0-9.]+ TL \()Nov 2022 (\\00[23]) Jun 2024(\) Tj T\* ET)'
+    matches=list(re.finditer(pattern,raw))
+    assert len(matches)==1
+    m=matches[0]; code=bytes([int(m.group(5)[1:],8)])
+    old=b'Nov 2022 '+code+b' Jun 2024'; new=b'Nov 2022 '+code+b' Present'
+    x=float(m.group(2))+width(doc,p,'F3+0',float(m.group(4)),old)-width(doc,p,'F3+0',float(m.group(4)),new)
+    raw=raw[:m.start()]+m.group(1)+f'{x:.5f}'.encode()+m.group(3)+b'Nov 2022 '+m.group(5)+b' Present'+m.group(6)+raw[m.end():]
+    raw=replace_once(raw,b'('+TITLE.encode()+b')',b'('+NEW_TITLE.encode()+b')')
+    if lead:
+        match=re.search(rb'(/F3\+0 ([0-9.]+) Tf [0-9.]+ TL )(\(Engineering leader and enterprise architect.*? Tj T\*.*?) ET',raw,re.S)
+        assert match and match.group(3).count(b'Tj T*')==len(PROFILE_LINES)
+        size=float(match.group(2))
+        encoded=[line.replace('’','').encode('ascii') for line in PROFILE_LINES]
+        assert all(width(doc,p,'F3+0',size,line)<=524 for line in encoded)
+        operators=b' '.join(b'('+line.replace(b'',b'\\004')+b') Tj T*' for line in encoded)
+        raw=raw[:match.start(3)]+operators+raw[match.end(3):]
+    doc.update_stream(p.get_contents()[0],raw,compress=True)
+    if lead:
+        p=doc[1]; raw=p.read_contents()
+        raw=replace_once(raw,b'(SELECTED TECHNICAL PORTFOLIO)',b'(CODE SAMPLE)')
+        raw=replace_once(raw,b'(COMMUNITY AND INDEPENDENT LEADERSHIP)',b'(COMMUNITY AND VOLUNTEERING)')
+        raw=replace_once(raw,b'(; Owner of CK Cameron Media, LLC;)',b'( | Owner of CK Cameron Media, LLC |)')
+        raw=replace_once(raw,b'(co-founder, Free Geek; member/instructor, Noisebridge; court-appointed mediator, Resolutions Northwest.)',b'(co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator, Resolutions Northwest.)')
+        raw=replace_once(raw,b'(Founder and interim Executive Director, )',b'(Founder and Executive Director, )')
+        m=re.search(rb'/F3\+0 ([0-9.]+) Tf [0-9.]+ TL \(Founder and Executive Director, \)',raw)
+        assert m
+        delta=width(doc,p,'F3+0',float(m.group(1)),b'interim ')
+        raw=replace_once(raw,b'n 188.8733 14.50537 m 313.107 14.50537 l S',f'n {188.8733-delta:.5f} 14.50537 m {313.107-delta:.5f} 14.50537 l S'.encode())
+        target=[l for l in p.get_links() if l.get('uri')=='https://commonwealthcollective.org/']
+        assert len(target)==1
+        link=target[0]; rect=fitz.Rect(link['from']); rect.x0-=delta;rect.x1-=delta
+        link['from']=rect
+        p.update_link(link)
+        doc.update_stream(p.get_contents()[0],raw,compress=True)
+    p=doc[1]
+    raw=p.read_contents()
+    tech_end=next(text for text in ('residency.','oversight, GDPR/data residency.','audit oversight and operational compliance.','testing, DR automation.') if ('('+text+')').encode() in raw)
+    new_tech_end=tech_end[:-1]+'; CUDA, OpenCL.'
+    raw=replace_once(raw,('('+tech_end+')').encode(),('('+new_tech_end+')').encode())
+    doc.update_stream(p.get_contents()[0],raw,compress=True)
+    result=doc.tobytes(garbage=4,deflate=True,no_new_id=True)
+    after=fitz.open(stream=result,filetype='pdf')
+    assert len(after)==len(before)==2 and after.metadata==before.metadata
+    for i in range(2):
+        oldtext=before[i].get_text()
+        expected=oldtext.replace(OLD,NEW).replace(TITLE,NEW_TITLE)
+        if lead:
+            expected=expected.replace('SELECTED TECHNICAL PORTFOLIO','CODE SAMPLE').replace('Founder and interim Executive Director','Founder and Executive Director').replace('COMMUNITY AND INDEPENDENT LEADERSHIP','COMMUNITY AND VOLUNTEERING').replace('Collective; Owner of CK Cameron Media, LLC;','Collective | Owner of CK Cameron Media, LLC |').replace('co-founder, Free Geek; member/instructor, Noisebridge; court-appointed mediator, Resolutions Northwest.','co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator, Resolutions Northwest.')
+        if i==0 and lead:
+            first=expected.index('Engineering leader and enterprise architect')
+            last=expected.index('24 years software development',first)
+            expected=expected[:first]+'\n'.join(PROFILE_LINES)+'\n'+expected[last:]
+        if i==1: expected=expected.replace(tech_end,new_tech_end)
+        assert after[i].get_text()==expected, f"Unexpected text change on page {i+1}"
+        assert after[i].rect==before[i].rect
+        assert [(k,u) for k,u,_ in links(before[i])]==[(k,u) for k,u,_ in links(after[i])]
+    assert abs(box(before[0],OLD).x1-box(after[0],NEW).x1)<0.04
+    assert box(after[0],NEW_TITLE).x1<568
+    bands=[box(before[0],OLD),box(before[0],TITLE)]
+    if lead:
+        start=box(before[0],'Engineering leader and enterprise architect combining hands-on development with manager-of-managers')
+        end=box(before[0],'evidence-based accountability, and skillful navigation of complex institutional dynamics.')
+        bands.append(fitz.Rect(0,start.y0,612,end.y1))
+    assert_outside_same(before[0],after[0],bands)
+    assert links(before[0])==links(after[0])
+    if lead:
+        old_heading=box(before[1],'SELECTED TECHNICAL PORTFOLIO')
+        old_line=next(l['bbox'] for b in before[1].get_text('dict')['blocks'] if b['type']==0
+                      for l in b['lines'] if any('Founder and interim' in s['text'] for s in l['spans']))
+        old_community_heading=box(before[1],'COMMUNITY AND INDEPENDENT LEADERSHIP')
+        old_community_second=box(before[1],'co-founder, Free Geek; member/instructor, Noisebridge; court-appointed mediator, Resolutions Northwest.')
+        assert_outside_same(before[1],after[1],[old_heading,old_community_heading,fitz.Rect(old_line),old_community_second,box(before[1],tech_end)])
+        assert box(after[1],'co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator, Resolutions Northwest.').x1<568
+        spans=[s for b in after[1].get_text('dict')['blocks'] if b['type']==0 for l in b['lines'] for s in l['spans'] if s['text']=='CommonWealth Collective']
+        assert len(spans)==1
+        new_link=next(l for l in after[1].get_links() if l.get('uri')=='https://commonwealthcollective.org/')
+        assert abs(new_link['from'].x0-spans[0]['bbox'][0])<0.15
+        assert abs(new_link['from'].x1-spans[0]['bbox'][2])<0.15
+    else:
+        assert links(before[1])==links(after[1])
+        assert_outside_same(before[1],after[1],[box(before[1],tech_end)])
+    assert box(after[1],new_tech_end).x1<568
+    return result
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--input',type=Path,required=True)
+    parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--manifest',type=Path,required=True)
+    args=parser.parse_args()
+    rows=json.loads(args.manifest.read_text())
+    args.output.mkdir(parents=True,exist_ok=True)
+    for row in rows:
+        name=Path(row['path']).name
+        data=(args.input/name).read_bytes()
+        assert sha(data)==row['sha256'], name
+        result=modify(data,'Engineering_Leadership' in name)
+        (args.output/name).write_bytes(result)
+        row.update(sha256=sha(result),size_bytes=len(result))
+        print(name,len(result),sha(result))
+    (args.output/'resumes.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n')
+if __name__=='__main__':
+    main()

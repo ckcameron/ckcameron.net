@@ -187,7 +187,7 @@ class GuestTests(unittest.TestCase):
   self.assertNotIn('Professional strengths',dates);self.assertIn('Professional strengths',data['directories']['Career/Leadership and Accomplishments']['readme'])
   self.assertLess(dates.index('GrayMatter Robotics'),dates.index('Amazon Web Services'));self.assertLess(dates.index('Amazon Web Services'),dates.index('Scality'));self.assertLess(dates.index('Scality'),dates.index('Cloudmark'))
   for section in ('Career',):
-   for span in ('Nov 2022 – Jun 2024','Jul 2017 – Oct 2022','May 2012 – Jul 2017','Jun 2009 – May 2012'):self.assertIn(span,data['directories'][section]['readme'])
+   for span in ('Nov 2022 – Present','Jul 2017 – Oct 2022','May 2012 – Jul 2017','Jun 2009 – May 2012'):self.assertIn(span,data['directories'][section]['readme'])
   for row in json.loads((ROOT/'data/profile.json').read_text())['career']:
    self.assertIn(row['dates'],data['directories']['Career/'+row['company']]['readme'])
   for desc in ('autistic, humanist','idealist, sociologist, musician'):self.assertIn(desc,data['directories']['Personal']['readme'])

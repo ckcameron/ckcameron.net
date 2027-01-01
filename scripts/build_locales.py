@@ -41,6 +41,9 @@ LABELS={
  'Available directly on the Career page.':('Direkt auf der Karriereseite verfügbar.','キャリアページで直接閲覧できます。','Disponible directamente en la página de trayectoria profesional.'),
  'Selected major accomplishments and projects.':('Ausgewählte wichtige Erfolge und Projekte.','主な実績とプロジェクトの抜粋。','Selección de logros y proyectos destacados.'),
 
+ 'GPU computing (CUDA and OpenCL)':('GPU-Computing (CUDA und OpenCL)', 'GPU コンピューティング（CUDA と OpenCL）', 'Computación en GPU (CUDA y OpenCL)'),
+ 'Nov 2022 – Present':('Nov. 2022 – heute', '2022年11月～現在', 'nov 2022 – actualidad'),
+ 'Career / Nov 2022 – Present':('Karriere / Nov. 2022 – heute', '職歴 / 2022年11月～現在', 'Trayectoria profesional / nov 2022 – actualidad'),
  'Jul 2017 – Oct 2022':('Juli 2017 – Okt. 2022', '2017年7月～2022年10月', 'jul 2017 – oct 2022'),
  'Career / Jul 2017 – Oct 2022':('Karriere / Juli 2017 – Okt. 2022', '職歴 / 2017年7月～2022年10月', 'Trayectoria profesional / jul 2017 – oct 2022'),
  'FEATURED: Kagi Object Store':('IM FOKUS: Kagi Object Store', '注目のプロジェクト：Kagi Object Store', 'DESTACADO: Kagi Object Store'),
