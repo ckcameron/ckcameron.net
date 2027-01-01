@@ -63,6 +63,8 @@ class ResumeTests(unittest.TestCase):
                     self.assertIn('Team management · Organizational design · Technical strategy',text)
                     self.assertNotIn('Engineering management · Organizational design · Technical strategy',text)
                     self.assertIn('CODE AND INFRASTRUCTURE SAMPLE',text)
+                    self.assertIn('github.com/ckcameron/kagi-object-store. | Free demo cluster',text)
+                    self.assertTrue(any(link.get('uri')=='https://ckcameron.net/software-kagi-demo.html' for link in pdf[1].get_links()))
                     self.assertIn('Kagi deployment tooling: Docker/Podman, QEMU/KVM, Kubernetes CSI; demo IaC: CloudFormation/Terraform.',text)
                     self.assertIn('Demo AWS services: CloudFront, WAF, API Gateway, Lambda, DynamoDB, ECS/Fargate, ECR, S3, VPC.',text)
                     self.assertIn('No inbound worker ports; leases enforce automatic teardown.',text)

@@ -12,6 +12,8 @@ OLD = "Nov 2022 – Jun 2024"
 NEW = "Nov 2022 – Present"
 TITLE = "Staff Engineer | Engineering and corporate infrastructure leadership"
 NEW_TITLE = "Sr. " + TITLE
+DEMO_URL = "https://ckcameron.net/software-kagi-demo.html"
+DEMO_LABEL = "Free demo cluster"
 # Verbatim text approved by the site owner.
 PROFILE = (
     "Engineering leader and enterprise architect combining deep technical knowledge, extensive development experience, "
@@ -150,8 +152,15 @@ def modify(data, lead):
         assert all(width(doc,p,'F3+0',9.917,line.encode('ascii'))<=524 for line in kagi_lines)
         shift3=len(kagi_lines)*12.831
         ops=b' '.join(b'('+line.encode('ascii')+b') Tj T*' for line in kagi_lines)
+        # Keep the demo on the repository line; match the original blue link and underline.
+        demo_prefix = b'demonstrations at github.com/ckcameron/kagi-object-store. | '
+        demo_x = width(doc,p,'F3+0',9.917,demo_prefix)
+        demo_end = demo_x + width(doc,p,'F3+0',9.917,DEMO_LABEL.encode('ascii'))
+        assert demo_end <= 524
+        raw=replace_once(raw,b'n 87.20471 1.674375 m 281.0559 1.674375 l S',
+                         f'n 87.20471 1.674375 m 281.0559 1.674375 l S\nn {demo_x:.5f} 1.674375 m {demo_end:.5f} 1.674375 l S'.encode())
         raw=replace_once(raw,b'(github.com/ckcameron/kagi-object-store) Tj .082353 .152941 .184314 rg (.) Tj T* ET',
-            b'(github.com/ckcameron/kagi-object-store) Tj .082353 .152941 .184314 rg (.) Tj T* '+ops+b' ET')
+            b'(github.com/ckcameron/kagi-object-store) Tj .082353 .152941 .184314 rg (. | ) Tj 0 .368627 .439216 rg ('+DEMO_LABEL.encode('ascii')+b') Tj .082353 .152941 .184314 rg T* '+ops+b' ET')
         raw=replace_once(raw,b'0 .415686 .45098 rg\nBT 1 0 0 1 44 348.293 Tm',
             b'q\n1 0 0 1 0 -102.648 cm\n0 .415686 .45098 rg\nBT 1 0 0 1 44 348.293 Tm')
         # Add one full-height line to the Cloudmark bullet and move the remaining
@@ -169,6 +178,9 @@ def modify(data, lead):
                 link['from']=rect
                 p.update_link(link)
         doc.update_stream(p.get_contents()[0],raw,compress=True)
+        repo_link=next(link for link in p.get_links() if link.get('uri')=='https://github.com/ckcameron/kagi-object-store')
+        demo_rect=fitz.Rect(44+demo_x,repo_link['from'].y0,44+demo_end,repo_link['from'].y1)
+        p.insert_link({'kind':fitz.LINK_URI,'from':demo_rect,'uri':DEMO_URL})
     p=doc[1]
     raw=p.read_contents()
     tech_end=next(text for text in ('residency.','oversight, GDPR/data residency.','audit oversight and operational compliance.','testing, DR automation.') if ('('+text+')').encode() in raw)
@@ -192,11 +204,11 @@ def modify(data, lead):
             last=expected.index('24 years software development',first)
             expected=expected[:first]+'\n'.join(lines)+'\n'+expected[last:]
         if i==1 and lead:
-            expected=expected.replace('demonstrations at github.com/ckcameron/kagi-object-store.','demonstrations at github.com/ckcameron/kagi-object-store.\n'+'\n'.join(kagi_lines))
+            expected=expected.replace('demonstrations at github.com/ckcameron/kagi-object-store.','demonstrations at github.com/ckcameron/kagi-object-store. | '+DEMO_LABEL+'\n'+'\n'.join(kagi_lines))
         if i==1: expected=expected.replace(tech_end,new_tech_end)
         assert after[i].get_text()==expected, f"Unexpected text change on page {i+1}"
         assert after[i].rect==before[i].rect
-        assert [(k,u) for k,u,_ in links(before[i])]==[(k,u) for k,u,_ in links(after[i])]
+        assert [(k,u) for k,u,_ in links(before[i])]==[(k,u) for k,u,_ in links(after[i]) if not (lead and i==1 and u==DEMO_URL)]
     assert abs(box(before[0],OLD).x1-box(after[0],NEW).x1)<0.04
     assert box(after[0],NEW_TITLE).x1<568
     bands=[box(before[0],OLD),box(before[0],TITLE)]
@@ -233,6 +245,11 @@ def modify(data, lead):
         old_community_heading=box(before[1],'COMMUNITY AND INDEPENDENT LEADERSHIP')
         old_community_second=box(before[1],'co-founder, Free Geek; member/instructor, Noisebridge; court-appointed mediator, Resolutions Northwest.')
         assert_outside_same(before[1],after[1],[old_heading,old_community_heading,fitz.Rect(old_line),old_community_second,box(before[1],tech_end),box(before[1],'increasing surveyed customer satisfaction by 20%.'),box(before[1],'organizations, including national laboratory, space-agency and archival workloads.'),box(before[1],'• Built replication and operational automation using VMware, SaltStack, Python and Puppet, reducing support'),box(before[1],'issue resolution time by 65%; directed identity operations, security and disaster recovery.'),box(before[1],'• Designed metadata and supervisory control for Scality RING across AWS and GCP; developed performance,'),box(before[1],'integrity and recovery tools in Python, C/C++ and shell.'),box(before[1],'• Operated infrastructure behind what was then the world’s largest spam-filtering service, serving global'),box(before[1],'telecom providers and ISPs.'),box(before[1],'• Supported AWS cloud migration and distributed storage design, including GlusterFS, HDFS, Lustre, ZFS,'),box(before[1],'NetApp and SAN fabrics.'),fitz.Rect(0,box(before[1],"• Directed zero-downtime border-network hardware replacement and improved maintenance reliability;").y0,612,old_community_second.y1+shift2+shift3)])
+        demo_span=next(s for b in after[1].get_text('dict')['blocks'] if b['type']==0 for l in b['lines'] for s in l['spans'] if s['text']==DEMO_LABEL)
+        demo_link=next(l for l in after[1].get_links() if l.get('uri')==DEMO_URL)
+        assert abs(demo_link['from'].x0-demo_span['bbox'][0])<.15
+        assert abs(demo_link['from'].x1-demo_span['bbox'][2])<.15
+        assert demo_link['from'].x1<568
         assert box(after[1],'co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator, Resolutions Northwest.').x1<568
         spans=[s for b in after[1].get_text('dict')['blocks'] if b['type']==0 for l in b['lines'] for s in l['spans'] if s['text']=='CommonWealth Collective']
         assert len(spans)==1
