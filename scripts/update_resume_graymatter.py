@@ -146,17 +146,26 @@ def modify(data, lead):
         assert m
         delta=width(doc,p,'F3+0',float(m.group(1)),b'interim ')
         raw=replace_once(raw,b'n 188.8733 14.50537 m 313.107 14.50537 l S',f'n {188.8733-delta:.5f} 14.50537 m {313.107-delta:.5f} 14.50537 l S'.encode())
+        kagi_lines=['Kagi deployment tooling: Docker/Podman, QEMU/KVM, Kubernetes CSI; demo IaC: CloudFormation/Terraform.', 'Demo AWS services: CloudFront, WAF, API Gateway, Lambda, DynamoDB, ECS/Fargate, ECR, S3, VPC.', 'Architecture: Browser-hosted Zsh starts a seven-node Kagi cluster in an isolated Fargate task.', 'API Gateway and Lambda broker requests through a DynamoDB mailbox; each node has a native web console', 'via same-origin, capability-scoped routes. No inbound worker ports; leases enforce automatic teardown.']
+        assert all(width(doc,p,'F3+0',9.917,line.encode('ascii'))<=524 for line in kagi_lines)
+        shift3=len(kagi_lines)*12.831
+        ops=b' '.join(b'('+line.encode('ascii')+b') Tj T*' for line in kagi_lines)
+        raw=replace_once(raw,b'(github.com/ckcameron/kagi-object-store) Tj .082353 .152941 .184314 rg (.) Tj T* ET',
+            b'(github.com/ckcameron/kagi-object-store) Tj .082353 .152941 .184314 rg (.) Tj T* '+ops+b' ET')
+        raw=replace_once(raw,b'0 .415686 .45098 rg\nBT 1 0 0 1 44 348.293 Tm',
+            b'q\n1 0 0 1 0 -64.155 cm\n0 .415686 .45098 rg\nBT 1 0 0 1 44 348.293 Tm')
         # Add one full-height line to the Cloudmark bullet and move the remaining
         # page body and its links down by the same amount; footer remains fixed.
         shift2=12.831
         raw=replace_once(raw,b"0 .415686 .45098 rg\nBT 1 0 0 1 45 442.624 Tm",b"q\n1 0 0 1 0 -12.831 cm\n0 .415686 .45098 rg\nBT 1 0 0 1 45 442.624 Tm")
-        raw=replace_once(raw,b".796078 .854902 .870588 RG\n.6 w\nn 44 76 m 568 76 l S",b"Q\n.796078 .854902 .870588 RG\n.6 w\nn 44 76 m 568 76 l S")
+        raw=replace_once(raw,b".796078 .854902 .870588 RG\n.6 w\nn 44 76 m 568 76 l S",b"Q\nQ\n.796078 .854902 .870588 RG\n.6 w\nn 44 76 m 568 76 l S")
         for link in p.get_links():
             rect=fitz.Rect(link['from'])
             if 335 < rect.y0 < 716:
                 rect.y0+=shift2;rect.y1+=shift2
                 if link.get('uri')=='https://commonwealthcollective.org/':
                     rect.x0-=delta;rect.x1-=delta
+                    rect.y0+=shift3;rect.y1+=shift3
                 link['from']=rect
                 p.update_link(link)
         doc.update_stream(p.get_contents()[0],raw,compress=True)
@@ -182,6 +191,8 @@ def modify(data, lead):
             first=expected.index('Engineering leader and enterprise architect')
             last=expected.index('24 years software development',first)
             expected=expected[:first]+'\n'.join(lines)+'\n'+expected[last:]
+        if i==1 and lead:
+            expected=expected.replace('demonstrations at github.com/ckcameron/kagi-object-store.','demonstrations at github.com/ckcameron/kagi-object-store.\n'+'\n'.join(kagi_lines))
         if i==1: expected=expected.replace(tech_end,new_tech_end)
         assert after[i].get_text()==expected, f"Unexpected text change on page {i+1}"
         assert after[i].rect==before[i].rect
@@ -221,14 +232,14 @@ def modify(data, lead):
                       for l in b['lines'] if any('Founder and interim' in s['text'] for s in l['spans']))
         old_community_heading=box(before[1],'COMMUNITY AND INDEPENDENT LEADERSHIP')
         old_community_second=box(before[1],'co-founder, Free Geek; member/instructor, Noisebridge; court-appointed mediator, Resolutions Northwest.')
-        assert_outside_same(before[1],after[1],[old_heading,old_community_heading,fitz.Rect(old_line),old_community_second,box(before[1],tech_end),box(before[1],'increasing surveyed customer satisfaction by 20%.'),box(before[1],'organizations, including national laboratory, space-agency and archival workloads.'),box(before[1],'• Built replication and operational automation using VMware, SaltStack, Python and Puppet, reducing support'),box(before[1],'issue resolution time by 65%; directed identity operations, security and disaster recovery.'),box(before[1],'• Designed metadata and supervisory control for Scality RING across AWS and GCP; developed performance,'),box(before[1],'integrity and recovery tools in Python, C/C++ and shell.'),box(before[1],'• Operated infrastructure behind what was then the world’s largest spam-filtering service, serving global'),box(before[1],'telecom providers and ISPs.'),box(before[1],'• Supported AWS cloud migration and distributed storage design, including GlusterFS, HDFS, Lustre, ZFS,'),box(before[1],'NetApp and SAN fabrics.'),fitz.Rect(0,box(before[1],"• Directed zero-downtime border-network hardware replacement and improved maintenance reliability;").y0,612,old_community_second.y1+shift2)])
+        assert_outside_same(before[1],after[1],[old_heading,old_community_heading,fitz.Rect(old_line),old_community_second,box(before[1],tech_end),box(before[1],'increasing surveyed customer satisfaction by 20%.'),box(before[1],'organizations, including national laboratory, space-agency and archival workloads.'),box(before[1],'• Built replication and operational automation using VMware, SaltStack, Python and Puppet, reducing support'),box(before[1],'issue resolution time by 65%; directed identity operations, security and disaster recovery.'),box(before[1],'• Designed metadata and supervisory control for Scality RING across AWS and GCP; developed performance,'),box(before[1],'integrity and recovery tools in Python, C/C++ and shell.'),box(before[1],'• Operated infrastructure behind what was then the world’s largest spam-filtering service, serving global'),box(before[1],'telecom providers and ISPs.'),box(before[1],'• Supported AWS cloud migration and distributed storage design, including GlusterFS, HDFS, Lustre, ZFS,'),box(before[1],'NetApp and SAN fabrics.'),fitz.Rect(0,box(before[1],"• Directed zero-downtime border-network hardware replacement and improved maintenance reliability;").y0,612,old_community_second.y1+shift2+shift3)])
         assert box(after[1],'co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator, Resolutions Northwest.').x1<568
         spans=[s for b in after[1].get_text('dict')['blocks'] if b['type']==0 for l in b['lines'] for s in l['spans'] if s['text']=='CommonWealth Collective']
         assert len(spans)==1
         new_link=next(l for l in after[1].get_links() if l.get('uri')=='https://commonwealthcollective.org/')
         assert abs(new_link['from'].x0-spans[0]['bbox'][0])<0.15
         assert abs(new_link['from'].x1-spans[0]['bbox'][2])<0.15
-        assert abs(new_link['from'].y0-(next(l['from'].y0 for l in before[1].get_links() if l.get('uri')=='https://commonwealthcollective.org/')+shift2))<.05
+        assert abs(new_link['from'].y0-(next(l['from'].y0 for l in before[1].get_links() if l.get('uri')=='https://commonwealthcollective.org/')+shift2+shift3))<.05
     else:
         assert links(before[1])==links(after[1])
         assert_outside_same(before[1],after[1],[box(before[1],tech_end)])
