@@ -1164,13 +1164,28 @@
     function followingOutput(){
       return document.activeElement===input||log.scrollHeight-log.clientHeight-log.scrollTop<40;
     }
-    function followPrompt(){
+    let followFrame=0;
+    function revealPrompt(){
       const caret=log.querySelector('.pt-native-caret');
-      if(caret){
-        const bounds=log.getBoundingClientRect(),position=caret.getBoundingClientRect();
-        if(position.bottom>bounds.bottom)log.scrollTop+=position.bottom-bounds.bottom+4;
-        else if(position.top<bounds.top)log.scrollTop-=bounds.top-position.top+4;
-      }else log.scrollTop=log.scrollHeight;
+      if(!caret){log.scrollTop=log.scrollHeight;return;}
+      const bounds=log.getBoundingClientRect(),position=caret.getBoundingClientRect();
+      // The cube projects the face through a CSS transform. DOM rectangles
+      // are visual pixels, whereas scrollTop is measured in layout pixels.
+      const scale=bounds.height/log.offsetHeight;
+      if(!Number.isFinite(scale)||scale<=0)return;
+      const bottom=bounds.top+(log.clientTop+log.clientHeight)*scale;
+      const top=bounds.top+log.clientTop*scale;
+      if(position.bottom>bottom)log.scrollTop+=(position.bottom-bottom)/scale+4;
+      else if(position.top<top)log.scrollTop-=(top-position.top)/scale+4;
+    }
+    function followPrompt(){
+      revealPrompt();
+      // Complete layout (including scroll anchoring and the quota/header
+      // updates that follow insertion) before making the final correction.
+      if(!followFrame)followFrame=requestAnimationFrame(()=>{
+        followFrame=0;
+        if(document.activeElement===input&&promptReady)revealPrompt();
+      });
     }
     function insertBrowserOutput(row,follow=followingOutput()){
       const current=promptReady&&screen?rows.get(screen.lines[screen.row]?.id):null;
@@ -1214,7 +1229,7 @@
     function append(value,cls='pt-output',segments=null){
       if(value===undefined||value===null||value==='')return;
       if(value.startupProgress){renderStartup(value.startupProgress);return;}
-      if(typeof value==='object'&&Object.hasOwn(value,'consoleState')){nodeView.renderState(value.consoleState);adminLauncher.renderState(value.consoleState);return;}
+      if(typeof value==='object'&&Object.hasOwn(value,'consoleState')){const follow=followingOutput();nodeView.renderState(value.consoleState);adminLauncher.renderState(value.consoleState);if(follow)followPrompt();return;}
       if(value.consoleResult||value.consoleFailure){nodeView.renderResult(value);return;}
       if(value.adminResult){adminLauncher.renderResult(value);return;}
       setPartial('');
