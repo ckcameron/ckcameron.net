@@ -59,7 +59,7 @@ class ResumeTests(unittest.TestCase):
         for row in rows:
             with self.subTest(path=row['path']), fitz.open(ROOT/'site'/row['path']) as pdf:
                 text=pdf[0].get_text()
-                for token in ('Los Angeles, CA','+1 (213) 875-1186','chase@ckcameron.net','www.ckcameron.net','github.com/ckcameron','linkedin.com/in/ckcameron','CommonWealth Collective'):
+                for token in ('Los Angeles, CA','+1 (213) 875-1186','chase@ckcameron.net','www.ckcameron.net','github.com/ckcameron','linkedin.com/in/ckcameron','commonwealthcollective.org' if 'Engineering_Leadership' in row['path'] else 'CommonWealth Collective'):
                     self.assertIn(token,text)
                 keys={link.get('uri') for link in pdf[0].get_links() if link['from'].y0<200}
                 self.assertTrue({'mailto:chase@ckcameron.net','https://www.ckcameron.net/','https://github.com/ckcameron','https://www.linkedin.com/in/ckcameron','https://commonwealthcollective.org/','tel:+12138751186'} <= keys)

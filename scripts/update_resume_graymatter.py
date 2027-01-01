@@ -71,6 +71,12 @@ def modify(data, lead):
     raw=raw[:m.start()]+m.group(1)+f'{x:.5f}'.encode()+m.group(3)+b'Nov 2022 '+m.group(5)+b' Present'+m.group(6)+raw[m.end():]
     raw=replace_once(raw,b'('+TITLE.encode()+b')',b'('+NEW_TITLE.encode()+b')')
     if lead:
+        raw=replace_once(raw,b'(CommonWealth Collective) Tj T* ET',b'(commonwealthcollective.org) Tj T* ET')
+        header_delta=width(doc,p,'F3+0',9.5,b'commonwealthcollective.org')-width(doc,p,'F3+0',9.5,b'CommonWealth Collective')
+        raw=replace_once(raw,b'n 0 1.3125 m 119.0098 1.3125 l S',f'n 0 1.3125 m {119.0098+header_delta:.5f} 1.3125 l S'.encode())
+        header_link=next(l for l in p.get_links() if l.get('uri')=='https://commonwealthcollective.org/')
+        header_rect=fitz.Rect(header_link['from']);header_rect.x1+=header_delta
+        header_link['from']=header_rect;p.update_link(header_link)
         match=re.search(rb'(/F3\+0 ([0-9.]+) Tf [0-9.]+ TL )(\(Engineering leader and enterprise architect.*? Tj T\*.*?) ET',raw,re.S)
         assert match and match.group(3).count(b'Tj T*')==len(PROFILE_LINES)
         size=float(match.group(2))
@@ -111,6 +117,7 @@ def modify(data, lead):
         if lead:
             expected=expected.replace('SELECTED TECHNICAL PORTFOLIO','CODE SAMPLE').replace('Founder and interim Executive Director','Founder and Executive Director').replace('COMMUNITY AND INDEPENDENT LEADERSHIP','COMMUNITY AND VOLUNTEERING').replace('Collective; Owner of CK Cameron Media, LLC;','Collective | Owner of CK Cameron Media, LLC |').replace('co-founder, Free Geek; member/instructor, Noisebridge; court-appointed mediator, Resolutions Northwest.','co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator, Resolutions Northwest.')
         if i==0 and lead:
+            expected=expected.replace('CommonWealth Collective','commonwealthcollective.org')
             first=expected.index('Engineering leader and enterprise architect')
             last=expected.index('24 years software development',first)
             expected=expected[:first]+'\n'.join(PROFILE_LINES)+'\n'+expected[last:]
@@ -125,8 +132,15 @@ def modify(data, lead):
         start=box(before[0],'Engineering leader and enterprise architect combining hands-on development with manager-of-managers')
         end=box(before[0],'evidence-based accountability, and skillful navigation of complex institutional dynamics.')
         bands.append(fitz.Rect(0,start.y0,612,end.y1))
+        bands.append(box(before[0],'CommonWealth Collective'))
     assert_outside_same(before[0],after[0],bands)
-    assert links(before[0])==links(after[0])
+    if lead:
+        oldlinks=[l for l in links(before[0]) if l[1]!='https://commonwealthcollective.org/']
+        newlinks=[l for l in links(after[0]) if l[1]!='https://commonwealthcollective.org/']
+        assert oldlinks==newlinks
+        link=next(l for l in after[0].get_links() if l.get('uri')=='https://commonwealthcollective.org/')
+        assert abs(link['from'].x1-box(after[0],'commonwealthcollective.org').x1)<.15
+    else: assert links(before[0])==links(after[0])
     if lead:
         old_heading=box(before[1],'SELECTED TECHNICAL PORTFOLIO')
         old_line=next(l['bbox'] for b in before[1].get_text('dict')['blocks'] if b['type']==0
