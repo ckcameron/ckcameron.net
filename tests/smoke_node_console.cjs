@@ -119,7 +119,7 @@ let pw;try{pw=require('playwright');}catch{pw=require('playwright-core');}
   await page.bringToFront();
   assert.equal((await page.locator('body').innerText()).includes(token),false);assert.equal(page.url().includes(token),false);
   await page.getByRole('button',{name:'Stop Zsh'}).click();await panel.waitFor({state:'detached'});
-  await viewer.getByText(/originating session ended/).waitFor();assert.equal(await viewer.locator('#node-data').innerText(),'');await viewer.close();await native.getByText(/Originating session ended/).waitFor();await native.close();
+  await viewer.getByText(/originating session ended/).waitFor();assert.equal(await viewer.locator('#node-data').innerText(),'');await viewer.close();await adminPanel.waitFor({state:'detached'});await native.getByText(/Originating session ended/).waitFor();assert.equal(await native.locator('main').isVisible(),false);assert.equal(await native.getByRole('button',{name:'Sign in',exact:true}).isDisabled(),true);await native.close();
   await page.waitForFunction(()=>!document.querySelector('.pt-node-console'));
   for(let i=0;i<30&&!closed;i++)await page.waitForTimeout(100);assert.equal(closed,true,'stop requests session close');assert.deepEqual(errors,[]);
   console.log('Mock API only: seven READY links, real Zsh start, scoped reads, native administration login and bucket mutation, manual refresh, wrong node rejected, stop and no token leakage.');

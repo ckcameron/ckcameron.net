@@ -1457,6 +1457,9 @@
     }
     function discardGuestBrowserState(){
       nodeView.renderState(null);
+      // The generation is already invalidated during Stop Zsh, so the live
+      // client's notification is ignored. Explicitly revoke both tab types.
+      adminLauncher.renderState(null);
       if(guestShell){guestShell.sim.stop();guestShell.live.closeOnPageHide();guestShell=null;}
     }
     function stopZsh(reason){
