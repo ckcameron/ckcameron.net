@@ -84,7 +84,11 @@ let pw;try{pw=require('playwright');}catch{pw=require('playwright-core');}
   assert.match(await caretText(),/echo PROMPT_DURING_STARTUP$/);await caretVisible();assert.equal(await input.isEnabled(),true);
   assert.equal(await page.evaluate(()=>{const c=document.querySelector('.pt-native-caret');return [...document.querySelectorAll('#portfolio-terminal-log .pt-node-console')].every(panel=>Boolean(panel.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_FOLLOWING));}),true);
   await input.press('Enter');await page.locator('.pt-native-row').filter({hasText:/^PROMPT_DURING_STARTUP$/}).last().waitFor({timeout:30000});
-  await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-caret');return c?.parentElement.textContent.trim()==='❯';},{},{timeout:60000});assert.equal(await panel.locator('.pt-node-links:not(.pt-node-tab-links) a').count(),7);assert.equal(await panel.locator('.pt-node-tab-links a').count(),7);assert.equal(count,0);
+  // Powerlevel10k may independently render a right prompt on this row.
+  // Check the actual native ZLE insertion point, not the entire display row.
+  // The preceding assertion already required a real native echo result.
+  await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯');},{},{timeout:60000}).catch(async error=>{console.error('Native caret prefix after echo:',await caretText());throw error;});
+  await caretVisible();assert.equal(await input.isEnabled(),true);assert.equal(await panel.locator('.pt-node-links:not(.pt-node-tab-links) a').count(),7);assert.equal(await panel.locator('.pt-node-tab-links a').count(),7);assert.equal(count,0);
   await panel.getByRole('link',{name:'demo-host-3',exact:true}).click();await panel.getByText('demo-host-3 / Overview • Last completed native read',{exact:true}).waitFor();assert.equal(count,1);
   assert.equal(await panel.getByText('88',{exact:true}).count(),1);assert.equal(await panel.getByText('23 shared commands remaining',{exact:true}).count(),1);
   await page.waitForTimeout(3000);assert.equal(count,1,'no autonomous view polling');
