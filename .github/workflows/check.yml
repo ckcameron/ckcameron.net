@@ -94,6 +94,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r infrastructure/demo/requirements-test.txt coverage==7.10.7
+      - name: Verify native Kagi console extraction from the pinned upstream source
+        run: |
+          python scripts/build_kagi_admin_ui.py upstream-kagi/src
+          cmp upstream-kagi/LICENSE site/assets/kagi-admin-LICENSE.txt
+          git diff --exit-code -- site/assets/kagi-admin*
       - run: cfn-lint -r us-east-1 -t infrastructure/site.yaml infrastructure/dns.yaml
       - run: cfn-lint -r us-west-2 us-east-2 -t infrastructure/storage.yaml infrastructure/storage-policy.yaml
       - run: cfn-lint -r us-west-2 -t infrastructure/github-ci-role.yaml
@@ -105,7 +110,7 @@ jobs:
           KAGI_DEMO_SOURCE: ${{ github.workspace }}/upstream-kagi/scripts/kagi-demo
         run: |
           mkdir -p ../../reports-backend
-          coverage run --branch --include='broker.py,worker.py,runtime.py,protocol.py,https_import.py,console_view.py' -m unittest -v test_backend test_https_import test_console_view
+          coverage run --branch --include='broker.py,worker.py,runtime.py,protocol.py,https_import.py,console_view.py,admin_gateway.py' -m unittest -v test_backend test_https_import test_console_view test_admin_gateway
           coverage report --fail-under=70 | tee ../../reports-backend/backend.txt
           coverage xml -o ../../reports-backend/backend.xml
           coverage html -d ../../reports-backend/backend-html

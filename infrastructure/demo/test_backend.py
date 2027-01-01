@@ -63,7 +63,7 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(cfg["data_root"],"/opt/kagi-demo/node1/data")
         self.assertEqual(cfg["tls"]["ca"],"/opt/kagi-demo/node1/pki/ca.pem")
         self.assertTrue(cfg["web_console"]["enabled"])
-        self.assertEqual(set(cfg["web_console"]["object_unix_identities"]),{"visitor-viewer"})
+        self.assertEqual(set(cfg["web_console"]["object_unix_identities"]),{"visitor-viewer","admin"})
         self.assertNotIn("s3",cfg)
         self.assertTrue(all(h["endpoint"].startswith("https://127.0.0.1:") for h in cfg["cluster"]["hosts"]))
 
@@ -227,6 +227,29 @@ class BackendTests(unittest.TestCase):
         self.assertNotIn("consoleNodes",body(self.call(s,method="GET")))
         self.assertEqual(self.call(s,"commands",data=request)["statusCode"],410)
 
+    def test_admin_requires_capability_native_login_current_session_and_quota(self):
+        s=self.start();self.ready(s)
+        login={"command":"admin","node":CONSOLE_NODES[0],"method":"GET","path":"/ui","body":""}
+        read={**login,"path":"/ui/api/summary"}
+        self.assertEqual(self.call(s,"commands",data=login)["statusCode"],409)
+        self.store.change(self.row(s),{"adminNodes":list(CONSOLE_NODES),"adminAuthenticated":[]})
+        self.assertEqual(body(self.call(s,method="GET"))["adminNodes"],list(CONSOLE_NODES))
+        self.assertEqual(self.call(s,"commands",data=read)["statusCode"],409)
+        self.assertEqual(self.row(s)["remainingCommands"],MAX_COMMANDS)
+        self.assertEqual(self.call(s,"commands",data=login)["statusCode"],202)
+        self.assertEqual(self.row(s)["remainingCommands"],MAX_COMMANDS-1)
+        self.assertEqual(self.call(s,"commands",data=read)["statusCode"],409)
+        self.store.change(self.row(s),{"commandState":"completed","adminAuthenticated":[CONSOLE_NODES[0]]})
+        self.assertEqual(self.call(s,"commands",data={**read,"node":CONSOLE_NODES[1]})["statusCode"],409)
+        other=self.start()
+        self.assertEqual(self.call(s,"commands",data=read,token=other["token"])["statusCode"],403)
+        self.assertEqual(self.call(s,"commands",data=read)["statusCode"],202)
+        self.store.change(self.row(s),{"commandState":"completed","remainingCommands":0})
+        self.assertEqual(self.call(s,"commands",data=read)["statusCode"],429)
+        self.assertEqual(self.call(s,"close")["statusCode"],202)
+        self.assertNotIn("adminNodes",body(self.call(s,method="GET")))
+        self.assertEqual(self.call(s,"commands",data=read)["statusCode"],410)
+
     def test_heartbeat_hard_expiry_and_close_beacon(self):
         s=self.start(); self.ready(s)
         self.assertEqual(s["expiresAt"]-self.now,1800)
@@ -323,6 +346,7 @@ class BackendTests(unittest.TestCase):
         calls=[]
         class FakeRuntime:
             console_nodes=list(CONSOLE_NODES)
+            admin_nodes=list(CONSOLE_NODES)
             def start(self,notice):
                 for stage in STARTUP_STAGES[2:-1]: notice(stage)
                 notice("object-smoke-verified")
@@ -345,6 +369,11 @@ class BackendTests(unittest.TestCase):
             self.assertEqual(self.row(s)["output"],"test runtime result")
             self.assertEqual(self.row(s)["command"],{})
             self.assertEqual(calls,[{"command":"get","key":"demo/test"}])
+            login={"command":"admin","node":CONSOLE_NODES[0],"method":"GET","path":"/ui","body":""}
+            self.assertEqual(self.call(s,"commands",data=login)["statusCode"],202)
+            deadline=time.monotonic()+5
+            while self.row(s)["commandState"]!="completed" and time.monotonic()<deadline: time.sleep(.05)
+            self.assertEqual(self.row(s)["adminAuthenticated"],[CONSOLE_NODES[0]])
             self.assertEqual(self.call(s,"close")["statusCode"],202)
             self.assertEqual(self.row(s)["command"],{})
             self.assertEqual(self.row(s)["output"],"")

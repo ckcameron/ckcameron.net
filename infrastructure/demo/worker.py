@@ -75,6 +75,9 @@ class Worker:
             updates={"state":"ready","output":safe_output(result),"startupStages":ready}
             if getattr(self.runtime,"console_nodes",None)==list(CONSOLE_NODES):
                 updates["consoleNodes"]=list(CONSOLE_NODES)
+            if getattr(self.runtime,"admin_nodes",None)==list(CONSOLE_NODES):
+                updates["adminNodes"]=list(CONSOLE_NODES)
+                updates["adminAuthenticated"]=[]
             if not self.store.change(row,updates,
                         "#state = :starting AND #stages = :previous AND expiresAt > :now AND idleUntil > :now",
                         {":starting":"starting",":previous":history,":now":int(self.clock())}):
@@ -97,7 +100,12 @@ class Worker:
                 except Exception:
                     result="Kagi command failed or timed out; outcome may be uncertain. Inspect state before retrying."
                     state="failed"
-                self.store.change(row,{"commandState":state,"output":safe_output(result),"command":{}},
+                admin=row["command"].get("command")=="admin"
+                output=result if admin and state=="completed" and isinstance(result,str) and len(result)<=MAX_ADMIN_OUTPUT else safe_output(result)
+                updates={"commandState":state,"output":output,"command":{}}
+                if admin and state=="completed" and row["command"]["path"]=="/ui":
+                    updates["adminAuthenticated"]=sorted(set(row.get("adminAuthenticated",[]))|{row["command"]["node"]})
+                self.store.change(row,updates,
                    "#state = :ready AND #cmd = :running AND commandId = :cid AND expiresAt > :now AND idleUntil > :now",
                     {":ready":"ready",":running":"running",":cid":cid,":now":int(self.clock())})
         except Exception:
@@ -160,17 +168,60 @@ def local_viewer_smoke(runtime):
             raise RuntimeError("Native viewer object projection retained deleted smoke object")
     print("Verified seven native viewer consoles, five bounded live views and follower-safe reads.",flush=True)
 
+def local_admin_smoke(runtime):
+    """Real offline UI login on all seven listeners and a bounded admin round trip."""
+    import base64
+    import zlib
+    if runtime.admin_nodes!=list(CONSOLE_NODES):
+        raise RuntimeError("Native admin probe did not verify all listeners")
+    def request(node,path,method="GET",raw=b"",expected=200):
+        result=json.loads(runtime.command({"command":"admin","node":node,"method":method,
+            "path":path,"body":base64.b64encode(raw).decode("ascii")}))
+        if (result["node"]!=node or result["path"]!=path or
+                result["type"]!="kagi-admin-response-v1" or result["status"]!=expected):
+            raise RuntimeError("Unexpected native administrator response")
+        value=zlib.decompress(base64.b64decode(result["deflate"]))
+        if len(value)!=result["size"]: raise RuntimeError("Administrator response size mismatch")
+        return value
+    for node in CONSOLE_NODES:
+        if json.loads(request(node,"/ui")).get("authenticated") is not True:
+            raise RuntimeError("Native administrator authentication failed")
+    leader=runtime.leader
+    follower=next(node for node in CONSOLE_NODES if node!=leader)
+    summary=json.loads(request(follower,"/ui/api/summary"))
+    if summary.get("local",{}).get("node_id")!=follower: raise RuntimeError("Native admin node mismatch")
+    cluster=json.loads(request(leader,"/ui/api/cluster"))
+    if cluster.get("can_admin") is not True: raise RuntimeError("Native administrator cannot manage cluster")
+    policy={"name":"demo-admin-smoke","created_at_unix_ms":0,
+        "default_worm":{"mode":"none","retain_until_unix_ms":None,"legal_hold":False},
+        "versioning":True,"tags":{}}
+    request(leader,"/ui/api/buckets","POST",json.dumps(policy).encode())
+    path="/ui/api/object-data/demo/admin-smoke"
+    body=b"Native administration round trip"
+    # Endpoint may return 200 or 201 for a successful PUT; verify actual bytes
+    # rather than infer success from an acknowledged or accepted operation.
+    result=json.loads(runtime.command({"command":"admin","node":follower,"method":"PUT","path":path,
+        "body":base64.b64encode(body).decode("ascii")}))
+    if result["status"] not in (200,201): raise RuntimeError("Native admin object PUT failed")
+    if request(leader,path)!=body: raise RuntimeError("Native admin GET differed from PUT")
+    result=json.loads(runtime.command({"command":"admin","node":leader,"method":"DELETE","path":path,"body":""}))
+    if result["status"] not in (200,204): raise RuntimeError("Native admin DELETE failed")
+    request(follower,path,expected=404)
+    print("Verified genuine administration login on seven private listeners and native bucket PUT, object PUT/GET/DELETE.",flush=True)
+
+
 def main():
     if sys.argv[1:]==["--local-smoke"]:
         # Operator-only, no AWS calls or cloud credentials required.
         runtime=NativeRuntime()
-        timer=threading.Timer(150,lambda:os._exit(1))
+        timer=threading.Timer(240,lambda:os._exit(1))
         timer.daemon=True
         timer.start()
         try:
             print(runtime.start(lambda stage: print(STAGE_LABELS[stage],flush=True)))
             print(runtime.smoke())
             local_viewer_smoke(runtime)
+            local_admin_smoke(runtime)
         finally: runtime.close(); timer.cancel()
         return
     if len(sys.argv)!=1: raise SystemExit("Invalid worker invocation")

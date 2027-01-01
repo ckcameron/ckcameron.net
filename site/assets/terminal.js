@@ -529,7 +529,7 @@
     consoleState(){
       const s=this.session;
       if(!s?.consoleAvailable||s.state!=='ready'||s.expiresAt<=this.now()/1000)return null;
-      return {generation:s.consoleGeneration,remaining:s.remainingCommands,busy:this.inFlight||this.serverCommandActive||this.uncertainCommand};
+      return {generation:s.consoleGeneration,remaining:s.remainingCommands,busy:this.inFlight||this.serverCommandActive||this.uncertainCommand,...(s.adminAvailable?{admin:true}:{})};
     }
     publishConsole(){if(this.session?.consoleAvailable||this.session?.consolePublished)this.notify({consoleState:this.consoleState()});}
     showNodes(){
@@ -542,6 +542,13 @@
       if(!CONSOLE_NODES.includes(nodeId)||!CONSOLE_VIEWS.includes(view))throw Error('Unknown node or read-only view.');
       if(!Number.isInteger(state.remaining)||state.remaining<=0)throw Error('Session command limit reached.');
       return this.submit({command:'console',node:nodeId,view});
+    }
+    async admin(node,method,path,body){
+      const state=this.consoleState();
+      if(!state?.admin||!CONSOLE_NODES.includes(node)||!['GET','POST','PUT','DELETE'].includes(method)||
+         typeof path!=='string'||path.length>220||!path.startsWith('/ui')||
+         typeof body!=='string'||body.length>2732||state.busy||!(state.remaining>0))throw Error('Administration not available.');
+      return this.submit({command:'admin',node,method,path,body});
     }
     async poll(){
       if(!this.session||this.pollBusy)return;
@@ -558,6 +565,7 @@
         if(Number.isInteger(data.remainingCommands))s.remainingCommands=data.remainingCommands;
         this.serverCommandActive=['queued','running'].includes(data.commandState);
         s.consoleAvailable=consoleCapability(data,s.id)&&s.expiresAt>this.now()/1000&&Number.isInteger(data.remainingCommands)&&data.remainingCommands>=0&&data.remainingCommands<=24;
+        s.adminAvailable=s.consoleAvailable&&exactList(data.adminNodes,CONSOLE_NODES);
         if(previous!==s.state)this.notify('LIVE KAGI: '+s.state+'.');
         this.updateStartup(data);
         if((!s.startupStages||s.startupStages.length===1||s.state==='ready'||['closing','closed','failed'].includes(s.state)) && !data.commandId && typeof data.output==='string' && data.output && data.output!==s.startupOutput){
@@ -569,10 +577,14 @@
           const download=this.pendingCommand===data.commandId&&this.pendingPayload?.command==='download'&&data.commandState==='completed';
           const expectedKey=this.pendingPayload?.key;
           const consoleRequest=this.pendingCommand===data.commandId&&this.pendingPayload?.command==='console'?this.pendingPayload:null;
+          const adminRequest=this.pendingCommand===data.commandId&&this.pendingPayload?.command==='admin'?this.pendingPayload:null;
           this.lastCommand=data.commandId;this.pendingCommand=null;this.pendingPayload=null;this.uncertainCommand=false;
           const raw=typeof data.output==='string'?data.output:'(no output returned)';
           const safe=raw.split(s.token).join('[redacted]').slice(0,12000);
-          if(consoleRequest){
+          if(adminRequest){
+            const result=data.commandState==='completed'&&s.adminAvailable?validateAdminResult(raw,adminRequest,s.token):null;
+            this.notify({adminResult:{node:adminRequest.node,path:adminRequest.path,result},generation:s.consoleGeneration});
+          }else if(consoleRequest){
             const result=data.commandState==='completed'&&s.consoleAvailable?consoleResult(raw,consoleRequest,s.token):null;
             if(result)this.notify({consoleResult:result,generation:s.consoleGeneration});
             else this.notify({consoleFailure:{node:consoleRequest.node,view:consoleRequest.view},generation:s.consoleGeneration});
@@ -798,6 +810,89 @@
     }
     if(state==='booting')return 'Booting Linux locally (about 37 MiB downloads). No server shell or visitor uploads.';
     return 'Start Zsh to launch a new offline Linux guest. No remote shell or persistent state.';
+  }
+  function validateAdminResult(raw,request,token){
+    try{
+      if(typeof raw!=='string'||raw.length>24576||raw.includes(token))return null;
+      const o=JSON.parse(raw);
+      if(Object.keys(o).sort().join(',')!=='contentType,deflate,node,path,size,status,type'||
+        o.type!=='kagi-admin-response-v1'||o.node!==request.node||o.path!==request.path||
+        !Number.isInteger(o.status)||o.status<200||o.status>599||
+        !['application/json','application/octet-stream'].includes(o.contentType)||
+        !Number.isInteger(o.size)||o.size<0||o.size>524288||
+        typeof o.deflate!=='string'||o.deflate.length>24576||!/^[A-Za-z0-9+/]+={0,2}$/.test(o.deflate))return null;
+      return o;
+    }catch(_){return null;}
+  }
+  function createAdminLauncher({make,log,input,getOwner,viewerWindow,adminURL}){
+    // Only the originating tab holds the broker token. A registered tab may
+    // submit bounded native admin operations for its own node and generation.
+    const children=new Map(),origin=viewerWindow.location.origin;
+    let state=null,row=null;
+    function send(child,type,extra={}){
+      try{if(!child.window.closed)child.window.postMessage({type,node:child.node,...extra},origin);}catch(_){}
+    }
+    function validChild(child){
+      try{return !child.window.closed&&child.generation===state?.generation&&child.window.location.href===child.href;}catch(_){return false;}
+    }
+    function renderState(next){
+      const was=state;state=next?.admin?next:null;
+      if(!state||was?.generation!==state.generation){
+        for(const child of children.values())send(child,'kagi-admin-state',{state:null});
+        children.clear();row?.remove();row=null;
+      }
+      if(!state)return;
+      if(!row?.isConnected){
+        row=make('section','pt-node-console');row.setAttribute('aria-label','Native node administration');
+        row.append(make('h3','','KAGI / NATIVE ADMINISTRATION'),
+          make('p','pt-hint-output','Open the actual Kagi console for each isolated node. Demo-only login: admin / admin. Each action consumes one existing session command; no public management ports.'));
+        const links=make('nav','pt-node-links pt-admin-tab-links');links.setAttribute('aria-label','Open native administration tabs');
+        for(const node of CONSOLE_NODES){
+          const href=new URL(adminURL);href.hash=node;
+          const link=make('a','pt-link',node+' admin ↗');link.href=href.href;link.target='_blank';link.rel='noopener';links.append(link);
+          link.addEventListener('click',event=>{
+            event.preventDefault();event.stopPropagation();if(!event.isTrusted||!state||state.busy||!(state.remaining>0))return;
+            const old=children.get(node);if(old&&validChild(old)){old.window.focus();return;}
+            let popup;try{popup=viewerWindow.open(href.href,'_blank');}catch(_){}
+            if(!popup)return;
+            children.set(node,{node,window:popup,href:href.href,generation:state.generation,authenticated:false,pending:null});
+          });
+        }
+        row.append(links);log.insertBefore(row,input);log.scrollTop=log.scrollHeight;
+      }
+      for(const link of row.querySelectorAll('a'))link.setAttribute('aria-disabled',String(state.busy||!(state.remaining>0)));
+      for(const [node,child] of children){
+        if(!validChild(child)){children.delete(node);continue;}
+        send(child,'kagi-admin-state',{state});
+      }
+    }
+    function visibleChild(){return [...children.values()].some(child=>{try{return validChild(child)&&child.window.document.visibilityState==='visible';}catch(_){return false;}});}
+    viewerWindow.addEventListener('message',async event=>{
+      const m=event.data;
+      if(event.origin!==origin||!state||!m||typeof m!=='object'||!CONSOLE_NODES.includes(m.node))return;
+      const child=children.get(m.node);
+      if(!child||event.source!==child.window||!validChild(child))return;
+      const keys=Object.keys(m).sort().join(',');
+      if(m.type==='kagi-admin-ready'&&keys==='node,type'){send(child,'kagi-admin-state',{state});return;}
+      if(m.type!=='kagi-admin-request'||keys!=='body,method,node,path,requestId,type'||typeof m.requestId!=='string'||
+         !/^[a-f0-9-]{36}$/.test(m.requestId)||!['GET','POST','PUT','DELETE'].includes(m.method)||
+         typeof m.path!=='string'||m.path.length>220||typeof m.body!=='string'||m.body.length>2732)return;
+      const owner=getOwner();
+      const reject=()=>send(child,'kagi-admin-result',{requestId:m.requestId,result:null});
+      if(!owner||owner.consoleState()?.generation!==child.generation||state.busy||!(state.remaining>0)||child.pending||
+         (!child.authenticated&&(m.path!=='/ui'||m.method!=='GET'||m.body!==''))){reject();return;}
+      child.pending={id:m.requestId,path:m.path};
+      try{await owner.admin(child.node,m.method,m.path,m.body);}
+      catch(_){child.pending=null;reject();}
+    });
+    function renderResult(value){
+      const {node,path,result}=value.adminResult,child=children.get(node);
+      if(!state||value.generation!==state.generation||!child||!validChild(child)||child.pending?.path!==path)return;
+      const requestId=child.pending.id;child.pending=null;
+      if(path==='/ui'&&result?.status===200)child.authenticated=true;
+      send(child,'kagi-admin-result',{requestId,result});
+    }
+    return {renderState,renderResult,visibleChild};
   }
   function createNodeView({make,log,input,getOwner,viewerWindow=null,viewerURL=null}){
     // The terminal alone retains the broker credentials. The child can only
@@ -1062,11 +1157,13 @@
       log.scrollTop=log.scrollHeight;
     }
     const nodeView=createNodeView({make,log,input,getOwner:()=>guestShell?.live,viewerWindow:window,viewerURL:new URL('kagi-node.html',scriptUrl)});
+    const adminLauncher=createAdminLauncher({make,log,input,getOwner:()=>guestShell?.live,viewerWindow:window,adminURL:new URL('kagi-admin.html',scriptUrl)});
     function append(value,cls='pt-output',segments=null){
       if(value===undefined||value===null||value==='')return;
       if(value.startupProgress){renderStartup(value.startupProgress);return;}
-      if(typeof value==='object'&&Object.hasOwn(value,'consoleState')){nodeView.renderState(value.consoleState);return;}
+      if(typeof value==='object'&&Object.hasOwn(value,'consoleState')){nodeView.renderState(value.consoleState);adminLauncher.renderState(value.consoleState);return;}
       if(value.consoleResult||value.consoleFailure){nodeView.renderResult(value);return;}
+      if(value.adminResult){adminLauncher.renderResult(value);return;}
       setPartial('');
       const row=make('div',cls+' pt-bridge-row');
       if(typeof value==='string'){if(segments)appendAnsi(row,segments);else row.textContent=value;}
@@ -1399,7 +1496,7 @@
         const [{BrowserZsh,nativeInflationAllowed},{TerminalScreen}]=await Promise.all([import(new URL('zsh/client.js',scriptUrl).href),import(new URL('zsh/display.js',scriptUrl).href)]);
         if(launch!==generation)return;
         guestShell=new Shell({api:root.dataset.kagiApi||'',notify:message=>{if(generation===launch)append(message,'pt-output');}});
-        guestShell.live.viewerActive=nodeView.visibleChild;
+        guestShell.live.viewerActive=()=>nodeView.visibleChild()||adminLauncher.visibleChild();
         screen=new TerminalScreen({render:renderRow,remove:id=>{rows.get(id)?.remove();rows.delete(id);},clear:clearNativeRows});
         const workerUrl=new URL('zsh/worker.js',scriptUrl);workerUrl.searchParams.set('lang',window.PortfolioLocale?.current()||'en');
         // Pinned v86 recognizes this fixed opt-in and uses scheduler.postTask
@@ -1481,7 +1578,7 @@
     document.addEventListener('visibilitychange',()=>{zsh?.pause(document.hidden);maybeAutoStart();});
 
   }
-  const exported={nativeMotdLink,nativeMotdLinks,NATIVE_IMAGES,Shell,Simulation,LiveDemo,createNodeView,consoleCapability,consoleResult,CONSOLE_NODES,CONSOLE_VIEWS,validatedStages,verifiedProvenance,buildWalkthrough,STARTUP_IDS,tokenize,resolvePath,kagiRequest,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,keyboardEligible,keyboardFocusDecision,keyboardHint,COMMANDS,PAGES};
+  const exported={nativeMotdLink,nativeMotdLinks,NATIVE_IMAGES,Shell,Simulation,LiveDemo,createNodeView,createAdminLauncher,validateAdminResult,consoleCapability,consoleResult,CONSOLE_NODES,CONSOLE_VIEWS,validatedStages,verifiedProvenance,buildWalkthrough,STARTUP_IDS,tokenize,resolvePath,kagiRequest,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,keyboardEligible,keyboardFocusDecision,keyboardHint,COMMANDS,PAGES};
   if(typeof module!=='undefined'&&module.exports)module.exports=exported;
   if(typeof document!=='undefined'){
     const scriptUrl=document.currentScript?.src;

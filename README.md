@@ -140,3 +140,9 @@ The Career page publishes four role-focused PDF résumés. Their exact checksum 
 ## Public shortcuts
 
 Fixed HTTPS shortcuts `/github`, `/linkedin`, `/resume`, `/pubkey`, `/patreon`, and `/<public-repository-name>` (with an optional trailing slash) redirect at CloudFront to the verified [GitHub](https://github.com/ckcameron), [LinkedIn](https://www.linkedin.com/in/ckcameron) and public repository URLs; `/resume` opens the native Career / Tailored resumes page, `/pubkey` downloads the hosted public OpenPGP key, and `/patreon` redirects to the verified Patreon profile. The explicit allowlist reflects the owner’s public GitHub listing; it does not disclose private repositories, concatenate viewer input, or forward query parameters. The Terraform wrapper deploys the same CloudFormation template.
+
+### Native Kagi visitor administration
+
+The seven per-session native Kagi administration tabs use the public demo-only
+`admin/admin` fixture behind the existing visitor authentication and lease.
+See [native administration usage, limits and release gates](docs/kagi-admin-demo.md).
