@@ -116,7 +116,7 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
     spoken=[name+': '+level for name,level in identity['languages']]
     employers=[r['company']+' — '+r['dates'] for r in identity['career']]
     experience=[label+': '+years+' years' for label,years in identity['experience_years']]
-    career['lines']=['LinkedIn: https://www.linkedin.com/in/ckcameron',
+    career['lines']=['LinkedIn: https://www.linkedin.com/in/ckcameron',identity['professional_profile'].split('. ',1)[0]+'.',
         'Professional experience (most recent first):\n'+pipe_rows(employers[:2],columns=144)+'\n'+pipe_rows(employers[2:],columns=144),
         pipe_rows(experience[:2],columns=144)+'\n'+pipe_rows(experience[2:],columns=144),
         'Education\nPortland State University — Bachelor of Arts, Sociology · 2003–2007 · Portland, Oregon\n'+identity['education_perspective'],
@@ -127,17 +127,19 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
     resumes['lines']=[value for row in resume_rows for value in (row['title']+' — '+row['summary'],PUBLIC_ORIGIN+row['path'])]
     major=['Career','Leadership and Accomplishments']
     accomplishments=ensure(major,PUBLIC_ORIGIN+'achievements.html')
-    accomplishments['lines']=['Selected major accomplishments and projects.',
-        *[row['title']+' — '+row['body'] for row in identity['technical_accomplishments']],'Leadership experience',identity['leadership']['summary'],identity['leadership']['complexity'],
+    accomplishments['lines']=['Selected major accomplishments',
+        *[row['title']+' — '+row['body'] for row in identity['technical_accomplishments']],'Leadership experience',identity['professional_profile'],identity['leadership']['summary'],identity['leadership']['complexity'],
         'Professional strengths',identity['leadership']['strengths'],identity['management_philosophy'],identity['learning_philosophy'],identity['leadership']['philosophy'],', '.join(identity['skills']['Leadership and nontechnical'])]
     accomplishments['lines']+=['Organizations I have worked for or with',', '.join(dict.fromkeys([r['company'] for r in identity['career']]+[r['name'] for r in identity['clients']]))]
+    accomplishments['lines']+=['Selected project case studies']
+    for row in identity['case_studies']:
+        accomplishments['lines'] += [row['title']+' — '+row['scale']+' | '+row['lead'], row['intro'], ' '.join(row['work']), row['takeaway'], 'Technologies: '+', '.join(row['tags'])]
     for page,(title,_,fragment) in pages.items():
         if page.startswith('career-'):
             path=['Career',dirname(title)]
             flatten(path,fragment,page)
             row=next(r for r in identity['career'] if page=='career-'+r['id']+'.html')
             ensure(path,PUBLIC_ORIGIN+page)['lines'].insert(0,row['dates'])
-        elif page.startswith('case-'):flatten(major+[dirname(title)],fragment,page)
         elif page=='blog.html':add(['CK Cameron','Blog'],fragment,page)
     # The Development tab's children are real direct repository link pages.
     # Architecture/templates and project-owned graphics remain in upstream
@@ -258,6 +260,8 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
         if not preview_lines:
             preview_lines=[v for child in children for v in dirs[key+'/'+child]['lines'] if len(v)>=35 and ' — https://' not in v][:2]
         short=header+'\n'+'\n'.join(preview_lines or lines[:3])[:600]+'\n'+tail
+        if key=='Career/Leadership and Accomplishments' and len(text)>MAX_FILE:
+            raise ValueError('Consolidated accomplishments exceed the public navigation budget')
         result[key]={'readme':text[:MAX_FILE],'preview':short[:1200],'source':record['source']}
     # Genuine guest stays 160 columns. Use a full tab's eight spaces between
     # indivisible URLs, with balanced rows centered in that native grid.

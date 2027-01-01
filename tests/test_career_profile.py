@@ -42,8 +42,8 @@ class CareerProfileTests(unittest.TestCase):
             case = cases[slug]
             self.assertEqual(case["related"], "scality")
             self.assertIn("Scality", case["intro"])
-            self.assertIn(f'case-{slug}.html', employer)
-            page = (SITE / f"case-{slug}.html").read_text()
+            self.assertIn(f'achievements.html#case-{slug}', employer)
+            page = (SITE / "achievements.html").read_text()
             self.assertIn("While working at Scality", page)
             self.assertIn('career-scality.html', page)
         for org in ("Oak Ridge National Laboratory", "Lawrence Livermore National Laboratory",
@@ -76,11 +76,16 @@ class CareerProfileTests(unittest.TestCase):
             for name in expected:self.assertIn(name,page)
 
     def test_engineering_accomplishments_are_visible(self):
-        names={"Novel infrastructure automation & change testing systems","Remote systems replication frameworks","Legacy systems adapted to containerized architectures"}
+        names={"Built the engineering department at GrayMatter Robotics","Architected and delivered Amazon.com’s global last-mile telematics, compliance and monitoring systems","Novel infrastructure automation & change testing systems","Remote systems replication frameworks","Legacy systems adapted to containerized architectures"}
         self.assertEqual({row["title"] for row in self.profile["technical_accomplishments"]},names)
         for f in ("achievements.html",):
             page=(SITE/f).read_text()
             for name in names:self.assertIn(name.replace("&","&amp;"),page)
+            self.assertIn("Selected major accomplishments",page)
+            self.assertIn("fastest-growing robotics company on Earth",page)
+            self.assertIn("now standard across its global enterprise",page)
+            self.assertLess(page.index("Built the engineering department at GrayMatter Robotics"),page.index("Novel infrastructure automation"))
+            self.assertLess(page.index("Architected and delivered Amazon.com’s global last-mile telematics"),page.index("Novel infrastructure automation"))
     def test_social_science_leadership_perspective(self):
         text=self.profile["education_perspective"]
         self.assertIn("social sciences",text)
@@ -121,12 +126,13 @@ class CareerProfileTests(unittest.TestCase):
         self.assertEqual(leadership["team_scope"], "3")
         self.assertEqual(leadership["department_scale"], "Nearly 200")
         self.assertEqual(dict(self.profile["experience_years"]),{"Engineering":"18","Software development":"24","Project management & consulting":"15","Engineering leadership & management":"12"})
-        self.assertEqual(leadership["direct_manager_reports"], "3–5")
+        self.assertNotIn("direct_manager_reports", leadership)
         homepage = (SITE / "index.html").read_text()
         leadership_page = (SITE / "achievements.html").read_text()
         for page in (leadership_page,):
             self.assertIn("nearly 200", page.lower())
-            self.assertIn("3–5", page)
+            self.assertNotIn("3–5", page)
+            self.assertNotIn("including three to five engineering managers reporting directly to me", page)
         self.assertIn("with the CTO, built and scaled an engineering department from the ground up to nearly 200 people", leadership_page)
         for value in ("18 years","24 years","15 years","12 years"):
             self.assertIn(value,(SITE/"career.html").read_text())

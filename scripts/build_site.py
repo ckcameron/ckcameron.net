@@ -48,7 +48,7 @@ def case_brands(row):
     return '<div class="case-brands">'+''.join(logo_link(CLIENTS[k],"name") for k in row["orgs"])+'</div>'
 def case_cards(rows):
     return '<div class="grid-2 case-grid">'+''.join(
-        f'<article class="card project-card case-card"><div class="project-id">{e(row["domain"])}</div><h3>{e(row["title"])}</h3>{case_brands(row)}<p class="case-scale">{e(row["scale"])} · {e(row["lead"])}</p><p>{e(row["intro"])}</p>{buttons([("case-"+row["id"]+".html","Case study →")])}</article>'
+        f'<article class="card project-card case-card"><div class="project-id">{e(row["domain"])}</div><h3>{e(row["title"])}</h3>{case_brands(row)}<p class="case-scale">{e(row["scale"])} · {e(row["lead"])}</p><p>{e(row["intro"])}</p>{buttons([("achievements.html#case-"+row["id"],"Case study →")])}</article>'
         for row in rows
     )+'</div>'
 def buttons(pairs): return '<div class="links">'+''.join(link(url,label,"button primary" if i==0 else "button") for i,(url,label) in enumerate(pairs) if url)+'</div>'
@@ -193,7 +193,7 @@ def resume_cards():
         button=f'<a class="button primary" href="{e(path)}" download type="application/pdf">{e(label)} ↓</a>'
         cards.append(card(row["title"],row["summary"],'<p class="meta">PDF · '+str(row["pages"])+' pages · '+str(round(row["size_bytes"]/1024))+' KiB</p>'+button))
     return '<section id="resume-downloads">'+heading("Tailored resumes")+ '<p>Four role-focused versions of my experience. Choose the resume most relevant to your team.</p><div class="grid-2">'+''.join(cards)+'</div></section>'
-career=desc("01 / career","Career","Select any position for responsibilities, results and systems.")+buttons([("https://www.linkedin.com/in/ckcameron","LinkedIn ↗")])
+career=desc("01 / career","Career",P["professional_profile"])+buttons([("https://www.linkedin.com/in/ckcameron","LinkedIn ↗")])
 career+='<section class="card career-compact">'+tags([label+": "+years+" years" for label,years in P["experience_years"]])+'</section>'+heading("Professional experience").replace('<div class="section-heading">','<div class="section-heading" id="professional-experience">')
 for row in P["career"]:
     career+=f'<article class="card job-card job-stack">{logo_link(row)}<div class="job-content"><h3>{e(row["company"])}</h3><p class="job-date">{e(row["dates"])}</p><b>{e(row["role"])}</b><p>{e(row["summary"])}</p>{link("career-"+row["id"]+".html","View role & accomplishments →","button")}</div></article>'
@@ -240,24 +240,26 @@ render("commonwealth.html","CommonWealth Collective","Activism",cw)
 def technical_accomplishments():
     return '<div class="grid-2">'+''.join(card(row["title"],row["body"],buttons(row["links"])) for row in P["technical_accomplishments"])+'</div>'
 ach=desc("04 / selected work","Leadership and Accomplishments","Firsthand accounts of projects I personally led or built, from multi-exabyte scientific storage to global Amazon.com transportation systems, enterprise transformation and engineering organization design.")
-ach+='<div class="metrics"><div class="metric"><b>Multi-EB</b><span>National laboratory storage systems</span></div><div class="metric"><b>Global</b><span>Amazon.com transportation systems</span></div><div class="metric"><b>~80%</b><span>Travel for nationwide AWS engagements</span></div><div class="metric"><b>3–5</b><span>Engineering-manager direct reports</span></div></div>'
+ach+='<div class="metrics"><div class="metric"><b>Multi-EB</b><span>National laboratory storage systems</span></div><div class="metric"><b>Global</b><span>Amazon.com transportation systems</span></div><div class="metric"><b>~80%</b><span>Travel for nationwide AWS engagements</span></div><div class="metric"><b>Nearly 200</b><span>Engineering department headcount</span></div></div>'
+ach+=heading("Selected major accomplishments")+technical_accomplishments()
 for group,ids in [
     ("Space science, research and archives",{"dlr","national-labs","vatican","nasa"}),
     ("Global transportation and enterprise cloud",{"amazon-risk","amazon-telematics","american-genetics","aws-enterprise"}),
     ("Robotics, engineering leadership and product",{"graymatter-infrastructure","graymatter-product"}),
 ]:
-    ach+=heading(group)+case_cards([row for row in CASES if row["id"] in ids])
+    ach+=heading(group)
+    for row in (row for row in CASES if row["id"] in ids):
+        ach+=f'<article id="case-{e(row["id"])}" class="card detail-panel"><h3>{e(row["title"])}</h3>{case_brands(row)}<p class="case-scale">{e(row["scale"])} · {e(row["lead"])}</p><p>{e(row["intro"])}</p>{bullets(row["work"])}<p>{e(row["takeaway"])}</p>{tags(row["tags"])}{buttons([("career-"+row["related"]+".html" if row.get("related") else None,"Related career role")])}</article>'
+
 org=heading("Organizations I have worked for or with")+'<p>Selected employers, customers, engineering consulting, systems architecture and project engagements.</p>'
 org+='<section id="notable-organizations">'+heading("Notable organizations","client and organization index")+'<div class="brand-strip">'+''.join(roster_link(row) for row in P["clients"] if not (row.get("additional_customer") or row.get("additional_partner")))+'</div>'
 org+=heading("Other customers I’ve worked with")+'<p>Across my career, I have worked with these additional customer organizations:</p><div class="brand-strip">'+''.join(roster_link(row) for row in P["clients"] if row.get("additional_customer"))+'</div><p class="footnote">These organization names identify my prior project and customer experience, not a list of direct employers. Links refer to the organizations themselves, not independent verification of my personal contributions or endorsement by the organizations. Restricted or unavailable marks are represented by text.</p></section>'
 org+=heading("Additional consulting & architecture engagements")+'<div class="brand-strip">'+''.join(roster_link(row) for row in P["clients"] if row.get("additional_partner"))+'</div><p class="footnote">Additional professional engagements and collaborators, primarily in engineering consulting or systems architecture. Roles varied by engagement; these are not direct employers and specific engagements are not described here.</p>'
-ach+=heading("Engineering and systems accomplishments")+technical_accomplishments()
-ach+=heading("Additional experience")+ '<div class="grid-2">'+card("High-throughput spam-filtering infrastructure","Cloudmark: operated global telecommunications and ISP filtering infrastructure; directed zero-downtime border-network work and optimized storage throughput.",buttons([("career-cloudmark.html","Cloudmark experience")]))+card("Community infrastructure","CommonWealth Collective and Free Geek: community organizing, open technology and participatory governance.",buttons([("advocacy.html","Community work")]))+'</div>'
+ach+=heading("Additional experience")+ '<div class="grid-2">'+card("High-throughput spam-filtering infrastructure","Cloudmark: operated global telecommunications and ISP filtering infrastructure, processing 1.5 million email signatures per second, 365 days a year; reduced overall systems downtime by half through improved maintenance and change automation.",buttons([("career-cloudmark.html","Cloudmark experience")]))+card("Community infrastructure","CommonWealth Collective and Free Geek: community organizing, open technology and participatory governance.",buttons([("advocacy.html","Community work")]))+'</div>'
 render("achievements.html","Leadership and Accomplishments","Expertise",ach+org+heading("Leadership experience")+card("Management scope",P["leadership"]["summary"])+card("Organizational complexity",P["leadership"]["complexity"])+heading("Professional strengths")+card("Integrity, accountability and creative vision",P["leadership"]["strengths"],tags(P["skills"]["Leadership and nontechnical"]))+card("Management and mentoring",P["leadership"]["philosophy"])+card("Strengths-led, participatory management",P["management_philosophy"])+card("Practicality and curiosity",P["learning_philosophy"]))
 for row in CASES:
-    content=f'<div class="breadcrumbs">{link("achievements.html","Case studies")} / {e(row["title"])}</div>'+desc(row["domain"],row["title"],row["intro"])
-    content+=f'<div class="two-col"><article class="card detail-panel"><div class="detail-block"><h2>My role</h2><p>{e(row["lead"])}</p></div><div class="detail-block"><h2>What I led and built</h2>{bullets(row["work"])}</div><div class="detail-block"><h2>Engineering significance</h2><p>{e(row["takeaway"])}</p></div>{tags(row["tags"])}{buttons([("achievements.html","All case studies"),("career-"+row["related"]+".html" if row.get("related") else None,"Related career role")])}</article><aside class="card"><h3>Project context</h3>{case_brands(row)}<div class="detail-block"><h2>Scope</h2><p>{e(row["scale"])}</p></div><p class="footnote">This is a personal professional account. Organization names and marks are for identification only; links do not imply sponsorship or endorsement. No confidential client configuration, data or operational detail is included.</p></aside></div>'
-    render("case-"+row["id"]+".html",row["title"],"Expertise",content)
+    render("case-"+row["id"]+".html",row["title"],"Expertise",desc("Leadership and Accomplishments",row["title"],"This case study is included in Leadership and Accomplishments.")+buttons([("achievements.html#case-"+row["id"],"Read the case study")]))
+
 sk=heading("Technologies & skills")+ '<section class="card career-compact"><h3>Languages spoken</h3><p class="career-spoken">'+ ' | '.join(f'<span>{e(n+": "+l)}</span>' for n,l in P["languages"])+'</p><h3>Languages, DSLs and formats I write in</h3>'+tags(P["programming_languages"])+'<p>'+e(P["cloud_provider_skills"])+'</p><h3>Technical disciplines</h3>'+tags(P["career_technology_categories"])+'</section>'
 render("skills.html","Technologies & skills","Expertise",sk)
 edu=desc("01 / education","Portland State University","Bachelor of Arts, Sociology · 2003–2007 · Portland, Oregon")
