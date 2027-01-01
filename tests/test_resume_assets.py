@@ -45,6 +45,8 @@ class ResumeTests(unittest.TestCase):
                     self.assertIn('project management, employee development, team building, hiring and mentoring, cross-functional delivery, customer SLAs and vendor management, process development, product development, systems design, platform reliability, SRE, CI/CD, infrastructure as code, security and compliance',' '.join(text.split()))
                     self.assertIn('Established engineering structure, implemented SCRUM and agile methodologies, processes, quality controls and Kubernetes/Jenkins CI/CD; also served as IT manager.',' '.join(text.split()))
                     self.assertIn('Architected machine learning and manufacturing systems, computer vision and Cuda tooling, and customer-facing interfaces, contributing to rapid company growth.',' '.join(text.split()))
+                    self.assertIn('directors and team managers, championing inclusive recruiting and mentoring.',text)
+                    self.assertNotIn('Championed inclusive recruiting and mentoring.',text)
                     self.assertIn('Team management · Organizational design · Technical strategy',text)
                     self.assertNotIn('Engineering management · Organizational design · Technical strategy',text)
                     self.assertIn('CODE SAMPLE',text)
