@@ -49,6 +49,8 @@ class ResumeTests(unittest.TestCase):
                     self.assertNotIn('Championed inclusive recruiting and mentoring.',text)
                     self.assertIn('last-mile delivery telematics systems; coordinating',text)
                     self.assertIn('overseeing a 20% increase in surveyed customer satisfaction.',text)
+                    self.assertIn('space agencies, academic bodies, and vast archives.',text)
+                    self.assertIn('Built systems replication and operational automation using VMware, SaltStack, Python and Puppet',text)
                     self.assertIn('Team management · Organizational design · Technical strategy',text)
                     self.assertNotIn('Engineering management · Organizational design · Technical strategy',text)
                     self.assertIn('CODE SAMPLE',text)

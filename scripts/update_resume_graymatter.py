@@ -129,6 +129,8 @@ def modify(data, lead):
     doc.update_stream(p.get_contents()[0],raw,compress=True)
     if lead:
         p=doc[1]; raw=p.read_contents()
+        raw=replace_once(raw,b'(Built replication and operational automation using VMware, SaltStack, Python and Puppet, reducing support) Tj T* (issue resolution time by 65%; directed identity operations, security and disaster recovery.) Tj T*',b'(Built systems replication and operational automation using VMware, SaltStack, Python and Puppet, reducing) Tj T* (support issue resolution time by 65%; directed identity operations, security and disaster recovery.) Tj T*')
+        raw=replace_once(raw,b'(organizations, including national laboratory, space-agency and archival workloads.)',b'(organizations, including space agencies, academic bodies, and vast archives.)')
         raw=replace_once(raw,b'(increasing surveyed customer satisfaction by 20%.)',b'(overseeing a 20% increase in surveyed customer satisfaction.)')
         raw=replace_once(raw,b'(SELECTED TECHNICAL PORTFOLIO)',b'(CODE SAMPLE)')
         raw=replace_once(raw,b'(COMMUNITY AND INDEPENDENT LEADERSHIP)',b'(COMMUNITY AND VOLUNTEERING)')
@@ -158,7 +160,7 @@ def modify(data, lead):
         oldtext=before[i].get_text()
         expected=oldtext.replace(OLD,NEW).replace(TITLE,NEW_TITLE)
         if lead:
-            expected=expected.replace('increasing surveyed customer satisfaction by 20%.','overseeing a 20% increase in surveyed customer satisfaction.').replace('SELECTED TECHNICAL PORTFOLIO','CODE SAMPLE').replace('Founder and interim Executive Director','Founder and Executive Director').replace('COMMUNITY AND INDEPENDENT LEADERSHIP','COMMUNITY AND VOLUNTEERING').replace('Collective; Owner of CK Cameron Media, LLC;','Collective | Owner of CK Cameron Media, LLC |').replace('co-founder, Free Geek; member/instructor, Noisebridge; court-appointed mediator, Resolutions Northwest.','co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator, Resolutions Northwest.')
+            expected=expected.replace('Built replication and operational automation using VMware, SaltStack, Python and Puppet, reducing support\nissue resolution time by 65%; directed identity operations, security and disaster recovery.','Built systems replication and operational automation using VMware, SaltStack, Python and Puppet, reducing\nsupport issue resolution time by 65%; directed identity operations, security and disaster recovery.').replace('organizations, including national laboratory, space-agency and archival workloads.','organizations, including space agencies, academic bodies, and vast archives.').replace('increasing surveyed customer satisfaction by 20%.','overseeing a 20% increase in surveyed customer satisfaction.').replace('SELECTED TECHNICAL PORTFOLIO','CODE SAMPLE').replace('Founder and interim Executive Director','Founder and Executive Director').replace('COMMUNITY AND INDEPENDENT LEADERSHIP','COMMUNITY AND VOLUNTEERING').replace('Collective; Owner of CK Cameron Media, LLC;','Collective | Owner of CK Cameron Media, LLC |').replace('co-founder, Free Geek; member/instructor, Noisebridge; court-appointed mediator, Resolutions Northwest.','co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator, Resolutions Northwest.')
         if i==0 and lead:
             expected=expected.replace('last-mile delivery telematics systems, coordinating','last-mile delivery telematics systems; coordinating')
             expected=expected.replace('directors and team managers.','directors and team managers, championing inclusive recruiting and mentoring.').replace('and engineering. Championed inclusive recruiting and mentoring.','and engineering.')
@@ -206,7 +208,7 @@ def modify(data, lead):
                       for l in b['lines'] if any('Founder and interim' in s['text'] for s in l['spans']))
         old_community_heading=box(before[1],'COMMUNITY AND INDEPENDENT LEADERSHIP')
         old_community_second=box(before[1],'co-founder, Free Geek; member/instructor, Noisebridge; court-appointed mediator, Resolutions Northwest.')
-        assert_outside_same(before[1],after[1],[old_heading,old_community_heading,fitz.Rect(old_line),old_community_second,box(before[1],tech_end),box(before[1],'increasing surveyed customer satisfaction by 20%.')])
+        assert_outside_same(before[1],after[1],[old_heading,old_community_heading,fitz.Rect(old_line),old_community_second,box(before[1],tech_end),box(before[1],'increasing surveyed customer satisfaction by 20%.'),box(before[1],'organizations, including national laboratory, space-agency and archival workloads.'),box(before[1],'• Built replication and operational automation using VMware, SaltStack, Python and Puppet, reducing support'),box(before[1],'issue resolution time by 65%; directed identity operations, security and disaster recovery.')])
         assert box(after[1],'co-founder, Free Geek | member/instructor, Noisebridge | court-appointed mediator, Resolutions Northwest.').x1<568
         spans=[s for b in after[1].get_text('dict')['blocks'] if b['type']==0 for l in b['lines'] for s in l['spans'] if s['text']=='CommonWealth Collective']
         assert len(spans)==1
