@@ -312,10 +312,10 @@
    scrollback retains native horizontal and vertical touch panning. */
 .cube-ready .pt-log{touch-action:pan-x pan-y}
 
-/* Owner's blue-only logo palette: preserve original PNG shape, lettering,
-   alpha, and downloadable variants. Only displayed CK Cameron Media marks
-   receive this local SVG transfer; all other UI accent colors remain intact. */
-.cube-site img[src*="ck-cameron-media"]{filter:url("brands/ck-cameron-blue.svg#gradient")}
+/* Solid electric-blue logo palette. Preserve the original PNG lettering,
+   dark/white neutral areas, alpha, and downloadable variants. Only displayed
+   CK Cameron Media marks receive this local SVG filter. */
+.cube-site img[src*="ck-cameron-media"]{filter:url("brands/ck-cameron-blue.svg#electric-blue")}
 
 /* In native mode a single live guest travels between all six faces. The
  * accessible static page is still available without booting the emulator. */

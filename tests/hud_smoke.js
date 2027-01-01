@@ -29,7 +29,34 @@ const server=http.createServer((req,res)=>{
    assert.deepEqual(await faceStatus.evaluate(el=>{const cs=getComputedStyle(el);return {position:cs.position,clip:cs.clipPath,width:el.offsetWidth,height:el.offsetHeight,hidden:el.getAttribute('aria-hidden')}}),{position:'absolute',clip:'inset(50%)',width:1,height:1,hidden:null});
    assert.match(await faceStatus.textContent(),/Face 01 \/ 06/);
    const logo=await page.locator('.company-brand img').evaluate(img=>({loaded:img.complete&&img.naturalWidth>0,fit:getComputedStyle(img).objectFit,filter:getComputedStyle(img).filter,rect:img.getBoundingClientRect().toJSON(),parent:img.closest('.company-header').getBoundingClientRect().toJSON()}));
-   assert.match(logo.filter,/ck-cameron-blue\.svg#gradient/);
+   assert.match(logo.filter,/ck-cameron-blue\.svg#electric-blue/);
+   if(viewport.width===1440){
+    // Inspect real composited pixels at bitmap resolution so a broken external
+    // filter, residual gradient, or recolored neutral interior cannot pass.
+    const probe=await context.newPage();
+    try {
+     await probe.goto(base+'/index.html?view=page');
+     await probe.setViewportSize({width:2172,height:724});
+     await probe.setContent('<style>html,body{margin:0;background:#000}img{display:block;filter:url("'+base+'/assets/brands/ck-cameron-blue.svg#electric-blue")}</style><img src="'+base+'/assets/brands/ck-cameron-media-horizontal-outline.png">');
+     await probe.locator('img').evaluate(im=>im.decode());
+     const png=await probe.locator('img').screenshot();
+     const regions=await probe.evaluate(async b64=>{
+      const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();
+      const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;
+      const ctx=cv.getContext('2d');ctx.drawImage(im,0,0);
+      const data=ctx.getImageData(0,0,cv.width,cv.height).data;
+      return [[0,225],[240,600],[600,1200],[1200,1700],[1700,2172]].map(([start,end])=>{
+       let bright=0,blue=0;
+       for(let y=200;y<530;y++)for(let x=start;x<end;x++){
+        const i=4*(y*cv.width+x),r=data[i],g=data[i+1],b=data[i+2];
+        if(Math.max(r,g,b)-Math.min(r,g,b)>80){bright++;if(r<10&&Math.abs(g-167)<5&&b>245)blue++;}
+       }
+       return {start,end,bright,blue};
+      });
+     },png.toString('base64'));
+     for(const segment of regions){assert.ok(segment.bright>100&&segment.blue>segment.bright*0.50,'solid electric blue across logo: '+JSON.stringify(segment));}
+    }finally{await probe.close();}
+   }
    assert.ok(logo.loaded&&logo.fit==='contain'&&logo.rect.left>=logo.parent.left&&logo.rect.right<=logo.parent.right&&logo.rect.top+logo.rect.height*201/724>=logo.parent.top&&logo.rect.top+logo.rect.height*528/724<=logo.parent.bottom,'complete logo fits header');
    assert.equal(await page.locator('#portfolio-terminal').count(),1);
    assert.equal(await page.locator('.terminal-identity').count(),0,'profile is native MOTD, never a separate card');
@@ -104,7 +131,7 @@ const server=http.createServer((req,res)=>{
 
    assert.match(await page.locator('#cube-face-profile').innerText(),/personal public calendar/i);
    assert.ok(await page.locator('img[src$="ck-cameron-media.png"]').count()>0);
-   for(const mark of await page.locator('img[src$="ck-cameron-media.png"]').all())assert.match(await mark.evaluate(img=>getComputedStyle(img).filter),/ck-cameron-blue\.svg#gradient/);
+   for(const mark of await page.locator('img[src$="ck-cameron-media.png"]').all())assert.match(await mark.evaluate(img=>getComputedStyle(img).filter),/ck-cameron-blue\.svg#electric-blue/);
 
    const portrait=await page.locator('#cube-face-profile .profile-json .portrait').evaluate(img=>{const layout=getComputedStyle(img);return {width:parseFloat(layout.width),height:parseFloat(layout.height),natural:img.naturalWidth};});
    assert.equal(portrait.natural,460);assert.ok(Math.abs(portrait.width-portrait.height)<0.1);assert.ok(portrait.width<=184.6);if(viewport.width>=760)assert.ok(Math.abs(portrait.width-184.5)<0.1);
