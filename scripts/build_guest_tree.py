@@ -3,6 +3,7 @@ import gzip,hashlib,json,stat
 from pathlib import Path,PurePosixPath
 from urllib.parse import urlsplit
 from guest_site_content import dirname
+from zsh_development import VISITOR_TOOLS
 import re,posixpath
 from build_locales import localize_native,load_catalogs,wrap_native
 ROOT=Path(__file__).resolve().parents[1]
@@ -82,7 +83,7 @@ def tree():
             elif stat.S_ISREG(mode):kind='program' if mode & 0o111 else 'file'
             else:continue
             enter('/'+name,kind)
-        elif name in {'bin/zsh','bin/ls','bin/cat','bin/grep','bin/printf','bin/clear','bin/sha256sum','bin/awk','bin/find','bin/head','bin/tail','bin/sed','bin/cp','bin/mv','bin/mkdir','usr/bin/git','usr/bin/python3','usr/bin/thefuck','usr/bin/man','usr/bin/mandoc','usr/bin/kagi-demo'}:
+        elif name in {'bin/zsh','bin/ls','bin/cat','bin/grep','bin/printf','bin/clear','bin/sha256sum','bin/awk','bin/find','bin/head','bin/tail','bin/sed','bin/cp','bin/mv','bin/mkdir','usr/bin/git','usr/bin/python3','usr/bin/thefuck','usr/bin/man','usr/bin/mandoc','usr/bin/kagi-demo',*('usr/bin/'+name for name in VISITOR_TOOLS)}:
             if stat.S_ISREG(mode) or stat.S_ISLNK(mode):enter('/'+name,'program')
     if sum(map(len,nodes.values()))>20000:raise ValueError('Unexpected guest tree size')
     for children in nodes.values():children.sort(key=lambda item:(item['kind']!='directory' and not item.get('directory_target'),item['name'].casefold()))

@@ -43,7 +43,7 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends \
 COPY --from=python-build /opt/visitor-python /opt/visitor-python
 ENV PATH="/opt/visitor-python/bin:${PATH}" AWS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
 WORKDIR /opt/visitor-demo
-COPY --chown=demo:demo protocol.py broker.py runtime.py worker.py https_import.py console_view.py upstream-kagi-demo topology.json ./
+COPY --chown=demo:demo protocol.py broker.py runtime.py worker.py https_import.py console_view.py admin_gateway.py upstream-kagi-demo topology.json ./
 USER 10001:10001
 # Precompute one genuine validated CPU placement plan during image build.
 # Never bake the temporary planner admission key or per-visitor keys into a layer.

@@ -3,7 +3,7 @@
 kagi-demo \- request a temporary remote Kagi demonstration
 .SH SYNOPSIS
 .B kagi-demo
-.RI [ up | status | down | health | help ]
+.RI [ up | status | down | health | nodes | help ]
 .SH DESCRIPTION
 The portfolio command is a native executable in an offline Linux guest.
 It requests only fixed approved browser actions. It does not execute the
@@ -24,10 +24,13 @@ Request teardown of the active remote visitor session.
 .B health
 Request service health without starting a cluster.
 .TP
+.B nodes
+List all seven verified read-only node viewers, including new-tab links.
+.TP
 .B help
 Display this manual.
 .SH GETTING STARTED
-After readiness, consult any viewer links the live backend actually reports.
+After readiness, consult verified node viewer links. Use kagi-tools for the visitor CLI and kagi-sample list for files from 64 to 2048 bytes. Try kagi-sample put sample-1024.txt to import the exact published sample, not local edits. Full upstream host/build tools are source/manuals only in the offline guest.
 Use
 .B kagi help
 for native visitor command syntax.

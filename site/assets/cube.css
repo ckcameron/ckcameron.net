@@ -433,3 +433,8 @@ body::before{background:radial-gradient(ellipse at 24% 8%,#2743ef32,transparent 
 .cube-nav-feedback{margin:4px auto 8px;width:min(900px,100%);color:var(--cyan);font:12px/1.4 var(--mono)}
 .cube-nav-feedback[hidden]{display:none}
 .cube-nav-feedback a{white-space:nowrap}
+
+/* Dense, readable Career document alternative; native output uses pipe rows. */
+.career-spoken{text-align:center;line-height:1.65}
+.career-spoken span{display:inline-block;white-space:nowrap}
+.career-compact .skill-list{gap:4px 6px}

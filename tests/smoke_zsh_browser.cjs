@@ -183,6 +183,12 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await send('MANPAGER=cat man kagi-demo | head -n 25','KAGI-DEMO');
  await send('MANPAGER=cat man kagi-config | head -n 15','KAGI-CONFIG');
  await send('test -x /opt/kagi/bin/kagi-demo && test -L /usr/bin/kagi-demo && echo KAGI_LAUNCHER','KAGI_LAUNCHER');
+ await send('command -v kagi-put','/usr/bin/kagi-put');
+ await send('MANPAGER=cat man kagi-sample | head -n 8','KAGI-TOOLS');
+ await send('wc -c <samples/sample-2048.txt','^2048$');
+ await send('kagi-tools source kagi-config','/home/ckguest/repos/kagi-object-store/src/main.rs');
+ await send('kagi-sample put sample-2048.txt demo/largest');
+ await page.getByRole('button',{name:'Run browser action: kagi live import demo/largest https://www.ckcameron.net/assets/kagi-samples/sample-2048.txt',exact:true}).waitFor();
  // Native launcher must create an explicit browser confirmation, not a live
  // request. Never approve the command in CI.
  await send('kagi-demo up');

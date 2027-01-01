@@ -165,6 +165,25 @@ class GuestTests(unittest.TestCase):
   self.assertEqual({k.split('/')[-1] for k in data['directories'] if k.startswith('Career/') and k.count('/')==1},{'GrayMatter Robotics','Amazon Web Services','Scality','Cloudmark','Leadership and Accomplishments','Tailored resumes'})
   dates=data['directories']['Career']['readme'];self.assertNotIn('Multi-EB',dates);self.assertIn('LinkedIn: https://www.linkedin.com/in/ckcameron',dates)
   for heading in ('Education','Technologies & skills'):self.assertIn(heading,dates)
+  # Career and Development share canonical language/rating data; the native
+  # view is horizontally packed, centered for spoken languages, and contains
+  # no product-by-product list. The job detail pages retain specific stacks.
+  from build_locales import native_cells,wrap_native
+  identity=json.loads((ROOT/'data/profile.json').read_text())
+  dev=data['directories']['Development']['readme']
+  shared='Languages, DSLs and formats I write in: '+', '.join(identity['programming_languages'])+'.'
+  self.assertIn(shared,dates);self.assertIn(shared,dev)
+  self.assertIn(identity['cloud_provider_skills'],dates)
+  spoken=' | '.join(name+': '+level for name,level in identity['languages'])
+  centered=next(row for row in dates.splitlines() if row.strip()==spoken)
+  self.assertIn('Languages spoken',dates)
+  self.assertLessEqual(abs(2*(len(centered)-len(centered.lstrip()))+native_cells(spoken)-160),1)
+  for label in identity['career_technology_categories']:self.assertIn(label,dates)
+  for product in ('AWS S3, Redshift','Kubernetes','Puppet','SaltStack','Prometheus','GlusterFS'):
+   self.assertNotIn(product,dates)
+  wrapped=wrap_native(dates)
+  self.assertLessEqual(len(wrapped.splitlines()),44)
+  self.assertTrue(all(native_cells(row)<=160 for row in wrapped.splitlines()))
   self.assertNotIn('Professional strengths',dates);self.assertIn('Professional strengths',data['directories']['Career/Leadership and Accomplishments']['readme'])
   self.assertLess(dates.index('GrayMatter Robotics'),dates.index('Amazon Web Services'));self.assertLess(dates.index('Amazon Web Services'),dates.index('Scality'));self.assertLess(dates.index('Scality'),dates.index('Cloudmark'))
   for section in ('Career',):

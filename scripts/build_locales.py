@@ -51,6 +51,7 @@ LABELS={
  'The repository documents implementation status, design constraints, authenticated demo I/O, recovery tests and measured lab workloads.':('Das Repository dokumentiert Implementierungsstatus, Designgrenzen, authentifizierte Demo-I/O, Wiederherstellungstests und gemessene Labor-Workloads.', 'リポジトリには実装状況、設計上の制約、認証済みデモ I/O、復旧テスト、計測済みラボワークロードが記載されています。', 'El repositorio documenta el estado de implementación, restricciones de diseño, E/S autenticada de demostración, pruebas de recuperación y cargas de laboratorio medidas.'),
  'Run kagi-demo up (or kagi demo) to request a separately hosted real temporary cluster. Browser confirmation and service availability are required.':('Mit kagi-demo up (oder kagi demo) fordern Sie einen separat gehosteten echten temporären Cluster an. Browserbestätigung und Dienstverfügbarkeit sind erforderlich.', 'kagi-demo up（または kagi demo）で別途ホストされる実際の一時クラスターをリクエストできます。ブラウザーでの確認とサービスの可用性が必要です。', 'Ejecute kagi-demo up (o kagi demo) para solicitar un clúster real temporal alojado por separado. Se requiere confirmación en el navegador y disponibilidad del servicio.'),
  'Use kagi-demo status, kagi-demo down, and man kagi-demo. The native visitor guest remains offline; kagi sim start is an explicitly labelled simulation.':('Verwenden Sie kagi-demo status, kagi-demo down und man kagi-demo. Der native Besucher-Gast bleibt offline; kagi sim start ist eine ausdrücklich gekennzeichnete Simulation.', 'kagi-demo status、kagi-demo down、man kagi-demo を使用します。ネイティブのビジターゲストはオフラインのままです。kagi sim start は明示的にシミュレーションと表示されます。', 'Use kagi-demo status, kagi-demo down y man kagi-demo. El invitado nativo permanece sin conexión; kagi sim start es una simulación identificada explícitamente.'),
+ 'Use kagi-demo status, kagi-tools, kagi-sample list, kagi-sample put sample-1024.txt, kagi-demo nodes, and kagi-demo down. Sample objects of 64 to 2048 bytes are in /opt/kagi/samples. Full upstream host/build utilities are source and manuals only in this offline visitor guest; kagi sim start is an explicitly labelled simulation.':('Verwenden Sie kagi-demo status, kagi-tools, kagi-sample list, kagi-sample put sample-1024.txt, kagi-demo nodes und kagi-demo down. Beispielobjekte mit 64 bis 2048 Byte liegen in /opt/kagi/samples. Upstream-Host- und Build-Werkzeuge sind im Offline-Gast nur als Quellcode und Handbücher vorhanden; kagi sim start ist eine ausdrücklich gekennzeichnete Simulation.', 'kagi-demo status、kagi-tools、kagi-sample list、kagi-sample put sample-1024.txt、kagi-demo nodes、kagi-demo down を使用します。64～2048 バイトのサンプルオブジェクトは /opt/kagi/samples にあります。アップストリームのホスト・ビルドツールはオフラインゲストではソースとマニュアルのみです。kagi sim start は明示的にシミュレーションと表示されます。', 'Use kagi-demo status, kagi-tools, kagi-sample list, kagi-sample put sample-1024.txt, kagi-demo nodes y kagi-demo down. Los objetos de ejemplo de 64 a 2048 bytes están en /opt/kagi/samples. Las herramientas completas de compilación y administración de upstream solo están disponibles como fuentes y manuales en el invitado sin conexión; kagi sim start es una simulación identificada explícitamente.'),
  'Visitor limits: 4 simultaneous sessions, 24 admissions per UTC day; 30-minute absolute lease, 90-second inactivity lease, 24 commands per session. Never submit sensitive data.':('Besucherlimits: 4 gleichzeitige Sitzungen, 24 Zulassungen pro UTC-Tag; absolute Laufzeit 30 Minuten, Inaktivitätsgrenze 90 Sekunden, 24 Befehle pro Sitzung. Keine sensiblen Daten übermitteln.', 'ビジター制限：同時 4 セッション、UTC 日ごとに 24 件の受付、絶対有効時間 30 分、非アクティブ有効時間 90 秒、各セッション 24 コマンド。機密情報を送信しないでください。', 'Límites de visitantes: 4 sesiones simultáneas, 24 admisiones por día UTC; duración absoluta de 30 minutos, límite de inactividad de 90 segundos, 24 comandos por sesión. Nunca envíe datos confidenciales.'),
  'Public projects':('Öffentliche Projekte', '公開プロジェクト', 'Proyectos públicos'),
  'Kagi GitHub repository':('Kagi-GitHub-Repository', 'Kagi GitHub リポジトリ', 'Repositorio GitHub de Kagi'),
@@ -161,6 +162,44 @@ LABELS={
  'Terminal output':('Terminalausgabe','端末出力','Salida del terminal'),
  'Type':('Eingabe','入力','Escribir'),
  'Typing':('Eingabe aktiv','入力中','Escribiendo'),
+ 'Object and distributed storage':('Objekt- und verteilter Speicher', 'オブジェクトストレージと分散ストレージ', 'Almacenamiento de objetos y distribuido'),
+ 'Data informatics and encoding':('Dateninformatik und Kodierung', 'データインフォマティクスと符号化', 'Informática y codificación de datos'),
+ 'AI/ML and inferential development':('KI/ML und Inferenzentwicklung', 'AI/ML と推論開発', 'IA/ML y desarrollo de inferencias'),
+ 'Cloud architecture':('Cloud-Architektur', 'クラウドアーキテクチャ', 'Arquitectura en la nube'),
+ 'LLMs and agentic operations':('LLMs und agentische Systeme', 'LLM とエージェント運用', 'LLM y operaciones agénticas'),
+ 'Configuration management systems':('Konfigurationsmanagement', '構成管理システム', 'Sistemas de gestión de configuración'),
+ 'Databases (SQL and NoSQL)':('Datenbanken (SQL und NoSQL)', 'データベース（SQL と NoSQL）', 'Bases de datos (SQL y NoSQL)'),
+ 'Compliance and standards':('Compliance und Standards', 'コンプライアンスと標準', 'Cumplimiento y estándares'),
+ 'Penetration testing and cybersecurity':('Penetrationstests und Cybersicherheit', '侵入テストとサイバーセキュリティ', 'Pruebas de penetración y ciberseguridad'),
+ 'Big data systems':('Big-Data-Systeme', 'ビッグデータシステム', 'Sistemas de macrodatos'),
+ 'Engineering planning':('Technische Planung', 'エンジニアリング計画', 'Planificación de ingeniería'),
+ 'Monitoring and incident management':('Monitoring und Incident Management', '監視とインシデント管理', 'Monitorización y gestión de incidentes'),
+ 'Software testing and quality engineering':('Softwaretests und Qualitätssicherung', 'ソフトウェアテストと品質工学', 'Pruebas de software e ingeniería de calidad'),
+ 'Heterogeneous and supercomputer systems':('Heterogene Systeme und Supercomputer', '異種混在システムとスーパーコンピュータ', 'Sistemas heterogéneos y supercomputación'),
+ 'Data architecture and science':('Datenarchitektur und Data Science', 'データアーキテクチャとデータサイエンス', 'Arquitectura y ciencia de datos'),
+ 'Project management':('Projektmanagement', 'プロジェクト管理', 'Gestión de proyectos'),
+ 'Network infrastructure':('Netzwerkinfrastruktur', 'ネットワークインフラ', 'Infraestructura de red'),
+ 'Agile development':('Agile Entwicklung', 'アジャイル開発', 'Desarrollo ágil'),
+ 'Site reliability engineering (SRE)':('Site Reliability Engineering (SRE)', 'サイト信頼性エンジニアリング（SRE）', 'Ingeniería de fiabilidad (SRE)'),
+ 'High availability and disaster recovery':('Hochverfügbarkeit und Disaster Recovery', '高可用性と災害復旧', 'Alta disponibilidad y recuperación ante desastres'),
+ 'Infrastructure as code and orchestration':('Infrastructure as Code und Orchestrierung', 'Infrastructure as Code とオーケストレーション', 'Infraestructura como código y orquestación'),
+ 'Containers and virtualization':('Container und Virtualisierung', 'コンテナと仮想化', 'Contenedores y virtualización'),
+ 'Performance and capacity engineering':('Performance- und Kapazitätsengineering', '性能と容量のエンジニアリング', 'Ingeniería de rendimiento y capacidad'),
+ 'Systems migrations and modernization':('Systemmigration und Modernisierung', 'システム移行とモダナイゼーション', 'Migración y modernización de sistemas'),
+ 'Systems programming and operating systems':('Systemprogrammierung und Betriebssysteme', 'システムプログラミングと OS', 'Programación de sistemas y sistemas operativos'),
+ 'API and service architecture':('API- und Servicearchitektur', 'API とサービスアーキテクチャ', 'Arquitectura de API y servicios'),
+ 'CI/CD and release engineering':('CI/CD und Release Engineering', 'CI/CD とリリースエンジニアリング', 'CI/CD e ingeniería de lanzamientos'),
+ 'Engineering leadership and organizational development':('Technische Führung und Organisationsentwicklung', 'エンジニアリングリーダーシップと組織開発', 'Liderazgo de ingeniería y desarrollo organizativo'),
+ 'Languages spoken':('Gesprochene Sprachen', '話せる言語', 'Idiomas hablados'),
+ 'Technical disciplines':('Technische Fachgebiete', '技術分野', 'Disciplinas técnicas'),
+ 'English: Native':('Englisch: Muttersprache', '英語：母語', 'Inglés: Nativo'),
+ 'Japanese: Professional proficiency':('Japanisch: Berufliche Sprachkompetenz', '日本語：ビジネスレベル', 'Japonés: Competencia profesional'),
+ 'German: Conversational':('Deutsch: Konversationsniveau', 'ドイツ語：日常会話', 'Alemán: Conversacional'),
+ 'Spanish: Conversational':('Spanisch: Konversationsniveau', 'スペイン語：日常会話', 'Español: Conversacional'),
+ 'Engineering: 18 years':('Engineering: 18 Jahre', 'エンジニアリング：18年', 'Ingeniería: 18 años'),
+ 'Software development: 24 years':('Softwareentwicklung: 24 Jahre', 'ソフトウェア開発：24年', 'Desarrollo de software: 24 años'),
+ 'Project management & consulting: 15 years':('Projektmanagement und Beratung: 15 Jahre', 'プロジェクト管理とコンサルティング：15年', 'Gestión de proyectos y consultoría: 15 años'),
+ 'Engineering leadership & management: 12 years':('Technische Führung und Management: 12 Jahre', '技術リーダーシップと管理：12年', 'Liderazgo y gestión de ingeniería: 12 años'),
  'Subdirectories:':('Unterverzeichnisse:','サブディレクトリ:','Subdirectorios:'),
  'usage:':('Aufruf:','使用方法:','uso:'),
 }
@@ -209,6 +248,21 @@ def native_cells(value):
     return sum(0 if unicodedata.category(c) in {'Mn','Me'} else
                2 if unicodedata.east_asian_width(c) in {'W','F'} else 1
                for c in value)
+
+def pipe_rows(items, *, columns=144, center=False):
+    """Pack complete entries with pipes, without splitting a label or URL."""
+    rows=[]
+    row=''
+    for item in items:
+        candidate=row+' | '+item if row else item
+        if native_cells(item)>columns:
+            raise ValueError('Pipe-delimited entry exceeds width')
+        if native_cells(candidate)>columns:
+            rows.append(row);row=item
+        else:row=candidate
+    if row:rows.append(row)
+    if center:rows=[' '*((columns-native_cells(line))//2)+line for line in rows]
+    return '\n'.join(rows)
 
 def wrap_native(text, *, columns=160):
     """Wrap authored text after localization, never raw interactive shell output.
@@ -265,6 +319,18 @@ def localize_native(text,catalog,*,heading=True):
     for i,line in enumerate(text.splitlines()):
         if heading and i<2 or not line.strip() or line.startswith('  CK Cameron |'):
             output.append(line);continue
+        # These authored Career rows contain only exact known display labels,
+        # never visitor commands. Localize entries individually without breaking
+        # a category or losing the centered spoken-language alignment.
+        entries=line.strip().split(' | ')
+        spoken={name+': '+level for name,level in PROFILE['languages']}
+        category=set(PROFILE.get('career_technology_categories',[]))
+        experience={label+': '+years+' years' for label,years in PROFILE['experience_years']}
+        if entries and any(all(item in group for item in entries) for group in (spoken,category,experience)):
+            is_spoken=all(item in spoken for item in entries)
+            translated=[catalog.get(item,item) for item in entries]
+            output.extend(pipe_rows(translated,columns=160 if is_spoken or all(item in category for item in entries) else 144,center=is_spoken).splitlines())
+            continue
         # Directory names and executable command syntax are literal.
         if line.startswith('  ') and ' — ' in line:
             label,desc=line.split(' — ',1)

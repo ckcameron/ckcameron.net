@@ -1,0 +1,11 @@
+{
+  "revision": "b8fb4f80b402bfe36dc30b27957579fb7c04dc17",
+  "upstream": {
+    "webui.rs": "a7d2c100d5fa1cd569f96d699ec07df6a01c9369a405d2d10e32125e5c1fa2c3",
+    "webui.css": "983ec41963c056bafa0c64a10e5f9103ba86a24ce843cacc29df434819101ab0",
+    "webui_cluster.html": "49c6a0431c593328281df9f1d0fec9a4cf64af7ae4649c492a35d8c11caf2e64",
+    "webui_cluster.js": "a8e37f06c639ec8475c7b91b1429fb26819c928422aec32d22b68a2a4403614a",
+    "webui_client.js": "93933cdc53bd63f7dbd23b1dcd5528f6881cadfb33a32f61478a9f1051745606"
+  },
+  "license": "CC-BY-NC-SA-4.0"
+}

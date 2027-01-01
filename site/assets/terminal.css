@@ -550,3 +550,5 @@
 .portfolio-terminal .pt-native-image{max-width:100%;width:min(680px,100%);margin:8px 0!important}
 .portfolio-terminal .pt-native-image img{display:block;width:auto;height:auto;max-width:100%;max-height:350px;object-fit:contain}
 .portfolio-terminal .pt-native-image .pt-image-caption{font-size:.85em;color:var(--pt-accent);margin-top:3px;white-space:normal}
+
+.pt-node-tab-links{margin:.65rem 0}

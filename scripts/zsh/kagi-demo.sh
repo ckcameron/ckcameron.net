@@ -7,8 +7,9 @@ case "${1:-up}" in
   status) action=status ;;
   down|stop) action=stop ;;
   health) action=health ;;
+  nodes) action=nodes ;;
   help|-h|--help) exec man kagi-demo ;;
-  *) printf '%s\n' 'Usage: kagi-demo [up|status|down|health|help]' >&2; exit 2 ;;
+  *) printf '%s\n' 'Usage: kagi-demo [up|status|down|health|nodes|help]' >&2; exit 2 ;;
 esac
 [ "$#" -le 1 ] || { printf '%s\n' 'kagi-demo: extra arguments are not accepted' >&2; exit 2; }
 payload=$(printf '%s\0' kagi live "$action" | /bin/base64 | /bin/tr -d '\n')

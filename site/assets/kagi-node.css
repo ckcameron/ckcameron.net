@@ -1,0 +1,7 @@
+.node-viewer{font-family:var(--mono);max-width:1040px}
+.node-viewer .pt-node-console{background:linear-gradient(135deg,#101c42,#090f1c);padding:clamp(.8rem,3vw,1.8rem)}
+.node-viewer .pt-node-data{max-height:none;margin-top:1rem}
+.node-viewer .pt-node-controls button{cursor:pointer;color:#d9f5ff;background:#112a4b;border:1px solid #4c9ade;padding:.55rem .9rem;border-radius:.3rem}
+.node-viewer .pt-node-controls button:disabled{opacity:.55;cursor:not-allowed}
+.node-viewer .pt-node-fields{overflow-wrap:anywhere}
+.node-viewer .page-head h1{color:#38c8ff}

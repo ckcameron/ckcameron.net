@@ -24,6 +24,12 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/index.html';
  assert.match(await page.locator('.cube-nav-feedback').textContent(),/Opening Career|^$/);
  await waitFace('career');await ready();
  await loading.waitFor({state:'hidden'});console.log('Early boot career resolved');
+ assert.match(await log.innerText(),/Languages spoken/);
+ assert.match(await log.innerText(),/English: Native \| Japanese: Professional proficiency \| German: Conversational \| Spanish: Conversational/);
+ assert.match(await log.innerText(),/Cloud provider skills: AWS: 5\/5,  GCP: 4\/5,  Azure: 3.5\/5/);
+ assert.match(await log.innerText(),/Object and distributed storage \| Data informatics and encoding/);
+ assert.doesNotMatch(await log.innerText(),/AWS S3, Redshift, EC2, RDS/);
+
  const command=async(line,result)=>{await ready();await input.fill(line);await beforeCaret(line);await input.press('Enter');await log.locator('.pt-native-row').filter({hasText:new RegExp('^'+result+'$')}).last().waitFor({timeout:60000});await ready();};
  await command('stty size','34 160');await command('date +%z','\\+0545');
  assert.ok(await log.evaluate(el=>el.clientHeight>=34*parseFloat(getComputedStyle(el.querySelector('.pt-native-row')).lineHeight)),'34 visible terminal rows');
