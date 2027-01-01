@@ -55,6 +55,7 @@ class ResumeTests(unittest.TestCase):
                     self.assertIn('support issue resolution time by 65%, driving revenue from deepened relationships with existing customers.',text)
                     self.assertIn('Operated infrastructure behind the world’s largest spam-filtering service',text)
                     self.assertNotIn('what was then the world’s largest',text)
+                    self.assertIn('processing 1.5 million email signatures per second, 365 days a year.',text)
                     self.assertIn('Team management · Organizational design · Technical strategy',text)
                     self.assertNotIn('Engineering management · Organizational design · Technical strategy',text)
                     self.assertIn('CODE SAMPLE',text)
