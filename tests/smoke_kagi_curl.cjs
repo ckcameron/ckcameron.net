@@ -58,10 +58,14 @@ let pw;try{pw=require('playwright');}catch{pw=require('playwright-core');}
   await page.getByText(/KAGI \/ GETTING STARTED/).first().waitFor({timeout:15000});
   async function op(command,method,expected,out){
    await send(command);
-   const button=page.getByRole('button',{name:'Allow curl '+method,exact:true}).last();
+   // Previous operations deliberately retain disabled approval buttons in
+   // scrollback. Wait for the new live request, not a matching stale control.
+   const button=page.getByRole('button',{name:'Allow curl '+method,exact:true}).and(page.locator('button:not([disabled])'));
    await button.waitFor({timeout:180000});
+   assert.equal(await button.count(),1);
    assert.equal(calls.length,expected-1,'no action before trusted click');
    await button.click();await see(out);await ready();assert.equal(calls.length,expected);
+   console.log('Native curl operation',expected,method,'verified');
   }
   const curl='curl -sS --unix-socket $KAGI_SOCKET ';
   await op(curl+'$KAGI_URL/v1/raft/status','GET',1,/mock-verified-leader/);
@@ -69,7 +73,11 @@ let pw;try{pw=require('playwright');}catch{pw=require('playwright-core');}
   await op(curl+'-o /tmp/native $KAGI_URL/v1/object/demo/native; sha256sum /tmp/native','GET',3,new RegExp(createHash('sha256').update(sample).digest('hex')));
   await op(curl+'-X DELETE $KAGI_URL/v1/object/demo/native','DELETE',4,/DELETE demo\/native: accepted/);
   await send(curl+'-i $KAGI_URL/anything-else');await see(/403 Forbidden/);assert.equal(calls.length,4);
-  await send(curl+'$KAGI_URL/v1/raft/status');const cancel=page.getByRole('button',{name:'Cancel',exact:true}).last();await cancel.waitFor();await cancel.click();await see(/Operation cancelled/);assert.equal(calls.length,4);
+  await send(curl+'$KAGI_URL/v1/raft/status');
+  const pending=page.getByRole('button',{name:'Allow curl GET',exact:true}).and(page.locator('button:not([disabled])'));
+  await pending.waitFor({timeout:180000});assert.equal(await pending.count(),1);
+  const cancel=pending.locator('..').getByRole('button',{name:'Cancel',exact:true});
+  await cancel.click();await see(/Operation cancelled/);assert.equal(calls.length,4);
   assert.equal(objects.size,0);assert.deepEqual(errors,[]);assert.ok(!(await log.innerText()).includes(token));
   console.log('Genuine native curl, exact sample bytes, browser approval, rejection and cancellation verified.');
  }finally{await browser.close();}
