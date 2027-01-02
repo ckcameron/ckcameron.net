@@ -56,6 +56,11 @@ def add_site_navigation(fs):
     armored=(CONFIG/'public-key.asc').read_bytes()
     if len(armored)>8192 or not armored.startswith(b'-----BEGIN PGP PUBLIC KEY BLOCK-----') or b'PRIVATE KEY' in armored:raise ValueError('Unexpected public OpenPGP key')
     fs.file('home/ckguest/CK Cameron/ck-cameron-public.asc',armored,uid=1000,gid=1000)
+    pq=(CONFIG/'public-key-pq.asc').read_bytes()
+    if (len(pq)>65536 or not pq.startswith(b'-----BEGIN PGP PUBLIC KEY BLOCK-----') or
+            b'PRIVATE KEY' in pq or hashlib.sha256(pq).hexdigest()!='e589f0f2d317d762ac0193b8a9516bf105a296dc80bba0516f87b4a5a22f7609'):
+        raise ValueError('Unexpected post-quantum public OpenPGP key')
+    fs.file('home/ckguest/CK Cameron/ck-cameron-pq-public.asc',pq,uid=1000,gid=1000)
 
 def add_public_images(fs):
     """Install real approved SVG files and referenced public photo links.

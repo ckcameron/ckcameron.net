@@ -509,6 +509,7 @@ test('native MOTD links are exact fixed destinations, never arbitrary guest OSC 
   const {nativeMotdLink}=require('../site/assets/terminal.js');
   assert.deepEqual(nativeMotdLink('GitHub: https://github.com/ckcameron'),['GitHub: ','https://github.com/ckcameron','']);
   assert.ok(nativeMotdLink('GPG keygrip (last 8): 8A91206E | Public key: https://www.ckcameron.net/assets/ck-cameron-public.asc'));
+  assert.ok(nativeMotdLink('Post-quantum OpenPGP key ID: E35C6C140D07987F | Public key: https://www.ckcameron.net/assets/ck-cameron-pq-public.asc'));
   assert.equal(nativeMotdLink('Public key: https://www.ckcameron.net/assets/ck-cameron-public.asc | Discord: ckcameron'),null);
   for(const line of ['GitHub: https://github.com/ckcameron.evil.test','GitHub: javascript:alert(1)','GitHub: https://github.com/ckcameron extra','https://github.com/ckcameron'])assert.equal(nativeMotdLink(line),null);
 });

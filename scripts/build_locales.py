@@ -231,7 +231,7 @@ def native_piece(line):
     if not t or set(t)=={'='} or t.startswith('http') or re.match(r'^(?:https?://|mailto:)',t):return None
     if ' — ' in t and line.startswith('  '):
         first,desc=t.split(' — ',1);return desc
-    if t.startswith(('Public site: ','LinkedIn: https:','GitHub: https:','CommonWealth Collective: https:','Substack: https:','Patreon: https:','Public key: https:','GPG keygrip (last 8): ')):
+    if t.startswith(('Public site: ','LinkedIn: https:','GitHub: https:','CommonWealth Collective: https:','Substack: https:','Patreon: https:','Public key: https:','GPG keygrip (last 8): ','Post-quantum OpenPGP key ID: ')):
         return None
     # Shell commands and verified identity lines stay verbatim.
     if t.startswith(('calendar YYYY-','Sr. Staff Engineer @','Owner @','OpenPGP:','Cloud provider skills:','chase@','Use ls to see directories; cd','  CK Cameron |')):return None

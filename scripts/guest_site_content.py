@@ -277,7 +277,8 @@ def generate(overview,pages,faces,output,checked_at=None,social_links=(),project
         if len(line)>160:raise ValueError('Contact links exceed native terminal width')
         if line:contact_rows.append(' '*((160-len(line))//2)+line)
     startup_lines=[f"({identity['pronouns']})",f"{identity['email']} | {identity['public_phone']}","Los Angeles, California",identity['public_identity_roles'].replace(' | ','\n',1),'',
-                   'GPG keygrip (last 8): '+identity['gpg']['primary_keygrip'][-8:]+' | Public key: '+urljoin(PUBLIC_ORIGIN,identity['gpg']['url']),'',
+                   'GPG keygrip (last 8): '+identity['gpg']['primary_keygrip'][-8:]+' | Public key: '+urljoin(PUBLIC_ORIGIN,identity['gpg']['url']),
+                   'Post-quantum OpenPGP key ID: '+identity['gpg_pq']['key_id']+' | Public key: '+urljoin(PUBLIC_ORIGIN,identity['gpg_pq']['url']),'',
                    *contact_rows]
     startup_lines.extend(['','Navigation: /home/ckguest — six sibling tab directories',
                           '  CK Cameron | Development | Career | Activism | Personal | Services Offered',
