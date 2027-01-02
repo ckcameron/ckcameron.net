@@ -436,7 +436,11 @@ profile, and starts the upstream seven-container directory-backed local demo.
 Requires Git, Python 3.9+, curl with AWS SigV4 capability, and a local Docker
 Compose v2 or Podman engine; no AWS provisioning or remote Docker endpoint.
 Run `sh kagi-local-demo.sh up`, then `status`, `smoke`, or `down`. The
-first build requires Internet access and adequate disk/memory; the upstream
-launcher binds the console ports to loopback and creates fresh local credentials.
+first build requires Internet access and adequate disk/memory. If the source
+fetch fails, rerun `up`; an incomplete download is not published as the
+checkout. Existing source and cluster state are not removed. For an incomplete
+checkout left by an earlier launcher, move the source directory aside before
+retrying. The upstream launcher binds the console ports to loopback and creates
+fresh local credentials.
 Production administration should be restricted to private, authenticated
 management networks, not exposed as public Internet links.

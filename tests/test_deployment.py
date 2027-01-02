@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -152,6 +153,8 @@ class DeploymentTests(unittest.TestCase):
 printf '%s %s\n' "${0##*/}" "$*" >> "$CALL_LOG"
 case "${0##*/}:$*" in
  id:*) echo 1000 ;;
+ python3:"- "*) exec "$REAL_PYTHON" "$@" ;;
+ git:*fetch*) [ "${FAIL_FETCH:-0}" = 0 ] || exit 91 ;;
  git:*rev-parse*) echo "$PIN" ;;
 esac
 exit 0
@@ -159,11 +162,21 @@ exit 0
             for name in ('id','git','python3','curl','docker'):
                 path=bin_dir/name;path.write_text(fake);path.chmod(0o755)
             env={**os.environ,'PATH':str(bin_dir)+':/usr/bin:/bin','CALL_LOG':str(log),'PIN':pin,
-                 'XDG_DATA_HOME':str(root/'data')}
+                 'XDG_DATA_HOME':str(root/'data'),'REAL_PYTHON':sys.executable}
+            demo=root/'data/kagi-demo-v0.0.2'
+            # A failed initial fetch exits without publishing or building.
+            interrupted=subprocess.run(['sh',str(launcher),'up'],env={**env,'FAIL_FETCH':'1'},capture_output=True,text=True)
+            self.assertEqual(interrupted.returncode,91,interrupted.stderr)
+            self.assertFalse((demo/'source').exists())
+            self.assertFalse(list(demo.glob('.source.*')))
+            self.assertNotIn('--build-profile portable up',log.read_text())
+            log.unlink()
             for action in ('up','status','smoke','down'):
                 completed=subprocess.run(['sh',str(launcher),action],env=env,capture_output=True,text=True)
                 self.assertEqual(completed.returncode,0,completed.stderr)
             calls=log.read_text()
+            self.assertTrue((demo/'source').is_dir())
+            self.assertFalse(list(demo.glob('.source.*')))
             self.assertEqual(calls.count('fetch --depth=1 https://github.com/ckcameron/kagi-object-store.git '+pin),1)
             self.assertIn('checkout -q --detach '+pin,calls)
             self.assertIn('--build-profile portable up',calls)
