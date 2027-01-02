@@ -444,3 +444,28 @@ retrying. The upstream launcher binds the console ports to loopback and creates
 fresh local credentials.
 Production administration should be restricted to private, authenticated
 management networks, not exposed as public Internet links.
+
+### Standard native curl in the browser guest
+
+After `kagi-demo up` reaches READY, use the genuine Alpine curl executable:
+
+```sh
+curl --unix-socket "$KAGI_SOCKET" "$KAGI_URL/v1/raft/status"
+curl --unix-socket "$KAGI_SOCKET" -X PUT --data-binary 'Hello Kagi' "$KAGI_URL/v1/object/demo/hello"
+curl --unix-socket "$KAGI_SOCKET" "$KAGI_URL/v1/object/demo/hello"
+curl --unix-socket "$KAGI_SOCKET" -T /opt/kagi/samples/sample-1024.txt "$KAGI_URL/v1/object/demo/example"
+curl --unix-socket "$KAGI_SOCKET" -o /tmp/example "$KAGI_URL/v1/object/demo/example"
+curl --unix-socket "$KAGI_SOCKET" -X DELETE "$KAGI_URL/v1/object/demo/hello"
+```
+
+The local Unix socket is a narrow HTTP facade, not a general network proxy.
+The second UART transports only bounded, independently validated request and
+response frames. Every remote operation requires a trusted browser-button
+click and uses the existing session's single-command mailbox, lease and
+command budget; the actual native Kagi operation is performed by the existing
+worker. No visitor token, private port, NIC, arbitrary destination or
+unrestricted request headers enter this guest interface. GET returns exact
+object bytes up to 2048 bytes; PUT accepts at most 512 UTF-8 bytes or one of
+the five exact published samples (verified by SHA-256 before import). The
+facade returns bounded worker results and status codes, not raw node headers.
+Timeouts are never automatically retried. See `man kagi-curl`.

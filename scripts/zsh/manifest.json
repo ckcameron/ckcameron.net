@@ -198,6 +198,66 @@
       "sha256": "408c25aba5008efba5772ffb6493a4cb2bcfe08b4f77b02a9898c94caa331e61",
       "source": "https://github.com/alpinelinux/aports/tree/d4c09bf681404b38736dd637153a9c6aa36039e2/main/mandoc",
       "license": "ISC"
+    },
+    "curl-8.14.1-r4.apk": {
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86/curl-8.14.1-r4.apk",
+      "sha256": "15e86957b262c09c81d3d8a2d38ccded8ad785fa7ed56392cd999936464de730",
+      "source": "https://github.com/alpinelinux/aports/tree/d1a2a43ff0517fffb947e767cdaeee61e7376cf2/main/curl",
+      "license": "curl"
+    },
+    "libcurl-8.14.1-r4.apk": {
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86/libcurl-8.14.1-r4.apk",
+      "sha256": "03f4e9a3e3e0e25a7705ba8ebc1e5e9ba23911fd7892fa9a5a18dfab784b126f",
+      "source": "https://github.com/alpinelinux/aports/tree/d1a2a43ff0517fffb947e767cdaeee61e7376cf2/main/curl",
+      "license": "curl"
+    },
+    "nghttp2-libs-1.69.0-r0.apk": {
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86/nghttp2-libs-1.69.0-r0.apk",
+      "sha256": "70c16aa0bf0ace08427e546a8c5966a1059794f629fad8fe9bf945af187ee810",
+      "source": "https://github.com/alpinelinux/aports/tree/87de39802b2c34c9a7c62a52b3e39e05af1c974e/main/nghttp2",
+      "license": "MIT"
+    },
+    "libpsl-0.21.5-r3.apk": {
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86/libpsl-0.21.5-r3.apk",
+      "sha256": "1fb1abe0eb7329d261364e15547f4d3fc4e394dfc1519cbaaca293b5add5ee76",
+      "source": "https://github.com/alpinelinux/aports/tree/4cf07ce428e77d8bca8e45258ba1937db8b18661/main/libpsl",
+      "license": "MIT"
+    },
+    "libidn2-2.3.7-r0.apk": {
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86/libidn2-2.3.7-r0.apk",
+      "sha256": "b11a65039a6f2b92038502890252d23736325faf656ae9a24cfe67c81c7080d7",
+      "source": "https://github.com/alpinelinux/aports/tree/1cdcdd0eccbee1f60078417a7aaf83f92f6e6754/main/libidn2",
+      "license": "GPL-2.0-or-later OR LGPL-3.0-or-later"
+    },
+    "brotli-libs-1.1.1-r0.apk": {
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86/brotli-libs-1.1.1-r0.apk",
+      "sha256": "b8b0e6b2d791334efb7d6b6682c08d46ec1960da24a3d0341024a08b24f8628a",
+      "source": "https://github.com/alpinelinux/aports/tree/0b8db0af6fbe8b8bc7e50e5f64b2f88bc0d6aa16/main/brotli",
+      "license": "MIT"
+    },
+    "zstd-libs-1.6.0-r1.apk": {
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86/zstd-libs-1.6.0-r1.apk",
+      "sha256": "8e98e0cdd7d263bd22d87a7b53b0e6677e3e6761d4a43937b422445a81deb61c",
+      "source": "https://github.com/alpinelinux/aports/tree/6976715f48fa7f64eff750fa550f4047844b521a/main/zstd",
+      "license": "BSD-3-Clause OR GPL-2.0-or-later"
+    },
+    "libunistring-1.3-r0.apk": {
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86/libunistring-1.3-r0.apk",
+      "sha256": "198633a94e9e9a859e5081b1216fd60a6eb4c9e5032ba6eb611bff8972950afb",
+      "source": "https://github.com/alpinelinux/aports/tree/22200a467cea998010743cc288889dbde0496d4a/main/libunistring",
+      "license": "GPL-2.0-or-later OR LGPL-3.0-or-later"
+    },
+    "c-ares-1.34.9-r0.apk": {
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86/c-ares-1.34.9-r0.apk",
+      "sha256": "0aa3a2be13864b8d7877cd0d690be742a3d1735e7b44a9cce3cc6040e0d2337a",
+      "source": "https://github.com/alpinelinux/aports/tree/2abc7d1defd146f59390a22caf74efe85e5130d9/main/c-ares",
+      "license": "MIT"
+    },
+    "ca-certificates-bundle-20261020-r0.apk": {
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86/ca-certificates-bundle-20261020-r0.apk",
+      "sha256": "4c986cc1dcd0aa2a1f5c72c867b5cbf10015b8b0e9b2b470dca9aab4c24e8263",
+      "source": "https://github.com/alpinelinux/aports/tree/ce7bff87478cd936f5b7031ce822b02d4fdd313a/main/ca-certificates",
+      "license": "MPL-2.0 AND MIT"
     }
   }
 }

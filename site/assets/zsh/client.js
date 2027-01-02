@@ -119,6 +119,22 @@ export function decodeBridgeLine(line){
   return {args,command,confirmation:args[0]==='kagi'||args[0]==='inspect'};
  }catch(_){return false;}
 }
+// The second serial port is an independent, data-only HTTP facade. Treat
+// everything from the guest as untrusted; reject all non-demo routes.
+export function decodeCurlRequest(frame){
+ if(typeof frame!=='string'||frame.length>4096)return null;
+ try{
+  const r=JSON.parse(frame);
+  if(Object.keys(r).sort().join(',')!=='body,id,method,path'||typeof r.id!=='string'||! /^[a-f0-9]{32}$/.test(r.id)||typeof r.path!=='string'||typeof r.method!=='string'||
+     typeof r.body!=='string'||r.body.length>2732||! /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(r.body))return null;
+  const match=/^\/v1\/(object|scrub|repair)\/(demo\/[A-Za-z0-9][A-Za-z0-9._-]{0,63})$/.exec(r.path);
+  if(r.method==='GET'&&r.path==='/v1/raft/status'&&!r.body)return r;
+  if(!match||!(match[1]==='object'&&['GET','PUT','DELETE'].includes(r.method)||match[1]==='scrub'&&r.method==='GET'||match[1]==='repair'&&r.method==='PUT'))return null;
+  const objectPut=match[1]==='object'&&r.method==='PUT';
+  if(objectPut!==Boolean(r.body)||atob(r.body).length>2048)return null;
+  return r;
+ }catch{return null;}
+}
 // Directory reports are metadata only. They never grant a browser action.
 export function decodeCwdLine(line){
  const prefix='PORTFOLIO_CWD ';
@@ -190,9 +206,9 @@ export function visitorClockSettings(zone,offset){
  return {zone:safeZone,offset:Number.isInteger(offset)&&Math.abs(offset)<=840?offset:0};
 }
 export class BrowserZsh{
- constructor({workerUrl=new URL('worker.js',import.meta.url),createWorker,allowNativeInflation=null,onOutput=()=>{},onPartial=()=>{},onTerminal=null,onState=()=>{},onBootProgress=()=>{},onBridge=()=>{},onPortrait=()=>{},onImage=()=>{},onLanguage=()=>{},onDirectory=()=>{},onPrompt=()=>{},onClose=()=>{}}={}){
+ constructor({workerUrl=new URL('worker.js',import.meta.url),createWorker,allowNativeInflation=null,onOutput=()=>{},onPartial=()=>{},onTerminal=null,onState=()=>{},onBootProgress=()=>{},onBridge=()=>{},onCurl=()=>{},onPortrait=()=>{},onImage=()=>{},onLanguage=()=>{},onDirectory=()=>{},onPrompt=()=>{},onClose=()=>{}}={}){
   this.workerUrl=workerUrl;this.createWorker=createWorker||(url=>new Worker(url,{type:'module',name:'portfolio-zsh'}));
-  Object.assign(this,{allowNativeInflation,onOutput,onPartial,onTerminal,onState,onBootProgress,onBridge,onPortrait,onImage,onLanguage,onDirectory,onPrompt,onClose,state:'idle',worker:null,stallTimer:null,capTimer:null,bootPhase:'download',bootCounter:0,guestReady:false,hidden:false,bridges:0});
+  Object.assign(this,{allowNativeInflation,onOutput,onPartial,onTerminal,onState,onBootProgress,onBridge,onCurl,onPortrait,onImage,onLanguage,onDirectory,onPrompt,onClose,state:'idle',worker:null,stallTimer:null,capTimer:null,bootPhase:'download',bootCounter:0,guestReady:false,hidden:false,bridges:0});
  }
  start(){
   if(this.worker)return;this.state='booting';this.bridges=0;this.guestReady=false;this.hidden=false;this.bootCounter=0;this.bootPhase='download';this.onState(this.state);this.onBootProgress(this.bootPhase);
@@ -201,6 +217,10 @@ export class BrowserZsh{
   this.worker=worker;worker.onmessage=({data})=>{
    if(this.worker!==worker||!data)return;
    if(data.type==='serial'&&data.bytes instanceof Uint8Array&&data.bytes.length<=4096)this.decoder.push(data.bytes);
+   else if(data.type==='curl-request'&&this.state==='ready'){
+    const request=decodeCurlRequest(data.frame);
+    if(request){if(++this.bridges<=MAX_BRIDGES)this.onCurl(request);else this.curlReply(request.id,429,'text/plain',new TextEncoder().encode('Browser-action quota exhausted.'));}
+   }
    else if(data.type==='error')this.close(String(data.message||'Guest error').slice(0,200));
    else if(this.state==='booting'&&data.type==='boot-phase'){
     // Completing a download or constructing the emulator is not CPU progress.
@@ -263,6 +283,12 @@ export class BrowserZsh{
   }
   if(clean(line)===HIDDEN_HELP)return;
   if(!this.onTerminal)this.onOutput(clean(line),ansiSegments(line));
+ }
+ curlReply(id,code,type,body){
+  if(this.state!=='ready'||!this.worker||! /^[a-f0-9]{32}$/.test(id)||!Number.isInteger(code)||code<100||code>599||
+     !['application/json','application/octet-stream','text/plain'].includes(type)||!(body instanceof Uint8Array)||body.length>2048)return false;
+  const frame=JSON.stringify({id,code,type,body:btoa(String.fromCharCode(...body))})+'\n';
+  this.worker.postMessage({type:'curl-reply',frame});return true;
  }
  probeDirectory(){
   if(this.state!=='ready'||!this.worker)return false;

@@ -692,3 +692,42 @@ test('native admin launcher validates trusted popup, exact node, generation and 
  await event(req);assert.equal(requests.length,2);
  launch.renderState(null);assert.equal(sent.at(-1).state,null);assert.equal(row.isConnected,false);assert.equal(launch.visibleChild(),false);
 });
+
+test('native curl routes map only bounded operations and exact shipped sample bytes',async()=>{
+ const {curlPayload,curlResponse}=require('../site/assets/terminal.js');
+ const {createHash}=require('node:crypto');
+ const hash=async b=>createHash('sha256').update(b).digest('hex');
+ const req=(method,path,body='')=>({method,path,body:Buffer.from(body).toString('base64')});
+ assert.deepEqual(await curlPayload(req('GET','/v1/raft/status'),hash),{command:'status'});
+ assert.deepEqual(await curlPayload(req('GET','/v1/object/demo/a'),hash),{command:'download',key:'demo/a'});
+ assert.deepEqual(await curlPayload(req('DELETE','/v1/object/demo/a'),hash),{command:'delete',key:'demo/a'});
+ assert.deepEqual(await curlPayload(req('GET','/v1/scrub/demo/a'),hash),{command:'scrub',key:'demo/a'});
+ assert.deepEqual(await curlPayload(req('PUT','/v1/repair/demo/a'),hash),{command:'repair',key:'demo/a'});
+ assert.deepEqual(await curlPayload(req('PUT','/v1/object/demo/a','hello\n'),hash),{command:'put',key:'demo/a',value:'hello\n'});
+ const sample=require('node:fs').readFileSync(require('node:path').join(__dirname,'../scripts/zsh/kagi-samples/sample-1024.txt'));
+ assert.deepEqual(await curlPayload(req('PUT','/v1/object/demo/a',sample),hash),{command:'import',key:'demo/a',url:'https://www.ckcameron.net/assets/kagi-samples/sample-1024.txt'});
+ for(const r of [req('GET','https://evil.test'),req('GET','/v1/object/demo/../x'),req('POST','/v1/object/demo/a','x'),req('GET','/v1/object/demo/a','x'),req('PUT','/v1/object/demo/a','x'.repeat(513)),req('PUT','/v1/object/demo/a',Buffer.from([0])),req('PUT','/v1/object/demo/a',Buffer.from([255]))])await assert.rejects(curlPayload(r,hash));
+ const data={commandState:'completed',output:JSON.stringify({type:'kagi-download-v1',key:'demo/a',base64:'AAH/'})};
+ const raw=curlResponse({command:'download',key:'demo/a'},data,'secret');assert.equal(raw.code,200);assert.deepEqual([...raw.body],[0,1,255]);
+ assert.equal(curlResponse({command:'download',key:'demo/b'},data,'secret').code,502);
+ assert.equal(curlResponse({command:'get'},{commandState:'failed',output:'Kagi returned HTTP 404. Inspect object state before retrying a mutation.'},'secret').code,404);
+ assert.equal(curlResponse({command:'status'},{commandState:'completed',output:'{"leader":"demo-host-1"}'},'secret').type,'application/json');
+ assert.equal(curlResponse({command:'status'},{commandState:'completed',output:'secret'},'secret').code,502);
+});
+test('native curl waits for exact broker command, shares budget and preserves raw bytes',async()=>{
+ const {LiveDemo}=require('../site/assets/terminal.js');
+ const events=[],calls=[];let mailbox={sessionId:'session',state:'ready',expiresAt:10000,remainingCommands:23};
+ const client=new LiveDemo('/api/demo',x=>events.push(x),{now:()=>0,fetch:async(path,opts)=>{
+  if(path.endsWith('/commands')){calls.push(JSON.parse(opts.body));return res(202,{commandId:'curl-op'});}
+  return res(200,mailbox);
+ }});
+ client.session={id:'session',token:'private-test-token',state:'ready',expiresAt:10000};
+ const result=client.curl({command:'download',key:'demo/a'},client.session);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(calls,[{command:'download',key:'demo/a'}]);assert.ok(client.uncertainCommand);
+ mailbox={...mailbox,commandId:'wrong-id',commandState:'completed',output:'must not resolve'};
+ await client.poll();assert.ok(client.curlPending);
+ mailbox={...mailbox,commandId:'curl-op',commandState:'completed',output:JSON.stringify({type:'kagi-download-v1',key:'demo/a',base64:'AAH/'})};
+ await client.poll();const r=await result;assert.equal(r.code,200);assert.deepEqual([...r.body],[0,1,255]);assert.equal(client.curlPending,null);
+ assert.ok(!events.some(x=>x?.download));
+});

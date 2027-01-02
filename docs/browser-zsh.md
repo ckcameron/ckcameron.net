@@ -89,3 +89,14 @@ The homepage identifies the published primary GnuPG key by the last eight hexade
 Generated public native prose wraps at word boundaries within the actual 160-column TTY after locale substitution, preserving URLs, identifiers, indentation and centered contact rows; Japanese uses natural East Asian character boundaries. This never modifies typed commands, process output, Git worktrees or native terminal emulation. Indivisible authored tokens wider than the TTY fail validation. Narrow displays retain horizontal panning instead of inserting arbitrary word breaks.
 
 Use `kagi-tools` and `kagi-tools upstream` for the native visitor CLI and pinned upstream source inventory. `kagi-sample list` describes the objects under `/opt/kagi/samples`; `kagi-sample put sample-1024.txt` imports the exact public sample over the existing live API. `kagi-demo nodes` provides inline or separate read-only browser tabs, never public management ports.
+
+### Standard Kagi client
+
+The offline guest includes native Alpine curl and its pinned shared
+libraries. With an admitted READY demo, `curl --unix-socket "$KAGI_SOCKET"
+"$KAGI_URL/v1/raft/status"` issues an approved real Kagi operation; see
+`man kagi-curl`. The guest-local Unix socket is served by an unprivileged
+Python process. A second UART exchanges bounded requests/results, with exact
+route/method validation in the guest and browser and a trusted confirmation
+for every remote action. The VM still has no NIC, credentials, host
+filesystem, unrestricted network proxy, or direct node ports.
