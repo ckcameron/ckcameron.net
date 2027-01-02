@@ -1196,6 +1196,14 @@
       log.insertBefore(row,anchor||input);
       if(follow)followPrompt();
     }
+    function localClusterDownload(){
+      const option=make('div','pt-kagi-local-option');
+      const note=make('p','pt-hint-output','Local cluster: runs on your own computer, separate from the hosted browser demo. Requires Docker Compose or Podman. Download the launcher, then run sh kagi-local-demo.sh up; the first run fetches source and builds a portable CPU image. Use status, smoke, or down to manage it.');
+      const link=make('a','pt-chip pt-kagi-local-download','Download local Kagi cluster launcher ↓');
+      link.href=new URL('kagi-local-demo.sh',scriptUrl).href;link.download='kagi-local-demo.sh';
+      option.append(note,link);
+      return option;
+    }
     let progressRow=null;
     function renderStartup(progress){
       const stages=validatedStages(progress.stages);
@@ -1236,9 +1244,7 @@
       const row=make('div',cls+' pt-bridge-row');
       if(typeof value==='string'){if(segments)appendAnsi(row,segments);else row.textContent=value;}
       else if(value.localDemoDownload===true){
-        const link=make('a','pt-link','Download local Kagi cluster launcher (v0.0.2) ↓');
-        link.href=new URL('kagi-local-demo.sh',scriptUrl).href;link.download='kagi-local-demo.sh';
-        row.append(link,make('p','pt-hint-output','Use sh kagi-local-demo.sh up on your own computer with a local Docker Compose or Podman engine. First run fetches source and builds a portable CPU image. Use status, smoke, or down to manage it.'));
+        row.append(localClusterDownload());
       }
       else if(value.buildWalkthrough){
         const details=make('details','pt-kagi-walkthrough');details.open=true;details.append(make('summary','pt-kagi-walkthrough-title',value.buildWalkthrough.label));
@@ -1568,9 +1574,7 @@
             await executeBridge();
             if(generation===launch){button.disabled=false;restartKagi.disabled=false;verifyKagi.hidden=false;restartKagi.hidden=false;}
           });
-          const local=make('a','pt-link','Download local Kagi cluster launcher ↓');
-          local.href=new URL('kagi-local-demo.sh',scriptUrl).href;local.download='kagi-local-demo.sh';
-          row.append(button,document.createTextNode(' '),local);
+          row.append(button,localClusterDownload());
         }else{
           button.addEventListener('click',event=>{
             if(!event.isTrusted||button.disabled)return;button.disabled=true;void executeBridge();

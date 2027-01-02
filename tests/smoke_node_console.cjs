@@ -2,6 +2,7 @@
  * the adapter and controls, not native daemon/OCI/cloud correctness. */
 const assert=require('node:assert/strict');
 const zlib=require('node:zlib');
+const {assertKagiLaunchLayout}=require('./kagi_launch_layout.cjs');
 let pw;try{pw=require('playwright');}catch{pw=require('playwright-core');}
 (async()=>{
  const origin=new URL(process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912').origin;
@@ -66,6 +67,15 @@ let pw;try{pw=require('playwright');}catch{pw=require('playwright-core');}
   const warning=launchButton.locator('..');
   assert.match(await warning.innerText(),/30 minutes.*90 seconds.*24 shared operations/);
   assert.equal(await warning.getByRole('link',{name:'Verify human ↗'}).getAttribute('href'),origin+'/assets/kagi-verify.html');
+  const localDownload=await assertKagiLaunchLayout(launchButton,origin);
+  const downloadPromise=page.waitForEvent('download');
+  await localDownload.click();
+  const download=await downloadPromise;
+  assert.equal(download.suggestedFilename(),'kagi-local-demo.sh');
+  const fs=require('node:fs');
+  assert.deepEqual(fs.readFileSync(await download.path()),fs.readFileSync(require('node:path').resolve(__dirname,'../site/assets/kagi-local-demo.sh')));
+  assert.ok(!requests.some(([path,method])=>path.endsWith('/sessions')&&method==='POST'),'local download never admits a hosted session');
+
   await launchButton.click();
   await page.getByText(/session starting; requesting/).waitFor();assert.equal(await panel.count(),0);
   // Keep typing a native command while actual broker milestones and READY

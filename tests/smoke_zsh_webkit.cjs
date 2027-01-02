@@ -3,6 +3,7 @@
  * native Zsh boot and actual touch/keyboard input. Never invoke remote Kagi. */
 const assert=require('node:assert/strict');
 const {webkit,devices}=require('playwright-core');
+const {assertKagiLaunchLayout}=require('./kagi_launch_layout.cjs');
 const current=process.env.TEST_WEBKIT_URL||'http://127.0.0.1:8912/index.html';
 const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.html';
 (async()=>{
@@ -69,6 +70,14 @@ const legacy=process.env.TEST_WEBKIT_LEGACY_URL||'http://127.0.0.1:8913/index.ht
    assert.equal(await log.locator('.pt-native-portrait + .pt-native-row').innerText(),'(he/him/his)');
    const nativeReady=()=>page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('❯')},{},{timeout:60000});
    const nativeCommand=async(line,result)=>{await nativeReady();await page.keyboard.type(line,{delay:25});await page.waitForFunction(v=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith(v)},line,{timeout:60000});await page.keyboard.press('Enter');await page.waitForFunction(v=>[...document.querySelectorAll('.pt-native-row')].some(e=>e.textContent.trim()===v),result,{timeout:60000});};
+   await nativeReady();await page.keyboard.type('kagi-demo up',{delay:25});
+   await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('kagi-demo up')},{},{timeout:60000});
+   await page.keyboard.press('Enter');
+   const launchButton=page.getByRole('button',{name:'Run browser action: kagi live start',exact:true});
+   await launchButton.waitFor();
+   await assertKagiLaunchLayout(launchButton,origin);
+   // Inspect the real touch layout but do not admit a cloud session.
+   await nativeReady();await tapVisibleLog();
    await nativeCommand('stty size','34 160');
    await nativeCommand('date +%z','+0545');
    await nativeCommand('whoami','ckguest');await nativeCommand('pwd','/home/ckguest');
