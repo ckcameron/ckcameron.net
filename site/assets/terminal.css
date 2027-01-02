@@ -203,6 +203,11 @@
 .pt-window .pt-zsh-control,.pt-window .pt-zsh-interrupt{font-size:.71rem;padding:.28rem .48rem;white-space:nowrap}
 .portfolio-terminal [hidden]{display:none!important}
 .pt-zsh-action .pt-run{white-space:normal;text-align:left;overflow-wrap:normal}
+/* The downloadable local cluster is a secondary route, not another live admission. */
+.portfolio-terminal .pt-kagi-local-option{margin-block-start:2em;white-space:normal}
+.portfolio-terminal .pt-kagi-local-option p{margin:0 0 .55em;max-width:70ch}
+.portfolio-terminal .pt-kagi-local-download{display:inline-block;box-sizing:border-box;max-width:100%;white-space:normal;text-decoration:none;text-align:left}
+
 .pt-zsh-partial{white-space:pre-wrap}
 .pt-zsh-source{display:inline-block;font-size:.72rem;margin:.15rem 0 .4rem .65rem}
 @media(max-width:580px){.pt-window{flex-wrap:wrap}.pt-window .pt-zsh-control{margin-left:auto}}
