@@ -12,5 +12,6 @@ case "${1:-up}" in
   *) printf '%s\n' 'Usage: kagi-demo [up|status|down|health|nodes|help]' >&2; exit 2 ;;
 esac
 [ "$#" -le 1 ] || { printf '%s\n' 'kagi-demo: extra arguments are not accepted' >&2; exit 2; }
+if [ "$action" = start ] && [ -x /opt/kagi/bin/kagi-curl-start ]; then /opt/kagi/bin/kagi-curl-start || :; fi
 payload=$(printf '%s\0' kagi live "$action" | /bin/base64 | /bin/tr -d '\n')
 printf '\nPORTFOLIO_BRIDGE %s\n' "$payload"

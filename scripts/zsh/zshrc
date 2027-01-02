@@ -31,6 +31,7 @@ _portfolio_local_file() {
 _portfolio_report_language() { printf '\nPORTFOLIO_LANGUAGE %s\n' "$PORTFOLIO_LANGUAGE"; }
 
 export MANPATH=/usr/share/man MANPAGER=less PAGER=less
+export KAGI_SOCKET=/run/kagi/demo.sock KAGI_URL=http://kagi.demo
 COMPLETION_WAITING_DOTS=true
 HIST_STAMPS='dd/mm/yyyy'
 setopt autocd extendedglob notify
@@ -226,6 +227,7 @@ KAGI
 man kagi / man kagi-demo / man kagi-config (original upstream manuals)
 kagi-demo up|status|down|health|nodes / kagi demo (native launcher at /opt/kagi)
 kagi-tools / kagi-tools upstream / kagi-sample list / kagi-sample put sample-1024.txt
+Native curl: curl --unix-socket $KAGI_SOCKET $KAGI_URL/v1/raft/status (man kagi-curl)
 kagi help / kagi sim start / kagi sim put demo/key "text" / kagi sim get demo/key
 kagi health / kagi start / kagi status / kagi put|get|delete / kagi stop
   Short commands target the real remote demo only if independently available.
@@ -287,12 +289,33 @@ guess() { __portfolio guess "$@"; }
 dice() { __portfolio dice "$@"; }
 coin() { __portfolio coin "$@"; }
 rps() { __portfolio rps "$@"; }
+# curl itself remains the real Alpine executable. Only the documented local
+# socket gets a bounded readiness wait; ordinary curl arguments pass through.
+curl() {
+  local arg
+  for arg in "$@"; do
+    if [[ "$arg" == "$KAGI_SOCKET" || "$arg" == "--unix-socket=$KAGI_SOCKET" ]]; then
+      /opt/kagi/bin/kagi-curl-start || { print -u2 'Kagi local transport unavailable.'; return 7; }
+      if [[ ! -S "$KAGI_SOCKET" ]]; then
+        print -u2 'Initializing the local Kagi HTTP transport…'
+        local deadline=$((SECONDS+90))
+        while [[ ! -S "$KAGI_SOCKET" ]] && (( SECONDS < deadline )); do
+          /bin/sleep 1
+        done
+      fi
+      break
+    fi
+  done
+  command curl "$@"
+}
 kagi() {
   case "${1-}" in
     demo) shift; /usr/bin/kagi-demo "$@";;
     tools) shift; /usr/bin/kagi-tools "$@";;
     sample) shift; /usr/bin/kagi-sample "$@";;
-    start|health|session|status|stop|close|put|get|delete|scrub|repair|smoke) __portfolio kagi live "$@";;
+    start) /opt/kagi/bin/kagi-curl-start || :; __portfolio kagi live "$@";;
+    live) [[ "${2-}" == start ]] && /opt/kagi/bin/kagi-curl-start || :; __portfolio kagi "$@";;
+    health|session|status|stop|close|put|get|delete|scrub|repair|smoke) __portfolio kagi live "$@";;
     *) __portfolio kagi "$@";;
   esac
 }

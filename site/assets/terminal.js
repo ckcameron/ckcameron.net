@@ -310,7 +310,7 @@
   const DEMO_LIMITS='Temporary demo: up to 30 minutes total (including startup), 90 seconds without a heartbeat, and 24 shared operations. Data is disposable; restart erases existing objects. Four concurrent clusters; 24 new launches per UTC day across all visitors.';
   const HUMAN_CHECK='/assets/kagi-verify.html';
   const CAPTCHA_REQUIRED='Human verification required or expired. Open Verify human, complete the puzzle, return, then retry the launch. No cluster was started.';
-  const GET_STARTED='KAGI / GETTING STARTED\n'+DEMO_LIMITS+'\nThe CLI is available at the existing Zsh prompt. Type kagi-tools for the suite or man kagi-tools for usage.\nFive sample files (64, 256, 512, 1024, 2048 bytes) are shipped under /opt/kagi/samples; run kagi-sample list to see their paths.\n  kagi-sample put sample-1024.txt\n  kagi-get demo/sample-1024.txt\n  kagi-delete demo/sample-1024.txt\n  kagi-put demo/hello "Hello Kagi" (or kagi live put demo/hello "Hello Kagi")\n  kagi-status\n  kagi-nodes\n  kagi-demo down\nEvery live view and operation shares the same command budget. Never submit secrets.';
+  const GET_STARTED='KAGI / GETTING STARTED\n'+DEMO_LIMITS+'\nThe CLI is available at the existing Zsh prompt. Type kagi-tools for the suite or man kagi-tools for usage.\nNative curl: curl --unix-socket $KAGI_SOCKET $KAGI_URL/v1/raft/status\nRemote requests require a browser approval. See man kagi-curl.\nFive sample files (64, 256, 512, 1024, 2048 bytes) are shipped under /opt/kagi/samples; run kagi-sample list to see their paths.\n  kagi-sample put sample-1024.txt\n  kagi-get demo/sample-1024.txt\n  kagi-delete demo/sample-1024.txt\n  kagi-put demo/hello "Hello Kagi" (or kagi live put demo/hello "Hello Kagi")\n  kagi-status\n  kagi-nodes\n  kagi-demo down\nEvery live view and operation shares the same command budget. Never submit secrets.';
   const liveCommands=new Set(['status','put','get','delete','scrub','repair','smoke','import','download']);
   function kagiRequest(command,args) {
     if(!liveCommands.has(command))throw Error('Unknown Kagi operation. Type kagi help.');
@@ -328,6 +328,64 @@
     }
     if(keyRequired&&args.length!==1)throw Error('Usage: kagi live '+command+' demo/key');
     return keyRequired?{command,key:args[0]}:{command};
+  }
+
+  // Map native curl HTTP requests to the same finite session command mailbox.
+  // No general proxy: destination, credentials, and native cluster ports stay
+  // exclusively in the already authenticated browser/backend transport.
+  const curlSamples=Object.freeze({
+    '3ec4b13c555fbbfeda8295d16e8ba28e3a8d517c50789334cc5541be797a2bd6':'sample-64.txt',
+    '602e669915b7f87daf72cc0176a93e0fa35911c5f8da59a8154fdee30be4c61c':'sample-256.txt',
+    '65cc756e6e00ddc9fc735723bc6f8ff64306a0698167e520b08907df154e7c8e':'sample-512.txt',
+    '0db86faef7d6d510691f5e67a815e6968cadeeb74c3b171a3df0e3b83c92488d':'sample-1024.txt',
+    'dc9c02abaf8b6932c69ecd4a0726e7b30060ce17e1e93942309b0d8213775767':'sample-2048.txt'
+  });
+  async function curlPayload(request,digest=async body=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',body)),b=>b.toString(16).padStart(2,'0')).join('')){
+    const {method,path,body}=request;
+    if(typeof method!=='string'||typeof path!=='string'||typeof body!=='string'||body.length>2732)throw Error('Invalid request.');
+    if(method==='GET'&&path==='/v1/raft/status'&&!body)return {command:'status'};
+    const match=/^\/v1\/(object|scrub|repair)\/(demo\/[A-Za-z0-9][A-Za-z0-9._-]{0,63})$/.exec(path);
+    if(!match||!validKey(match[2]))throw Error('Unsupported Kagi demo path.');
+    const [,operation,key]=match;
+    if(!body){
+      if(operation==='object'&&method==='GET')return {command:'download',key};
+      if(operation==='object'&&method==='DELETE')return {command:'delete',key};
+      if(operation==='scrub'&&method==='GET')return {command:'scrub',key};
+      if(operation==='repair'&&method==='PUT')return {command:'repair',key};
+    }
+    if(operation!=='object'||method!=='PUT'||!body||! /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(body))throw Error('Unsupported HTTP method or body.');
+    const raw=Uint8Array.from(atob(body),c=>c.charCodeAt(0));
+    if(raw.length<1||raw.length>2048)throw Error('Demo body limit is 2048 bytes.');
+    const name=curlSamples[await digest(raw)];
+    if(name)return {command:'import',key,url:'https://www.ckcameron.net/assets/kagi-samples/'+name};
+    if(raw.length>512)throw Error('Only exact shipped samples may exceed 512 bytes.');
+    let value;try{value=new TextDecoder('utf-8',{fatal:true}).decode(raw,{stream:false});}catch{throw Error('Use UTF-8 text or an exact shipped sample.');}
+    if(bytes(value).length!==raw.length||/[\x00-\x08\x0b-\x1f\x7f]/.test(value))throw Error('Unsupported text bytes.');
+    return {command:'put',key,value};
+  }
+  function curlResponse(payload,data,token){
+    const response=(code,type,body)=>({code,type,body:typeof body==='string'?bytes(body):body});
+    const failure=(code,message)=>response(code,'text/plain',message);
+    if(data.commandState!=='completed'){
+      const code=/^Kagi returned HTTP ([45][0-9]{2})\. Inspect object state before retrying a mutation\.$/.exec(data.output||'');
+      return failure(code?Number(code[1]):502,'Kagi operation failed; inspect state before retrying.\n');
+    }
+    const raw=data.output;
+    if(typeof raw!=='string'||raw.includes(token)||raw.length>4096)return failure(502,'Invalid worker result.');
+    if(payload.command==='download'){
+      try{
+        const r=JSON.parse(raw);
+        if(Object.keys(r).sort().join(',')!=='base64,key,type'||r.type!=='kagi-download-v1'||r.key!==payload.key||
+           typeof r.base64!=='string'||r.base64.length>2732||! /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(r.base64))throw Error();
+        const body=Uint8Array.from(atob(r.base64),c=>c.charCodeAt(0));
+        if(body.length>2048||new TextDecoder().decode(body).includes(token))throw Error();
+        return response(200,'application/octet-stream',body);
+      }catch{return failure(502,'Invalid download result.');}
+    }
+    const body=bytes(raw+'\n');
+    if(body.length>2048)return failure(502,'Worker result exceeds the guest transport limit.');
+    let type='text/plain';try{JSON.parse(raw);type='application/json';}catch{}
+    return response(200,type,body);
   }
 
   class Simulation {
@@ -439,7 +497,7 @@
       this.now=deps.now||Date.now;
       this.session=null;this.inFlight=false;this.pollTimer=null;this.heartbeatTimer=null;
       this.pollBusy=false;this.heartbeatBusy=false;this.uncertainUntil=0;this.uncertainCommand=false;this.lastCommand=null;
-      this.consoleGeneration=0;this.restarting=false;this.pendingCommand=null;this.pendingPayload=null;this.serverCommandActive=false;this.healthState=this.base?"unknown":"unavailable";this.healthPromise=null;this.pageHidden=false;this.viewerActive=()=>false;
+      this.curlPending=null;this.consoleGeneration=0;this.restarting=false;this.pendingCommand=null;this.pendingPayload=null;this.serverCommandActive=false;this.healthState=this.base?"unknown":"unavailable";this.healthPromise=null;this.pageHidden=false;this.viewerActive=()=>false;
     }
     async call(path,method='GET',body,token=this.session?.token){
       if(!this.base||!this.fetch)throw Error('Live Kagi API is not configured. Try kagi sim start.');
@@ -464,6 +522,7 @@
     }
     clearTimers(){clearInterval(this.pollTimer);clearInterval(this.heartbeatTimer);this.pollTimer=null;this.heartbeatTimer=null;}
     clearSession(){
+      this.finishCurl({code:410,type:'text/plain',body:bytes('Session expired or closed.')});
       if(this.session?.consolePublished||this.session?.consoleAvailable)this.notify({consoleState:null});
       if(this.session?.startupStages&&this.session.state!=='ready')
         this.notify({startupProgress:{stages:this.session.startupStages,state:'ended',provenance:this.session.provenance}});
@@ -587,7 +646,9 @@
           this.lastCommand=data.commandId;this.pendingCommand=null;this.pendingPayload=null;this.uncertainCommand=false;
           const raw=typeof data.output==='string'?data.output:'(no output returned)';
           const safe=raw.split(s.token).join('[redacted]').slice(0,12000);
-          if(adminRequest){
+          if(this.curlPending?.id===data.commandId){
+            this.finishCurl(curlResponse(this.curlPending.payload,data,s.token));
+          }else if(adminRequest){
             const result=data.commandState==='completed'&&s.adminAvailable?validateAdminResult(raw,adminRequest,s.token):null;
             this.notify({adminResult:{node:adminRequest.node,path:adminRequest.path,result},generation:s.consoleGeneration});
           }else if(consoleRequest){
@@ -623,6 +684,21 @@
       }catch(error){
         if(this.session===s&&error.httpStatus===410){this.clearSession();this.notify('LIVE KAGI: session expired.');}
       }finally{this.heartbeatBusy=false;}
+    }
+    finishCurl(result){
+      const pending=this.curlPending;if(!pending)return;
+      this.curlPending=null;clearTimeout(pending.timer);pending.resolve(result);
+    }
+    async curl(payload,session){
+      if(this.session!==session||!session||session.state!=='ready')throw Error('No live Kagi session.');
+      // Existing broker admission, lease, one-command mailbox and quotas apply.
+      await this.submit(payload);
+      if(this.session!==session||!this.pendingCommand)throw Error('Session closed before response.');
+      return new Promise(resolve=>{
+        const id=this.pendingCommand;
+        const timer=setTimeout(()=>this.finishCurl({code:504,type:'text/plain',body:bytes('Operation timed out; inspect state before retrying.')}),35000);
+        this.curlPending={id,payload,resolve,timer};
+      });
     }
     async command(command,args){
       if(!this.session)throw Error('No live Kagi session. Try kagi live start.');
@@ -1535,6 +1611,7 @@
       else if(decision==='start')startZsh.focus();
     }
     function discardGuestBrowserState(){
+      curlPrompt=null;
       nodeView.renderState(null);verifyKagi.hidden=true;restartKagi.hidden=true;restartKagi.disabled=false;
       // The generation is already invalidated during Stop Zsh, so the live
       // client's notification is ignored. Explicitly revoke both tab types.
@@ -1585,6 +1662,41 @@
         while(log.querySelectorAll('.pt-bridge-row').length>100)log.querySelector('.pt-bridge-row').remove();
       }else await executeBridge();
     }
+    let curlPrompt=null;
+    async function handleCurl(request,launch){
+      const reply=(code,type,body)=>{
+        if(generation===launch&&zsh)zsh.curlReply(request.id,code,type,typeof body==='string'?bytes(body):body);
+      };
+      if(generation!==launch||zshState!=='ready')return;
+      const live=guestShell?.live,session=live?.session;
+      if(!session||session.state!=='ready')return reply(409,'text/plain','Start a live Kagi demo and wait for READY.\n');
+      if(curlPrompt||live.inFlight||live.uncertainCommand||live.serverCommandActive)return reply(409,'text/plain','A browser operation is pending.\n');
+      const pending={};curlPrompt=pending;
+      let payload;
+      try{payload=await curlPayload(request);}catch(e){if(curlPrompt===pending)curlPrompt=null;return reply(400,'text/plain',e.message+'\n');}
+      if(generation!==launch||live.session!==session){if(curlPrompt===pending)curlPrompt=null;return reply(410,'text/plain','Session ended.\n');}
+      const row=make('div','pt-output pt-zsh-action pt-bridge-row');
+      row.append(make('p','pt-hint-output','Native curl requests '+request.method+' '+request.path+
+        (payload.command==='put'?' ('+bytes(payload.value).length+' text bytes)':payload.command==='import'?' (verified shipped sample)':'')+'. Approve this one live operation.'));
+      if(payload.command==='put')row.append(make('pre','pt-hint-output',payload.value));
+      const approve=make('button','pt-run','Allow curl '+request.method),cancel=make('button','pt-run','Cancel');
+      approve.type=cancel.type='button';row.append(approve,document.createTextNode(' '),cancel);
+      let finished=false;
+      const release=()=>{if(curlPrompt===pending)curlPrompt=null;approve.disabled=cancel.disabled=true;};
+      const timer=setTimeout(()=>{if(finished)return;finished=true;release();reply(408,'text/plain','Approval timed out. No operation submitted.\n');},35000);
+      cancel.addEventListener('click',event=>{if(!event.isTrusted||finished)return;finished=true;clearTimeout(timer);release();reply(403,'text/plain','Operation cancelled.\n');});
+      approve.addEventListener('click',async event=>{
+        if(!event.isTrusted||finished)return;finished=true;clearTimeout(timer);approve.disabled=cancel.disabled=true;
+        try{
+          if(generation!==launch||live.session!==session)throw Error('Session ended.');
+          const result=await live.curl(payload,session);reply(result.code,result.type,result.body);
+        }catch(e){reply(e.httpStatus||502,'text/plain',String(e.message||'Operation failed.').slice(0,350)+'\n');}
+        finally{release();}
+      });
+      // Native curl is awaiting its response, so there is no usable shell
+      // prompt. Bring the operation approval into view without stealing focus.
+      insertBrowserOutput(row,false);log.scrollTop=log.scrollHeight;
+    }
     async function launchZsh(manual=false){
       if(zshState!=='idle')return;
       autoAttempted=true;focusAfterBoot=manual;
@@ -1602,7 +1714,7 @@
         // tick. Engines without the API retain the existing v86 fallback.
         workerUrl.searchParams.set('use-scheduling-api','1');
         zsh=new BrowserZsh({workerUrl,allowNativeInflation:nativeInflationAllowed({deviceMemory:navigator.deviceMemory,coarsePointer:coarsePointer(),maxTouchPoints:navigator.maxTouchPoints}),onTerminal:raw=>{if(generation===launch){const follow=followingOutput();screen.write(raw);if(follow)followPrompt();}},onOutput:(value,segments)=>append(value,'pt-output',segments),onPartial:setPartial,onState:updateZsh,onBootProgress:phase=>{if(generation===launch&&zshState==='booting'&&Object.hasOwn(bootLabels,phase)&&loadingText.textContent!==bootLabels[phase])loadingText.textContent=bootLabels[phase];},
-          onBridge:request=>handleBridge(request,launch),
+          onBridge:request=>handleBridge(request,launch),onCurl:request=>void handleCurl(request,launch),
           onPrompt:signal=>{if(generation===launch)directoryPrompt(signal);},
           onDirectory:path=>{if(generation===launch){if(!pendingDirectory)navigationStatus();root.dispatchEvent(new CustomEvent('portfolio:cwd',{bubbles:true,detail:path}));}},
           onPortrait:()=>{if(generation===launch&&zshState!=='idle')renderNativePortrait();},
@@ -1684,7 +1796,7 @@
     document.addEventListener('visibilitychange',()=>{zsh?.pause(document.hidden);maybeAutoStart();});
 
   }
-  const exported={nativeMotdLink,nativeMotdLinks,NATIVE_IMAGES,Shell,Simulation,LiveDemo,createNodeView,createAdminLauncher,validateAdminResult,consoleCapability,consoleResult,CONSOLE_NODES,CONSOLE_VIEWS,validatedStages,verifiedProvenance,buildWalkthrough,STARTUP_IDS,tokenize,resolvePath,kagiRequest,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,keyboardEligible,keyboardFocusDecision,keyboardHint,COMMANDS,PAGES};
+  const exported={nativeMotdLink,nativeMotdLinks,NATIVE_IMAGES,Shell,Simulation,LiveDemo,createNodeView,createAdminLauncher,validateAdminResult,consoleCapability,consoleResult,CONSOLE_NODES,CONSOLE_VIEWS,validatedStages,verifiedProvenance,buildWalkthrough,STARTUP_IDS,tokenize,resolvePath,kagiRequest,curlPayload,curlResponse,sameOriginApi,validKey,inspectClient,inspectConnectionIp,validConnectionIp,inspectLocation,keyboardEligible,keyboardFocusDecision,keyboardHint,COMMANDS,PAGES};
   if(typeof module!=='undefined'&&module.exports)module.exports=exported;
   if(typeof document!=='undefined'){
     const scriptUrl=document.currentScript?.src;

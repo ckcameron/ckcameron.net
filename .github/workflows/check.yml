@@ -151,6 +151,7 @@ jobs:
           node tests/smoke_zsh_browser.cjs
           node tests/smoke_nav_queue.cjs
           node tests/smoke_node_console.cjs
+          node tests/smoke_kagi_curl.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

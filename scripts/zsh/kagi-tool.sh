@@ -13,7 +13,8 @@ Kagi visitor toolkit
   kagi-status | kagi-session | kagi-health | kagi-nodes
   kagi-sample list | kagi-sample put sample-1024.txt [demo/key]
   kagi-tools upstream | kagi-tools source kagi-config
-Use man kagi-tools. Full upstream host/build tools are source/manuals in
+Native curl: curl --unix-socket $KAGI_SOCKET $KAGI_URL/v1/raft/status
+Use man kagi-tools or man kagi-curl. Full upstream host/build tools are source/manuals in
 this offline 32-bit VM, not compiled or unrestricted remote executables.
 EOF
 }

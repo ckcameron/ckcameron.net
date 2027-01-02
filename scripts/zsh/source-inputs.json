@@ -144,6 +144,60 @@
       "upstream": {
         "mandoc-1.14.6.tar.gz": "https://mandoc.bsd.lv/snapshots/mandoc-1.14.6.tar.gz"
       }
+    },
+    "curl": {
+      "commit": "d1a2a43ff0517fffb947e767cdaeee61e7376cf2",
+      "upstream": {
+        "curl-8.14.1.tar.xz": "https://curl.se/download/curl-8.14.1.tar.xz"
+      }
+    },
+    "nghttp2": {
+      "commit": "87de39802b2c34c9a7c62a52b3e39e05af1c974e",
+      "upstream": {
+        "nghttp2-1.69.0.tar.xz": "https://github.com/nghttp2/nghttp2/releases/download/v1.69.0/nghttp2-1.69.0.tar.xz"
+      }
+    },
+    "libpsl": {
+      "commit": "4cf07ce428e77d8bca8e45258ba1937db8b18661",
+      "upstream": {
+        "libpsl-0.21.5.tar.gz": "https://github.com/rockdaboot/libpsl/releases/download/0.21.5/libpsl-0.21.5.tar.gz"
+      }
+    },
+    "libidn2": {
+      "commit": "1cdcdd0eccbee1f60078417a7aaf83f92f6e6754",
+      "upstream": {
+        "libidn2-2.3.7.tar.gz": "https://ftp.gnu.org/gnu/libidn/libidn2-2.3.7.tar.gz"
+      }
+    },
+    "brotli": {
+      "commit": "0b8db0af6fbe8b8bc7e50e5f64b2f88bc0d6aa16",
+      "upstream": {
+        "brotli-1.1.1.tar.gz": "https://github.com/google/brotli/archive/refs/tags/v1.1.1.tar.gz"
+      }
+    },
+    "zstd": {
+      "commit": "6976715f48fa7f64eff750fa550f4047844b521a",
+      "upstream": {
+        "zstd-1.6.0.tar.gz": "https://github.com/facebook/zstd/archive/v1.6.0.tar.gz"
+      }
+    },
+    "libunistring": {
+      "commit": "22200a467cea998010743cc288889dbde0496d4a",
+      "upstream": {
+        "libunistring-1.3.tar.xz": "https://ftp.gnu.org/gnu/libunistring/libunistring-1.3.tar.xz"
+      }
+    },
+    "c-ares": {
+      "commit": "2abc7d1defd146f59390a22caf74efe85e5130d9",
+      "upstream": {
+        "c-ares-1.34.9.tar.gz": "https://github.com/c-ares/c-ares/releases/download/v1.34.9/c-ares-1.34.9.tar.gz"
+      }
+    },
+    "ca-certificates": {
+      "commit": "ce7bff87478cd936f5b7031ce822b02d4fdd313a",
+      "upstream": {
+        "ca-certificates-20261020.tar.bz2": "https://gitlab.alpinelinux.org/alpine/ca-certificates/-/archive/20261020/ca-certificates-20261020.tar.bz2"
+      }
     }
   },
   "seabios": {

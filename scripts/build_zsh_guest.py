@@ -39,7 +39,7 @@ class Ramdisk:
         with tarfile.open(archive,"r:gz",ignore_zeros=True) as source:
             for item in source:
                 path=item.name
-                if not(path in ("bin","lib","usr","usr/lib","usr/share","etc","etc/terminfo") or path.startswith(("bin/","lib/","usr/lib/","usr/bin/","usr/share/zsh/","etc/terminfo/"))):continue
+                if not(path in ("bin","lib","usr","usr/lib","usr/share","etc","etc/terminfo") or path.startswith(("bin/","lib/","usr/lib/","usr/bin/","usr/share/zsh/","etc/terminfo/","etc/ssl/","etc/ssl1.1/"))):continue
                 if item.isdir():self.directory(path,item.mode&0o777)
                 elif item.issym():self.symlink(path,item.linkname)
                 elif item.isfile() or item.islnk():self.file(path,source.extractfile(item).read(),item.mode)

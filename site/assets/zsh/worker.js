@@ -76,7 +76,7 @@ async function start(){
  vm=new V86({wasm_path:new URL('v86.wasm',BASE).href,memory_size:256*1024*1024,vga_memory_size:2*1024*1024,autostart:false,fastboot:true,
    disable_keyboard:true,disable_mouse:true,disable_speaker:true,
    // Pinned v86 instantiates a NIC only for ne2k and virtio; verified loopback-only.
-   net_device:{type:'none'},bios,vga_bios:vga,bzimage:kernel,initrd:guestRamdisk,
+   net_device:{type:'none'},uart1:true,bios,vga_bios:vga,bzimage:kernel,initrd:guestRamdisk,
    // v86 has one emulated CPU and a legacy timer. Use periodic kernel
    // timers to avoid high-resolution timer overruns under browser scheduling.
    // Keep the kernel lockup detectors and boot watchdog enabled.
@@ -84,6 +84,19 @@ async function start(){
  vm.add_listener('serial0-output-byte',byte=>{
    if(dead)return;if(++count>MAX_OUTPUT)return fatal('Guest output quota exhausted; session discarded.');
    pending.push(byte);if(pending.length>=4096)flush();else if(!timer)timer=setTimeout(flush,35);
+ });
+ // The additional UART carries bounded request/response frames, not a NIC.
+ // Count all bytes, including malformed frames, against a finite guest budget.
+ let curlFrame='',curlOverflow=false,curlBytes=0;
+ vm.add_listener('serial1-output-byte',byte=>{
+   if(dead)return;
+   if(++curlBytes>160*1024)return fatal('Guest HTTP bridge quota exhausted.');
+   if(byte===10){
+     if(!curlOverflow)self.postMessage({type:'curl-request',frame:curlFrame});
+     curlFrame='';curlOverflow=false;return;
+   }
+   if(curlFrame.length<4096&&byte>=32&&byte<=126)curlFrame+=String.fromCharCode(byte);
+   else curlOverflow=true;
  });
  // The pinned v86 sends emulator-loaded after all initialization is done.
  // This message changes status only; CPU samples begin once it really runs.
@@ -99,7 +112,10 @@ self.addEventListener('message',({data})=>{
  if(data.type==='boot-complete'){stopSampling();return;}
  if(data.type==='pause'||data.type==='resume'){paused=data.type==='pause';syncRunState();return;}
  if(!initialized)return;
- if(data.type==='line'){
+ if(data.type==='curl-reply'){
+   if(typeof data.frame==='string'&&data.frame.length<=4096&&/^[ -~]+\n$/.test(data.frame))
+     vm.serial_send_bytes(1,encoder.encode(data.frame));
+ }else if(data.type==='line'){
    if(typeof data.line!=='string'||data.line.length>MAX_INPUT||/[\x00-\x1f\x7f]/.test(data.line)||encoder.encode(data.line).length>MAX_INPUT)return;
    vm.serial_send_bytes(0,encoder.encode(data.line+'\r'));
  }else if(data.type==='directory-probe'){
