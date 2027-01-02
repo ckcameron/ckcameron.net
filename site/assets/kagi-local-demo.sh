@@ -37,13 +37,38 @@ if [ ! -d "$source_dir" ]; then
   mkdir -p "$root"
   # Fetch exactly the reviewed commit; never follow a mutable branch or run
   # curl-to-shell. No global Git configuration or existing repo is changed.
-  mkdir "$source_dir"
-  git -C "$source_dir" init -q
-  git -C "$source_dir" fetch --depth=1 "$repo" "$revision"
-  [ "$(git -C "$source_dir" rev-parse FETCH_HEAD)" = "$revision" ] || { echo 'Source revision mismatch.' >&2; exit 1; }
-  git -C "$source_dir" -c core.hooksPath=/dev/null checkout -q --detach "$revision"
+  # Stage privately on the same filesystem. An interrupted or failed fetch
+  # must not leave a directory that subsequent starts mistake for a checkout.
+  staging=$(mktemp -d "$root/.source.XXXXXXXX")
+  trap 'rm -rf -- "$staging"' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  trap 'exit 129' HUP
+  git -C "$staging" init -q
+  git -C "$staging" fetch --depth=1 "$repo" "$revision"
+  [ "$(git -C "$staging" rev-parse FETCH_HEAD)" = "$revision" ] || { echo 'Source revision mismatch.' >&2; exit 1; }
+  git -C "$staging" -c core.hooksPath=/dev/null checkout -q --detach "$revision"
+  [ "$(git -C "$staging" rev-parse HEAD)" = "$revision" ] || { echo 'Source revision mismatch.' >&2; exit 1; }
+  # A rename publishes a complete checkout, rather than merging it into a
+  # directory created by another invocation. Never replace an existing repo.
+  python3 - "$staging" "$source_dir" <<'PYTHON'
+import os
+import sys
+
+staging, destination = sys.argv[1:]
+if os.path.lexists(destination):
+    raise SystemExit("Another checkout exists; rerun the launcher.")
+try:
+    os.rename(staging, destination)
+except OSError as error:
+    raise SystemExit(f"Could not publish the checkout: {error}") from error
+PYTHON
+  trap - EXIT INT TERM HUP
 fi
-[ "$(git -C "$source_dir" rev-parse HEAD)" = "$revision" ] || { echo 'Refusing an unexpected source revision.' >&2; exit 1; }
+[ "$(git -C "$source_dir" rev-parse HEAD 2>/dev/null)" = "$revision" ] || {
+  echo 'Refusing an incomplete or unexpected source revision. Move the source directory aside and retry up.' >&2
+  exit 1
+}
 [ -z "$(git -C "$source_dir" status --porcelain --untracked-files=no)" ] || { echo 'Refusing modified tracked source.' >&2; exit 1; }
 if [ "$action" = up ]; then
   printf '\033[36m[2/3]\033[0m Building the portable CPU image and creating the disposable local cluster…\n'
