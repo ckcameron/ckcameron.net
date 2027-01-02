@@ -1274,6 +1274,14 @@
     "url": "assets/ck-cameron-public.asc",
     "source": "https://github.com/ckcameron.gpg"
   },
+  "gpg_pq": {
+    "fingerprint": "E35C6C140D07987FDBDDFD272E5BC3FF9947473265C78AFBF7293327C6ACF450",
+    "key_id": "E35C6C140D07987F",
+    "algorithm": "OpenPGP v6 \u00b7 ML-DSA-87 + Ed448 signing \u00b7 ML-KEM-1024 + X448 encryption subkey",
+    "url": "assets/ck-cameron-pq-public.asc",
+    "source": "https://pgpkeys.eu/pks/v2/certs/by-vfingerprint/06/e35c6c140d07987fdbddfd272e5bc3ff9947473265c78afbf7293327c6acf450",
+    "sha256": "e589f0f2d317d762ac0193b8a9516bf105a296dc80bba0516f87b4a5a22f7609"
+  },
   "media_logo": "ck-cameron-media.png",
   "leadership": {
     "team_scope": "3",

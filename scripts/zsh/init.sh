@@ -32,6 +32,14 @@ case "$visitor_language" in en|de|ja|es) ;; *) visitor_language=en;; esac
 /bin/busybox printf '%s\n' "$visitor_language" > /run/portfolio-language
 /bin/busybox printf '%s\n' "$TZ" > /run/portfolio-timezone
 export HOME=/home/ckguest USER=ckguest LOGNAME=ckguest TERM=xterm-256color PATH=/bin:/usr/bin ZDOTDIR=/home/ckguest
+# A separate serial pipe carries only bounded, approved Kagi requests.
+# There is no NIC or host socket; the HTTP facade binds a guest-local Unix socket.
+if [ -c /dev/ttyS1 ] && [ -x /usr/bin/curl ]; then
+  /bin/busybox mkdir -p /run/kagi
+  /bin/busybox chown 1000:1000 /run/kagi /dev/ttyS1
+  /bin/busybox chmod 0700 /run/kagi
+  /bin/busybox chmod 0600 /dev/ttyS1
+fi
 cd "$HOME"
 ulimit -u 32
 ulimit -f 8192

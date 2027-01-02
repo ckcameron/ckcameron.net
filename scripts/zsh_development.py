@@ -41,8 +41,10 @@ def add_development(fs):
                 count += 1
     if count < 10:
         raise ValueError("Pinned Kagi manual pages missing")
-    for name in ("kagi.1", "kagi-demo.1", "kagi-tools.1", "portfolio.1"):
+    for name in ("kagi.1", "kagi-demo.1", "kagi-tools.1", "kagi-curl.1", "portfolio.1"):
         fs.file("usr/share/man/man1/" + name, (CONFIG / name).read_bytes())
+    fs.file("opt/kagi/curl-bridge.py", (CONFIG / "kagi-curl-bridge.py").read_bytes())
+    fs.file("opt/kagi/bin/kagi-curl-start", (CONFIG / "kagi-curl-start.sh").read_bytes(), 0o755)
     fs.file("opt/kagi/bin/kagi-demo", (CONFIG / "kagi-demo.sh").read_bytes(), 0o755)
     fs.symlink("usr/bin/kagi-demo", "/opt/kagi/bin/kagi-demo")
     fs.symlink("opt/kagi/source", "/home/ckguest/repos/kagi-object-store")
@@ -65,6 +67,7 @@ def add_development(fs):
     fs.file("opt/kagi/SAMPLES.txt","\n".join([
         "Shipped samples in /opt/kagi/samples:",*sizes,
         "After READY: kagi-sample put sample-1024.txt",
+        "Or use native curl --unix-socket $KAGI_SOCKET (man kagi-curl).",
         "Imports the identical published copy, not local edits.",
         "Try kagi-get demo/sample-1024.txt or kagi-download demo/sample-1024.txt.",
         "Each remote action shares the existing lease and command budget.",
@@ -96,6 +99,7 @@ def add_development(fs):
         "kagi-demo status checks the admitted session; kagi-demo down requests teardown.\n"
         "Use kagi-tools and kagi-tools upstream for the executable visitor suite and upstream source inventory.\n"
         "Sample files: kagi-sample list; kagi-sample put sample-1024.txt.\n"
+        "Native curl: curl --unix-socket $KAGI_SOCKET $KAGI_URL/v1/raft/status; man kagi-curl.\n"
         "Once READY, kagi-nodes offers inline and new-tab node views.\n"
         "Read man kagi, man kagi-demo and the upstream source manuals; inspect source/ for upstream documentation, diagrams and templates.\n"
         "When the remote service is unavailable, kagi sim start is a labelled simulation, not a real cluster.\n"))

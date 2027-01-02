@@ -317,3 +317,11 @@ test('native inflation uses a conservative local-only memory policy for touch-cl
  assert.deepEqual(posts,[{type:'memory-policy',allowNative:false}]);guest.close();
  const oldClient=new BrowserZsh({createWorker:()=>worker});oldClient.start();assert.equal(posts.length,1);oldClient.close();
 });
+
+test('second UART accepts bounded Kagi HTTP frames, never general URLs',async()=>{
+ const {decodeCurlRequest}=await import('../site/assets/zsh/client.js');
+ const r={id:'a'.repeat(32),method:'PUT',path:'/v1/object/demo/object',body:'aGVsbG8='};
+ assert.deepEqual(decodeCurlRequest(JSON.stringify(r)),r);
+ assert.deepEqual(decodeCurlRequest(JSON.stringify({...r,method:'GET',body:'',path:'/v1/raft/status'})),{...r,method:'GET',body:'',path:'/v1/raft/status'});
+ for(const x of [{...r,path:'http://admin.internal/'},{...r,path:'/v1/object/demo/../a'},{...r,path:'/v1/object/demo/a?x=1'},{...r,method:'POST'},{...r,body:'xxx'},{...r,body:'a'.repeat(4096)},{...r,token:'x'},{...r,id:5},{...r,method:'GET'}])assert.equal(decodeCurlRequest(JSON.stringify(x)),null);
+});

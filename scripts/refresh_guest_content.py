@@ -33,7 +33,10 @@ def refresh_text():
             assert original[name][:3]==entry[:3] and original[name][4:]==entry[4:], name
             fs.entries[name]=entry
         elif name not in original:
-            raise ValueError('Unexpected structural change: '+name)
+            # One owner-approved public-only certificate; no other new files.
+            if name!='home/ckguest/CK Cameron/ck-cameron-pq-public.asc' or not stat.S_ISREG(entry[0]) or entry[1:3]!=(1000,1000):
+                raise ValueError('Unexpected structural change: '+name)
+            fs.entries[name]=entry
     # Only remove retired generated case-study subdirectories and their
     # known navigation text records. Refuse any unexpected payload or mode.
     prefix='home/ckguest/Career/Leadership and Accomplishments/'
@@ -48,7 +51,7 @@ def refresh_text():
                 (len(relative)==2 and relative[1] in allowed and stat.S_ISREG(entry[0]))),name
         del fs.entries[name]
         removed.add(name)
-    diff={k for k in fs.entries if original[k]!=fs.entries[k]}
+    diff={k for k in fs.entries if original.get(k)!=fs.entries[k]}
     assert diff or removed
     print('Updated',len(diff),'public text files; removed',len(removed),'retired public case-study entries')
     output=write_ramdisk(gzip.compress(fs.newc(),mtime=0),OUTPUT)
@@ -62,11 +65,11 @@ def refresh_source(old:Path,out:Path):
     assert old.stat().st_size==m['size_bytes']
     replacements={}
     base='guest-sources/build/'
-    for rel in ('site-content.json','public-key.asc'):
+    for rel in ('site-content.json','public-key.asc','public-key-pq.asc'):
         replacements[base+rel]=ROOT/'scripts/zsh'/rel
     for rel in ('profile.json','resumes.json'):
         replacements[base+'data/'+rel]=ROOT/'data'/rel
-    for rel in ('build_site.py','guest_site_content.py','build_guest_tree.py','refresh_guest_content.py'):
+    for rel in ('build_site.py','guest_site_content.py','build_guest_tree.py','refresh_guest_content.py','build_locales.py','zsh_site_navigation.py'):
         replacements[base+rel]=ROOT/'scripts'/rel
     for rel in ('de','ja','es'):
         replacements[base+'site/assets/locales/'+rel+'.json']=ROOT/'site/assets/locales'/(rel+'.json')

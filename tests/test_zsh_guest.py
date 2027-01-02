@@ -161,6 +161,8 @@ class GuestTests(unittest.TestCase):
    self.assertIn(' '*8+'Discord: ckcameron',rows[0]);self.assertNotIn('Discord:',rows[1])
    grip=[line for line in startup.splitlines() if 'GPG keygrip' in line]
    self.assertEqual(grip,['GPG keygrip (last 8): 8A91206E | Public key: https://www.ckcameron.net/assets/ck-cameron-public.asc'])
+   position=startup.splitlines().index(grip[0])
+   self.assertEqual(startup.splitlines()[position+1],'Post-quantum OpenPGP key ID: E35C6C140D07987F | Public key: https://www.ckcameron.net/assets/ck-cameron-pq-public.asc')
    self.assertLess(startup.index(grip[0]),startup.index(rows[0]))
    for url in urls:self.assertEqual(sum(line.count(url) for line in rows),1)
    for line in rows:
@@ -218,6 +220,9 @@ class GuestTests(unittest.TestCase):
   self.assertLess(len(data['startup']),1500);self.assertIn('(he/him/his)',data['startup']);self.assertNotIn('CK Cameron (he/him/his)',data['startup']);self.assertEqual(data['startup'].splitlines()[3],'Sr. Staff Engineer @ GrayMatter Robotics')
   self.assertNotIn('home/ckguest/CK Cameron/PORTRAIT.ans',fs.entries);self.assertNotIn('portrait_palette',data);self.assertIn('PORTFOLIO_PROFILE_PORTRAIT',(ROOT/'scripts/zsh/zshrc').read_text())
   self.assertIn(b'-----BEGIN PGP PUBLIC KEY BLOCK-----',fs.entries['home/ckguest/CK Cameron/ck-cameron-public.asc'][3])
+  pq=fs.entries['home/ckguest/CK Cameron/ck-cameron-pq-public.asc'][3]
+  self.assertEqual(pq,(ROOT/'site/assets/ck-cameron-pq-public.asc').read_bytes())
+  self.assertEqual(__import__('hashlib').sha256(pq).hexdigest(),'e589f0f2d317d762ac0193b8a9516bf105a296dc80bba0516f87b4a5a22f7609')
   self.assertIn('GPG keygrip (last 8): 8A91206E | Public key:',data['startup'])
   self.assertEqual(json.loads((ROOT/'data/profile.json').read_text())['gpg']['primary_keygrip'],'258A9EB4695449061BD4B7FFFE40A6458A91206E')
   for root in roots:

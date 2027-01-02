@@ -4,7 +4,7 @@ from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from html import escape
-import json,sys
+import json,sys,hashlib
 ROOT=Path(__file__).resolve().parents[1]
 SITE=ROOT/"site"
 TZID=ROOT/"scripts/zsh/tzdata/America/Los_Angeles"
@@ -12,6 +12,12 @@ if TZID.is_file():
     with TZID.open("rb") as tzfile:PACIFIC=ZoneInfo.from_file(tzfile,key="America/Los_Angeles")
 else:PACIFIC=ZoneInfo("America/Los_Angeles")
 P=json.loads((ROOT/"data/profile.json").read_text())
+# The second public certificate is an exact owner-provided, fingerprint-checked export.
+pq=P["gpg_pq"]
+pq_bytes=(SITE/pq["url"]).read_bytes()
+if (not pq_bytes.startswith(b"-----BEGIN PGP PUBLIC KEY BLOCK-----") or
+    b"PRIVATE KEY" in pq_bytes or hashlib.sha256(pq_bytes).hexdigest()!=pq["sha256"]):
+    raise ValueError("Unexpected post-quantum public certificate")
 RESUMES=json.loads((ROOT/"data/resumes.json").read_text()) if (ROOT/"data/resumes.json").exists() else []
 A=json.loads((ROOT/"data/activity.json").read_text()) if (ROOT/"data/activity.json").exists() else {"entries":[],"events":[],"statuses":{},"checked_at":None}
 def e(s):return escape(str(s),quote=True)
@@ -165,7 +171,7 @@ def calendar(scroll=False):
     return '<section class="card public-calendar"><h3>Personal public events</h3><p class="meta">'+e(status)+'</p>'+body+'<p class="footnote">Only deliberately published personal events appear here. Private calendar entries and organizational calendars are excluded.</p></section>'
 SOCIAL_LINKS=[("LinkedIn",P["linkedin"]),("GitHub",P["github"]),("CommonWealth Collective","https://commonwealthcollective.org/"),("Substack",P["substack"]),("Patreon",P["patreon"])]
 identity_social='<div class="identity-social" aria-label="Public profiles">'+''.join(link(url,label,"button") for label,url in SOCIAL_LINKS if url)+'</div><p class="identity-contact">Discord: '+e(P["discord_handle"])+'</p>'
-identity_text=f'<div class="identity-text"><h2>{e(P["name"])} ({e(P["pronouns"])})</h2><p class="identity-contact">{link("mailto:"+P["email"],P["email"])} | {link(P["public_phone_uri"],P["public_phone"])}</p><p class="identity-location">Los Angeles, California</p><p class="identity-roles">{e(P["public_identity_roles"])}</p><p class="identity-key">GPG keygrip (last 8): {e(P["gpg"]["primary_keygrip"][-8:])} | {link(P["gpg"]["url"],"Public key")}</p></div>'
+identity_text=f'<div class="identity-text"><h2>{e(P["name"])} ({e(P["pronouns"])})</h2><p class="identity-contact">{link("mailto:"+P["email"],P["email"])} | {link(P["public_phone_uri"],P["public_phone"])}</p><p class="identity-location">Los Angeles, California</p><p class="identity-roles">{e(P["public_identity_roles"])}</p><p class="identity-key">GPG keygrip (last 8): {e(P["gpg"]["primary_keygrip"][-8:])} | {link(P["gpg"]["url"],"Public key")}</p><p class="identity-key">Post-quantum OpenPGP key ID: {e(pq["key_id"])} | {link(pq["url"],"Public key")}</p></div>'
 def calendar_workbench():
     ref=date_key(A.get("checked_at"))[:7]
     return '<section class="calendar-workbench" data-month="'+e(ref)+'"><div class="calendar-output"><section id="profile-calendar">'+heading("Calendar")+calendar(True)+'</section></div><aside class="month-calendar card" aria-label="Public month navigator"><h3>Browse by date</h3><div class="month-controls"><button type="button" data-month-prev aria-label="Previous month">‹</button><span data-month-title aria-live="polite"></span><button type="button" data-month-next aria-label="Next month">›</button></div><div class="month-week" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="month-days" data-month-days role="group" aria-label="Select day"></div><button type="button" data-month-all>Show month</button><p data-month-status role="status"></p><p class="footnote">◆ Personal public event. Dates use Pacific Time (PST/PDT). No private events.</p></aside></section>'
@@ -285,6 +291,7 @@ render("privacy.html","Privacy & attribution","About me",privacy)
 # rectangular dashboard. All long-form pages are rendered into their owning
 # face on direct URLs as well as same-document navigation.
 profile_key='<section id="contact-key" class="card"><h3>OpenPGP contact key</h3><p>Use my public key for encrypted correspondence or signature verification. The fingerprint below is for the newer key published with the verified contact address on my GitHub account.</p><p class="meta">'+e(gpg["algorithm"])+' · expires '+e(gpg["expires"])+'</p><p class="key-fingerprint">'+e(gpg["fingerprint"])+'</p><p>Primary GnuPG keygrip: '+e(gpg["primary_keygrip"])+'</p>'+buttons([(gpg["url"],"Download armored public key ↓"),(gpg["source"],"Compare with GitHub ↗"),("https://commonwealthcollective.org/","CommonWealth Collective ↗")])+'</section>'
+profile_key += '<section id="post-quantum-contact-key" class="card"><h3>Post-quantum OpenPGP contact key</h3><p class="meta">'+e(pq['algorithm'])+'</p><p class="key-fingerprint">'+e(' '.join(pq['fingerprint'][i:i+4] for i in range(0,64,4)))+'</p><p>Key ID: '+e(pq['key_id'])+'</p>'+buttons([(pq['url'],'Download post-quantum public key ↓'),(pq['source'],'Compare with PGPKeys.eu ↗')])+'</section>'
 profile_overview=f"""<section class="card profile-json"><div class="profile-dossier">{img("assets/brands/ck.jpg","CK Cameron profile portrait","portrait")}<div class="profile-details"><h2>CK Cameron</h2><p class="meta">Los Angeles, CA · People's Republic of Portland, OR</p><dl><dt>role</dt><dd>{e(P["public_identity_roles"])}</dd><dt>focus</dt><dd>Distributed storage · cloud · reliability · security</dd><dt>languages</dt><dd>EN · JP · DE · ES</dd><dt>interests</dt><dd>Systems · mutual aid · cats</dd></dl>{media_brand()}<p>I design, build and lead complex distributed systems and community institutions.</p>{buttons([("about.html","About me"),("personal-interests.html","Interests"),("profile.html#contact-key","Public key"),("mailto:"+P["email"],"Email")])}</div></div></section>"""
 visual_index='<section class="visual-index" aria-label="Explore my work">'+''.join(f'<a class="visual-tile" href="{page}">{img("assets/visuals/"+asset+".svg","")}<span><b>{e(title)}</b><small>{e(subtitle)}</small></span></a>' for page,asset,title,subtitle in (("software.html","distributed","Distributed systems","Software / infrastructure"),("career.html","engineering","Engineering leadership","Architecture / people"),("advocacy.html","community","Community & mutual aid","Advocacy / collective")) )+'</section>'
 BLOG=json.loads((ROOT/"data/blog.json").read_text())
@@ -314,6 +321,7 @@ if "--guest-content" in sys.argv:
     from guest_site_content import generate
     generate(guest_overview,PAGE_CONTENTS,CUBE_FACES,ROOT/"scripts/zsh/site-content.json",A.get("checked_at"),SOCIAL_LINKS,P["projects"],P["github"],identity=P,resume_rows=RESUMES,blog_posts=BLOG,activity_entries=A.get("entries",[]),activity_statuses=A.get("statuses",{}))
     (ROOT/"scripts/zsh/public-key.asc").write_bytes((SITE/P["gpg"]["url"]).read_bytes())
+    (ROOT/"scripts/zsh/public-key-pq.asc").write_bytes(pq_bytes)
 
 # Static HTTPS hosting artifacts: no private dates, API credentials or source configuration are published.
 print("Built",len(list(SITE.glob("*.html"))),"pages")

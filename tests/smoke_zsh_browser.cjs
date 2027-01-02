@@ -52,18 +52,19 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  const motd=async()=>{
   await ready();
   const text=await log.innerText();
-  for(const value of ['(he/him/his)','chase@ckcameron.net | +1(213)875-1186','Los Angeles, California','Sr. Staff Engineer @ GrayMatter Robotics','Founder & Executive Director @ CommonWealth Collective LA','Discord: ckcameron','GPG keygrip (last 8): 8A91206E | Public key:','linkedin.com/in/ckcameron','github.com/ckcameron','commonwealthcollective.org','substack.com/@ckcameron','patreon.com/CKCameron'])assert.ok(text.replace(/\n/g,'').includes(value),value);
+  for(const value of ['(he/him/his)','chase@ckcameron.net | +1(213)875-1186','Los Angeles, California','Sr. Staff Engineer @ GrayMatter Robotics','Founder & Executive Director @ CommonWealth Collective LA','Discord: ckcameron','GPG keygrip (last 8): 8A91206E | Public key:','Post-quantum OpenPGP key ID: E35C6C140D07987F | Public key:','linkedin.com/in/ckcameron','github.com/ckcameron','commonwealthcollective.org','substack.com/@ckcameron','patreon.com/CKCameron'])assert.ok(text.replace(/\n/g,'').includes(value),value);
   await page.waitForFunction(()=>{const images=document.querySelectorAll('#portfolio-terminal-log .pt-native-portrait img');return images.length===1&&images[0].complete&&images[0].naturalWidth===460&&images[0].naturalHeight===460&&images[0].src.endsWith('/assets/brands/ck.jpg')&&Math.abs(parseFloat(getComputedStyle(images[0]).width)-184.5)<0.1&&Math.abs(parseFloat(getComputedStyle(images[0]).width)-parseFloat(getComputedStyle(images[0]).height))<0.1&&images[0].nextElementSibling?.textContent==='CK Cameron'},{},{timeout:60000});
   assert.equal(await page.locator('.terminal-identity').count(),0);
   assert.equal(await log.locator('.pt-native-portrait + .pt-native-row').innerText(),'(he/him/his)');
   assert.equal(await log.locator('.pt-native-row').filter({hasText:/^CK Cameron \(he\/him\/his\)$/}).count(),0);
   // The two-line transient P10k prompt can become ready before the final
-  // serial row has been linkified. Wait for all six genuine MOTD links.
-  await page.waitForFunction(()=>document.querySelectorAll('#portfolio-terminal-log a.pt-native-public-link').length===6&&document.querySelector('#portfolio-terminal-log').textContent.includes('CK Cameron subdirectories:'),{},{timeout:60000});
-  assert.equal(await log.locator('a.pt-native-public-link').count(),6);
+  // serial row has been linkified. Wait for all seven genuine MOTD links.
+  await page.waitForFunction(()=>document.querySelectorAll('#portfolio-terminal-log a.pt-native-public-link').length===7&&document.querySelector('#portfolio-terminal-log').textContent.includes('CK Cameron subdirectories:'),{},{timeout:60000});
+  assert.equal(await log.locator('a.pt-native-public-link').count(),7);
   assert.doesNotMatch(text,/Public profile \/ original portrait|^Explore:|^Top tabs/m);
   const rows=await log.locator('.pt-native-row').evaluateAll(rows=>rows.filter(row=>row.querySelectorAll('a.pt-native-public-link').length>1).map(row=>({text:row.textContent,links:[...row.querySelectorAll('a.pt-native-public-link')].map(a=>[a.textContent,a.href,a.getClientRects().length]),whiteSpace:getComputedStyle(row).whiteSpace})));
   assert.deepEqual(rows.map(row=>row.links.length),[2,3]);assert.ok(rows[0].text.endsWith(' '.repeat(8)+'Discord: ckcameron'));assert.equal(await log.locator('.pt-native-row').filter({hasText:/^GPG keygrip/}).locator('a.pt-native-public-link').getAttribute('href'),'https://www.ckcameron.net/assets/ck-cameron-public.asc');
+  assert.equal(await log.locator('.pt-native-row').filter({hasText:/^Post-quantum OpenPGP key ID/}).locator('a.pt-native-public-link').getAttribute('href'),'https://www.ckcameron.net/assets/ck-cameron-pq-public.asc');
   for(const row of rows){const leading=row.text.length-row.text.trimStart().length;assert.ok(Math.abs(leading-(160-row.text.length))<=1);assert.ok(row.text.length<=160);assert.ok(row.text.trim().includes(' '.repeat(8)));assert.equal(row.whiteSpace,'pre');for(const [label,href,rects] of row.links){assert.equal(label,href);assert.equal(rects,1);}}
 
  };
@@ -173,6 +174,8 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await send('deploy');
  await log.locator('a[href$="/downloads/portfolio-deployment.zip"]').last().waitFor({state:'visible'});
  await send('cd ~/"CK Cameron"/Blog','Most recent posts:');
+ // The serial renderer can expose the heading before the remaining output.
+ await log.locator('.pt-native-row').filter({hasText:/2026-12-27 — Four role-focused resumes/}).last().waitFor({timeout:60000});
  assert.match(await log.innerText(),/2026-12-27 — Four role-focused resumes/);
  await send('test -d 2026-12-27 && echo BLOG_DATE','BLOG_DATE');
  await send('test ! -d ~/"CK Cameron"/"Recent Activity" && echo NO_ACTIVITY_FEED','NO_ACTIVITY_FEED');

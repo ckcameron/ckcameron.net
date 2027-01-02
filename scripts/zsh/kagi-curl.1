@@ -1,0 +1,35 @@
+.TH KAGI-CURL 1 "January 2027" "CK Cameron Media" "Portfolio guest manual"
+.SH NAME
+kagi-curl \- use genuine curl against a hosted Kagi demo from the offline guest
+.SH SYNOPSIS
+.nf
+kagi-demo up
+curl --unix-socket "$KAGI_SOCKET" "$KAGI_URL/v1/raft/status"
+curl --unix-socket "$KAGI_SOCKET" -X PUT --data-binary 'Hello Kagi' \
+  "$KAGI_URL/v1/object/demo/hello"
+curl --unix-socket "$KAGI_SOCKET" "$KAGI_URL/v1/object/demo/hello"
+curl --unix-socket "$KAGI_SOCKET" -T /opt/kagi/samples/sample-1024.txt \
+  "$KAGI_URL/v1/object/demo/example"
+curl --unix-socket "$KAGI_SOCKET" -o /tmp/example \
+  "$KAGI_URL/v1/object/demo/example"
+curl --unix-socket "$KAGI_SOCKET" -X DELETE "$KAGI_URL/v1/object/demo/hello"
+.fi
+.SH DESCRIPTION
+Wait for the live demo to report READY. The native Alpine curl executable
+uses a guest-local Unix socket warmed on demo startup (or on first local
+curl invocation); the browser confirms each operation and
+its existing session broker issues the corresponding real Kagi request.
+There is no general Internet access, direct node port, or secret in the
+guest. The HTTP facade returns the worker result, not a raw node TCP stream.
+GET object returns exact bytes, including binary downloads up to 2048 bytes.
+PUT object accepts up to 512 UTF-8 bytes or an exact shipped sample up to
+2048 bytes; the latter imports the matching public immutable sample.
+GET /v1/scrub/demo/key and PUT /v1/repair/demo/key are also supported.
+All supported operations consume the existing shared command budget.
+Use curl -f for failure status and -i to inspect HTTP response headers.
+The local socket cannot launch sessions, proxy arbitrary URLs, or access
+admin/node ports. Commands that time out are never automatically retried.
+Never submit secrets. Restart discards the cluster.
+.SH SEE ALSO
+.BR kagi-tools (1),
+.BR kagi-demo (1)
