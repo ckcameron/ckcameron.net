@@ -82,6 +82,7 @@ let pw;try{pw=require('playwright');}catch{pw=require('playwright-core');}
   // node panels arrive asynchronously. The original ZLE buffer must survive,
   // the caret must remain visible and the only keyboard target stay enabled.
   const caretText=()=>page.evaluate(()=>{const c=document.querySelector('.pt-native-caret');let text='';for(let n=c?.previousSibling;n;n=n.previousSibling)text=n.textContent+text;return text.trimEnd();});
+  const waitForDraft=()=>page.waitForFunction(()=>{const c=document.querySelector('.pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('echo PROMPT_DURING_STARTUP');},{},{timeout:60000});
   const caretVisible=()=>page.waitForFunction(()=>{const c=document.querySelector('.pt-native-caret'),l=document.querySelector('#portfolio-terminal-log');if(!c||!l)return false;const x=c.getBoundingClientRect(),b=l.getBoundingClientRect();return x.top>=b.top-1&&x.bottom<=b.bottom+1;},{},{timeout:30000});
   await input.focus();await input.fill('echo PROMPT_DURING_STARTUP');
   // Observe a fully settled draft at the insertion point before triggering
@@ -89,12 +90,16 @@ let pw;try{pw=require('playwright');}catch{pw=require('playwright-core');}
   // through its syntax-highlight redraw.
   await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('echo PROMPT_DURING_STARTUP');},{},{timeout:60000});
   stageCount=5;await page.getByText(/5\/9 verified milestones/).waitFor({timeout:15000});
-  assert.match(await caretText(),/echo PROMPT_DURING_STARTUP$/);await caretVisible();assert.equal(await input.isEnabled(),true);
+  // A broker milestone can be painted during a native ZLE serial redraw.
+  // Require the entire original draft to settle, then assert it unchanged.
+  await waitForDraft();assert.match(await caretText(),/echo PROMPT_DURING_STARTUP$/);await caretVisible();assert.equal(await input.isEnabled(),true);
   state='ready';stageCount=9;await panel.waitFor({timeout:15000});
   await page.getByText(/KAGI \/ GETTING STARTED/).first().waitFor({timeout:15000});
   assert.match(await page.locator('#portfolio-terminal-log').innerText(),/kagi-sample put sample-1024.txt/);
   const restart=page.getByRole('button',{name:'Restart cluster',exact:true});assert.equal(await restart.isVisible(),true);
-  assert.match(await caretText(),/echo PROMPT_DURING_STARTUP$/);await caretVisible();assert.equal(await input.isEnabled(),true);
+  // A broker milestone can be painted during a native ZLE serial redraw.
+  // Require the entire original draft to settle, then assert it unchanged.
+  await waitForDraft();assert.match(await caretText(),/echo PROMPT_DURING_STARTUP$/);await caretVisible();assert.equal(await input.isEnabled(),true);
   assert.equal(await page.evaluate(()=>{const c=document.querySelector('.pt-native-caret');return [...document.querySelectorAll('#portfolio-terminal-log .pt-node-console')].every(panel=>Boolean(panel.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_FOLLOWING));}),true);
   await input.press('Enter');await page.locator('.pt-native-row').filter({hasText:/^PROMPT_DURING_STARTUP$/}).last().waitFor({timeout:30000});
   // Powerlevel10k may independently render a right prompt on this row.

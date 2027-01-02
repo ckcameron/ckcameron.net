@@ -174,6 +174,8 @@ const url=process.env.TEST_PORTFOLIO_URL||'http://127.0.0.1:8912/terminal.html';
  await send('deploy');
  await log.locator('a[href$="/downloads/portfolio-deployment.zip"]').last().waitFor({state:'visible'});
  await send('cd ~/"CK Cameron"/Blog','Most recent posts:');
+ // The serial renderer can expose the heading before the remaining output.
+ await log.locator('.pt-native-row').filter({hasText:/2026-12-27 — Four role-focused resumes/}).last().waitFor({timeout:60000});
  assert.match(await log.innerText(),/2026-12-27 — Four role-focused resumes/);
  await send('test -d 2026-12-27 && echo BLOG_DATE','BLOG_DATE');
  await send('test ! -d ~/"CK Cameron"/"Recent Activity" && echo NO_ACTIVITY_FEED','NO_ACTIVITY_FEED');
