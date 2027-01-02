@@ -43,7 +43,14 @@ let pw;try{pw=require('playwright');}catch{pw=require('playwright-core');}
   await page.getByText('REAL ZSH / OFFLINE VM',{exact:true}).waitFor({timeout:185000});
   const input=page.locator('#portfolio-command'),log=page.locator('#portfolio-terminal-log');
   async function ready(){await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-caret');let s='';for(let n=c?.previousSibling;n;n=n.previousSibling)s=n.textContent+s;return s.trimEnd().endsWith('❯');},{},{timeout:60000});}
-  async function send(command){await ready();await input.fill(command);await page.waitForFunction(s=>[...document.querySelectorAll('.pt-native-row')].some(n=>n.textContent.includes(s)),command,{timeout:30000});await input.press('Enter');}
+  // Native ZLE can wrap a long draft or temporarily move its caret while
+  // redrawing syntax colours. Wait at the actual insertion point, as the
+  // main native-shell smoke does, rather than searching historical rows.
+  async function send(command){
+   await ready();await input.fill(command);
+   await page.waitForFunction(v=>{const c=document.querySelector('.pt-native-row .pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;const rows=[...document.querySelectorAll('.pt-native-row')],i=rows.indexOf(c.closest('.pt-native-row'));return (rows.slice(Math.max(0,i-3),i).map(el=>el.textContent).join('')+prefix).trimEnd().endsWith(v.trimEnd().slice(-20));},command,{timeout:60000}).catch(async e=>{console.error('Native input:',command,'\n', (await log.innerText()).slice(-4000));throw e;});
+   await input.press('Enter');
+  }
   async function see(text){await log.locator('.pt-native-row').filter({hasText:text}).last().waitFor({timeout:60000});}
   await send('curl --version | head -1');await see(/curl 8\.14\.1/);
   await send('kagi-demo up');

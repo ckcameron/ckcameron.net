@@ -84,7 +84,10 @@ let pw;try{pw=require('playwright');}catch{pw=require('playwright-core');}
   const caretText=()=>page.evaluate(()=>{const c=document.querySelector('.pt-native-caret');let text='';for(let n=c?.previousSibling;n;n=n.previousSibling)text=n.textContent+text;return text.trimEnd();});
   const caretVisible=()=>page.waitForFunction(()=>{const c=document.querySelector('.pt-native-caret'),l=document.querySelector('#portfolio-terminal-log');if(!c||!l)return false;const x=c.getBoundingClientRect(),b=l.getBoundingClientRect();return x.top>=b.top-1&&x.bottom<=b.bottom+1;},{},{timeout:30000});
   await input.focus();await input.fill('echo PROMPT_DURING_STARTUP');
-  await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-caret');return c?.parentElement.textContent.includes('echo PROMPT_DURING_STARTUP');});
+  // Observe a fully settled draft at the insertion point before triggering
+  // another broker milestone; checking the whole row can catch ZLE midway
+  // through its syntax-highlight redraw.
+  await page.waitForFunction(()=>{const c=document.querySelector('.pt-native-caret');if(!c)return false;let prefix='';for(let n=c.previousSibling;n;n=n.previousSibling)prefix=n.textContent+prefix;return prefix.trimEnd().endsWith('echo PROMPT_DURING_STARTUP');},{},{timeout:60000});
   stageCount=5;await page.getByText(/5\/9 verified milestones/).waitFor({timeout:15000});
   assert.match(await caretText(),/echo PROMPT_DURING_STARTUP$/);await caretVisible();assert.equal(await input.isEnabled(),true);
   state='ready';stageCount=9;await panel.waitFor({timeout:15000});
